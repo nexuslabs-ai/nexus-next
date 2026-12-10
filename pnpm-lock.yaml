@@ -1,51 +1,41 @@
-lockfileVersion: '9.0'
-
+lockfileVersion: "9.0"
 settings:
   autoInstallPeers: true
   excludeLinksFromLockfile: false
-
 overrides:
   minimatch: ^10.1.2
-  '@radix-ui/react-context': 1.1.3
-
+  "@radix-ui/react-context": 1.1.3
 importers:
-
   .:
     devDependencies:
-      '@changesets/cli':
+      "@changesets/cli":
         specifier: ^2.31.0
         version: 2.31.0(@types/node@25.9.1)
-      '@eslint-community/eslint-plugin-eslint-comments':
+      "@eslint-community/eslint-plugin-eslint-comments":
         specifier: ^4.8.1
         version: 4.8.1(eslint@9.39.4(jiti@2.7.0))
-      '@eslint/js':
+      "@eslint/js":
         specifier: ^9.39.2
         version: 9.39.4
-      '@nxds/catalog':
-        specifier: workspace:*
-        version: link:packages/catalog
-      '@nxds/eslint-plugin':
+      "@nxds/eslint-plugin":
         specifier: workspace:*
         version: link:packages/eslint-plugin
-      '@size-limit/preset-small-lib':
+      "@size-limit/preset-small-lib":
         specifier: ^12.0.0
         version: 12.1.0(size-limit@12.1.0(jiti@2.7.0))
-      '@storybook/addon-vitest':
+      "@storybook/addon-vitest":
         specifier: ^10.1.11
         version: 10.4.2(@vitest/browser-playwright@4.0.18)(@vitest/browser@4.0.18(msw@2.14.6(@types/node@25.9.1)(typescript@5.9.3))(vite@7.3.5(@types/node@25.9.1)(jiti@2.7.0)(lightningcss@1.32.0)(yaml@2.9.0))(vitest@4.0.18))(@vitest/runner@4.0.18)(react-dom@19.2.7(react@19.2.7))(react@19.2.7)(storybook@10.4.2(@testing-library/dom@10.4.1)(@types/react@19.2.16)(prettier@3.8.3)(react-dom@19.2.7(react@19.2.7))(react@19.2.7))(vitest@4.0.18)
-      '@tailwindcss/vite':
+      "@tailwindcss/vite":
         specifier: 4.3.0
         version: 4.3.0(vite@7.3.5(@types/node@25.9.1)(jiti@2.7.0)(lightningcss@1.32.0)(yaml@2.9.0))
-      '@vitejs/plugin-react':
+      "@vitejs/plugin-react":
         specifier: ^5.1.2
         version: 5.2.0(vite@7.3.5(@types/node@25.9.1)(jiti@2.7.0)(lightningcss@1.32.0)(yaml@2.9.0))
-      '@vitejs/plugin-vue':
-        specifier: ^6.0.10
-        version: 6.0.10(vite@7.3.5(@types/node@25.9.1)(jiti@2.7.0)(lightningcss@1.32.0)(yaml@2.9.0))(vue@3.5.44(typescript@5.9.3))
-      '@vitest/browser':
+      "@vitest/browser":
         specifier: 4.0.18
         version: 4.0.18(msw@2.14.6(@types/node@25.9.1)(typescript@5.9.3))(vite@7.3.5(@types/node@25.9.1)(jiti@2.7.0)(lightningcss@1.32.0)(yaml@2.9.0))(vitest@4.0.18)
-      '@vitest/browser-playwright':
+      "@vitest/browser-playwright":
         specifier: 4.0.18
         version: 4.0.18(msw@2.14.6(@types/node@25.9.1)(typescript@5.9.3))(playwright@1.64.1)(vite@7.3.5(@types/node@25.9.1)(jiti@2.7.0)(lightningcss@1.32.0)(yaml@2.9.0))(vitest@4.0.18)
       eslint:
@@ -69,12 +59,6 @@ importers:
       eslint-plugin-simple-import-sort:
         specifier: ^12.1.1
         version: 12.1.1(eslint@9.39.4(jiti@2.7.0))
-      eslint-plugin-vue:
-        specifier: ^10.11.1
-        version: 10.11.1(@typescript-eslint/parser@8.60.1(eslint@9.39.4(jiti@2.7.0))(typescript@5.9.3))(eslint@9.39.4(jiti@2.7.0))(vue-eslint-parser@10.4.1(eslint@9.39.4(jiti@2.7.0)))
-      eslint-plugin-vuejs-accessibility:
-        specifier: ^2.6.2
-        version: 2.6.2(eslint@9.39.4(jiti@2.7.0))(globals@16.5.0)
       globals:
         specifier: ^16.5.0
         version: 16.5.0
@@ -99,10 +83,10 @@ importers:
       prettier-plugin-tailwindcss:
         specifier: ^0.7.2
         version: 0.7.4(prettier@3.8.3)
-      react:
+      react: &a1
         specifier: ^19.2.3
         version: 19.2.7
-      react-dom:
+      react-dom: &a2
         specifier: ^19.2.3
         version: 19.2.7(react@19.2.7)
       size-limit:
@@ -123,374 +107,6 @@ importers:
       vitest:
         specifier: 4.0.18
         version: 4.0.18(@types/node@25.9.1)(@vitest/browser-playwright@4.0.18)(jiti@2.7.0)(jsdom@27.4.0)(lightningcss@1.32.0)(msw@2.14.6(@types/node@25.9.1)(typescript@5.9.3))(yaml@2.9.0)
-      vue-eslint-parser:
-        specifier: ^10.4.1
-        version: 10.4.1(eslint@9.39.4(jiti@2.7.0))
-      wrangler:
-        specifier: 4.148.0
-        version: 4.148.0(@types/node@25.9.1)
-
-  apps/docs:
-    dependencies:
-      '@fontsource-variable/dm-sans':
-        specifier: ^5.3.0
-        version: 5.3.0
-      '@fontsource-variable/figtree':
-        specifier: ^5.3.0
-        version: 5.3.0
-      '@fontsource-variable/geist':
-        specifier: ^5.3.0
-        version: 5.3.0
-      '@fontsource-variable/geist-mono':
-        specifier: ^5.3.0
-        version: 5.3.0
-      '@fontsource-variable/ibm-plex-sans':
-        specifier: ^5.3.0
-        version: 5.3.0
-      '@fontsource-variable/inter':
-        specifier: ^5.3.0
-        version: 5.3.0
-      '@fontsource-variable/jetbrains-mono':
-        specifier: ^5.3.0
-        version: 5.3.0
-      '@fontsource-variable/lora':
-        specifier: ^5.3.0
-        version: 5.3.0
-      '@fontsource-variable/manrope':
-        specifier: ^5.3.0
-        version: 5.3.0
-      '@fontsource-variable/playfair-display':
-        specifier: ^5.3.0
-        version: 5.3.0
-      '@hugeicons/core-free-icons':
-        specifier: ^4.3.5
-        version: 4.3.5
-      '@hugeicons/react':
-        specifier: ^1.1.10
-        version: 1.1.10(react@19.2.7)
-      '@hugeicons/vue':
-        specifier: ^1.0.8
-        version: 1.0.8(vue@3.5.44(typescript@5.9.3))
-      '@lucide/vue':
-        specifier: ^1.61.0
-        version: 1.61.0(vue@3.5.44(typescript@5.9.3))
-      '@mdx-js/loader':
-        specifier: ^3.1.0
-        version: 3.1.1
-      '@mdx-js/react':
-        specifier: ^3.1.0
-        version: 3.1.1(@types/react@19.2.16)(react@19.2.7)
-      '@next/mdx':
-        specifier: ^15.1.6
-        version: 15.5.19(@mdx-js/loader@3.1.1)(@mdx-js/react@3.1.1(@types/react@19.2.16)(react@19.2.7))
-      '@nxds/catalog':
-        specifier: workspace:*
-        version: link:../../packages/catalog
-      '@nxds/claude-design':
-        specifier: workspace:*
-        version: link:../../packages/claude-design
-      '@nxds/core':
-        specifier: workspace:*
-        version: link:../../packages/core
-      '@nxds/react':
-        specifier: workspace:*
-        version: link:../../packages/react
-      '@nxds/source-model':
-        specifier: workspace:*
-        version: link:../../packages/source-model
-      '@nxds/tailwind':
-        specifier: workspace:*
-        version: link:../../packages/tailwind
-      '@phosphor-icons/react':
-        specifier: ^2.1.10
-        version: 2.1.10(react-dom@19.2.7(react@19.2.7))(react@19.2.7)
-      '@phosphor-icons/vue':
-        specifier: ^2.2.1
-        version: 2.2.1(vue@3.5.44(typescript@5.9.3))
-      '@radix-ui/react-checkbox':
-        specifier: ^1.3.3
-        version: 1.3.3(@types/react-dom@19.2.3(@types/react@19.2.16))(@types/react@19.2.16)(react-dom@19.2.7(react@19.2.7))(react@19.2.7)
-      '@remixicon/react':
-        specifier: ^4.9.0
-        version: 4.9.0(react@19.2.7)
-      '@remixicon/vue':
-        specifier: ^4.9.0
-        version: 4.9.0(vue@3.5.44(typescript@5.9.3))
-      '@shikijs/langs':
-        specifier: 4.4.3
-        version: 4.4.3
-      '@tabler/icons-react':
-        specifier: ^3.36.1
-        version: 3.44.0(react@19.2.7)
-      '@tabler/icons-vue':
-        specifier: ^3.36.1
-        version: 3.49.0(vue@3.5.44(typescript@5.9.3))
-      '@tanstack/react-form':
-        specifier: ^1.33.5
-        version: 1.33.5(react-dom@19.2.7(react@19.2.7))(react@19.2.7)
-      lucide-react:
-        specifier: ^1.61.0
-        version: 1.61.0(@types/react@19.2.16)(react@19.2.7)
-      next:
-        specifier: ^15.1.6
-        version: 15.5.19(@babel/core@7.29.7)(react-dom@19.2.7(react@19.2.7))(react@19.2.7)
-      react:
-        specifier: ^19.2.3
-        version: 19.2.7
-      react-dom:
-        specifier: ^19.2.3
-        version: 19.2.7(react@19.2.7)
-      react-hook-form:
-        specifier: ^7.77.0
-        version: 7.77.0(react@19.2.7)
-      rehype-pretty-code:
-        specifier: ^0.14.5
-        version: 0.14.5(shiki@4.4.3)
-      rehype-slug:
-        specifier: ^6.0.0
-        version: 6.0.0
-      remark-gfm:
-        specifier: ^4.0.1
-        version: 4.0.1
-      server-only:
-        specifier: ^0.0.1
-        version: 0.0.1
-      shiki:
-        specifier: 4.4.3
-        version: 4.4.3
-      sonner:
-        specifier: ^2.0.7
-        version: 2.0.7(react-dom@19.2.7(react@19.2.7))(react@19.2.7)
-      tw-animate-css:
-        specifier: ^1.4.0
-        version: 1.4.0
-    devDependencies:
-      '@mdx-js/mdx':
-        specifier: ^3.1.1
-        version: 3.1.1
-      '@tailwindcss/postcss':
-        specifier: 4.3.0
-        version: 4.3.0
-      '@types/hast':
-        specifier: ^3.0.5
-        version: 3.0.5
-      '@types/mdx':
-        specifier: ^2.0.13
-        version: 2.0.13
-      '@types/node':
-        specifier: ^25.0.3
-        version: 25.9.1
-      '@types/react':
-        specifier: ^19.2.7
-        version: 19.2.16
-      '@types/react-dom':
-        specifier: ^19.2.3
-        version: 19.2.3(@types/react@19.2.16)
-      '@vitejs/plugin-vue':
-        specifier: ^6.0.10
-        version: 6.0.10(vite@7.3.5(@types/node@25.9.1)(jiti@2.7.0)(lightningcss@1.32.0)(yaml@2.9.0))(vue@3.5.44(typescript@5.9.3))
-      concurrently:
-        specifier: ^9.2.4
-        version: 9.2.4
-      jiti:
-        specifier: ^2.7.0
-        version: 2.7.0
-      postcss:
-        specifier: ^8.4.49
-        version: 8.5.15
-      prettier:
-        specifier: ^3.7.4
-        version: 3.8.3
-      rehype-parse:
-        specifier: ^9.0.1
-        version: 9.0.1
-      rehype-remark:
-        specifier: ^10.0.1
-        version: 10.0.1
-      remark-stringify:
-        specifier: ^11.0.0
-        version: 11.0.0
-      tailwindcss:
-        specifier: 4.3.0
-        version: 4.3.0
-      typescript:
-        specifier: ^5.9.3
-        version: 5.9.3
-      unified:
-        specifier: ^11.0.5
-        version: 11.0.5
-      vfile:
-        specifier: ^6.0.3
-        version: 6.0.3
-      vite:
-        specifier: ^7.3.5
-        version: 7.3.5(@types/node@25.9.1)(jiti@2.7.0)(lightningcss@1.32.0)(yaml@2.9.0)
-      vue:
-        specifier: ^3.5.44
-        version: 3.5.44(typescript@5.9.3)
-
-  packages/catalog:
-    dependencies:
-      '@nxds/core':
-        specifier: workspace:*
-        version: link:../core
-      '@nxds/source-model':
-        specifier: workspace:*
-        version: link:../source-model
-      semver:
-        specifier: ^7.8.5
-        version: 7.8.5
-      zod:
-        specifier: ^4.6.7
-        version: 4.6.7
-    devDependencies:
-      '@fontsource-variable/dm-sans':
-        specifier: ^5.3.0
-        version: 5.3.0
-      '@fontsource-variable/figtree':
-        specifier: ^5.3.0
-        version: 5.3.0
-      '@fontsource-variable/geist':
-        specifier: ^5.3.0
-        version: 5.3.0
-      '@fontsource-variable/geist-mono':
-        specifier: ^5.3.0
-        version: 5.3.0
-      '@fontsource-variable/ibm-plex-sans':
-        specifier: ^5.3.0
-        version: 5.3.0
-      '@fontsource-variable/inter':
-        specifier: ^5.3.0
-        version: 5.3.0
-      '@fontsource-variable/jetbrains-mono':
-        specifier: ^5.3.0
-        version: 5.3.0
-      '@fontsource-variable/lora':
-        specifier: ^5.3.0
-        version: 5.3.0
-      '@fontsource-variable/manrope':
-        specifier: ^5.3.0
-        version: 5.3.0
-      '@fontsource-variable/playfair-display':
-        specifier: ^5.3.0
-        version: 5.3.0
-      '@types/node':
-        specifier: ^25.9.1
-        version: 25.9.1
-      '@types/semver':
-        specifier: ^7.8.0
-        version: 7.8.0
-      typescript:
-        specifier: ^5.9.3
-        version: 5.9.3
-
-  packages/claude-design:
-    devDependencies:
-      '@nxds/core':
-        specifier: workspace:*
-        version: link:../core
-      '@nxds/react-18':
-        specifier: workspace:*
-        version: link:../react-18
-      '@nxds/source-model':
-        specifier: workspace:*
-        version: link:../source-model
-      '@nxds/tailwind':
-        specifier: workspace:*
-        version: link:../tailwind
-      '@tailwindcss/node':
-        specifier: 4.3.0
-        version: 4.3.0
-      '@types/node':
-        specifier: ^25.9.1
-        version: 25.9.1
-      '@types/react':
-        specifier: 18.3.23
-        version: 18.3.23
-      '@types/react-dom':
-        specifier: 18.3.7
-        version: 18.3.7(@types/react@18.3.23)
-      acorn:
-        specifier: ^8.16.0
-        version: 8.16.0
-      esbuild:
-        specifier: ^0.28.1
-        version: 0.28.1
-      playwright:
-        specifier: ^1.64.1
-        version: 1.64.1
-      postcss:
-        specifier: ^8.5.31
-        version: 8.5.31
-      postcss-selector-parser:
-        specifier: ^7.1.7
-        version: 7.1.7
-      react:
-        specifier: 18.3.1
-        version: 18.3.1
-      react-dom:
-        specifier: 18.3.1
-        version: 18.3.1(react@18.3.1)
-      tailwindcss:
-        specifier: 4.3.0
-        version: 4.3.0
-      tw-animate-css:
-        specifier: ^1.4.0
-        version: 1.4.0
-      typescript:
-        specifier: ^5.9.3
-        version: 5.9.3
-    publishDirectory: dist
-
-  packages/cli:
-    dependencies:
-      '@babel/parser':
-        specifier: ^7.29.0
-        version: 7.29.7
-      '@babel/types':
-        specifier: ^7.29.7
-        version: 7.29.7
-      commander:
-        specifier: ^14.0.3
-        version: 14.0.3
-      node-diff3:
-        specifier: ^3.2.1
-        version: 3.2.1
-      semver:
-        specifier: ^7.8.5
-        version: 7.8.5
-      tar:
-        specifier: ^7.5.22
-        version: 7.5.22
-      undici:
-        specifier: ^7.30.1
-        version: 7.30.1
-      zod:
-        specifier: ^4.6.7
-        version: 4.6.7
-    devDependencies:
-      '@nxds/catalog':
-        specifier: workspace:*
-        version: link:../catalog
-      '@nxds/claude-design':
-        specifier: workspace:*
-        version: link:../claude-design
-      '@nxds/core':
-        specifier: workspace:*
-        version: link:../core
-      '@types/node':
-        specifier: ^25.9.1
-        version: 25.9.1
-      '@types/semver':
-        specifier: ^7.8.0
-        version: 7.8.0
-      tsup:
-        specifier: ^8.5.1
-        version: 8.5.1(@microsoft/api-extractor@7.58.9(@types/node@25.9.1))(jiti@2.7.0)(postcss@8.5.31)(typescript@5.9.3)(yaml@2.9.0)
-      typescript:
-        specifier: ^5.9.3
-        version: 5.9.3
-
   packages/core:
     dependencies:
       apca-w3:
@@ -500,19 +116,19 @@ importers:
         specifier: ^4.0.2
         version: 4.0.2
     devDependencies:
-      '@bjornlu/colorblind':
+      "@bjornlu/colorblind":
         specifier: ^1.0.3
         version: 1.0.3
-      '@tailwindcss/node':
+      "@tailwindcss/node":
         specifier: 4.3.0
         version: 4.3.0
-      '@tailwindcss/oxide':
+      "@tailwindcss/oxide":
         specifier: 4.3.0
         version: 4.3.0
-      '@types/apca-w3':
+      "@types/apca-w3":
         specifier: ^0.1.3
         version: 0.1.3
-      '@types/culori':
+      "@types/culori":
         specifier: ^4.0.1
         version: 4.0.1
       prettier:
@@ -524,122 +140,111 @@ importers:
       typescript:
         specifier: ^5.9.3
         version: 5.9.3
-
-  packages/eslint-plugin:
-    dependencies:
-      jsonc-eslint-parser:
-        specifier: ^3.1.0
-        version: 3.1.0
-    devDependencies:
-      eslint-plugin-better-tailwindcss:
-        specifier: ^4.7.0
-        version: 4.7.0(eslint@9.39.4(jiti@2.7.0))(tailwindcss@4.3.0)(typescript@5.9.3)
-
   packages/react:
     dependencies:
-      '@hugeicons/core-free-icons':
+      "@hugeicons/core-free-icons":
         specifier: ^4.3.5
         version: 4.3.5
-      '@hugeicons/react':
+      "@hugeicons/react":
         specifier: ^1.1.10
         version: 1.1.10(react@19.2.7)
-      '@nxds/core':
+      "@nxds/core":
         specifier: workspace:*
         version: link:../core
-      '@nxds/tailwind':
+      "@nxds/tailwind":
         specifier: workspace:*
         version: link:../tailwind
-      '@phosphor-icons/react':
+      "@phosphor-icons/react":
         specifier: ^2.1.10
         version: 2.1.10(react-dom@19.2.7(react@19.2.7))(react@19.2.7)
-      '@radix-ui/react-accordion':
+      "@radix-ui/react-accordion":
         specifier: ^1.2.12
         version: 1.2.12(@types/react-dom@19.2.3(@types/react@19.2.16))(@types/react@19.2.16)(react-dom@19.2.7(react@19.2.7))(react@19.2.7)
-      '@radix-ui/react-alert-dialog':
+      "@radix-ui/react-alert-dialog":
         specifier: ^1.1.15
         version: 1.1.15(@types/react-dom@19.2.3(@types/react@19.2.16))(@types/react@19.2.16)(react-dom@19.2.7(react@19.2.7))(react@19.2.7)
-      '@radix-ui/react-aspect-ratio':
+      "@radix-ui/react-aspect-ratio":
         specifier: ^1.1.8
         version: 1.1.8(@types/react-dom@19.2.3(@types/react@19.2.16))(@types/react@19.2.16)(react-dom@19.2.7(react@19.2.7))(react@19.2.7)
-      '@radix-ui/react-avatar':
+      "@radix-ui/react-avatar":
         specifier: ^1.1.11
         version: 1.1.11(@types/react-dom@19.2.3(@types/react@19.2.16))(@types/react@19.2.16)(react-dom@19.2.7(react@19.2.7))(react@19.2.7)
-      '@radix-ui/react-checkbox':
+      "@radix-ui/react-checkbox":
         specifier: ^1.3.3
         version: 1.3.3(@types/react-dom@19.2.3(@types/react@19.2.16))(@types/react@19.2.16)(react-dom@19.2.7(react@19.2.7))(react@19.2.7)
-      '@radix-ui/react-collapsible':
+      "@radix-ui/react-collapsible":
         specifier: ^1.1.12
         version: 1.1.12(@types/react-dom@19.2.3(@types/react@19.2.16))(@types/react@19.2.16)(react-dom@19.2.7(react@19.2.7))(react@19.2.7)
-      '@radix-ui/react-compose-refs':
+      "@radix-ui/react-compose-refs":
         specifier: ^1.1.2
         version: 1.1.2(@types/react@19.2.16)(react@19.2.7)
-      '@radix-ui/react-context-menu':
+      "@radix-ui/react-context-menu":
         specifier: ^2.2.16
         version: 2.2.16(@types/react-dom@19.2.3(@types/react@19.2.16))(@types/react@19.2.16)(react-dom@19.2.7(react@19.2.7))(react@19.2.7)
-      '@radix-ui/react-dialog':
+      "@radix-ui/react-dialog":
         specifier: ^1.1.15
         version: 1.1.15(@types/react-dom@19.2.3(@types/react@19.2.16))(@types/react@19.2.16)(react-dom@19.2.7(react@19.2.7))(react@19.2.7)
-      '@radix-ui/react-dropdown-menu':
+      "@radix-ui/react-dropdown-menu":
         specifier: ^2.1.16
         version: 2.1.16(@types/react-dom@19.2.3(@types/react@19.2.16))(@types/react@19.2.16)(react-dom@19.2.7(react@19.2.7))(react@19.2.7)
-      '@radix-ui/react-hover-card':
+      "@radix-ui/react-hover-card":
         specifier: ^1.1.15
         version: 1.1.15(@types/react-dom@19.2.3(@types/react@19.2.16))(@types/react@19.2.16)(react-dom@19.2.7(react@19.2.7))(react@19.2.7)
-      '@radix-ui/react-label':
+      "@radix-ui/react-label":
         specifier: ^2.1.7
         version: 2.1.8(@types/react-dom@19.2.3(@types/react@19.2.16))(@types/react@19.2.16)(react-dom@19.2.7(react@19.2.7))(react@19.2.7)
-      '@radix-ui/react-menubar':
+      "@radix-ui/react-menubar":
         specifier: ^1.1.16
         version: 1.1.16(@types/react-dom@19.2.3(@types/react@19.2.16))(@types/react@19.2.16)(react-dom@19.2.7(react@19.2.7))(react@19.2.7)
-      '@radix-ui/react-navigation-menu':
+      "@radix-ui/react-navigation-menu":
         specifier: ^1.2.14
         version: 1.2.14(@types/react-dom@19.2.3(@types/react@19.2.16))(@types/react@19.2.16)(react-dom@19.2.7(react@19.2.7))(react@19.2.7)
-      '@radix-ui/react-popover':
+      "@radix-ui/react-popover":
         specifier: ^1.1.15
         version: 1.1.15(@types/react-dom@19.2.3(@types/react@19.2.16))(@types/react@19.2.16)(react-dom@19.2.7(react@19.2.7))(react@19.2.7)
-      '@radix-ui/react-progress':
+      "@radix-ui/react-progress":
         specifier: ^1.1.8
         version: 1.1.8(@types/react-dom@19.2.3(@types/react@19.2.16))(@types/react@19.2.16)(react-dom@19.2.7(react@19.2.7))(react@19.2.7)
-      '@radix-ui/react-radio-group':
+      "@radix-ui/react-radio-group":
         specifier: ^1.3.8
         version: 1.3.8(@types/react-dom@19.2.3(@types/react@19.2.16))(@types/react@19.2.16)(react-dom@19.2.7(react@19.2.7))(react@19.2.7)
-      '@radix-ui/react-scroll-area':
+      "@radix-ui/react-scroll-area":
         specifier: ^1.2.10
         version: 1.2.10(@types/react-dom@19.2.3(@types/react@19.2.16))(@types/react@19.2.16)(react-dom@19.2.7(react@19.2.7))(react@19.2.7)
-      '@radix-ui/react-select':
+      "@radix-ui/react-select":
         specifier: ^2.2.6
         version: 2.2.6(@types/react-dom@19.2.3(@types/react@19.2.16))(@types/react@19.2.16)(react-dom@19.2.7(react@19.2.7))(react@19.2.7)
-      '@radix-ui/react-separator':
+      "@radix-ui/react-separator":
         specifier: ^1.1.8
         version: 1.1.8(@types/react-dom@19.2.3(@types/react@19.2.16))(@types/react@19.2.16)(react-dom@19.2.7(react@19.2.7))(react@19.2.7)
-      '@radix-ui/react-slider':
+      "@radix-ui/react-slider":
         specifier: ^1.3.6
         version: 1.3.6(@types/react-dom@19.2.3(@types/react@19.2.16))(@types/react@19.2.16)(react-dom@19.2.7(react@19.2.7))(react@19.2.7)
-      '@radix-ui/react-slot':
+      "@radix-ui/react-slot":
         specifier: ^1.2.4
         version: 1.2.4(@types/react@19.2.16)(react@19.2.7)
-      '@radix-ui/react-switch':
+      "@radix-ui/react-switch":
         specifier: ^1.2.6
         version: 1.2.6(@types/react-dom@19.2.3(@types/react@19.2.16))(@types/react@19.2.16)(react-dom@19.2.7(react@19.2.7))(react@19.2.7)
-      '@radix-ui/react-tabs':
+      "@radix-ui/react-tabs":
         specifier: ^1.1.13
         version: 1.1.13(@types/react-dom@19.2.3(@types/react@19.2.16))(@types/react@19.2.16)(react-dom@19.2.7(react@19.2.7))(react@19.2.7)
-      '@radix-ui/react-toggle':
+      "@radix-ui/react-toggle":
         specifier: ^1.1.10
         version: 1.1.10(@types/react-dom@19.2.3(@types/react@19.2.16))(@types/react@19.2.16)(react-dom@19.2.7(react@19.2.7))(react@19.2.7)
-      '@radix-ui/react-toggle-group':
+      "@radix-ui/react-toggle-group":
         specifier: ^1.1.11
         version: 1.1.11(@types/react-dom@19.2.3(@types/react@19.2.16))(@types/react@19.2.16)(react-dom@19.2.7(react@19.2.7))(react@19.2.7)
-      '@radix-ui/react-toolbar':
+      "@radix-ui/react-toolbar":
         specifier: 1.1.11
         version: 1.1.11(@types/react-dom@19.2.3(@types/react@19.2.16))(@types/react@19.2.16)(react-dom@19.2.7(react@19.2.7))(react@19.2.7)
-      '@radix-ui/react-tooltip':
+      "@radix-ui/react-tooltip":
         specifier: ^1.2.8
         version: 1.2.8(@types/react-dom@19.2.3(@types/react@19.2.16))(@types/react@19.2.16)(react-dom@19.2.7(react@19.2.7))(react@19.2.7)
-      '@remixicon/react':
+      "@remixicon/react":
         specifier: ^4.9.0
         version: 4.9.0(react@19.2.7)
-      '@tabler/icons-react':
+      "@tabler/icons-react":
         specifier: ^3.36.1
         version: 3.44.0(react@19.2.7)
       class-variance-authority:
@@ -667,37 +272,37 @@ importers:
         specifier: ^3.4.0
         version: 3.6.0
     devDependencies:
-      '@microsoft/api-extractor':
+      "@microsoft/api-extractor":
         specifier: ^7.58.9
         version: 7.58.9(@types/node@25.9.1)
-      '@shikijs/langs':
+      "@shikijs/langs":
         specifier: 4.4.3
         version: 4.4.3
-      '@storybook/addon-a11y':
+      "@storybook/addon-a11y":
         specifier: ^10.1.10
         version: 10.4.2(storybook@10.4.2(@testing-library/dom@10.4.1)(@types/react@19.2.16)(prettier@3.8.3)(react-dom@19.2.7(react@19.2.7))(react@19.2.7))
-      '@storybook/addon-docs':
+      "@storybook/addon-docs":
         specifier: ^10.1.10
         version: 10.4.2(@types/react-dom@19.2.3(@types/react@19.2.16))(@types/react@19.2.16)(esbuild@0.28.1)(rollup@4.61.1)(storybook@10.4.2(@testing-library/dom@10.4.1)(@types/react@19.2.16)(prettier@3.8.3)(react-dom@19.2.7(react@19.2.7))(react@19.2.7))(vite@7.3.5(@types/node@25.9.1)(jiti@2.7.0)(lightningcss@1.32.0)(yaml@2.9.0))
-      '@storybook/react-vite':
+      "@storybook/react-vite":
         specifier: ^10.1.10
         version: 10.4.2(@types/react-dom@19.2.3(@types/react@19.2.16))(@types/react@19.2.16)(esbuild@0.28.1)(react-dom@19.2.7(react@19.2.7))(react@19.2.7)(rollup@4.61.1)(storybook@10.4.2(@testing-library/dom@10.4.1)(@types/react@19.2.16)(prettier@3.8.3)(react-dom@19.2.7(react@19.2.7))(react@19.2.7))(typescript@5.9.3)(vite@7.3.5(@types/node@25.9.1)(jiti@2.7.0)(lightningcss@1.32.0)(yaml@2.9.0))
-      '@tailwindcss/vite':
+      "@tailwindcss/vite":
         specifier: 4.3.0
         version: 4.3.0(vite@7.3.5(@types/node@25.9.1)(jiti@2.7.0)(lightningcss@1.32.0)(yaml@2.9.0))
-      '@tanstack/react-form':
+      "@tanstack/react-form":
         specifier: ^1.33.5
         version: 1.33.5(react-dom@19.2.7(react@19.2.7))(react@19.2.7)
-      '@types/node':
+      "@types/node":
         specifier: ^25.0.3
         version: 25.9.1
-      '@types/react':
+      "@types/react":
         specifier: ^19.2.7
         version: 19.2.16
-      '@types/react-dom':
+      "@types/react-dom":
         specifier: ^19.2.3
         version: 19.2.3(@types/react@19.2.16)
-      '@vitejs/plugin-react':
+      "@vitejs/plugin-react":
         specifier: ^5.1.2
         version: 5.2.0(vite@7.3.5(@types/node@25.9.1)(jiti@2.7.0)(lightningcss@1.32.0)(yaml@2.9.0))
       embla-carousel-react:
@@ -742,409 +347,58 @@ importers:
       vite-plugin-dts:
         specifier: ^5.1.2
         version: 5.1.2(@microsoft/api-extractor@7.58.9(@types/node@25.9.1))(@vue/language-core@3.3.13)(esbuild@0.28.1)(rollup@4.61.1)(typescript@5.9.3)(vite@7.3.5(@types/node@25.9.1)(jiti@2.7.0)(lightningcss@1.32.0)(yaml@2.9.0))
-
-  packages/react-18:
-    dependencies:
-      '@hugeicons/core-free-icons':
-        specifier: ^4.3.5
-        version: 4.3.5
-      '@hugeicons/react':
-        specifier: ^1.1.10
-        version: 1.1.10(react@18.3.1)
-      '@nxds/core':
-        specifier: workspace:*
-        version: link:../core
-      '@nxds/tailwind':
-        specifier: workspace:*
-        version: link:../tailwind
-      '@phosphor-icons/react':
-        specifier: ^2.1.10
-        version: 2.1.10(react-dom@18.3.1(react@18.3.1))(react@18.3.1)
-      '@radix-ui/react-accordion':
-        specifier: ^1.2.12
-        version: 1.2.12(@types/react-dom@18.3.7(@types/react@18.3.23))(@types/react@18.3.23)(react-dom@18.3.1(react@18.3.1))(react@18.3.1)
-      '@radix-ui/react-alert-dialog':
-        specifier: ^1.1.15
-        version: 1.1.15(@types/react-dom@18.3.7(@types/react@18.3.23))(@types/react@18.3.23)(react-dom@18.3.1(react@18.3.1))(react@18.3.1)
-      '@radix-ui/react-aspect-ratio':
-        specifier: ^1.1.8
-        version: 1.1.8(@types/react-dom@18.3.7(@types/react@18.3.23))(@types/react@18.3.23)(react-dom@18.3.1(react@18.3.1))(react@18.3.1)
-      '@radix-ui/react-avatar':
-        specifier: ^1.1.11
-        version: 1.1.11(@types/react-dom@18.3.7(@types/react@18.3.23))(@types/react@18.3.23)(react-dom@18.3.1(react@18.3.1))(react@18.3.1)
-      '@radix-ui/react-checkbox':
-        specifier: ^1.3.3
-        version: 1.3.3(@types/react-dom@18.3.7(@types/react@18.3.23))(@types/react@18.3.23)(react-dom@18.3.1(react@18.3.1))(react@18.3.1)
-      '@radix-ui/react-collapsible':
-        specifier: ^1.1.12
-        version: 1.1.12(@types/react-dom@18.3.7(@types/react@18.3.23))(@types/react@18.3.23)(react-dom@18.3.1(react@18.3.1))(react@18.3.1)
-      '@radix-ui/react-compose-refs':
-        specifier: ^1.1.2
-        version: 1.1.2(@types/react@18.3.23)(react@18.3.1)
-      '@radix-ui/react-context-menu':
-        specifier: ^2.2.16
-        version: 2.2.16(@types/react-dom@18.3.7(@types/react@18.3.23))(@types/react@18.3.23)(react-dom@18.3.1(react@18.3.1))(react@18.3.1)
-      '@radix-ui/react-dialog':
-        specifier: ^1.1.15
-        version: 1.1.15(@types/react-dom@18.3.7(@types/react@18.3.23))(@types/react@18.3.23)(react-dom@18.3.1(react@18.3.1))(react@18.3.1)
-      '@radix-ui/react-dropdown-menu':
-        specifier: ^2.1.16
-        version: 2.1.16(@types/react-dom@18.3.7(@types/react@18.3.23))(@types/react@18.3.23)(react-dom@18.3.1(react@18.3.1))(react@18.3.1)
-      '@radix-ui/react-hover-card':
-        specifier: ^1.1.15
-        version: 1.1.15(@types/react-dom@18.3.7(@types/react@18.3.23))(@types/react@18.3.23)(react-dom@18.3.1(react@18.3.1))(react@18.3.1)
-      '@radix-ui/react-label':
-        specifier: ^2.1.7
-        version: 2.1.8(@types/react-dom@18.3.7(@types/react@18.3.23))(@types/react@18.3.23)(react-dom@18.3.1(react@18.3.1))(react@18.3.1)
-      '@radix-ui/react-menubar':
-        specifier: ^1.1.16
-        version: 1.1.16(@types/react-dom@18.3.7(@types/react@18.3.23))(@types/react@18.3.23)(react-dom@18.3.1(react@18.3.1))(react@18.3.1)
-      '@radix-ui/react-navigation-menu':
-        specifier: ^1.2.14
-        version: 1.2.14(@types/react-dom@18.3.7(@types/react@18.3.23))(@types/react@18.3.23)(react-dom@18.3.1(react@18.3.1))(react@18.3.1)
-      '@radix-ui/react-popover':
-        specifier: ^1.1.15
-        version: 1.1.15(@types/react-dom@18.3.7(@types/react@18.3.23))(@types/react@18.3.23)(react-dom@18.3.1(react@18.3.1))(react@18.3.1)
-      '@radix-ui/react-progress':
-        specifier: ^1.1.8
-        version: 1.1.8(@types/react-dom@18.3.7(@types/react@18.3.23))(@types/react@18.3.23)(react-dom@18.3.1(react@18.3.1))(react@18.3.1)
-      '@radix-ui/react-radio-group':
-        specifier: ^1.3.8
-        version: 1.3.8(@types/react-dom@18.3.7(@types/react@18.3.23))(@types/react@18.3.23)(react-dom@18.3.1(react@18.3.1))(react@18.3.1)
-      '@radix-ui/react-scroll-area':
-        specifier: ^1.2.10
-        version: 1.2.10(@types/react-dom@18.3.7(@types/react@18.3.23))(@types/react@18.3.23)(react-dom@18.3.1(react@18.3.1))(react@18.3.1)
-      '@radix-ui/react-select':
-        specifier: ^2.2.6
-        version: 2.2.6(@types/react-dom@18.3.7(@types/react@18.3.23))(@types/react@18.3.23)(react-dom@18.3.1(react@18.3.1))(react@18.3.1)
-      '@radix-ui/react-separator':
-        specifier: ^1.1.8
-        version: 1.1.8(@types/react-dom@18.3.7(@types/react@18.3.23))(@types/react@18.3.23)(react-dom@18.3.1(react@18.3.1))(react@18.3.1)
-      '@radix-ui/react-slider':
-        specifier: ^1.3.6
-        version: 1.3.6(@types/react-dom@18.3.7(@types/react@18.3.23))(@types/react@18.3.23)(react-dom@18.3.1(react@18.3.1))(react@18.3.1)
-      '@radix-ui/react-slot':
-        specifier: ^1.2.4
-        version: 1.2.4(@types/react@18.3.23)(react@18.3.1)
-      '@radix-ui/react-switch':
-        specifier: ^1.2.6
-        version: 1.2.6(@types/react-dom@18.3.7(@types/react@18.3.23))(@types/react@18.3.23)(react-dom@18.3.1(react@18.3.1))(react@18.3.1)
-      '@radix-ui/react-tabs':
-        specifier: ^1.1.13
-        version: 1.1.13(@types/react-dom@18.3.7(@types/react@18.3.23))(@types/react@18.3.23)(react-dom@18.3.1(react@18.3.1))(react@18.3.1)
-      '@radix-ui/react-toggle':
-        specifier: ^1.1.10
-        version: 1.1.10(@types/react-dom@18.3.7(@types/react@18.3.23))(@types/react@18.3.23)(react-dom@18.3.1(react@18.3.1))(react@18.3.1)
-      '@radix-ui/react-toggle-group':
-        specifier: ^1.1.11
-        version: 1.1.11(@types/react-dom@18.3.7(@types/react@18.3.23))(@types/react@18.3.23)(react-dom@18.3.1(react@18.3.1))(react@18.3.1)
-      '@radix-ui/react-toolbar':
-        specifier: 1.1.11
-        version: 1.1.11(@types/react-dom@18.3.7(@types/react@18.3.23))(@types/react@18.3.23)(react-dom@18.3.1(react@18.3.1))(react@18.3.1)
-      '@radix-ui/react-tooltip':
-        specifier: ^1.2.8
-        version: 1.2.8(@types/react-dom@18.3.7(@types/react@18.3.23))(@types/react@18.3.23)(react-dom@18.3.1(react@18.3.1))(react@18.3.1)
-      '@remixicon/react':
-        specifier: ^4.9.0
-        version: 4.9.0(react@18.3.1)
-      '@tabler/icons-react':
-        specifier: ^3.36.1
-        version: 3.44.0(react@18.3.1)
-      class-variance-authority:
-        specifier: ^0.7.1
-        version: 0.7.1
-      clsx:
-        specifier: ^2.1.1
-        version: 2.1.1
-      cmdk:
-        specifier: ^1.1.1
-        version: 1.1.1(@types/react-dom@18.3.7(@types/react@18.3.23))(@types/react@18.3.23)(react-dom@18.3.1(react@18.3.1))(react@18.3.1)
-      input-otp:
-        specifier: ^1.4.2
-        version: 1.4.2(react-dom@18.3.1(react@18.3.1))(react@18.3.1)
-      lucide-react:
-        specifier: ^1.61.0
-        version: 1.61.0(@types/react@18.3.23)(react@18.3.1)
-      tailwind-merge:
-        specifier: ^3.4.0
-        version: 3.6.0
-    devDependencies:
-      '@microsoft/api-extractor':
-        specifier: ^7.58.9
-        version: 7.58.9(@types/node@25.9.1)
-      '@shikijs/langs':
-        specifier: 4.4.3
-        version: 4.4.3
-      '@storybook/addon-a11y':
-        specifier: ^10.1.10
-        version: 10.4.2(storybook@10.4.2(@testing-library/dom@10.4.1)(@types/react@18.3.23)(prettier@3.8.3)(react-dom@18.3.1(react@18.3.1))(react@18.3.1))
-      '@storybook/addon-docs':
-        specifier: ^10.1.10
-        version: 10.4.2(@types/react-dom@18.3.7(@types/react@18.3.23))(@types/react@18.3.23)(esbuild@0.28.1)(rollup@4.61.1)(storybook@10.4.2(@testing-library/dom@10.4.1)(@types/react@18.3.23)(prettier@3.8.3)(react-dom@18.3.1(react@18.3.1))(react@18.3.1))(vite@7.3.5(@types/node@25.9.1)(jiti@2.7.0)(lightningcss@1.32.0)(yaml@2.9.0))
-      '@storybook/react-vite':
-        specifier: ^10.1.10
-        version: 10.4.2(@types/react-dom@18.3.7(@types/react@18.3.23))(@types/react@18.3.23)(esbuild@0.28.1)(react-dom@18.3.1(react@18.3.1))(react@18.3.1)(rollup@4.61.1)(storybook@10.4.2(@testing-library/dom@10.4.1)(@types/react@18.3.23)(prettier@3.8.3)(react-dom@18.3.1(react@18.3.1))(react@18.3.1))(typescript@5.9.3)(vite@7.3.5(@types/node@25.9.1)(jiti@2.7.0)(lightningcss@1.32.0)(yaml@2.9.0))
-      '@tailwindcss/vite':
-        specifier: 4.3.0
-        version: 4.3.0(vite@7.3.5(@types/node@25.9.1)(jiti@2.7.0)(lightningcss@1.32.0)(yaml@2.9.0))
-      '@tanstack/react-form':
-        specifier: ^1.33.5
-        version: 1.33.5(react-dom@18.3.1(react@18.3.1))(react@18.3.1)
-      '@types/node':
-        specifier: ^25.0.3
-        version: 25.9.1
-      '@types/react':
-        specifier: 18.3.23
-        version: 18.3.23
-      '@types/react-dom':
-        specifier: 18.3.7
-        version: 18.3.7(@types/react@18.3.23)
-      '@vitejs/plugin-react':
-        specifier: ^5.1.2
-        version: 5.2.0(vite@7.3.5(@types/node@25.9.1)(jiti@2.7.0)(lightningcss@1.32.0)(yaml@2.9.0))
-      embla-carousel-react:
-        specifier: ^8.6.0
-        version: 8.6.0(react@18.3.1)
-      react:
-        specifier: 18.3.1
-        version: 18.3.1
-      react-day-picker:
-        specifier: ^9
-        version: 9.14.0(react@18.3.1)
-      react-dom:
-        specifier: 18.3.1
-        version: 18.3.1(react@18.3.1)
-      react-hook-form:
-        specifier: ^7.77.0
-        version: 7.77.0(react@18.3.1)
-      react-resizable-panels:
-        specifier: ^4.11.2
-        version: 4.11.2(react-dom@18.3.1(react@18.3.1))(react@18.3.1)
-      recharts:
-        specifier: ^3.8.1
-        version: 3.8.1(@types/react@18.3.23)(react-dom@18.3.1(react@18.3.1))(react-is@17.0.2)(react@18.3.1)(redux@5.0.1)
-      shiki:
-        specifier: 4.4.3
-        version: 4.4.3
-      sonner:
-        specifier: ^2.0.7
-        version: 2.0.7(react-dom@18.3.1(react@18.3.1))(react@18.3.1)
-      storybook:
-        specifier: ^10.1.10
-        version: 10.4.2(@testing-library/dom@10.4.1)(@types/react@18.3.23)(prettier@3.8.3)(react-dom@18.3.1(react@18.3.1))(react@18.3.1)
-      tailwindcss:
-        specifier: 4.3.0
-        version: 4.3.0
-      tw-animate-css:
-        specifier: ^1.4.0
-        version: 1.4.0
-      typescript:
-        specifier: ^5.9.3
-        version: 5.9.3
-      vaul:
-        specifier: ^1.1.2
-        version: 1.1.2(@types/react-dom@18.3.7(@types/react@18.3.23))(@types/react@18.3.23)(react-dom@18.3.1(react@18.3.1))(react@18.3.1)
-      vite:
-        specifier: ^7.3.0
-        version: 7.3.5(@types/node@25.9.1)(jiti@2.7.0)(lightningcss@1.32.0)(yaml@2.9.0)
-      vite-plugin-dts:
-        specifier: ^5.1.2
-        version: 5.1.2(@microsoft/api-extractor@7.58.9(@types/node@25.9.1))(@vue/language-core@3.3.13)(esbuild@0.28.1)(rollup@4.61.1)(typescript@5.9.3)(vite@7.3.5(@types/node@25.9.1)(jiti@2.7.0)(lightningcss@1.32.0)(yaml@2.9.0))
-
-  packages/source-model:
-    dependencies:
-      prettier:
-        specifier: ^3.7.4
-        version: 3.8.3
-      react-docgen-typescript:
-        specifier: ^2.4.0
-        version: 2.4.0(typescript@5.9.3)
-      typescript:
-        specifier: ^5.9.3
-        version: 5.9.3
-      vue:
-        specifier: ^3.5.44
-        version: 3.5.44(typescript@5.9.3)
-      vue-component-meta:
-        specifier: 3.3.13
-        version: 3.3.13(typescript@5.9.3)
-    devDependencies:
-      '@types/node':
-        specifier: ^25.0.3
-        version: 25.9.1
-
   packages/tailwind:
     dependencies:
       tailwindcss:
         specifier: ^4.0.0
         version: 4.3.0
-
-  packages/vue:
+  packages/eslint-plugin:
     dependencies:
-      '@hugeicons/core-free-icons':
-        specifier: ^4.3.5
-        version: 4.3.5
-      '@hugeicons/vue':
-        specifier: ^1.0.8
-        version: 1.0.8(vue@3.5.44(typescript@5.9.3))
-      '@lucide/vue':
-        specifier: ^1.61.0
-        version: 1.61.0(vue@3.5.44(typescript@5.9.3))
-      '@nxds/core':
-        specifier: workspace:*
-        version: link:../core
-      '@nxds/tailwind':
-        specifier: workspace:*
-        version: link:../tailwind
-      '@phosphor-icons/vue':
-        specifier: ^2.2.1
-        version: 2.2.1(vue@3.5.44(typescript@5.9.3))
-      '@remixicon/vue':
-        specifier: ^4.9.0
-        version: 4.9.0(vue@3.5.44(typescript@5.9.3))
-      '@tabler/icons-vue':
-        specifier: ^3.36.1
-        version: 3.49.0(vue@3.5.44(typescript@5.9.3))
-      '@vueuse/core':
-        specifier: ^14.1.0
-        version: 14.4.0(vue@3.5.44(typescript@5.9.3))
-      class-variance-authority:
-        specifier: ^0.7.1
-        version: 0.7.1
-      clsx:
-        specifier: ^2.1.1
-        version: 2.1.1
-      reka-ui:
-        specifier: ^2.11.0
-        version: 2.11.0(vue@3.5.44(typescript@5.9.3))
-      tailwind-merge:
-        specifier: ^3.4.0
-        version: 3.6.0
+      jsonc-eslint-parser:
+        specifier: ^3.1.0
+        version: 3.1.0
     devDependencies:
-      '@internationalized/date':
-        specifier: ^3.5.0
-        version: 3.12.4
-      '@microsoft/api-extractor':
-        specifier: ^7.58.9
-        version: 7.58.9(@types/node@25.9.1)
-      '@shikijs/langs':
-        specifier: 4.4.3
-        version: 4.4.3
-      '@storybook/addon-a11y':
-        specifier: ^10.4.2
-        version: 10.4.2(storybook@10.4.2(@testing-library/dom@10.4.1)(@types/react@19.2.16)(prettier@3.8.3)(react-dom@19.2.7(react@19.2.7))(react@19.2.7))
-      '@storybook/addon-docs':
-        specifier: ^10.4.2
-        version: 10.4.2(@types/react-dom@19.2.3(@types/react@19.2.16))(@types/react@19.2.16)(esbuild@0.28.1)(rollup@4.61.1)(storybook@10.4.2(@testing-library/dom@10.4.1)(@types/react@19.2.16)(prettier@3.8.3)(react-dom@19.2.7(react@19.2.7))(react@19.2.7))(vite@7.3.5(@types/node@25.9.1)(jiti@2.7.0)(lightningcss@1.32.0)(yaml@2.9.0))
-      '@storybook/addon-vitest':
-        specifier: ^10.4.2
-        version: 10.4.2(@vitest/browser-playwright@4.0.18)(@vitest/browser@4.0.18(msw@2.14.6(@types/node@25.9.1)(typescript@5.9.3))(vite@7.3.5(@types/node@25.9.1)(jiti@2.7.0)(lightningcss@1.32.0)(yaml@2.9.0))(vitest@4.0.18))(@vitest/runner@4.0.18)(react-dom@19.2.7(react@19.2.7))(react@19.2.7)(storybook@10.4.2(@testing-library/dom@10.4.1)(@types/react@19.2.16)(prettier@3.8.3)(react-dom@19.2.7(react@19.2.7))(react@19.2.7))(vitest@4.0.18)
-      '@storybook/vue3-vite':
-        specifier: 10.4.2
-        version: 10.4.2(esbuild@0.28.1)(rollup@4.61.1)(storybook@10.4.2(@testing-library/dom@10.4.1)(@types/react@19.2.16)(prettier@3.8.3)(react-dom@19.2.7(react@19.2.7))(react@19.2.7))(vite@7.3.5(@types/node@25.9.1)(jiti@2.7.0)(lightningcss@1.32.0)(yaml@2.9.0))(vue@3.5.44(typescript@5.9.3))
-      '@tailwindcss/vite':
+      eslint-plugin-better-tailwindcss:
+        specifier: ^4.7.0
+        version: 4.7.0(eslint@9.39.4(jiti@2.7.0))(tailwindcss@4.3.0)(typescript@5.9.3)
+  apps/identity-lab:
+    dependencies:
+      "@nxds/core":
+        specifier: workspace:*
+        version: link:../../packages/core
+      "@nxds/react":
+        specifier: workspace:*
+        version: link:../../packages/react
+      "@nxds/tailwind":
+        specifier: workspace:*
+        version: link:../../packages/tailwind
+      react: *a1
+      react-dom: *a2
+    devDependencies:
+      "@tailwindcss/vite":
         specifier: 4.3.0
         version: 4.3.0(vite@7.3.5(@types/node@25.9.1)(jiti@2.7.0)(lightningcss@1.32.0)(yaml@2.9.0))
-      '@types/web-bluetooth':
-        specifier: ^0.0.21
-        version: 0.0.21
-      '@vitejs/plugin-vue':
-        specifier: ^6.0.10
-        version: 6.0.10(vite@7.3.5(@types/node@25.9.1)(jiti@2.7.0)(lightningcss@1.32.0)(yaml@2.9.0))(vue@3.5.44(typescript@5.9.3))
-      embla-carousel-vue:
-        specifier: ^8.6.0
-        version: 8.6.0(vue@3.5.44(typescript@5.9.3))
-      shiki:
-        specifier: 4.4.3
-        version: 4.4.3
-      storybook:
-        specifier: ^10.4.2
-        version: 10.4.2(@testing-library/dom@10.4.1)(@types/react@19.2.16)(prettier@3.8.3)(react-dom@19.2.7(react@19.2.7))(react@19.2.7)
+      "@types/node":
+        specifier: ^25.0.3
+        version: 25.9.1
+      "@types/react":
+        specifier: ^19.2.7
+        version: 19.2.16
+      "@types/react-dom":
+        specifier: ^19.2.3
+        version: 19.2.3(@types/react@19.2.16)
+      "@vitejs/plugin-react":
+        specifier: ^5.1.2
+        version: 5.2.0(vite@7.3.5(@types/node@25.9.1)(jiti@2.7.0)(lightningcss@1.32.0)(yaml@2.9.0))
       tailwindcss:
         specifier: 4.3.0
         version: 4.3.0
-      tw-animate-css:
-        specifier: ^1.4.0
-        version: 1.4.0
-      typescript:
-        specifier: ^5.9.3
-        version: 5.9.3
-      vaul-vue:
-        specifier: ^0.4.1
-        version: 0.4.1(reka-ui@2.11.0(vue@3.5.44(typescript@5.9.3)))(vue@3.5.44(typescript@5.9.3))
-      vite:
-        specifier: ^7.3.0
-        version: 7.3.5(@types/node@25.9.1)(jiti@2.7.0)(lightningcss@1.32.0)(yaml@2.9.0)
-      vite-plugin-dts:
-        specifier: ^5.1.2
-        version: 5.1.2(@microsoft/api-extractor@7.58.9(@types/node@25.9.1))(@vue/language-core@3.3.13)(esbuild@0.28.1)(rollup@4.61.1)(typescript@5.9.3)(vite@7.3.5(@types/node@25.9.1)(jiti@2.7.0)(lightningcss@1.32.0)(yaml@2.9.0))
-      vue:
-        specifier: ^3.5.44
-        version: 3.5.44(typescript@5.9.3)
-      vue-sonner:
-        specifier: ^2.0.9
-        version: 2.0.9
-      vue-tsc:
-        specifier: ^3.3.13
-        version: 3.3.13(typescript@5.9.3)
-
-  parity:
-    devDependencies:
-      '@nxds/core':
-        specifier: workspace:*
-        version: link:../packages/core
-      '@nxds/react':
-        specifier: workspace:*
-        version: link:../packages/react
-      '@nxds/source-model':
-        specifier: workspace:*
-        version: link:../packages/source-model
-      '@nxds/vue':
-        specifier: workspace:*
-        version: link:../packages/vue
-      '@storybook/react':
-        specifier: ^10.4.2
-        version: 10.4.2(@types/react-dom@19.2.3(@types/react@19.2.16))(@types/react@19.2.16)(react-dom@19.2.7(react@19.2.7))(react@19.2.7)(storybook@10.4.2(@testing-library/dom@10.4.1)(@types/react@19.2.16)(prettier@3.8.3)(react-dom@19.2.7(react@19.2.7))(react@19.2.7))(typescript@5.9.3)
-      '@storybook/vue3':
-        specifier: 10.4.2
-        version: 10.4.2(storybook@10.4.2(@testing-library/dom@10.4.1)(@types/react@19.2.16)(prettier@3.8.3)(react-dom@19.2.7(react@19.2.7))(react@19.2.7))(vue@3.5.44(typescript@5.9.3))
-      '@tailwindcss/vite':
-        specifier: 4.3.0
-        version: 4.3.0(vite@7.3.5(@types/node@25.9.1)(jiti@2.7.0)(lightningcss@1.32.0)(yaml@2.9.0))
-      '@types/node':
-        specifier: ^25.0.3
-        version: 25.9.1
-      '@vitejs/plugin-react':
-        specifier: ^5.1.2
-        version: 5.2.0(vite@7.3.5(@types/node@25.9.1)(jiti@2.7.0)(lightningcss@1.32.0)(yaml@2.9.0))
-      '@vitejs/plugin-vue':
-        specifier: ^6.0.10
-        version: 6.0.10(vite@7.3.5(@types/node@25.9.1)(jiti@2.7.0)(lightningcss@1.32.0)(yaml@2.9.0))(vue@3.5.44(typescript@5.9.3))
-      cmdk:
-        specifier: ^1.1.1
-        version: 1.1.1(@types/react-dom@19.2.3(@types/react@19.2.16))(@types/react@19.2.16)(react-dom@19.2.7(react@19.2.7))(react@19.2.7)
-      dom-accessibility-api:
-        specifier: ^0.6.3
-        version: 0.6.3
-      react:
-        specifier: ^19.2.3
-        version: 19.2.7
-      react-dom:
-        specifier: ^19.2.3
-        version: 19.2.7(react@19.2.7)
       typescript:
         specifier: ^5.9.3
         version: 5.9.3
       vite:
         specifier: ^7.3.0
         version: 7.3.5(@types/node@25.9.1)(jiti@2.7.0)(lightningcss@1.32.0)(yaml@2.9.0)
-      vitest:
-        specifier: 4.0.18
-        version: 4.0.18(@types/node@25.9.1)(@vitest/browser-playwright@4.0.18)(jiti@2.7.0)(jsdom@27.4.0)(lightningcss@1.32.0)(msw@2.14.6(@types/node@25.9.1)(typescript@5.9.3))(yaml@2.9.0)
-      vue:
-        specifier: ^3.5.44
-        version: 3.5.44(typescript@5.9.3)
-
 packages:
 
   '@acemir/cssom@0.9.31':

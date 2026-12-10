@@ -1,0 +1,18 @@
+@layer theme, base, components, utilities;
+@import '@nxds/tailwind';
+@import '../../../packages/react/src/index.css';
+@source './';
+
+@layer base {
+  *,
+  ::before,
+  ::after {
+    box-sizing: border-box;
+  }
+  body {
+    margin: 0;
+    background: var(--nx-color-background);
+    color: var(--nx-color-foreground);
+    font-family: system-ui, sans-serif;
+  }
+}

@@ -1,6 +1,8 @@
 # New Nexus project — Sodium implementation plan
 
-Status: **planned only; no implementation or project copy performed**. 10 December 2026; revised 11 December 2026 after review (leak checks, one value source, appearance split, early portal proof, rule conflicts, history-preserving copy), with a second review incorporated: flexible presentation layout, reviewed derived styles, explicit test limits, new-project-only fixes and separate synthetic stress cases.
+Status: **Phase 0 complete; Phases 1–5 not started.** Updated 11 December 2026. The independent project is `/Users/temp/code/nexus-next`; the user selected **local only, with no remote**. Full history, a recorded import, React-only rules and a working baseline lab are in place. The four component implementations still use inherited Nexus styling. Review corrections remain part of the plan.
+
+Phase 0 evidence: [setup and validation report](/Users/temp/code/nexus-next/docs/phase-0/README.md). Local preview: http://127.0.0.1:4310/.
 
 ## Outcome
 
@@ -8,7 +10,7 @@ A separate copy of Nexus accepts a visual-identity Markdown recipe as the specif
 
 The same component behavior should be usable with another identity later. This milestone proves one coherent Sodium look; it does not claim all-component or all-identity coverage.
 
-Source of truth: [SODIUM.md](SODIUM.md) and its [hashed source evidence](sodium-recipe-sources/manifest.json). The original Nexus website, deployment and compatibility requirements do not dictate the new project's architecture.
+Source of truth: [SODIUM.md](../../recipes/SODIUM.md) and its [hashed source evidence](../../recipes/sources/sodium/manifest.json). The original Nexus website, deployment and compatibility requirements do not dictate the new project's architecture.
 
 ## The short version
 
@@ -95,7 +97,7 @@ Future requests do not automatically enlarge the shared API. Review whether each
 
 ## Proposed file layout
 
-All paths below are **inside the new copy**. Names are proposed, not APIs that exist today. The exact destination can be chosen at setup; `nexus-next` is a working name, not a directory created by this plan.
+All paths below are **inside the new copy**. The project exists at `/Users/temp/code/nexus-next`. Phase 0 created the lab and rules; the look/recipe implementation paths below are still proposed and do not exist yet.
 
 ```text
 nexus-next/
@@ -140,7 +142,7 @@ The active-look module may import recipe data/functions but never component rend
 **Work**
 
 1. Inventory the current checkout, including authored uncommitted/untracked work. A clone of committed HEAD alone would omit the existing experiments.
-2. Clone the repository **with its history** into a new, non-overwriting destination and point the clone at a new remote. Copy the relevant uncommitted/untracked work from the inventory into the clone and commit it there as one recorded import commit. Exclude dependency directories, generated outputs, temporary captures, caches and environment files. Record what was included and excluded. History keeps blame and context for the copied components, which helps if a corresponding fix is later approved as separately scoped work in the original project.
+2. Clone the repository **with its history** into a new, non-overwriting destination. Keep it local with no configured remote, as the user selected on 11 December 2026. A new remote can be added in separately authorized work. Copy the relevant uncommitted/untracked work from the inventory into the clone and commit it there as one recorded import commit. Exclude dependency directories, generated outputs, temporary captures, caches and environment files. Record what was included and excluded. History keeps blame and context for the copied components, which helps if a corresponding fix is later approved as separately scoped work in the original project.
 3. Remove what the pilot does not support: `packages/vue`, `packages/react-18`, `parity/`, and the rules `cross-stack-parity.md` and `react-18.md`. `project-stage.md` permits deletion. Kept as "reference", they would still instruct agents to port every change to Vue and React 18. They remain in the original repository and in the clone's history.
 4. Do not attach publication or deployment as part of the pilot. Leave the original working tree, its dirty files and its Git state untouched.
 5. Establish a minimal local identity lab using the copied Vite/React toolchain and the four component families. The existing docs site can remain reference material; it is not required to run or build this proof.
@@ -167,7 +169,19 @@ The active-look module may import recipe data/functions but never component rend
 - The end goal in step 7 is written down.
 - The identity lab and focused component checks run independently of the old website.
 - Original source hashes, status and Git state are unchanged by the setup.
-- No second project, copied-source or deployment state is implied until these actions are actually performed.
+- Actual completion is recorded in the Phase 0 evidence below; no deployment was performed.
+
+### Phase 0 completion record — 11 December 2026
+
+- Created `/Users/temp/code/nexus-next` on `main`; fetched missing history into the new clone because the original checkout was shallow. No configured remote or deployment.
+- Import commit `06a8697d` preserves 87 authored files plus pinned recipe/source evidence. Excluded 291 generated or local-machine files. Full history and source branch tips are retained independently.
+- Removed Vue, React 18, cross-framework parity and old CI/release workflows from the new working tree. Narrowed workspace/checks to core, React, Tailwind, ESLint tooling and the identity lab.
+- Kept the old website and other tooling as reference outside active builds. Relocated the historical backfill experiment byte-for-byte to `docs/reference/experiments/jobs`; its initial literal-fallback test failure and relocation are documented. No assertion was weakened.
+- Preserved the four component implementation files and the appearance engine. Added only the Phase 0 baseline lab and supporting setup; no Sodium recipe behavior has been implemented.
+- Frozen offline install, production lab build/typecheck, lab/config lint, 757 unit tests, 66 component story tests, and browser interaction/layout checks at 390px/1280px pass.
+- All 2,543 original tracked/nonignored files, HEAD, branch, refs, status, remote config and staged content match the baseline. The original index binary changed during the session without a staged-content change; no index restoration was attempted.
+
+See `/Users/temp/code/nexus-next/docs/phase-0/README.md`, `validation.json`, `import-manifest.json` and `original-verification.json` for evidence and limitations.
 
 ## Phase 1 — authored foundations and visual recipe boundary
 
@@ -375,7 +389,7 @@ A candidate new variant or part first goes through contract review. Adding a sty
 
 | Item | Proposed decision | Why |
 | --- | --- | --- |
-| Separate project destination | A new unused directory, cloned with history to a new remote; uncommitted work imported as one commit; `nexus-next` is a working name | Preserves the original and keeps blame; the projects co-exist (Phase 0 step 7), so corresponding original-project issues are recorded for separately scoped work |
+| Separate project destination | `/Users/temp/code/nexus-next`, cloned with full history; authored uncommitted work imported as one commit; no remote, per the user’s local-only choice | Preserves the original and keeps blame; the projects co-exist (Phase 0 step 7), so corresponding original-project issues are recorded for separately scoped work |
 | Markdown handling | An agent (Codex today) authors source from the recipe | Matches the user's chosen agent-first workflow |
 | Value source | SODIUM.md Appendix A, checked by `ledger.test.ts` and the spec hash | One table; a Markdown edit cannot pass CI unnoticed |
 | Identity selection | One active look in source/build for the pilot | Avoids building a runtime registry before the recipe boundary is proven |
@@ -399,7 +413,7 @@ A candidate new variant or part first goes through contract review. Adding a sty
 
 **Decided 11 December 2026:** nexus-next co-exists with Nexus and this work changes only the new project; existing supported variants stay, derived styles require review and new shared contracts grow deliberately; the new-project rules in Phase 0 step 6 (`svh` Dialog height, no environment queries with Tailwind's `outline-hidden` for High Contrast focus, `@property` allowed).
 
-No open decision blocks Phase 0. Directory choice is made at setup. The present task does not create the project or alter code.
+Phase 0 is complete. Phase 1 is next and has not started. Adding a remote, publishing or deploying is outside the current local-only scope.
 
 ## Technology evidence and guidance
 
@@ -411,6 +425,6 @@ No open decision blocks Phase 0. Directory choice is made at setup. The present 
 
 ## Current delivery state
 
-Completed: implementation plan and report links only (10 December 2026), revised after two reviews (11 December 2026). The second revision clarifies flexible presentation layout, reviewed derived styles, test limits, new-project-only fixes and separate Lime/synthetic evidence. Existing recipe/source evidence reused. No new project created, no dependencies installed, no implementation changed, and no runtime checks of the proposed Nexus implementation run. Browser checks of the planning artifact are documentation validation only.
+Phase 0 is complete in `/Users/temp/code/nexus-next`. The independent clone has full history, an import commit, React-only pilot instructions and a working local baseline lab. Validation is recorded above and in the new project's Phase 0 report. Original Nexus source and logical Git state are unchanged.
 
-The companion page `sodium-implementation-plan.html` was revised on 11 December 2026 to match this file. It is an overview; where they differ, this file is current.
+Phases 1–5 remain planned. Sodium foundations, recipe contracts, the appearance/preferences split, authored look scope and the final settings flow have not been implemented. The companion HTML artifact reflects this status.

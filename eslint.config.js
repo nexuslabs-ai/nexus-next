@@ -10,23 +10,17 @@ import jsxA11yPlugin from 'eslint-plugin-jsx-a11y';
 import reactPlugin from 'eslint-plugin-react';
 import reactHooksPlugin from 'eslint-plugin-react-hooks';
 import simpleImportSort from 'eslint-plugin-simple-import-sort';
-import pluginVue from 'eslint-plugin-vue';
-import vueA11yPlugin from 'eslint-plugin-vuejs-accessibility';
 import globals from 'globals';
 import * as jsoncParser from 'jsonc-eslint-parser';
 import path from 'node:path';
 import tseslint from 'typescript-eslint';
-import vueParser from 'vue-eslint-parser';
 
 function repoPath(relativePath) {
   return path.join(import.meta.dirname, relativePath);
 }
 
-// packages/react-18 is generated from packages/react and lints the same way.
 function reactSources(...globs) {
-  return ['packages/react', 'packages/react-18'].flatMap((root) =>
-    globs.map((glob) => `${root}/${glob}`)
-  );
+  return globs.map((glob) => `packages/react/${glob}`);
 }
 
 const radiusBaseConsumer = String.raw`/rounded(?:-[a-z]{1,2})?-base\b|radius-base/`;
@@ -54,6 +48,11 @@ export default tseslint.config(
       // Standalone consumer examples — self-contained repos with their own
       // toolchains, outside this workspace. Not linted by the monorepo config.
       'examples/**',
+      'apps/docs/**',
+      'packages/catalog/**',
+      'packages/source-model/**',
+      'packages/cli/**',
+      'packages/claude-design/**',
       // Untracked git worktree copies (full-repo clones) under .claude — never lint them.
       '**/.claude/worktrees/**',
     ],
@@ -147,81 +146,6 @@ export default tseslint.config(
       'src/components/table/table.tsx'
     ),
     rules: { 'jsx-a11y/no-noninteractive-tabindex': 'off' },
-  },
-
-  // Vue single-file components, with TypeScript in <script setup>
-  ...pluginVue.configs['flat/recommended'],
-  {
-    files: ['**/*.vue'],
-    languageOptions: {
-      parser: vueParser,
-      parserOptions: {
-        parser: tseslint.parser,
-        ecmaVersion: 'latest',
-        sourceType: 'module',
-      },
-      globals: {
-        ...globals.browser,
-      },
-    },
-    plugins: {
-      'vuejs-accessibility': vueA11yPlugin,
-    },
-    rules: {
-      ...vueA11yPlugin.configs.recommended.rules,
-      // Component names match the React package's: Button, Card, Switch.
-      'vue/multi-word-component-names': 'off',
-      // Optional typed props such as `class` need no runtime default.
-      'vue/require-default-prop': 'off',
-    },
-  },
-  // A Vue stories file defines its demos as components beside its stories, and
-  // those demos register nxds components by their React names, such as Button.
-  {
-    files: ['packages/vue/src/**/*.stories.ts'],
-    rules: {
-      'vue/no-reserved-component-names': 'off',
-      'vue/one-component-per-file': 'off',
-    },
-  },
-  // Carousel's region takes no focus; it handles the arrow keys that bubble up
-  // from the focused controls inside it, as React's region does.
-  {
-    files: ['packages/vue/src/components/carousel/Carousel.vue'],
-    rules: { 'vuejs-accessibility/no-static-element-interactions': 'off' },
-  },
-  // Field primitives render a bare control; the consumer's Label `for`, or an
-  // `aria-label` that falls through, names it. The exemption lives here so
-  // copied source lints clean in apps without vuejs-accessibility.
-  {
-    files: [
-      'packages/vue/src/components/input-group/InputGroupTextarea.vue',
-      'packages/vue/src/components/native-select/NativeSelect.vue',
-      'packages/vue/src/components/textarea/Textarea.vue',
-    ],
-    rules: { 'vuejs-accessibility/form-control-has-label': 'off' },
-  },
-  // Label wrappers render Label around the consumer's control; the consumer's
-  // `for` reaches the `<label>` through their props.
-  {
-    files: [
-      'packages/vue/src/components/choice-card/ChoiceCard.vue',
-      'packages/vue/src/components/choice-row/ChoiceRow.vue',
-      'packages/vue/src/components/field/FieldLabel.vue',
-    ],
-    rules: { 'vuejs-accessibility/label-has-for': 'off' },
-  },
-  // The rule reads Reka's `<Select>` root as a native `<select>`; the
-  // SelectTrigger inside it carries the aria-label.
-  {
-    files: ['packages/vue/src/components/filter-builder/Picker.vue'],
-    rules: { 'vuejs-accessibility/form-control-has-label': 'off' },
-  },
-  // Command's hidden label names the search input through `for`, as cmdk's
-  // does; the input is a sibling, rendered by CommandInput.
-  {
-    files: ['packages/vue/src/components/command/Command.vue'],
-    rules: { 'vuejs-accessibility/label-has-for': 'off' },
   },
 
   // Import sorting
@@ -359,18 +283,8 @@ export default tseslint.config(
   // The docs read defaults from code and examples from docs stories, so the
   // published source carries no `@default` or `@example` copies of them.
   {
-    files: [
-      ...reactSources('src/**/*.{ts,tsx}'),
-      'packages/vue/src/**/*.{ts,vue}',
-    ],
+    files: [...reactSources('src/**/*.{ts,tsx}')],
     rules: { '@nxds/no-jsdoc-data-tags': 'error' },
-  },
-
-  // packages/react-18 is generated from packages/react by adding forwardRef
-  // and nothing else, so packages/react can't use what React 18 lacks.
-  {
-    files: ['packages/react/src/**/*.{ts,tsx}'],
-    rules: { '@nxds/no-react-19-only': 'error' },
   },
 
   nxdsTailwindClassesConfig({
@@ -378,20 +292,8 @@ export default tseslint.config(
     entryPoint: repoPath('packages/react/.storybook/preview.css'),
   }),
   nxdsTailwindClassesConfig({
-    files: ['packages/react-18/src/**/*.{ts,tsx}'],
-    entryPoint: repoPath('packages/react-18/.storybook/preview.css'),
-  }),
-  {
-    files: ['packages/vue/src/**/*.{ts,vue}'],
-    ...nxdsComponentConfig(),
-  },
-  nxdsTailwindClassesConfig({
-    files: ['packages/vue/src/**/*.{ts,vue}'],
-    entryPoint: repoPath('packages/vue/.storybook/preview.css'),
-  }),
-  nxdsTailwindClassesConfig({
-    files: ['apps/docs/**/*.{ts,tsx}'],
-    entryPoint: repoPath('apps/docs/app/globals.css'),
+    files: ['apps/identity-lab/**/*.{ts,tsx}'],
+    entryPoint: repoPath('apps/identity-lab/src/styles.css'),
   }),
 
   // Button consumes --nx-radius-base, and FilterConditionField's joined

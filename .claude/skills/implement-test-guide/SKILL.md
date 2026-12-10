@@ -43,7 +43,6 @@ nxds tests only six kinds of thing — see `.claude/rules/testing.md` § Scope. 
 | Core engine          | `packages/core/src/lib/`                             | Vitest behaviour tests — thresholds and invariants, never snapshots |
 | `cn` merge           | `packages/react/src/lib/utils.ts`                    | Vitest, in `utils.test.ts`                                          |
 | ESLint rules         | `packages/eslint-plugin/`                            | `RuleTester` valid/invalid cases in `__tests__/`                    |
-| React ↔ Vue parity   | `parity/`                                            | Vitest, comparing the two packages with each other                  |
 | CLI                  | `packages/cli/src/`                                  | Vitest in `packages/cli/__tests__/`: run the CLI on a throwaway app |
 | Apps, scripts, hooks | `apps/`, `scripts/`, `packages/*/scripts/`, `hooks/` | No tests — stop and tell the user                                   |
 

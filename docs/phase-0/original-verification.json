@@ -1,0 +1,22 @@
+{
+  "checks": {
+    "source_files_unchanged": true,
+    "source_head_unchanged": true,
+    "source_branch_unchanged": true,
+    "source_status_unchanged": true,
+    "source_refs_unchanged": true,
+    "source_config_unchanged": true,
+    "source_head_log_unchanged": true,
+    "source_staging_unchanged": true,
+    "new_history_complete": true,
+    "new_remote_absent": true,
+    "independent_git_objects": true,
+    "source_commit_is_ancestor": true
+  },
+  "source_files_checked": 2543,
+  "changed_source_files": [],
+  "source_head": "f5b5a5c32c86c162ae856333fe19bb9eabddf758",
+  "original_index_binary_unchanged": false,
+  "index_note": "Index bytes changed during the session; staged content, status and refs are unchanged. No index restoration was attempted.",
+  "new_commit_count": 565
+}

@@ -1,7 +1,11 @@
+# Phase 0: only the React pilot and the tooling it needs are active.
+# Other copied packages and apps remain historical reference, not supported builds.
 packages:
-  - 'packages/*'
-  - 'apps/*'
-  - 'parity'
+  - 'packages/core'
+  - 'packages/react'
+  - 'packages/tailwind'
+  - 'packages/eslint-plugin'
+  - 'apps/identity-lab'
 
 onlyBuiltDependencies:
   - esbuild

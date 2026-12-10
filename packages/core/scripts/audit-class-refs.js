@@ -14,17 +14,13 @@ const TARGETS = [
     css: 'packages/react/.storybook/preview.css',
     sources: 'packages/react/src',
   },
-  {
-    css: 'packages/vue/.storybook/preview.css',
-    sources: 'packages/vue/src',
-  },
-  { css: 'apps/docs/app/globals.css', sources: 'apps/docs' },
+  { css: 'apps/identity-lab/src/styles.css', sources: 'apps/identity-lab/src' },
 ];
 
 // The primitive/unknown `--nx-color-*` ban applies only to component code:
 // apps are consumers (free to reach for primitives) and non-component
-// `{react,vue}/src` is internal plumbing. Components are the public surface.
-const COMPONENT_DIRS = ['react', 'vue'].map((framework) =>
+// `react/src` is internal plumbing. Components are the public surface.
+const COMPONENT_DIRS = ['react'].map((framework) =>
   path.join(REPO_ROOT, 'packages', framework, 'src', 'components')
 );
 

@@ -1,0 +1,38 @@
+{
+  "removed": [
+    "packages/vue",
+    "packages/react-18",
+    "parity",
+    ".claude/rules/cross-stack-parity.md",
+    ".claude/rules/react-18.md",
+    ".github/workflows/ci.yml",
+    ".github/workflows/release.yml"
+  ],
+  "active_workspaces": [
+    "core",
+    "react",
+    "tailwind",
+    "eslint-plugin",
+    "identity-lab"
+  ],
+  "reference_only": [
+    "apps/docs",
+    "apps/console",
+    "examples",
+    "packages/catalog",
+    "packages/source-model",
+    "packages/cli",
+    "packages/claude-design"
+  ],
+  "local_only": true,
+  "phase_1_started": false,
+  "relocated_reference": {
+    "from": "packages/react/src/blocks/jobs",
+    "to": "docs/reference/experiments/jobs",
+    "sha256": {
+      "backfill/Backfill.stories.tsx": "fcf5f4a858ee9e1eeb1cbc273ef6bc8e070325bdd71094a86ff63785420fde87",
+      "backfill/backfill.tsx": "e84770b19ef804374b2461ec2dcf2435b35ba230b74586ae68940fa807e7b8cd",
+      "backfill/backfill-model.ts": "cf7a87a3fc92ab6da1ff6f6412471d329daa91b2e56ffaee10f369b4e83c35cc"
+    }
+  }
+}

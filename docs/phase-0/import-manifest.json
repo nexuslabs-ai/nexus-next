@@ -5,7 +5,7 @@
   "source_branch": "aishvarya/docs-changelog-from-packages",
   "source_file_count": 2543,
   "remote": "none; user selected local only",
-  "history": "Independent Git objects; original remote branch tips retained under refs/archive/nexus; original tags retained",
+  "history": "Independent full history fetched into this clone; original remote branch tips retained under refs/archive/nexus; no configured remote",
   "imported": 87,
   "excluded": 291,
   "files": [

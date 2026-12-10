@@ -16,7 +16,7 @@ Purpose: Codex reads this recipe and creates one reusable Sodium identity on Nex
 
 Exact values below were extracted from the live [theme registry](https://design.how/r/sodium/theme.json), particularly `tokens.css` and `styles.css`. Component details come from [Button](https://design.how/r/sodium/button.json), [Input](https://design.how/r/sodium/input.json), [Frame](https://design.how/r/sodium/frame.json), [Dialog](https://design.how/r/sodium/dialog.json), [size utilities](https://design.how/r/sodium/utils.json), [overlay helpers](https://design.how/r/sodium/overlay.json) and [portal helpers](https://design.how/r/sodium/portal.json).
 
-The exact fetched JSON is retained in [sodium-recipe-sources](sodium-recipe-sources/manifest.json), with SHA-256 hashes. These hashes pin this inspection; they are not an upstream release or commit identifier. Snapshots are evidence, not installed application code. Upstream is MIT licensed, copyright 2026 Arlan Marat; the [license](sodium-recipe-sources/LICENSE) is retained.
+The exact fetched JSON is retained in [sodium-recipe-sources](sources/sodium/manifest.json), with SHA-256 hashes. These hashes pin this inspection; they are not an upstream release or commit identifier. Snapshots are evidence, not installed application code. Upstream is MIT licensed, copyright 2026 Arlan Marat; the [license](sources/sodium/LICENSE) is retained.
 
 When prose differs from executable styling, record the difference and use the inspected declarations for this visual recipe. No contrast ratios or accessibility claims in upstream comments have been independently revalidated here.
 
