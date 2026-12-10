@@ -1,0 +1,2286 @@
+{
+  "source": "/Users/temp/code/nexus",
+  "destination": "/Users/temp/code/nexus-next",
+  "source_head": "f5b5a5c32c86c162ae856333fe19bb9eabddf758",
+  "source_branch": "aishvarya/docs-changelog-from-packages",
+  "source_file_count": 2543,
+  "remote": "none; user selected local only",
+  "history": "Independent Git objects; original remote branch tips retained under refs/archive/nexus; original tags retained",
+  "imported": 87,
+  "excluded": 291,
+  "files": [
+    {
+      "path": ".claude/launch.json",
+      "sha256": "fe733102c99ae16f8e49dac45e5e2fe14c8ea1c5e730240725b73c6689163ab0",
+      "action": "excluded",
+      "reason": "Original project local process configuration"
+    },
+    {
+      "path": "apps/docs/app/(docs)/layout.tsx",
+      "sha256": "f668f68be3b2807c66b066d918e6f4401208e2b62a53163c3b1b3f903bfb471b",
+      "action": "imported",
+      "reason": "Authored source, licensed fonts or curated design evidence"
+    },
+    {
+      "path": "apps/docs/app/(workspace)/layout.tsx",
+      "sha256": "e4f9a520569712a6d189c669f7d66957c637df75c1dc5b6d481a43b3702364d6",
+      "action": "imported",
+      "reason": "Authored source, licensed fonts or curated design evidence"
+    },
+    {
+      "path": "apps/docs/app/(workspace)/playground/product/glaze/page.tsx",
+      "sha256": "34cc8cb7c8bbb3d99ab153c2f9926817c8c1c8f705ae9a83476e854fc331dd5b",
+      "action": "imported",
+      "reason": "Authored source, licensed fonts or curated design evidence"
+    },
+    {
+      "path": "apps/docs/app/(workspace)/playground/product/lime/page.tsx",
+      "sha256": "60bcfeb432a0c003e2acc610536a91ee0e8cd8a94d68681e506697489e158e93",
+      "action": "imported",
+      "reason": "Authored source, licensed fonts or curated design evidence"
+    },
+    {
+      "path": "apps/docs/app/(workspace)/playground/product/page.tsx",
+      "sha256": "92f40f773b3d7ebceca66531c4cbd2c37b21a958ca089c45ee1536bc2a72e6e5",
+      "action": "imported",
+      "reason": "Authored source, licensed fonts or curated design evidence"
+    },
+    {
+      "path": "apps/docs/app/(workspace)/playground/product/quartz/page.tsx",
+      "sha256": "8ca07d89ff0a62e8da1c1fe0eccf623fda8e06218ce9017f9d655233575f4546",
+      "action": "imported",
+      "reason": "Authored source, licensed fonts or curated design evidence"
+    },
+    {
+      "path": "apps/docs/app/_components/DocsAppearance.tsx",
+      "sha256": "5632ad8b1f105a9c59e64855e16607b8348a467b6f1999231c6ea4fd9aaa41f5",
+      "action": "imported",
+      "reason": "Authored source, licensed fonts or curated design evidence"
+    },
+    {
+      "path": "apps/docs/app/_lib/playground-views.ts",
+      "sha256": "ccfa9e20119ac221ed0583a2cfeb0d3382a14bc920a2255da200f177a7040029",
+      "action": "imported",
+      "reason": "Authored source, licensed fonts or curated design evidence"
+    },
+    {
+      "path": "apps/docs/app/_workspace/playground-view-nav.tsx",
+      "sha256": "f31dc785f2cc6c3940f79019bdeed25da52050f05eafedddf31fdf87f413c541",
+      "action": "imported",
+      "reason": "Authored source, licensed fonts or curated design evidence"
+    },
+    {
+      "path": "apps/docs/app/_workspace/product/backfill-preview.tsx",
+      "sha256": "86349196f96281f55747de8f12d44b9badf6c224fdd441aae246c61e450a5eb1",
+      "action": "imported",
+      "reason": "Authored source, licensed fonts or curated design evidence"
+    },
+    {
+      "path": "apps/docs/app/_workspace/product/experiment.ts",
+      "sha256": "65d93cb3cff70577c3d5e19cc0f200838b1b6c40b2b26280f06624ca572eb8d8",
+      "action": "imported",
+      "reason": "Authored source, licensed fonts or curated design evidence"
+    },
+    {
+      "path": "apps/docs/app/_workspace/product/glaze/glaze-booking.tsx",
+      "sha256": "758069dc226d055c9d665dbce12973430d469c0c16e6ad7c1e079c40e9c7f987",
+      "action": "imported",
+      "reason": "Authored source, licensed fonts or curated design evidence"
+    },
+    {
+      "path": "apps/docs/app/_workspace/product/glaze/glaze-frame.tsx",
+      "sha256": "e3a0fc7dcd517469499773599ab914e783a13ab7b3a80ab261230b09862c8182",
+      "action": "imported",
+      "reason": "Authored source, licensed fonts or curated design evidence"
+    },
+    {
+      "path": "apps/docs/app/_workspace/product/glaze/glaze-preview.tsx",
+      "sha256": "6adcf1198d5f60dfb3bf903ad43abd7526cf10b24bd8edd661c3283aa4635a6a",
+      "action": "imported",
+      "reason": "Authored source, licensed fonts or curated design evidence"
+    },
+    {
+      "path": "apps/docs/app/_workspace/product/glaze/glaze-workspace.tsx",
+      "sha256": "861b230fda287baeba3ca731f40d59faaf70e2f0e1ec193400bbe813466ce746",
+      "action": "imported",
+      "reason": "Authored source, licensed fonts or curated design evidence"
+    },
+    {
+      "path": "apps/docs/app/_workspace/product/glaze/model.ts",
+      "sha256": "8af7c83019e768bcfafa78c0936f02e6ab89be203bf864b3f5b58a6ac06ae0cd",
+      "action": "imported",
+      "reason": "Authored source, licensed fonts or curated design evidence"
+    },
+    {
+      "path": "apps/docs/app/_workspace/product/lime/lime-frame.tsx",
+      "sha256": "c69fde16c3d9a46654a6765f5e69d9b5cc14e50b7f0cce8d681128ee0a88f8c0",
+      "action": "imported",
+      "reason": "Authored source, licensed fonts or curated design evidence"
+    },
+    {
+      "path": "apps/docs/app/_workspace/product/lime/lime-home.tsx",
+      "sha256": "af5b14c53ac976f6abe2a825a3d6b6e7ed440f85605938e69d90edee2ae6ba63",
+      "action": "imported",
+      "reason": "Authored source, licensed fonts or curated design evidence"
+    },
+    {
+      "path": "apps/docs/app/_workspace/product/lime/lime-preview.tsx",
+      "sha256": "52dec8f5bd0e5edf8a9005059b69efa4d594d343007ec2c1ac88a378d4c7a9c3",
+      "action": "imported",
+      "reason": "Authored source, licensed fonts or curated design evidence"
+    },
+    {
+      "path": "apps/docs/app/_workspace/product/lime/lime-workspace.tsx",
+      "sha256": "9cb66d9ec7ec73c5ca7782848bb4d8f433ffee571d766bb253d45e9d9b81d104",
+      "action": "imported",
+      "reason": "Authored source, licensed fonts or curated design evidence"
+    },
+    {
+      "path": "apps/docs/app/_workspace/product/lime/model.ts",
+      "sha256": "8a342bc63f6f0374f067b96d40d787a9b1ebb2eabacc91334594d9d34f7bf4ca",
+      "action": "imported",
+      "reason": "Authored source, licensed fonts or curated design evidence"
+    },
+    {
+      "path": "apps/docs/app/_workspace/product/nxds-backfill.tsx",
+      "sha256": "1f2852390553a2c6124020aa60d98ac49dee636ad921f1866d7ed2c51c5d684d",
+      "action": "imported",
+      "reason": "Authored source, licensed fonts or curated design evidence"
+    },
+    {
+      "path": "apps/docs/app/_workspace/product/product-controls.tsx",
+      "sha256": "e110f742a0536e7cd52f39cadf6fa922e5e14865bc27b02cf883aaf20fa1e786",
+      "action": "imported",
+      "reason": "Authored source, licensed fonts or curated design evidence"
+    },
+    {
+      "path": "apps/docs/app/_workspace/product/product-example-nav.tsx",
+      "sha256": "66a550f8b85985a0aa84b6a08a43f047f89e116d19f704ef2b94cf24a5724057",
+      "action": "imported",
+      "reason": "Authored source, licensed fonts or curated design evidence"
+    },
+    {
+      "path": "apps/docs/app/_workspace/product/product-fields.tsx",
+      "sha256": "e149e93d7147e9573cbd55767a1ff675d7bfd82cf1591b871346f195f59a0f01",
+      "action": "imported",
+      "reason": "Authored source, licensed fonts or curated design evidence"
+    },
+    {
+      "path": "apps/docs/app/_workspace/product/product-workspace.tsx",
+      "sha256": "f766f7160b741ded670410f2c4f836259755fc7d2ffba0a475fec8bc47cdf6d1",
+      "action": "imported",
+      "reason": "Authored source, licensed fonts or curated design evidence"
+    },
+    {
+      "path": "apps/docs/app/_workspace/product/quartz/model.ts",
+      "sha256": "ee58b1c7ed7288b5cc61f15ffc2b285b04ba5c59fb3ddf0a8d430df98305c75f",
+      "action": "imported",
+      "reason": "Authored source, licensed fonts or curated design evidence"
+    },
+    {
+      "path": "apps/docs/app/_workspace/product/quartz/quartz-frame.tsx",
+      "sha256": "cdd9e232b4b78459f10597c475376c7e574ffb636e23bf7812839ebc3cdadaad",
+      "action": "imported",
+      "reason": "Authored source, licensed fonts or curated design evidence"
+    },
+    {
+      "path": "apps/docs/app/_workspace/product/quartz/quartz-preview.tsx",
+      "sha256": "ffa0baf4982df131efd76527973f11cbc368154d1418d8b4a48aa73e558daecc",
+      "action": "imported",
+      "reason": "Authored source, licensed fonts or curated design evidence"
+    },
+    {
+      "path": "apps/docs/app/_workspace/product/quartz/quartz-release.tsx",
+      "sha256": "a2acb4fce7b2f02f577a570991e571ce5052055102e42299686781d2ff0af74c",
+      "action": "imported",
+      "reason": "Authored source, licensed fonts or curated design evidence"
+    },
+    {
+      "path": "apps/docs/app/_workspace/product/quartz/quartz-workspace.tsx",
+      "sha256": "5fc6029c0e049c36a122aa2b5207b12077055f310f85dcb6adc983428fce452a",
+      "action": "imported",
+      "reason": "Authored source, licensed fonts or curated design evidence"
+    },
+    {
+      "path": "apps/docs/app/_workspace/product/sodium-token-backfill.tsx",
+      "sha256": "a4f732fbae05953e4b2347b161125ba1940ded480df19dc77c4b412bcee4608f",
+      "action": "imported",
+      "reason": "Authored source, licensed fonts or curated design evidence"
+    },
+    {
+      "path": "apps/docs/app/_workspace/product/sodium-token-preview.tsx",
+      "sha256": "4f2390b983dae03f380e8b9338fdd1ce65e105c3fcbdebbe4a64366f200c41d3",
+      "action": "imported",
+      "reason": "Authored source, licensed fonts or curated design evidence"
+    },
+    {
+      "path": "apps/docs/app/_workspace/product/token-preview-frame.tsx",
+      "sha256": "96a7464e825570f0f1bed51381ec0bec9d1a4f098605034160e25bb47ca43c94",
+      "action": "imported",
+      "reason": "Authored source, licensed fonts or curated design evidence"
+    },
+    {
+      "path": "apps/docs/app/_workspace/product/use-backfill-preview.ts",
+      "sha256": "fcc517f05be7a36e395ee8c314a290705a1e0870a884050ad83fe4881104acb5",
+      "action": "imported",
+      "reason": "Authored source, licensed fonts or curated design evidence"
+    },
+    {
+      "path": "apps/docs/app/layout.tsx",
+      "sha256": "b4873b2d33d9a82f8e4d72d6e23ac052fb29522848a0c66f16c1c116af7f0197",
+      "action": "imported",
+      "reason": "Authored source, licensed fonts or curated design evidence"
+    },
+    {
+      "path": "apps/docs/app/preview/backfill-tokens/page.tsx",
+      "sha256": "11c9ff4671bed0a2687fafdcf88c73f70e914162456f807a969e6bd381734afe",
+      "action": "imported",
+      "reason": "Authored source, licensed fonts or curated design evidence"
+    },
+    {
+      "path": "apps/docs/app/preview/backfill/fonts.css",
+      "sha256": "2b3ba012959c304a7a62cd2dd11cf5c1349149629aaed5f8a7cba6f3ca6ad292",
+      "action": "imported",
+      "reason": "Authored source, licensed fonts or curated design evidence"
+    },
+    {
+      "path": "apps/docs/app/preview/backfill/page.tsx",
+      "sha256": "4c172b79a8da73a41a5aa5b55082f468977bf9af2248ef76f3c70ebbc9c144f6",
+      "action": "imported",
+      "reason": "Authored source, licensed fonts or curated design evidence"
+    },
+    {
+      "path": "apps/docs/app/preview/glaze/page.tsx",
+      "sha256": "35d5c13072abee6580433c484309ab23f4391e9be8f9a41cf029e43e9e984530",
+      "action": "imported",
+      "reason": "Authored source, licensed fonts or curated design evidence"
+    },
+    {
+      "path": "apps/docs/app/preview/lime/fonts.css",
+      "sha256": "f3c8d2e342293fa1fb011a0bd1831da1d7e8f70e46426de1162f8c1e46563007",
+      "action": "imported",
+      "reason": "Authored source, licensed fonts or curated design evidence"
+    },
+    {
+      "path": "apps/docs/app/preview/lime/page.tsx",
+      "sha256": "0781650d0af15fa822f265f6545f4d6138b94d5b6407762c18750e077373acf0",
+      "action": "imported",
+      "reason": "Authored source, licensed fonts or curated design evidence"
+    },
+    {
+      "path": "apps/docs/app/preview/quartz/page.tsx",
+      "sha256": "d87cba3e7a1149a25727930a39a7bc617626f1c1560bf919af5c548bd4890134",
+      "action": "imported",
+      "reason": "Authored source, licensed fonts or curated design evidence"
+    },
+    {
+      "path": "apps/docs/public/fonts/lime/HankenGrotesk-Latin.woff2",
+      "sha256": "1f21c6eaa0000f3329cfcfac966b43d5bebf5aa610303e33294ac31bc6f4bb59",
+      "action": "imported",
+      "reason": "Authored source, licensed fonts or curated design evidence"
+    },
+    {
+      "path": "apps/docs/public/fonts/lime/OFL.txt",
+      "sha256": "e02ccb89a86839b22feff7872ff5cc355cc0f58318d29eee20e2cf83a612f16d",
+      "action": "imported",
+      "reason": "Authored source, licensed fonts or curated design evidence"
+    },
+    {
+      "path": "apps/docs/public/fonts/sodium/CommitMono-OFL.txt",
+      "sha256": "82ec872f180883e5e9264206d8c1c2ef5ec7d1289f5424c34bfceb90c8f5a9be",
+      "action": "imported",
+      "reason": "Authored source, licensed fonts or curated design evidence"
+    },
+    {
+      "path": "apps/docs/public/fonts/sodium/CommitMono-Regular.woff2",
+      "sha256": "f344f58a1a5295089af8e74ef8ffaf9ffd8b98b47292566ca1ae5518efd3c056",
+      "action": "imported",
+      "reason": "Authored source, licensed fonts or curated design evidence"
+    },
+    {
+      "path": "apps/docs/public/fonts/sodium/InterDisplay-OFL.txt",
+      "sha256": "262481e844521b326f5ecd053e59b98c8b2da78c8ee1bdbb6e8174305e54935a",
+      "action": "imported",
+      "reason": "Authored source, licensed fonts or curated design evidence"
+    },
+    {
+      "path": "apps/docs/public/fonts/sodium/InterDisplay-Regular.woff2",
+      "sha256": "aac5c6077451e58fe2f6bf4bb6b1870e33fb83fe62111586b30e9cfb91d60201",
+      "action": "imported",
+      "reason": "Authored source, licensed fonts or curated design evidence"
+    },
+    {
+      "path": "apps/docs/scripts/write-edge-files.mjs",
+      "sha256": "354a23107bd1094da802354709effef90ee54712f169d05a0e8f90c90fab4147",
+      "action": "imported",
+      "reason": "Authored source, licensed fonts or curated design evidence"
+    },
+    {
+      "path": "apps/docs/security-headers.ts",
+      "sha256": "0eb45dfc4eb6a5021fdb73413e31b677f8d12fc6a2cd4217ab93e7c357ca3859",
+      "action": "imported",
+      "reason": "Authored source, licensed fonts or curated design evidence"
+    },
+    {
+      "path": "docs/plans/design-direction-evidence.md",
+      "sha256": "c4251e3e2dc0ba9047ef6bd9cbcbdb60d6262231fd58b2b190b0fbcb6dfa3723",
+      "action": "imported",
+      "reason": "Authored source, licensed fonts or curated design evidence"
+    },
+    {
+      "path": "docs/plans/evidence/glaze-booking.md",
+      "sha256": "f0ff22cc0127c5021ebfe5bd14a9356ac588a48d16c49b7e74bae0d34ea3bb41",
+      "action": "imported",
+      "reason": "Authored source, licensed fonts or curated design evidence"
+    },
+    {
+      "path": "docs/plans/evidence/glaze/local-dark.png",
+      "sha256": "74d8183e295ec9e8e55b2182bd412dee99f424d87c5ef8e0c511565da12c7efc",
+      "action": "imported",
+      "reason": "Authored source, licensed fonts or curated design evidence"
+    },
+    {
+      "path": "docs/plans/evidence/glaze/local-light.png",
+      "sha256": "05b04046433ebc21876a528b261865f474f766547d8d3e96e9b329f0b7873bdb",
+      "action": "imported",
+      "reason": "Authored source, licensed fonts or curated design evidence"
+    },
+    {
+      "path": "docs/plans/evidence/glaze/nxds-dark.png",
+      "sha256": "40f57181cf5ec67f33cc855a3749b324954a2c74a8f177ce5c5e689b4faf7c42",
+      "action": "imported",
+      "reason": "Authored source, licensed fonts or curated design evidence"
+    },
+    {
+      "path": "docs/plans/evidence/glaze/nxds-flat.png",
+      "sha256": "f7736479b43f7d326628eedf38bf19d490c528cbcd37a85dc8206921dd9bc05e",
+      "action": "imported",
+      "reason": "Authored source, licensed fonts or curated design evidence"
+    },
+    {
+      "path": "docs/plans/evidence/glaze/nxds-light.png",
+      "sha256": "81a53bbb6efc0e5212481381da1181808c4c43783629cd00096da2ad47a185df",
+      "action": "imported",
+      "reason": "Authored source, licensed fonts or curated design evidence"
+    },
+    {
+      "path": "docs/plans/evidence/glaze/nxds-mobile-stress.png",
+      "sha256": "f3017549b42ce4877f1c8971872c8e0c5060c257b1f1acbd960ab3d9a1f32afc",
+      "action": "imported",
+      "reason": "Authored source, licensed fonts or curated design evidence"
+    },
+    {
+      "path": "docs/plans/evidence/glaze/reference-light.png",
+      "sha256": "c47c7635665b38a0e9095d0070052ad078e892aca6ed8b59be05404b3ff0934f",
+      "action": "imported",
+      "reason": "Authored source, licensed fonts or curated design evidence"
+    },
+    {
+      "path": "docs/plans/evidence/lime-home.md",
+      "sha256": "8eeab6e9923ac8cc634bb0b7e51200dead8cb493183a2b6278d25116ae976a39",
+      "action": "imported",
+      "reason": "Authored source, licensed fonts or curated design evidence"
+    },
+    {
+      "path": "docs/plans/evidence/lime/local-home-light.png",
+      "sha256": "6a5a525a50bfec4a48108bb91ed1348b9ef7815788b51b526b9e38517fa81047",
+      "action": "imported",
+      "reason": "Authored source, licensed fonts or curated design evidence"
+    },
+    {
+      "path": "docs/plans/evidence/lime/nxds-dialog-dark.png",
+      "sha256": "3eac0dd8f3bb10b9938de3e86eb0572722158ce04e76eb89985790f0fa498be3",
+      "action": "imported",
+      "reason": "Authored source, licensed fonts or curated design evidence"
+    },
+    {
+      "path": "docs/plans/evidence/lime/nxds-home-dark.png",
+      "sha256": "44e5c478b2157b64e404154eb486f6aba571f4baf6f2ebb72e5ae94f93cde365",
+      "action": "imported",
+      "reason": "Authored source, licensed fonts or curated design evidence"
+    },
+    {
+      "path": "docs/plans/evidence/lime/nxds-home-light.png",
+      "sha256": "f375ab4bbec15075d706884bcb52ab4ec684eccc3c8c1c560a1659fb453453af",
+      "action": "imported",
+      "reason": "Authored source, licensed fonts or curated design evidence"
+    },
+    {
+      "path": "docs/plans/evidence/lime/nxds-stress-mobile.png",
+      "sha256": "609c60b02cbc1503f5bb70f925d98896a3a0acd2c6f687b4ab134996003189b5",
+      "action": "imported",
+      "reason": "Authored source, licensed fonts or curated design evidence"
+    },
+    {
+      "path": "docs/plans/evidence/lime/reference-home-light.png",
+      "sha256": "7447a2597ab11aa6134b4a3725b9a9511dbe3df4d9c6980105a96ead00419432",
+      "action": "imported",
+      "reason": "Authored source, licensed fonts or curated design evidence"
+    },
+    {
+      "path": "docs/plans/evidence/looks/ant-live-viewport.png",
+      "sha256": "64ab680c38f288cfbba3a70575fc33cba6fb6ea6374df448253ce95ca237d6aa",
+      "action": "imported",
+      "reason": "Authored source, licensed fonts or curated design evidence"
+    },
+    {
+      "path": "docs/plans/evidence/looks/ant-live.png",
+      "sha256": "8a57e623580421a37ed2690782c4b317918992d13e32e2ac622c976b2d3da706",
+      "action": "imported",
+      "reason": "Authored source, licensed fonts or curated design evidence"
+    },
+    {
+      "path": "docs/plans/evidence/looks/ant-published-evidence.json",
+      "sha256": "3809c8dd6a307aa34448fd105da55cceced7bd212a47bf5f234d86e6ecd438be",
+      "action": "imported",
+      "reason": "Authored source, licensed fonts or curated design evidence"
+    },
+    {
+      "path": "docs/plans/evidence/looks/material-live-viewport.png",
+      "sha256": "50270f85cc29f690fc8a8287296b2a6b5d544fa69d992b8fb95f52a64fc13f1f",
+      "action": "imported",
+      "reason": "Authored source, licensed fonts or curated design evidence"
+    },
+    {
+      "path": "docs/plans/evidence/looks/material-live.png",
+      "sha256": "9755906d125570b1a298bf53c068060a771fd445b1dfdaa100dfce5e26635f0e",
+      "action": "imported",
+      "reason": "Authored source, licensed fonts or curated design evidence"
+    },
+    {
+      "path": "docs/plans/evidence/looks/material-published-evidence.json",
+      "sha256": "0012244dfb63e5fcf9e4b08fa66f36887e95960c87b8a825760b83fa69e4e674",
+      "action": "imported",
+      "reason": "Authored source, licensed fonts or curated design evidence"
+    },
+    {
+      "path": "docs/plans/evidence/material-ant-looks.md",
+      "sha256": "ca0bb69ddfe8e22dc2fbbceed98bb68555031463387d13221dac2ce93e002056",
+      "action": "imported",
+      "reason": "Authored source, licensed fonts or curated design evidence"
+    },
+    {
+      "path": "docs/plans/evidence/quartz-prompt-release.md",
+      "sha256": "a1f4eb7411c62d7ebee54eadfb7a8121e479f9c4e5c92becd204fc85c8281f9a",
+      "action": "imported",
+      "reason": "Authored source, licensed fonts or curated design evidence"
+    },
+    {
+      "path": "docs/plans/evidence/quartz/local-dark.png",
+      "sha256": "0cd9ed9cedf647243aff34f9373287cadc795cc8310da55331e433fb94d7c42a",
+      "action": "imported",
+      "reason": "Authored source, licensed fonts or curated design evidence"
+    },
+    {
+      "path": "docs/plans/evidence/quartz/local-light.png",
+      "sha256": "736a610fcdbbb6ce615f0c448d29b87c9a5ce6f8a00ba35bdb1622f7ecd12ac8",
+      "action": "imported",
+      "reason": "Authored source, licensed fonts or curated design evidence"
+    },
+    {
+      "path": "docs/plans/evidence/quartz/nxds-dark.png",
+      "sha256": "da437e51c5d59d8888d5491a71fe05a1d5a2f5831074aa93e3b52b6ae4357a6d",
+      "action": "imported",
+      "reason": "Authored source, licensed fonts or curated design evidence"
+    },
+    {
+      "path": "docs/plans/evidence/quartz/nxds-flat.png",
+      "sha256": "154507842293ad2e93c5bd04dddbe241eff709d6da285e9ce4bafb0f76bf8cff",
+      "action": "imported",
+      "reason": "Authored source, licensed fonts or curated design evidence"
+    },
+    {
+      "path": "docs/plans/evidence/quartz/nxds-light.png",
+      "sha256": "147884abc777e5ca486178ea75a7f0a0495b6e9dda5ed45e7e23af9ce3c81cdf",
+      "action": "imported",
+      "reason": "Authored source, licensed fonts or curated design evidence"
+    },
+    {
+      "path": "docs/plans/evidence/quartz/nxds-mobile-stress.png",
+      "sha256": "bfd5531a7bc839e35586acf63240055f25e19116daef660765cd5936389f56c3",
+      "action": "imported",
+      "reason": "Authored source, licensed fonts or curated design evidence"
+    },
+    {
+      "path": "docs/plans/evidence/quartz/reference-light.png",
+      "sha256": "fa8af480c823f18d454b2b449d31a6ebbf3dd90a0f7b4250885595d0fd1f9fe3",
+      "action": "imported",
+      "reason": "Authored source, licensed fonts or curated design evidence"
+    },
+    {
+      "path": "docs/plans/sodium-product-playground.md",
+      "sha256": "b430aca1b6f3c0dbaf4b5967f5e950041bb717d848b3d324b6e055b4f073491a",
+      "action": "imported",
+      "reason": "Authored source, licensed fonts or curated design evidence"
+    },
+    {
+      "path": "eslint.config.js",
+      "sha256": "439d778e0eaa3efea74b1d1a65fbe027673460d4ad87ae569340b98e58c49afa",
+      "action": "imported",
+      "reason": "Authored source, licensed fonts or curated design evidence"
+    },
+    {
+      "path": "examples/.generated/acme-design-system/.npmrc",
+      "sha256": "bef9001c7a1ed922e2eae4cc78528510a4b15b23bd515de9bc7b5c2f93568e2b",
+      "action": "excluded",
+      "reason": "Generated output, dependency or cache"
+    },
+    {
+      "path": "examples/.generated/acme-design-system/README.md",
+      "sha256": "566a41f56156275c66390c97a0d4248f1d22d788891004059ac48920c0368825",
+      "action": "excluded",
+      "reason": "Generated output, dependency or cache"
+    },
+    {
+      "path": "examples/.generated/acme-design-system/eslint.config.js",
+      "sha256": "0e0bf61a3e3d3b17685eed2d37427744973b693f36b48783a654c8024a2d7487",
+      "action": "excluded",
+      "reason": "Generated output, dependency or cache"
+    },
+    {
+      "path": "examples/.generated/acme-design-system/examples/app-appearance.tsx",
+      "sha256": "e7a26cf4206228be4a90bc292e93161bc16fa46c5e9d5ec6a9ba6958f080f8a5",
+      "action": "excluded",
+      "reason": "Generated output, dependency or cache"
+    },
+    {
+      "path": "examples/.generated/acme-design-system/package.json",
+      "sha256": "fd24b5d81f060f792b927992f42b6b10ec8e4c623aab73352d65501bbc824dec",
+      "action": "excluded",
+      "reason": "Generated output, dependency or cache"
+    },
+    {
+      "path": "examples/.generated/acme-design-system/packages/react/.storybook/main.ts",
+      "sha256": "64f163b3ec057baf3e2a03fc838490768fde8aaa5940059fcda6346644748902",
+      "action": "excluded",
+      "reason": "Generated output, dependency or cache"
+    },
+    {
+      "path": "examples/.generated/acme-design-system/packages/react/.storybook/preview.css",
+      "sha256": "205f973144d01a6cd6bfcd4bd5b43514b36f0c6e3daf3e73477abc98eec45f20",
+      "action": "excluded",
+      "reason": "Generated output, dependency or cache"
+    },
+    {
+      "path": "examples/.generated/acme-design-system/packages/react/.storybook/preview.tsx",
+      "sha256": "9f9bf3d3622e0bfb06f6b87d70c951a9acdac4faf92fe99e469d48f5d786ca9d",
+      "action": "excluded",
+      "reason": "Generated output, dependency or cache"
+    },
+    {
+      "path": "examples/.generated/acme-design-system/packages/react/components.json",
+      "sha256": "82a795492b3c68eeaf73af8d4838ab38fede1e62b530476e16d4cc3ef072532b",
+      "action": "excluded",
+      "reason": "Generated output, dependency or cache"
+    },
+    {
+      "path": "examples/.generated/acme-design-system/packages/react/package.json",
+      "sha256": "4de44ce3737b57b5d968095de2f531d0128e3f6a6887e9704e34e1607bc35e95",
+      "action": "excluded",
+      "reason": "Generated output, dependency or cache"
+    },
+    {
+      "path": "examples/.generated/acme-design-system/packages/react/src/components/accordion/Accordion.stories.tsx",
+      "sha256": "aefb35f6ce54f999b47790ee283351498cb21bd93d67db30c2598c8bae08a40a",
+      "action": "excluded",
+      "reason": "Generated output, dependency or cache"
+    },
+    {
+      "path": "examples/.generated/acme-design-system/packages/react/src/components/accordion/accordion.tsx",
+      "sha256": "fb10165e31063cd1598dfcacda7472e132f51a927583e484e546f3bca72c99b7",
+      "action": "excluded",
+      "reason": "Generated output, dependency or cache"
+    },
+    {
+      "path": "examples/.generated/acme-design-system/packages/react/src/components/accordion/index.ts",
+      "sha256": "131d53a38bdd75fb95298bb05876e0638005ab90442a10be99fef5ab70df3459",
+      "action": "excluded",
+      "reason": "Generated output, dependency or cache"
+    },
+    {
+      "path": "examples/.generated/acme-design-system/packages/react/src/components/alert-dialog/AlertDialog.stories.tsx",
+      "sha256": "b594055df2a6dbafcfc374749faffcd0d151cc6c153aa75488d027897b4a24f3",
+      "action": "excluded",
+      "reason": "Generated output, dependency or cache"
+    },
+    {
+      "path": "examples/.generated/acme-design-system/packages/react/src/components/alert-dialog/alert-dialog.tsx",
+      "sha256": "67c35667bf5e72edcda9a294490ee6cb4732afca0a813e1d98d576556930a318",
+      "action": "excluded",
+      "reason": "Generated output, dependency or cache"
+    },
+    {
+      "path": "examples/.generated/acme-design-system/packages/react/src/components/alert-dialog/index.ts",
+      "sha256": "c13458d269db587b6e4add88bb4aa5d073f22c63c44001cdde8e0912491d5f83",
+      "action": "excluded",
+      "reason": "Generated output, dependency or cache"
+    },
+    {
+      "path": "examples/.generated/acme-design-system/packages/react/src/components/alert/Alert.stories.tsx",
+      "sha256": "7b5b694d1f985286cdabe0f06f014d18b90e02bc1510c21960ec1f6d0d40cd45",
+      "action": "excluded",
+      "reason": "Generated output, dependency or cache"
+    },
+    {
+      "path": "examples/.generated/acme-design-system/packages/react/src/components/alert/alert.tsx",
+      "sha256": "ea6c19cea011ee2acf02f4cd731f074adf3d389f13c7abd86d9d51f5ec1f5030",
+      "action": "excluded",
+      "reason": "Generated output, dependency or cache"
+    },
+    {
+      "path": "examples/.generated/acme-design-system/packages/react/src/components/alert/index.ts",
+      "sha256": "815dd3863eb74b9c6b5e1fae24fa879a053bb30e01897cd0a698357f7ee46feb",
+      "action": "excluded",
+      "reason": "Generated output, dependency or cache"
+    },
+    {
+      "path": "examples/.generated/acme-design-system/packages/react/src/components/appearance/appearance-settings/AppearanceSettings.stories.tsx",
+      "sha256": "6e29430228de87617baf82fa0ff981a08b273b04bb2ab7cc1e2b4650092a9eba",
+      "action": "excluded",
+      "reason": "Generated output, dependency or cache"
+    },
+    {
+      "path": "examples/.generated/acme-design-system/packages/react/src/components/appearance/appearance-settings/appearance-settings.tsx",
+      "sha256": "395a3e754131b4c0ae91629b194c9e3a601c310cbd5b61932a61063895e2c1e0",
+      "action": "excluded",
+      "reason": "Generated output, dependency or cache"
+    },
+    {
+      "path": "examples/.generated/acme-design-system/packages/react/src/components/appearance/appearance-settings/index.ts",
+      "sha256": "4827e7df1b94096a885f1cab3835bb9cb8b0ff401f935b5eaaf58f6a61470011",
+      "action": "excluded",
+      "reason": "Generated output, dependency or cache"
+    },
+    {
+      "path": "examples/.generated/acme-design-system/packages/react/src/components/appearance/brand-color-field/BrandColorField.stories.tsx",
+      "sha256": "47bd8c215583ff9971d4201316684d460bec0bcf8f4ec1a83c984aea0524e4a0",
+      "action": "excluded",
+      "reason": "Generated output, dependency or cache"
+    },
+    {
+      "path": "examples/.generated/acme-design-system/packages/react/src/components/appearance/brand-color-field/brand-color-field.tsx",
+      "sha256": "29f1e253b6d2b3591aa09e49977c0128d5d6a52da9c74584d21c080f984b3e19",
+      "action": "excluded",
+      "reason": "Generated output, dependency or cache"
+    },
+    {
+      "path": "examples/.generated/acme-design-system/packages/react/src/components/appearance/brand-color-field/index.ts",
+      "sha256": "8fddeab0b034c328b8308c32cf1a8523399d83bc4ca80df8771d76457d2fc112",
+      "action": "excluded",
+      "reason": "Generated output, dependency or cache"
+    },
+    {
+      "path": "examples/.generated/acme-design-system/packages/react/src/components/appearance/color-field/color-field.tsx",
+      "sha256": "ade3dd39923b757cea05574b5e02388b40b11b644f61ff28c5892d8ed1bb3050",
+      "action": "excluded",
+      "reason": "Generated output, dependency or cache"
+    },
+    {
+      "path": "examples/.generated/acme-design-system/packages/react/src/components/appearance/color-field/index.ts",
+      "sha256": "27b5d4c30563c1923035423a90104c0cbadf2d63f1bc5cac0a1120c2b02fa0a0",
+      "action": "excluded",
+      "reason": "Generated output, dependency or cache"
+    },
+    {
+      "path": "examples/.generated/acme-design-system/packages/react/src/components/appearance/config-preview/ConfigPreview.stories.tsx",
+      "sha256": "5ff3c8ba3e04cf003e25eea44475bd9620886b853a3a96117c7a62680044c6bf",
+      "action": "excluded",
+      "reason": "Generated output, dependency or cache"
+    },
+    {
+      "path": "examples/.generated/acme-design-system/packages/react/src/components/appearance/config-preview/config-preview.tsx",
+      "sha256": "a7e7f41648abc4a103337ab98e361bbdafa3292e497dbfeccddc1af231f54589",
+      "action": "excluded",
+      "reason": "Generated output, dependency or cache"
+    },
+    {
+      "path": "examples/.generated/acme-design-system/packages/react/src/components/appearance/config-preview/index.ts",
+      "sha256": "9fb7b0dbe760938d6c334449b85046cf7c7a9fda003ec7b2950047947c1a462d",
+      "action": "excluded",
+      "reason": "Generated output, dependency or cache"
+    },
+    {
+      "path": "examples/.generated/acme-design-system/packages/react/src/components/appearance/provider/AppearanceScript.stories.tsx",
+      "sha256": "abe33d59286489d6d18a7881b5e904c3bf709868ed5ec241735b25d146e75c81",
+      "action": "excluded",
+      "reason": "Generated output, dependency or cache"
+    },
+    {
+      "path": "examples/.generated/acme-design-system/packages/react/src/components/appearance/provider/factory.tsx",
+      "sha256": "6effe3b4c6ef2b25de66888af67962f1ac4dcd80ca5a02882013f8a5ee652eb8",
+      "action": "excluded",
+      "reason": "Generated output, dependency or cache"
+    },
+    {
+      "path": "examples/.generated/acme-design-system/packages/react/src/components/appearance/provider/index.ts",
+      "sha256": "8752c1fd714ef3cfde3e2d3d56aaa326ab7462e58b713783cbb039604aa01903",
+      "action": "excluded",
+      "reason": "Generated output, dependency or cache"
+    },
+    {
+      "path": "examples/.generated/acme-design-system/packages/react/src/components/appearance/provider/provider.tsx",
+      "sha256": "b62102f8d5d2784c61a9841b94611cfa7cc36a261db4e4fd371405438f111d14",
+      "action": "excluded",
+      "reason": "Generated output, dependency or cache"
+    },
+    {
+      "path": "examples/.generated/acme-design-system/packages/react/src/components/appearance/provider/script.tsx",
+      "sha256": "e030292b43787013b1672f62625ff19765a259d7a69ff6be7c66e443275214a8",
+      "action": "excluded",
+      "reason": "Generated output, dependency or cache"
+    },
+    {
+      "path": "examples/.generated/acme-design-system/packages/react/src/components/appearance/provider/server.ts",
+      "sha256": "8e4c2f496d00b7e6d118bdc0dfdab6e9233f53a863871ca7b7db275fb8a10655",
+      "action": "excluded",
+      "reason": "Generated output, dependency or cache"
+    },
+    {
+      "path": "examples/.generated/acme-design-system/packages/react/src/components/appearance/setting-row/index.ts",
+      "sha256": "9b120533f11e84baa85561631a874042e982f54835141abe5e3b170a2f56eda4",
+      "action": "excluded",
+      "reason": "Generated output, dependency or cache"
+    },
+    {
+      "path": "examples/.generated/acme-design-system/packages/react/src/components/appearance/setting-row/setting-row.tsx",
+      "sha256": "0479fdaf5315af9ce7a63360b282790adb7de662b4b3aab44c256ec9cb5cf2f6",
+      "action": "excluded",
+      "reason": "Generated output, dependency or cache"
+    },
+    {
+      "path": "examples/.generated/acme-design-system/packages/react/src/components/appearance/theme-quick-control/index.ts",
+      "sha256": "51c8462963c9b3536b58457b64be47f3a8d32eda00565190a67dd2e430628ba9",
+      "action": "excluded",
+      "reason": "Generated output, dependency or cache"
+    },
+    {
+      "path": "examples/.generated/acme-design-system/packages/react/src/components/appearance/theme-quick-control/theme-quick-control.tsx",
+      "sha256": "3de84f414b9edd1166fbdb7c9ba30311355ae5f9dd1eda532e8dfdd0d6163469",
+      "action": "excluded",
+      "reason": "Generated output, dependency or cache"
+    },
+    {
+      "path": "examples/.generated/acme-design-system/packages/react/src/components/aspect-ratio/AspectRatio.stories.tsx",
+      "sha256": "409516ca84179780158c2d6a1de6c67b879282e6fc046d4597516b40a0c14a93",
+      "action": "excluded",
+      "reason": "Generated output, dependency or cache"
+    },
+    {
+      "path": "examples/.generated/acme-design-system/packages/react/src/components/aspect-ratio/aspect-ratio.tsx",
+      "sha256": "2aa635b401230f630636afa4a6ce140027eafbd5c537cdbdfd22368557958055",
+      "action": "excluded",
+      "reason": "Generated output, dependency or cache"
+    },
+    {
+      "path": "examples/.generated/acme-design-system/packages/react/src/components/aspect-ratio/index.ts",
+      "sha256": "238ad7abbdcf04e486d1d3ab67696d2709d7d5ec696a753274e15508a742d9ef",
+      "action": "excluded",
+      "reason": "Generated output, dependency or cache"
+    },
+    {
+      "path": "examples/.generated/acme-design-system/packages/react/src/components/attachment/Attachment.stories.tsx",
+      "sha256": "844edf2f296d04ecf1c8d8736775e97b8408ad3d528635eb6fce1b4eeec235cf",
+      "action": "excluded",
+      "reason": "Generated output, dependency or cache"
+    },
+    {
+      "path": "examples/.generated/acme-design-system/packages/react/src/components/attachment/attachment.tsx",
+      "sha256": "10bb0e64b738fd329b035ed1a0ac79c58a45dda11927f41498df1838cb725340",
+      "action": "excluded",
+      "reason": "Generated output, dependency or cache"
+    },
+    {
+      "path": "examples/.generated/acme-design-system/packages/react/src/components/attachment/index.ts",
+      "sha256": "5125bde8d3925f63160c0e8c15be412a5fa784c86832a247c171938ef4441469",
+      "action": "excluded",
+      "reason": "Generated output, dependency or cache"
+    },
+    {
+      "path": "examples/.generated/acme-design-system/packages/react/src/components/avatar/Avatar.stories.tsx",
+      "sha256": "0f639304f17ca96b8e6ed2f8b81262d0f915edb6fa1a0d5ea5245d87d3255795",
+      "action": "excluded",
+      "reason": "Generated output, dependency or cache"
+    },
+    {
+      "path": "examples/.generated/acme-design-system/packages/react/src/components/avatar/avatar-fixtures.ts",
+      "sha256": "5ca870159f76315661eacdbc165b2df2bb88a9747be70b5c5af2876ee80e92f3",
+      "action": "excluded",
+      "reason": "Generated output, dependency or cache"
+    },
+    {
+      "path": "examples/.generated/acme-design-system/packages/react/src/components/avatar/avatar.tsx",
+      "sha256": "0277a7d825d32649ab3dec2679c7bbcce9477ee0747a75654871b3ec0901c48b",
+      "action": "excluded",
+      "reason": "Generated output, dependency or cache"
+    },
+    {
+      "path": "examples/.generated/acme-design-system/packages/react/src/components/avatar/index.ts",
+      "sha256": "5ee7dd30be8bd5b2911422b9331cbaeff32fd1960747e2f6a95325d234fd3d8b",
+      "action": "excluded",
+      "reason": "Generated output, dependency or cache"
+    },
+    {
+      "path": "examples/.generated/acme-design-system/packages/react/src/components/badge/Badge.stories.tsx",
+      "sha256": "926d692b5d310a228ab35b36e74d7bf3e53bcfa3b36bbb38ee693927f09731ab",
+      "action": "excluded",
+      "reason": "Generated output, dependency or cache"
+    },
+    {
+      "path": "examples/.generated/acme-design-system/packages/react/src/components/badge/badge.tsx",
+      "sha256": "d2b834b238c6ac64416a09df3e7060e16a114793ca07a4764bd2b328d91bd20c",
+      "action": "excluded",
+      "reason": "Generated output, dependency or cache"
+    },
+    {
+      "path": "examples/.generated/acme-design-system/packages/react/src/components/badge/index.ts",
+      "sha256": "ea23aa5e69c4437e5f34f0f518b88553535063ad9858dcfbe1fce3a3d6882969",
+      "action": "excluded",
+      "reason": "Generated output, dependency or cache"
+    },
+    {
+      "path": "examples/.generated/acme-design-system/packages/react/src/components/breadcrumb/Breadcrumb.stories.tsx",
+      "sha256": "431de64f7358ad9a27d0a829c2217c6c09b4205f4746457174601a8b1d243a0d",
+      "action": "excluded",
+      "reason": "Generated output, dependency or cache"
+    },
+    {
+      "path": "examples/.generated/acme-design-system/packages/react/src/components/breadcrumb/breadcrumb.tsx",
+      "sha256": "52929feb593adfeb6e5fefff35c6a7f4cb1035ea20bb8b50a05a285c6acd726e",
+      "action": "excluded",
+      "reason": "Generated output, dependency or cache"
+    },
+    {
+      "path": "examples/.generated/acme-design-system/packages/react/src/components/breadcrumb/index.ts",
+      "sha256": "2d958d8b08e6bf0d28455276cc4020515ca34db63816e84dcba3620ce59a4258",
+      "action": "excluded",
+      "reason": "Generated output, dependency or cache"
+    },
+    {
+      "path": "examples/.generated/acme-design-system/packages/react/src/components/bubble/Bubble.stories.tsx",
+      "sha256": "25d45da31f12fcef1fac32669340f349286d248ef16e3d4c03fa284e3e157214",
+      "action": "excluded",
+      "reason": "Generated output, dependency or cache"
+    },
+    {
+      "path": "examples/.generated/acme-design-system/packages/react/src/components/bubble/bubble.tsx",
+      "sha256": "1985b55dee1dba1e3a7b56d2e2f99bed912f7742914896b63555819bf9f48b7c",
+      "action": "excluded",
+      "reason": "Generated output, dependency or cache"
+    },
+    {
+      "path": "examples/.generated/acme-design-system/packages/react/src/components/bubble/index.ts",
+      "sha256": "b8feb0bccc7c5c14f38c288dc22452eb86843d4bb1d194559cd231b5ad839358",
+      "action": "excluded",
+      "reason": "Generated output, dependency or cache"
+    },
+    {
+      "path": "examples/.generated/acme-design-system/packages/react/src/components/button-group/ButtonGroup.stories.tsx",
+      "sha256": "83a215a7e30796b902f96eca352bcbf533545d868f1aac218f465ea1f0aa4de6",
+      "action": "excluded",
+      "reason": "Generated output, dependency or cache"
+    },
+    {
+      "path": "examples/.generated/acme-design-system/packages/react/src/components/button-group/button-group-context.ts",
+      "sha256": "d120353f2325ce6e067a44b6a6eda7a106c7c125a854abe8ecf1b0380fa0d545",
+      "action": "excluded",
+      "reason": "Generated output, dependency or cache"
+    },
+    {
+      "path": "examples/.generated/acme-design-system/packages/react/src/components/button-group/button-group.tsx",
+      "sha256": "f155e22dca48a60e0e1928c8369ec4c693ea7a62e205f490ed5ebfb1e266ab1d",
+      "action": "excluded",
+      "reason": "Generated output, dependency or cache"
+    },
+    {
+      "path": "examples/.generated/acme-design-system/packages/react/src/components/button-group/index.ts",
+      "sha256": "08dd57487f1331d13021916ed672a0374795dfbf656552779008a8e925cd5824",
+      "action": "excluded",
+      "reason": "Generated output, dependency or cache"
+    },
+    {
+      "path": "examples/.generated/acme-design-system/packages/react/src/components/button/Button.stories.tsx",
+      "sha256": "bfa4c5e5c681a9c55e8fd621866cc0fb1b8be9b899d9fbfb169a0673e00e5647",
+      "action": "excluded",
+      "reason": "Generated output, dependency or cache"
+    },
+    {
+      "path": "examples/.generated/acme-design-system/packages/react/src/components/button/button.tsx",
+      "sha256": "7ab3e90a8fedd3b272944e21fdeed9523823b49c75989deb3931996955fe2d1a",
+      "action": "excluded",
+      "reason": "Generated output, dependency or cache"
+    },
+    {
+      "path": "examples/.generated/acme-design-system/packages/react/src/components/button/index.ts",
+      "sha256": "fc5ea235d834b81a17d49bed93c442274766fcc21bed6de8aee53e4ab002bd85",
+      "action": "excluded",
+      "reason": "Generated output, dependency or cache"
+    },
+    {
+      "path": "examples/.generated/acme-design-system/packages/react/src/components/card/Card.stories.tsx",
+      "sha256": "9a65a9b7c3b8c192e53d00b18f683bcdb2d397021820f433601e70527dbbdbda",
+      "action": "excluded",
+      "reason": "Generated output, dependency or cache"
+    },
+    {
+      "path": "examples/.generated/acme-design-system/packages/react/src/components/card/card.tsx",
+      "sha256": "7cdf0eb4908a5c3cd78e807793a785c21e2308c95965c8dbf174bdb0982af0af",
+      "action": "excluded",
+      "reason": "Generated output, dependency or cache"
+    },
+    {
+      "path": "examples/.generated/acme-design-system/packages/react/src/components/card/index.ts",
+      "sha256": "8f95dd372e369bb71009363dc356b40de2c6fda8db8c302f1329ca08a3a4615c",
+      "action": "excluded",
+      "reason": "Generated output, dependency or cache"
+    },
+    {
+      "path": "examples/.generated/acme-design-system/packages/react/src/components/carousel/Carousel.stories.tsx",
+      "sha256": "266b56d7a52c90e4e336a17622dbdc3b5ad6f26970a61e0ebdd08d67b60a975b",
+      "action": "excluded",
+      "reason": "Generated output, dependency or cache"
+    },
+    {
+      "path": "examples/.generated/acme-design-system/packages/react/src/components/carousel/carousel.tsx",
+      "sha256": "8ddd0f9b2d87ca48197fec9359e91c4ec2a4b3594db4bac5b91eafb53d287eb7",
+      "action": "excluded",
+      "reason": "Generated output, dependency or cache"
+    },
+    {
+      "path": "examples/.generated/acme-design-system/packages/react/src/components/carousel/index.ts",
+      "sha256": "5b953fe22728c57987f0f7e78a2c5f00f31b344f88cdef39bb44caa0b90b5b67",
+      "action": "excluded",
+      "reason": "Generated output, dependency or cache"
+    },
+    {
+      "path": "examples/.generated/acme-design-system/packages/react/src/components/chart/Chart.stories.tsx",
+      "sha256": "085a86f7936fcbc8fd0fd9cd20bcbbae10b8bd5d253aa8c2a48f8222ce2d15cb",
+      "action": "excluded",
+      "reason": "Generated output, dependency or cache"
+    },
+    {
+      "path": "examples/.generated/acme-design-system/packages/react/src/components/chart/chart.tsx",
+      "sha256": "761fa2e9fd88cdebb814ae663b11cb58b44e0f42420502b97d3782ff95b20ee2",
+      "action": "excluded",
+      "reason": "Generated output, dependency or cache"
+    },
+    {
+      "path": "examples/.generated/acme-design-system/packages/react/src/components/chart/index.ts",
+      "sha256": "0b9f7180f79fe04a822a0bed0efe8231530495ffc4c1ac1c68b41648edae1176",
+      "action": "excluded",
+      "reason": "Generated output, dependency or cache"
+    },
+    {
+      "path": "examples/.generated/acme-design-system/packages/react/src/components/checkbox/Checkbox.stories.tsx",
+      "sha256": "4ed2c3a249cbffb1544a60922040d0573b2303045356bc1724a973a45e2e3a27",
+      "action": "excluded",
+      "reason": "Generated output, dependency or cache"
+    },
+    {
+      "path": "examples/.generated/acme-design-system/packages/react/src/components/checkbox/checkbox.tsx",
+      "sha256": "d141666aa0d40183018cae6914251de96018ae30a0494723b80fe4217dd01044",
+      "action": "excluded",
+      "reason": "Generated output, dependency or cache"
+    },
+    {
+      "path": "examples/.generated/acme-design-system/packages/react/src/components/checkbox/index.ts",
+      "sha256": "322a376450b738dd67024120d4d6d4b02edec9377a2a324f65088146c3d24622",
+      "action": "excluded",
+      "reason": "Generated output, dependency or cache"
+    },
+    {
+      "path": "examples/.generated/acme-design-system/packages/react/src/components/choice-card/ChoiceCard.stories.tsx",
+      "sha256": "f7cfff3bba2f53d2d64909d88f3be6247351916573da078d4735f351acb8e1ac",
+      "action": "excluded",
+      "reason": "Generated output, dependency or cache"
+    },
+    {
+      "path": "examples/.generated/acme-design-system/packages/react/src/components/choice-card/choice-card.tsx",
+      "sha256": "fe756f2493855c7dc5eeb86fa26afdad2e67886fcc3b3d69584de438d4b5e85d",
+      "action": "excluded",
+      "reason": "Generated output, dependency or cache"
+    },
+    {
+      "path": "examples/.generated/acme-design-system/packages/react/src/components/choice-card/index.ts",
+      "sha256": "773c71d98622ef06040e152da561c0280023f73b214d17d5af5559b20bf64abf",
+      "action": "excluded",
+      "reason": "Generated output, dependency or cache"
+    },
+    {
+      "path": "examples/.generated/acme-design-system/packages/react/src/components/choice-row/ChoiceRow.stories.tsx",
+      "sha256": "1863b4d9ca7d03d9b6aa7cc5c4222a5c4c1d879db58086008d33bd81c99b0c7c",
+      "action": "excluded",
+      "reason": "Generated output, dependency or cache"
+    },
+    {
+      "path": "examples/.generated/acme-design-system/packages/react/src/components/choice-row/choice-row.tsx",
+      "sha256": "fafe7bb673581dbcda7da432fa5a66e04d9c091af0efe4206a1477303ab16ef9",
+      "action": "excluded",
+      "reason": "Generated output, dependency or cache"
+    },
+    {
+      "path": "examples/.generated/acme-design-system/packages/react/src/components/choice-row/index.ts",
+      "sha256": "0fe4fca6da16843e7b9717a6611e50683578ef107719403a5253abf242956866",
+      "action": "excluded",
+      "reason": "Generated output, dependency or cache"
+    },
+    {
+      "path": "examples/.generated/acme-design-system/packages/react/src/components/collapsible/Collapsible.stories.tsx",
+      "sha256": "8f7636d011ffca00cd80bf68a5ffe9e3a342737790814009d8211bf67c828c78",
+      "action": "excluded",
+      "reason": "Generated output, dependency or cache"
+    },
+    {
+      "path": "examples/.generated/acme-design-system/packages/react/src/components/collapsible/collapsible.tsx",
+      "sha256": "6a7b07f3605ac5f4893b52a9f1556e446f507a0af7e5cce7fce19ec07d0f793e",
+      "action": "excluded",
+      "reason": "Generated output, dependency or cache"
+    },
+    {
+      "path": "examples/.generated/acme-design-system/packages/react/src/components/collapsible/index.ts",
+      "sha256": "76bd3ebf17922be8efb9083769a4d98fe168af24f195c02fb4b39091ff6ea31f",
+      "action": "excluded",
+      "reason": "Generated output, dependency or cache"
+    },
+    {
+      "path": "examples/.generated/acme-design-system/packages/react/src/components/combobox/Combobox.stories.tsx",
+      "sha256": "94c8e7b173e6218d7abbfd810bda211082e3badaf26c688b36436cdc179245d6",
+      "action": "excluded",
+      "reason": "Generated output, dependency or cache"
+    },
+    {
+      "path": "examples/.generated/acme-design-system/packages/react/src/components/combobox/combobox.tsx",
+      "sha256": "8e86b6ae1fd66fdeabb063937577a812438e29f76cee309fc2d495036f468942",
+      "action": "excluded",
+      "reason": "Generated output, dependency or cache"
+    },
+    {
+      "path": "examples/.generated/acme-design-system/packages/react/src/components/combobox/index.ts",
+      "sha256": "c6321f7cd38e1314d949ab9b1bca2cb066ad87b1f8edf79bacc2f9f2f6372e7c",
+      "action": "excluded",
+      "reason": "Generated output, dependency or cache"
+    },
+    {
+      "path": "examples/.generated/acme-design-system/packages/react/src/components/command/Command.stories.tsx",
+      "sha256": "b417ceab422913819bb91af538d3b4006a97537f805073ae1358b19d13214b6c",
+      "action": "excluded",
+      "reason": "Generated output, dependency or cache"
+    },
+    {
+      "path": "examples/.generated/acme-design-system/packages/react/src/components/command/command.tsx",
+      "sha256": "70b689d1b9a96890599a468ea647940d6b8e9e9e68747f477e4b72fdddbc3c13",
+      "action": "excluded",
+      "reason": "Generated output, dependency or cache"
+    },
+    {
+      "path": "examples/.generated/acme-design-system/packages/react/src/components/command/index.ts",
+      "sha256": "7323320bb856359be52e4d2b59b536eb30c42a38059291ce673220a86a44dd29",
+      "action": "excluded",
+      "reason": "Generated output, dependency or cache"
+    },
+    {
+      "path": "examples/.generated/acme-design-system/packages/react/src/components/context-menu/ContextMenu.stories.tsx",
+      "sha256": "e36dc5331325b1645a83acf4975814ca30149840c3b8ef4a5efecb0ba33f17ec",
+      "action": "excluded",
+      "reason": "Generated output, dependency or cache"
+    },
+    {
+      "path": "examples/.generated/acme-design-system/packages/react/src/components/context-menu/context-menu.tsx",
+      "sha256": "0e3ee21c30cb231cff50acf81228b477ad2778e6adf039d20c293ca85d8a87a3",
+      "action": "excluded",
+      "reason": "Generated output, dependency or cache"
+    },
+    {
+      "path": "examples/.generated/acme-design-system/packages/react/src/components/context-menu/index.ts",
+      "sha256": "776316282966e21aa5e11953b788ae2a14ae172f09015fd4f37927b6552ac447",
+      "action": "excluded",
+      "reason": "Generated output, dependency or cache"
+    },
+    {
+      "path": "examples/.generated/acme-design-system/packages/react/src/components/date-picker/DatePicker.stories.tsx",
+      "sha256": "10eeb3494e8dadc51298e063585dc42741eb98f16c617f3efe017625b674aa12",
+      "action": "excluded",
+      "reason": "Generated output, dependency or cache"
+    },
+    {
+      "path": "examples/.generated/acme-design-system/packages/react/src/components/date-picker/date-picker.tsx",
+      "sha256": "8efda3c22d23d1a382a28e61847a1fc4e73dd33cef9fa204699e78dc42d46e40",
+      "action": "excluded",
+      "reason": "Generated output, dependency or cache"
+    },
+    {
+      "path": "examples/.generated/acme-design-system/packages/react/src/components/date-picker/index.ts",
+      "sha256": "9da78642304f849a9dbf8688ed3b1f24203f8e49018265fe2319ff342b435f79",
+      "action": "excluded",
+      "reason": "Generated output, dependency or cache"
+    },
+    {
+      "path": "examples/.generated/acme-design-system/packages/react/src/components/dialog/Dialog.stories.tsx",
+      "sha256": "abc04143a7aff827dfee0671c3698ac8d320996c15da219504a74e4ee97bfb75",
+      "action": "excluded",
+      "reason": "Generated output, dependency or cache"
+    },
+    {
+      "path": "examples/.generated/acme-design-system/packages/react/src/components/dialog/dialog.tsx",
+      "sha256": "0bdd0e885d46d2859a5b25fc6dd0b55b44cc8105ed674477dcba2d4da853f909",
+      "action": "excluded",
+      "reason": "Generated output, dependency or cache"
+    },
+    {
+      "path": "examples/.generated/acme-design-system/packages/react/src/components/dialog/index.ts",
+      "sha256": "3b085aad4551a7adc3afc7e2ce71bfeabfbbffc5e344c3b0f93927dd1d7a8c7c",
+      "action": "excluded",
+      "reason": "Generated output, dependency or cache"
+    },
+    {
+      "path": "examples/.generated/acme-design-system/packages/react/src/components/drawer/Drawer.stories.tsx",
+      "sha256": "54405373b3dd3936de6b2bb4cc9f2831a8c7b191bdcd5788b41713f4c548bb12",
+      "action": "excluded",
+      "reason": "Generated output, dependency or cache"
+    },
+    {
+      "path": "examples/.generated/acme-design-system/packages/react/src/components/drawer/drawer.tsx",
+      "sha256": "82cbb74a0da900120d98d043f8d94b2a486491eb282656fa20811d0b597ad771",
+      "action": "excluded",
+      "reason": "Generated output, dependency or cache"
+    },
+    {
+      "path": "examples/.generated/acme-design-system/packages/react/src/components/drawer/index.ts",
+      "sha256": "8415abfcdd4a445406926bfccea6649cea77e3f600fee397bdc9609436505711",
+      "action": "excluded",
+      "reason": "Generated output, dependency or cache"
+    },
+    {
+      "path": "examples/.generated/acme-design-system/packages/react/src/components/dropdown-menu/DropdownMenu.stories.tsx",
+      "sha256": "7250905727df95e90020a3baaab7e5ee7799454b6ae8c82c25b4066512b2cd75",
+      "action": "excluded",
+      "reason": "Generated output, dependency or cache"
+    },
+    {
+      "path": "examples/.generated/acme-design-system/packages/react/src/components/dropdown-menu/dropdown-menu.tsx",
+      "sha256": "420b05d51cc62067a8592d9621b546ddaddde98df31e256b1ea7c99cae7b7bb9",
+      "action": "excluded",
+      "reason": "Generated output, dependency or cache"
+    },
+    {
+      "path": "examples/.generated/acme-design-system/packages/react/src/components/dropdown-menu/index.ts",
+      "sha256": "9d771addabc31bc68ef1d9ae68107e8a8caceacc62ff36afa96d5fb2cef59ad3",
+      "action": "excluded",
+      "reason": "Generated output, dependency or cache"
+    },
+    {
+      "path": "examples/.generated/acme-design-system/packages/react/src/components/empty-state/EmptyState.stories.tsx",
+      "sha256": "30e3e88bc0a97ffe5e64dcad89dfe69b18d8ac24ee734ac9d35e3a4abf935d6c",
+      "action": "excluded",
+      "reason": "Generated output, dependency or cache"
+    },
+    {
+      "path": "examples/.generated/acme-design-system/packages/react/src/components/empty-state/empty-state.tsx",
+      "sha256": "92e2d5b2aadbf061701e4c73fe11e2ca0ada38723406594bfc638d30ed84cb0b",
+      "action": "excluded",
+      "reason": "Generated output, dependency or cache"
+    },
+    {
+      "path": "examples/.generated/acme-design-system/packages/react/src/components/empty-state/index.ts",
+      "sha256": "c2f8bf5a62c5428045dde1b890add586bfc8c325fbe09d00bde91477d5201f5a",
+      "action": "excluded",
+      "reason": "Generated output, dependency or cache"
+    },
+    {
+      "path": "examples/.generated/acme-design-system/packages/react/src/components/field/Field.stories.tsx",
+      "sha256": "bc28a23ec7ffbc59e69151b68fb1d9eda037e439c3a57ce9d6d2df478c6636a8",
+      "action": "excluded",
+      "reason": "Generated output, dependency or cache"
+    },
+    {
+      "path": "examples/.generated/acme-design-system/packages/react/src/components/field/field.tsx",
+      "sha256": "a5f0bf3d8b8ac0751753664a6bb8c9ef55c03341cb74be8ad02ad91832fb26fe",
+      "action": "excluded",
+      "reason": "Generated output, dependency or cache"
+    },
+    {
+      "path": "examples/.generated/acme-design-system/packages/react/src/components/field/index.ts",
+      "sha256": "c0948bcd3c99c299664063399c4e4550c67529d239ad2a0286814b8c3c383034",
+      "action": "excluded",
+      "reason": "Generated output, dependency or cache"
+    },
+    {
+      "path": "examples/.generated/acme-design-system/packages/react/src/components/focus-ring/FocusRing.stories.tsx",
+      "sha256": "f5184127d7b934c95763b165418673ea3381d2855e256d862530bb286d197dcf",
+      "action": "excluded",
+      "reason": "Generated output, dependency or cache"
+    },
+    {
+      "path": "examples/.generated/acme-design-system/packages/react/src/components/hide/Hide.stories.tsx",
+      "sha256": "d59970362c21ba64d7abc63bc01ded9679f14eb08ec31358ae6c68185389d6d2",
+      "action": "excluded",
+      "reason": "Generated output, dependency or cache"
+    },
+    {
+      "path": "examples/.generated/acme-design-system/packages/react/src/components/hide/hide.tsx",
+      "sha256": "a7f006d90bc02406d6c83d67a67b30c450fbb7a4be36a2cc0b540558f727b813",
+      "action": "excluded",
+      "reason": "Generated output, dependency or cache"
+    },
+    {
+      "path": "examples/.generated/acme-design-system/packages/react/src/components/hide/index.ts",
+      "sha256": "cedf5ab47c7d5305414874c4125847f13f73fa1d9021ea35a7f7a9664d7949bb",
+      "action": "excluded",
+      "reason": "Generated output, dependency or cache"
+    },
+    {
+      "path": "examples/.generated/acme-design-system/packages/react/src/components/hover-card/HoverCard.stories.tsx",
+      "sha256": "bd5d36cf748bb6c2152167b31351960d22495c7a6849b7f9559b04755ee94135",
+      "action": "excluded",
+      "reason": "Generated output, dependency or cache"
+    },
+    {
+      "path": "examples/.generated/acme-design-system/packages/react/src/components/hover-card/hover-card.tsx",
+      "sha256": "e5fff8d092c5adc3cf5d2bc7fae1bcbfd532e90068237ba2559aaa4fe1b8640a",
+      "action": "excluded",
+      "reason": "Generated output, dependency or cache"
+    },
+    {
+      "path": "examples/.generated/acme-design-system/packages/react/src/components/hover-card/index.ts",
+      "sha256": "e4e8763bcc70d35033e86bdad33be3520b3f9e70be54599881420359b0291f27",
+      "action": "excluded",
+      "reason": "Generated output, dependency or cache"
+    },
+    {
+      "path": "examples/.generated/acme-design-system/packages/react/src/components/input-group/InputGroup.stories.tsx",
+      "sha256": "5e342428a2b502224b66180537be32b96aea5592fcbedf53f85a50ec7f793c83",
+      "action": "excluded",
+      "reason": "Generated output, dependency or cache"
+    },
+    {
+      "path": "examples/.generated/acme-design-system/packages/react/src/components/input-group/index.ts",
+      "sha256": "cd16cde65a8d61aad94162ca04db841fe7e20ec3d47a6b065f1c2e99fd884993",
+      "action": "excluded",
+      "reason": "Generated output, dependency or cache"
+    },
+    {
+      "path": "examples/.generated/acme-design-system/packages/react/src/components/input-group/input-group.tsx",
+      "sha256": "a808bedbc1f46f09c6e1e6647e891785a16bb603dda329c2db975e253fadf5f6",
+      "action": "excluded",
+      "reason": "Generated output, dependency or cache"
+    },
+    {
+      "path": "examples/.generated/acme-design-system/packages/react/src/components/input-otp/InputOtp.stories.tsx",
+      "sha256": "3530f612a044cbcb75b4c082000e26e2665be33899ca13ae939701f7ec9c95fb",
+      "action": "excluded",
+      "reason": "Generated output, dependency or cache"
+    },
+    {
+      "path": "examples/.generated/acme-design-system/packages/react/src/components/input-otp/index.ts",
+      "sha256": "48a247054907eb181ecaa8155f94c8b57aff928b7dcbbef6d7d28bac0f3198df",
+      "action": "excluded",
+      "reason": "Generated output, dependency or cache"
+    },
+    {
+      "path": "examples/.generated/acme-design-system/packages/react/src/components/input-otp/input-otp.tsx",
+      "sha256": "0ff636cf13139dd11815c4f8a56df21a2459789c3a9fb7c0635a55d1f6d5488a",
+      "action": "excluded",
+      "reason": "Generated output, dependency or cache"
+    },
+    {
+      "path": "examples/.generated/acme-design-system/packages/react/src/components/input/Input.stories.tsx",
+      "sha256": "0c52437533a0aa652daca4485926a05088375b433c39d3b4e6e1e5673d85fcd9",
+      "action": "excluded",
+      "reason": "Generated output, dependency or cache"
+    },
+    {
+      "path": "examples/.generated/acme-design-system/packages/react/src/components/input/index.ts",
+      "sha256": "0a0052558965f2ba2817ddb397bc96aa3037b95eef606c890144164bbf713c75",
+      "action": "excluded",
+      "reason": "Generated output, dependency or cache"
+    },
+    {
+      "path": "examples/.generated/acme-design-system/packages/react/src/components/input/input.tsx",
+      "sha256": "d3aa2869a8f6767ebb072f3c9e22b4bfb7a4ba399f80c738c89601bdaae19f34",
+      "action": "excluded",
+      "reason": "Generated output, dependency or cache"
+    },
+    {
+      "path": "examples/.generated/acme-design-system/packages/react/src/components/item/Item.stories.tsx",
+      "sha256": "71c7a81dfdc60ff23481a3ecc200c5d0ff2a52ef07c9b41474b5fcb1070221f0",
+      "action": "excluded",
+      "reason": "Generated output, dependency or cache"
+    },
+    {
+      "path": "examples/.generated/acme-design-system/packages/react/src/components/item/index.ts",
+      "sha256": "500e79c3d5799d5601bfe68c954af65b47899c373ca3d077ee8bc5efca14cc39",
+      "action": "excluded",
+      "reason": "Generated output, dependency or cache"
+    },
+    {
+      "path": "examples/.generated/acme-design-system/packages/react/src/components/item/item.tsx",
+      "sha256": "7db6d68f001e84de6e824e22fce8d8cb053e09de5a7383fa20934571d2af8656",
+      "action": "excluded",
+      "reason": "Generated output, dependency or cache"
+    },
+    {
+      "path": "examples/.generated/acme-design-system/packages/react/src/components/kbd/Kbd.stories.tsx",
+      "sha256": "0166ad321af16d3ed834b1e2d8e1f2912bdff7b7ace4ab4597d92a81814a7966",
+      "action": "excluded",
+      "reason": "Generated output, dependency or cache"
+    },
+    {
+      "path": "examples/.generated/acme-design-system/packages/react/src/components/kbd/index.ts",
+      "sha256": "ad28729d0264005af4507c7dd572c20ff3b8084c3d6cedda900aa26b3a3f82ef",
+      "action": "excluded",
+      "reason": "Generated output, dependency or cache"
+    },
+    {
+      "path": "examples/.generated/acme-design-system/packages/react/src/components/kbd/kbd.tsx",
+      "sha256": "0c7df2318eb8330ddd5efd8530d4c890aed66754aa9d4925262af9f5c24b8d9e",
+      "action": "excluded",
+      "reason": "Generated output, dependency or cache"
+    },
+    {
+      "path": "examples/.generated/acme-design-system/packages/react/src/components/label/Label.stories.tsx",
+      "sha256": "2e7cbec9cf5419ee78b823fd3ae50d88e95f888d519b920947fdddb14a7af898",
+      "action": "excluded",
+      "reason": "Generated output, dependency or cache"
+    },
+    {
+      "path": "examples/.generated/acme-design-system/packages/react/src/components/label/index.ts",
+      "sha256": "7d46006843063805daf0f67ae5db72825b4fa5721a9eb82f5646ab4cc184ac69",
+      "action": "excluded",
+      "reason": "Generated output, dependency or cache"
+    },
+    {
+      "path": "examples/.generated/acme-design-system/packages/react/src/components/label/label.tsx",
+      "sha256": "3730b532d998bee273ebbba4ccddeb0e842d718db01d258324a099be11437a0a",
+      "action": "excluded",
+      "reason": "Generated output, dependency or cache"
+    },
+    {
+      "path": "examples/.generated/acme-design-system/packages/react/src/components/marker/Marker.stories.tsx",
+      "sha256": "9ac00a1b2c171595d6ec4049e64131e54667a1a4d50dea6e20edd59887ae45d4",
+      "action": "excluded",
+      "reason": "Generated output, dependency or cache"
+    },
+    {
+      "path": "examples/.generated/acme-design-system/packages/react/src/components/marker/index.ts",
+      "sha256": "7ebc228c00dae921c9b9418837728376409233b7848c636f701b6a977de5b97e",
+      "action": "excluded",
+      "reason": "Generated output, dependency or cache"
+    },
+    {
+      "path": "examples/.generated/acme-design-system/packages/react/src/components/marker/marker.tsx",
+      "sha256": "a2bcad7786e15a61e5f8d06764b4fc3967ac74312fe004931614dd22942b3982",
+      "action": "excluded",
+      "reason": "Generated output, dependency or cache"
+    },
+    {
+      "path": "examples/.generated/acme-design-system/packages/react/src/components/menubar/Menubar.stories.tsx",
+      "sha256": "b5d73071129e4e5569e3437174744e490b20c36995e771e4568f0d53f8400a39",
+      "action": "excluded",
+      "reason": "Generated output, dependency or cache"
+    },
+    {
+      "path": "examples/.generated/acme-design-system/packages/react/src/components/menubar/index.ts",
+      "sha256": "61f66958909869267e4dfda65ee69ed83662baf996ed6df94952f22efda5f667",
+      "action": "excluded",
+      "reason": "Generated output, dependency or cache"
+    },
+    {
+      "path": "examples/.generated/acme-design-system/packages/react/src/components/menubar/menubar.tsx",
+      "sha256": "b833b46c435e304952d2f949a351990baba567ba6f3ea9a82a9d1f4da43481fd",
+      "action": "excluded",
+      "reason": "Generated output, dependency or cache"
+    },
+    {
+      "path": "examples/.generated/acme-design-system/packages/react/src/components/message-scroller/MessageScroller.stories.tsx",
+      "sha256": "accdc28484ba58504fa447c45744d531fd7918a192d1e9eb3e4c1a2c4c39b34f",
+      "action": "excluded",
+      "reason": "Generated output, dependency or cache"
+    },
+    {
+      "path": "examples/.generated/acme-design-system/packages/react/src/components/message-scroller/index.ts",
+      "sha256": "8d15f147670a961202ad4b228988f020b92df62596e458f3502d8c7f32a6a903",
+      "action": "excluded",
+      "reason": "Generated output, dependency or cache"
+    },
+    {
+      "path": "examples/.generated/acme-design-system/packages/react/src/components/message-scroller/message-scroller.tsx",
+      "sha256": "b2961cb0052a2ebb7008a9e2fac321aee5fb28a3b262feb6fabe2fe6fb768406",
+      "action": "excluded",
+      "reason": "Generated output, dependency or cache"
+    },
+    {
+      "path": "examples/.generated/acme-design-system/packages/react/src/components/message/Message.stories.tsx",
+      "sha256": "8748467140137dd9ebffec4dc267d74cd018abe2aaaae35df5f05fe06d502344",
+      "action": "excluded",
+      "reason": "Generated output, dependency or cache"
+    },
+    {
+      "path": "examples/.generated/acme-design-system/packages/react/src/components/message/index.ts",
+      "sha256": "f44078f69147f4b62153dfd2e593041c7c774176ee147d102b349568fa56ad41",
+      "action": "excluded",
+      "reason": "Generated output, dependency or cache"
+    },
+    {
+      "path": "examples/.generated/acme-design-system/packages/react/src/components/message/message.tsx",
+      "sha256": "9b0dbece62cc6cecb0a1083f64f542091fa62e0c239a2a812aaac4405edf6025",
+      "action": "excluded",
+      "reason": "Generated output, dependency or cache"
+    },
+    {
+      "path": "examples/.generated/acme-design-system/packages/react/src/components/multi-select/MultiSelect.stories.tsx",
+      "sha256": "a0209a45edd36363751d1c5a27fed6b7e2e597b6831ebb4cf02caac4e4b46f30",
+      "action": "excluded",
+      "reason": "Generated output, dependency or cache"
+    },
+    {
+      "path": "examples/.generated/acme-design-system/packages/react/src/components/multi-select/index.ts",
+      "sha256": "8dbd580c69826f517e4521328be889812be0b2d7a8276d05d938c0b6712ce809",
+      "action": "excluded",
+      "reason": "Generated output, dependency or cache"
+    },
+    {
+      "path": "examples/.generated/acme-design-system/packages/react/src/components/multi-select/multi-select.tsx",
+      "sha256": "ade40e444aa73a664106d3cd76c1f808edeb75be0b947f14483d1758e917b19b",
+      "action": "excluded",
+      "reason": "Generated output, dependency or cache"
+    },
+    {
+      "path": "examples/.generated/acme-design-system/packages/react/src/components/native-select/NativeSelect.stories.tsx",
+      "sha256": "18bcb82b556d702a96bccc5532730d83112559af1606c4e882200526aaa70efe",
+      "action": "excluded",
+      "reason": "Generated output, dependency or cache"
+    },
+    {
+      "path": "examples/.generated/acme-design-system/packages/react/src/components/native-select/index.ts",
+      "sha256": "3a3bc39d277f2fe7beb9b440bb759987f1e3cd6ffb4ff862dbb1b710fe6d41af",
+      "action": "excluded",
+      "reason": "Generated output, dependency or cache"
+    },
+    {
+      "path": "examples/.generated/acme-design-system/packages/react/src/components/native-select/native-select.tsx",
+      "sha256": "a5136af6f186690b5a22401ec42fef20969fce7593b5443051e2e8452674dfc1",
+      "action": "excluded",
+      "reason": "Generated output, dependency or cache"
+    },
+    {
+      "path": "examples/.generated/acme-design-system/packages/react/src/components/navigation-menu/NavigationMenu.stories.tsx",
+      "sha256": "dd7cffcb874bed4956db989d81840452debff1f4d7f1e2229fefe42ee26ccc6d",
+      "action": "excluded",
+      "reason": "Generated output, dependency or cache"
+    },
+    {
+      "path": "examples/.generated/acme-design-system/packages/react/src/components/navigation-menu/index.ts",
+      "sha256": "43e1785d031a3c6b10ada7c8414116c0e910c1bc652f50caa2d0eff1b9ed9499",
+      "action": "excluded",
+      "reason": "Generated output, dependency or cache"
+    },
+    {
+      "path": "examples/.generated/acme-design-system/packages/react/src/components/navigation-menu/navigation-menu.tsx",
+      "sha256": "c99e24a2f48257867fc7099732459cb84552d61b67d2125153b52b5842a99b2b",
+      "action": "excluded",
+      "reason": "Generated output, dependency or cache"
+    },
+    {
+      "path": "examples/.generated/acme-design-system/packages/react/src/components/overlay-layout/overlay-layout.ts",
+      "sha256": "703d0c1e9f4b4922dd00e7039b030f061f2dbd774d3ffeb2f1b744bbb0b5bd7e",
+      "action": "excluded",
+      "reason": "Generated output, dependency or cache"
+    },
+    {
+      "path": "examples/.generated/acme-design-system/packages/react/src/components/pagination/Pagination.stories.tsx",
+      "sha256": "f0375dc4203b4dd8ed361ef8d021cbe1b32ad14b3ac0dd9634085ec41e2878e0",
+      "action": "excluded",
+      "reason": "Generated output, dependency or cache"
+    },
+    {
+      "path": "examples/.generated/acme-design-system/packages/react/src/components/pagination/index.ts",
+      "sha256": "15f9aac15e12a8597263695d4c12156d42686599f9c0f64471509fb8f50da348",
+      "action": "excluded",
+      "reason": "Generated output, dependency or cache"
+    },
+    {
+      "path": "examples/.generated/acme-design-system/packages/react/src/components/pagination/pagination.tsx",
+      "sha256": "1d35dec684bbcfab9e0244755f57f749968d9dd9c8642ef9dd13a3bac82c3288",
+      "action": "excluded",
+      "reason": "Generated output, dependency or cache"
+    },
+    {
+      "path": "examples/.generated/acme-design-system/packages/react/src/components/popover/Popover.stories.tsx",
+      "sha256": "9c2ff47ffbff1d61679da496051768ed5326a678de847b2d817408cbf88515ed",
+      "action": "excluded",
+      "reason": "Generated output, dependency or cache"
+    },
+    {
+      "path": "examples/.generated/acme-design-system/packages/react/src/components/popover/index.ts",
+      "sha256": "ead514b03ac50e1d14fcbdb3229dca9f410464ea292390ed34a5cb31a43499aa",
+      "action": "excluded",
+      "reason": "Generated output, dependency or cache"
+    },
+    {
+      "path": "examples/.generated/acme-design-system/packages/react/src/components/popover/popover.tsx",
+      "sha256": "15b85aa858ad58a95282ad6b38eec9e113acbe8bc22bfffc4b545a0c1cb44256",
+      "action": "excluded",
+      "reason": "Generated output, dependency or cache"
+    },
+    {
+      "path": "examples/.generated/acme-design-system/packages/react/src/components/progress/Progress.stories.tsx",
+      "sha256": "9288b4fc501a2271fcb354a441fdc540b87c125040b7af4257455f2d5c565c52",
+      "action": "excluded",
+      "reason": "Generated output, dependency or cache"
+    },
+    {
+      "path": "examples/.generated/acme-design-system/packages/react/src/components/progress/index.ts",
+      "sha256": "d0cfb18ff1027e67982cef06778cfb07508917324532fc4520c5e45e37a313db",
+      "action": "excluded",
+      "reason": "Generated output, dependency or cache"
+    },
+    {
+      "path": "examples/.generated/acme-design-system/packages/react/src/components/progress/progress.css",
+      "sha256": "9e22688dbbbc6172fa2ee713cf2fd6cb69cd96b8bd23a6400850c3ee9bb0fe8c",
+      "action": "excluded",
+      "reason": "Generated output, dependency or cache"
+    },
+    {
+      "path": "examples/.generated/acme-design-system/packages/react/src/components/progress/progress.tsx",
+      "sha256": "978f679239c4f1dbfa7b7c8f8c57bacce9cf024653a38a68d07dadfbe426f001",
+      "action": "excluded",
+      "reason": "Generated output, dependency or cache"
+    },
+    {
+      "path": "examples/.generated/acme-design-system/packages/react/src/components/radio-group/RadioGroup.stories.tsx",
+      "sha256": "67e1588b8aef4d3e445237bfdc53a8eb970ca2205ac0fed6d1982538f397a3e3",
+      "action": "excluded",
+      "reason": "Generated output, dependency or cache"
+    },
+    {
+      "path": "examples/.generated/acme-design-system/packages/react/src/components/radio-group/index.ts",
+      "sha256": "85ed4592f163a76bedf1d5f7062978b59ea96ff30afb61eaca01f48bcb3795c2",
+      "action": "excluded",
+      "reason": "Generated output, dependency or cache"
+    },
+    {
+      "path": "examples/.generated/acme-design-system/packages/react/src/components/radio-group/radio-group.tsx",
+      "sha256": "fef3ea398d3b6b5800a718cd4ee195a612ca6aa1aa5e7feb9929f9277258e324",
+      "action": "excluded",
+      "reason": "Generated output, dependency or cache"
+    },
+    {
+      "path": "examples/.generated/acme-design-system/packages/react/src/components/resizable/Resizable.stories.tsx",
+      "sha256": "165f07e5eacff57892bb6fc9a9a295de646eb444dcc9f70d822e91a3004cac8b",
+      "action": "excluded",
+      "reason": "Generated output, dependency or cache"
+    },
+    {
+      "path": "examples/.generated/acme-design-system/packages/react/src/components/resizable/index.ts",
+      "sha256": "b89d139d7dd51cf1cf057fd8ab1c218fe1536259e6f3c8b4d6f25cd8fcf7653a",
+      "action": "excluded",
+      "reason": "Generated output, dependency or cache"
+    },
+    {
+      "path": "examples/.generated/acme-design-system/packages/react/src/components/resizable/resizable.tsx",
+      "sha256": "234098bf1aeea616890a987af2c72c40c28f46587bacd7962d52bf1b7ad5ed05",
+      "action": "excluded",
+      "reason": "Generated output, dependency or cache"
+    },
+    {
+      "path": "examples/.generated/acme-design-system/packages/react/src/components/scroll-area/ScrollArea.stories.tsx",
+      "sha256": "105540cd5680e726597cdf460bcc83a07bb20d0cf5564a1d2b44630791ba5b10",
+      "action": "excluded",
+      "reason": "Generated output, dependency or cache"
+    },
+    {
+      "path": "examples/.generated/acme-design-system/packages/react/src/components/scroll-area/index.ts",
+      "sha256": "938c45bebe7d6464287172f4c4cb583502ecfce55e0bac25dd9e4a3e59d34676",
+      "action": "excluded",
+      "reason": "Generated output, dependency or cache"
+    },
+    {
+      "path": "examples/.generated/acme-design-system/packages/react/src/components/scroll-area/scroll-area.tsx",
+      "sha256": "b9ac4e0a70816d263fbd0c9940aab5f7a13c78c11ca9db8ae0190f38cb79effa",
+      "action": "excluded",
+      "reason": "Generated output, dependency or cache"
+    },
+    {
+      "path": "examples/.generated/acme-design-system/packages/react/src/components/select/Select.stories.tsx",
+      "sha256": "bae01079e5420c55b6a8a3836488974bdea1b8c0e123802d73b4d72d47570598",
+      "action": "excluded",
+      "reason": "Generated output, dependency or cache"
+    },
+    {
+      "path": "examples/.generated/acme-design-system/packages/react/src/components/select/index.ts",
+      "sha256": "d3913660b01b9593772a6b6b41aa466be4cefdaec7d642bf9cc0673d1f29ccda",
+      "action": "excluded",
+      "reason": "Generated output, dependency or cache"
+    },
+    {
+      "path": "examples/.generated/acme-design-system/packages/react/src/components/select/select.tsx",
+      "sha256": "4c6d346e5ebf5f3e7cd41d5a3a9465f7f3ccdf2f26e6a007c741d7280501c788",
+      "action": "excluded",
+      "reason": "Generated output, dependency or cache"
+    },
+    {
+      "path": "examples/.generated/acme-design-system/packages/react/src/components/separator/Separator.stories.tsx",
+      "sha256": "fd2462cfba49b6cefbd86e95030ee1477a9db9b931244915974dcb404e4b8c05",
+      "action": "excluded",
+      "reason": "Generated output, dependency or cache"
+    },
+    {
+      "path": "examples/.generated/acme-design-system/packages/react/src/components/separator/index.ts",
+      "sha256": "324b6c6eda5cd21f02b312de854e43a0feeaf244903ca0a6fa8d0f5b605b8189",
+      "action": "excluded",
+      "reason": "Generated output, dependency or cache"
+    },
+    {
+      "path": "examples/.generated/acme-design-system/packages/react/src/components/separator/separator.tsx",
+      "sha256": "86e805c785517bd82f65fcdd4090d3ed5accf2b54844b241eb228f706f2a139c",
+      "action": "excluded",
+      "reason": "Generated output, dependency or cache"
+    },
+    {
+      "path": "examples/.generated/acme-design-system/packages/react/src/components/sheet/Sheet.stories.tsx",
+      "sha256": "f1f97d4cba05fd0ffe77875cbc5495ee172be13dc7b8cc46315e4356ae653225",
+      "action": "excluded",
+      "reason": "Generated output, dependency or cache"
+    },
+    {
+      "path": "examples/.generated/acme-design-system/packages/react/src/components/sheet/index.ts",
+      "sha256": "7b801a80570caf34f300f3504dc95c635a968e0b0d5a6d2d1f31edd5ac63bde4",
+      "action": "excluded",
+      "reason": "Generated output, dependency or cache"
+    },
+    {
+      "path": "examples/.generated/acme-design-system/packages/react/src/components/sheet/sheet.tsx",
+      "sha256": "07d1dff31bdb81b5c0b4ff8a850fbd20e8924baa271c02566b67f89e4c95fa5d",
+      "action": "excluded",
+      "reason": "Generated output, dependency or cache"
+    },
+    {
+      "path": "examples/.generated/acme-design-system/packages/react/src/components/show/Show.stories.tsx",
+      "sha256": "e17aa626688595c4c69f39717c57af921aae7a83ba16682061110fde5a0fd720",
+      "action": "excluded",
+      "reason": "Generated output, dependency or cache"
+    },
+    {
+      "path": "examples/.generated/acme-design-system/packages/react/src/components/show/index.ts",
+      "sha256": "66004f2644e08781fc3f6981de3cbc216fb1eca9930e0dcc16dfce70b11487cc",
+      "action": "excluded",
+      "reason": "Generated output, dependency or cache"
+    },
+    {
+      "path": "examples/.generated/acme-design-system/packages/react/src/components/show/show.tsx",
+      "sha256": "83bdde3dbf2beeb293542d7ed580c95ce07b5515b133e19f61670ad35cacf1d2",
+      "action": "excluded",
+      "reason": "Generated output, dependency or cache"
+    },
+    {
+      "path": "examples/.generated/acme-design-system/packages/react/src/components/sidebar/Sidebar.stories.tsx",
+      "sha256": "b85a4f66a3275472de87d1da693730c21407ae615be931f881d1a97a4dcf2463",
+      "action": "excluded",
+      "reason": "Generated output, dependency or cache"
+    },
+    {
+      "path": "examples/.generated/acme-design-system/packages/react/src/components/sidebar/index.ts",
+      "sha256": "7dbe00877d65c5083a6b7f4b2faabaceaf2103f61f4a9e9bdcb9c198a6b271ed",
+      "action": "excluded",
+      "reason": "Generated output, dependency or cache"
+    },
+    {
+      "path": "examples/.generated/acme-design-system/packages/react/src/components/sidebar/sidebar.tsx",
+      "sha256": "33d2cdd3393867a5d75261af1ff7090f944bf493ac67d83ce098292265c2265f",
+      "action": "excluded",
+      "reason": "Generated output, dependency or cache"
+    },
+    {
+      "path": "examples/.generated/acme-design-system/packages/react/src/components/skeleton/Skeleton.stories.tsx",
+      "sha256": "efc1f1ec06456958b4f516d38c78055cc6b577e864807a1aa7bfae65ed9f6e62",
+      "action": "excluded",
+      "reason": "Generated output, dependency or cache"
+    },
+    {
+      "path": "examples/.generated/acme-design-system/packages/react/src/components/skeleton/index.ts",
+      "sha256": "45e75f75945dc7f29f5aa7a6a8508f48087ad235aa5d9d0d84897aedba251c0e",
+      "action": "excluded",
+      "reason": "Generated output, dependency or cache"
+    },
+    {
+      "path": "examples/.generated/acme-design-system/packages/react/src/components/skeleton/skeleton.tsx",
+      "sha256": "68540313a0c7bb441c08a5af4dfa352f3a2c98d661035fbf2b88ea11e4790f47",
+      "action": "excluded",
+      "reason": "Generated output, dependency or cache"
+    },
+    {
+      "path": "examples/.generated/acme-design-system/packages/react/src/components/slider/Slider.stories.tsx",
+      "sha256": "60abb4411696a5aab9c54a698f43f3ba2fd4a07d39912a0714b2695fd0dab687",
+      "action": "excluded",
+      "reason": "Generated output, dependency or cache"
+    },
+    {
+      "path": "examples/.generated/acme-design-system/packages/react/src/components/slider/index.ts",
+      "sha256": "f11a53372f37f62b4cc4a54b513f91e8958164f17d1b8257cf7f3e953f932746",
+      "action": "excluded",
+      "reason": "Generated output, dependency or cache"
+    },
+    {
+      "path": "examples/.generated/acme-design-system/packages/react/src/components/slider/slider.tsx",
+      "sha256": "276ad8021446c7fc92c9be6aabbd8cf9e2e978ef3ad11ba42181b39138b4a00f",
+      "action": "excluded",
+      "reason": "Generated output, dependency or cache"
+    },
+    {
+      "path": "examples/.generated/acme-design-system/packages/react/src/components/sonner/Sonner.stories.tsx",
+      "sha256": "c2e2c098387e49fd38242975d30ff4d40466491ce727df9c66452c289f52e79a",
+      "action": "excluded",
+      "reason": "Generated output, dependency or cache"
+    },
+    {
+      "path": "examples/.generated/acme-design-system/packages/react/src/components/sonner/index.ts",
+      "sha256": "834c11ddde37e7682e854b3cfdffcc0b3a337d2bb96736811fcf76ec6be8c49c",
+      "action": "excluded",
+      "reason": "Generated output, dependency or cache"
+    },
+    {
+      "path": "examples/.generated/acme-design-system/packages/react/src/components/sonner/sonner.tsx",
+      "sha256": "c0d4e728653ae0e2bf135cdd9d4a5b22bacfb917a4332a498e9ab68b0cd539d2",
+      "action": "excluded",
+      "reason": "Generated output, dependency or cache"
+    },
+    {
+      "path": "examples/.generated/acme-design-system/packages/react/src/components/spinner/Spinner.stories.tsx",
+      "sha256": "02c9c9ad7956a507190dcbc2b1399858401c4976970bd9baa236875dd249ba4c",
+      "action": "excluded",
+      "reason": "Generated output, dependency or cache"
+    },
+    {
+      "path": "examples/.generated/acme-design-system/packages/react/src/components/spinner/index.ts",
+      "sha256": "2f60c2aa879630f1cd5926f675e616d51fb3f8d35adedece39fb654fbb4ee22f",
+      "action": "excluded",
+      "reason": "Generated output, dependency or cache"
+    },
+    {
+      "path": "examples/.generated/acme-design-system/packages/react/src/components/spinner/spinner.tsx",
+      "sha256": "ac65c39fbfbaa4db874e98b0b3f6ae8f0e040ff69d53f8b7261de3bd7e002c22",
+      "action": "excluded",
+      "reason": "Generated output, dependency or cache"
+    },
+    {
+      "path": "examples/.generated/acme-design-system/packages/react/src/components/switch/Switch.stories.tsx",
+      "sha256": "3e1f0856a3f12c4946992bfdb46082684a326afa1a2d345a5c1c2276a5a08b7a",
+      "action": "excluded",
+      "reason": "Generated output, dependency or cache"
+    },
+    {
+      "path": "examples/.generated/acme-design-system/packages/react/src/components/switch/index.ts",
+      "sha256": "d65b6ef8d80709c1a2e00bfe1d144c7f40a2f73f24e9ddd4dda01d8562797293",
+      "action": "excluded",
+      "reason": "Generated output, dependency or cache"
+    },
+    {
+      "path": "examples/.generated/acme-design-system/packages/react/src/components/switch/switch.tsx",
+      "sha256": "8045ecdd7b664f706ecefb78bfc52e8134c92be2ea6af734b00501bb8a3f2507",
+      "action": "excluded",
+      "reason": "Generated output, dependency or cache"
+    },
+    {
+      "path": "examples/.generated/acme-design-system/packages/react/src/components/table/Table.stories.tsx",
+      "sha256": "c398bb23dd50644b68c03a9540cfd5170eb4178449417dec1b36797718445f6b",
+      "action": "excluded",
+      "reason": "Generated output, dependency or cache"
+    },
+    {
+      "path": "examples/.generated/acme-design-system/packages/react/src/components/table/index.ts",
+      "sha256": "de735c3ec29600fbadb668401ab49a7de45560093d4338d0ffe19e29f0ff2ee4",
+      "action": "excluded",
+      "reason": "Generated output, dependency or cache"
+    },
+    {
+      "path": "examples/.generated/acme-design-system/packages/react/src/components/table/table.tsx",
+      "sha256": "f1abdb0a5d5272299ca5dac0ea89344c331ce0f6718f85c9a69adfe978aad8c2",
+      "action": "excluded",
+      "reason": "Generated output, dependency or cache"
+    },
+    {
+      "path": "examples/.generated/acme-design-system/packages/react/src/components/tabs/Tabs.stories.tsx",
+      "sha256": "6c9b87b61e7d26264375c3553d4260e4c76b19b59afbc2799f0ff563ddea3a83",
+      "action": "excluded",
+      "reason": "Generated output, dependency or cache"
+    },
+    {
+      "path": "examples/.generated/acme-design-system/packages/react/src/components/tabs/index.ts",
+      "sha256": "3aab0463828f012d6e9d2c5dac1150e2f6de37c356c6e2e58c264c3084077968",
+      "action": "excluded",
+      "reason": "Generated output, dependency or cache"
+    },
+    {
+      "path": "examples/.generated/acme-design-system/packages/react/src/components/tabs/tabs.tsx",
+      "sha256": "a3b3f3f246d44936b7f447fa59f878079c255888b90fe6319dda102887df5a0a",
+      "action": "excluded",
+      "reason": "Generated output, dependency or cache"
+    },
+    {
+      "path": "examples/.generated/acme-design-system/packages/react/src/components/textarea/Textarea.stories.tsx",
+      "sha256": "318967a9de9a3dc4bac488f21622be6cb6b00e9d05982592327368c02d831fe9",
+      "action": "excluded",
+      "reason": "Generated output, dependency or cache"
+    },
+    {
+      "path": "examples/.generated/acme-design-system/packages/react/src/components/textarea/index.ts",
+      "sha256": "66d04dbd9e28e2567955175d31fdaa0501e9f8efd39084a0dbe45a05b577cb7f",
+      "action": "excluded",
+      "reason": "Generated output, dependency or cache"
+    },
+    {
+      "path": "examples/.generated/acme-design-system/packages/react/src/components/textarea/textarea.tsx",
+      "sha256": "297fb5f1c3dc9f01b612afdd0b86cc5dd8eb5f61169f40e1306b0dee7abf99d4",
+      "action": "excluded",
+      "reason": "Generated output, dependency or cache"
+    },
+    {
+      "path": "examples/.generated/acme-design-system/packages/react/src/components/toggle-group/ToggleGroup.stories.tsx",
+      "sha256": "068d5682517308a57df8ad22badc4976eb302f0da8ce811805e8cdcadddad729",
+      "action": "excluded",
+      "reason": "Generated output, dependency or cache"
+    },
+    {
+      "path": "examples/.generated/acme-design-system/packages/react/src/components/toggle-group/index.ts",
+      "sha256": "b57a7fc9a1681c97ad5cdca89895ab23aa9aef28dbd9c8b5e5f20c5434327644",
+      "action": "excluded",
+      "reason": "Generated output, dependency or cache"
+    },
+    {
+      "path": "examples/.generated/acme-design-system/packages/react/src/components/toggle-group/toggle-group.tsx",
+      "sha256": "a465c87245e9ac92aab14116bcaa33fb2524bd59ca1469d58b3711c06870836b",
+      "action": "excluded",
+      "reason": "Generated output, dependency or cache"
+    },
+    {
+      "path": "examples/.generated/acme-design-system/packages/react/src/components/toggle/Toggle.stories.tsx",
+      "sha256": "f8650ffbbb90b1b7078094c58a576f5a1851d22c5149f7e101ebe348bcdd1d18",
+      "action": "excluded",
+      "reason": "Generated output, dependency or cache"
+    },
+    {
+      "path": "examples/.generated/acme-design-system/packages/react/src/components/toggle/index.ts",
+      "sha256": "99ced4db8ab752280cda7aff5cc4e06dfd41558ad7d3012eab6e3d88275f9655",
+      "action": "excluded",
+      "reason": "Generated output, dependency or cache"
+    },
+    {
+      "path": "examples/.generated/acme-design-system/packages/react/src/components/toggle/toggle.tsx",
+      "sha256": "59c91eb563a97d7e0e3042e43ea2e4d57b624baa9163d794b6738737abb7340a",
+      "action": "excluded",
+      "reason": "Generated output, dependency or cache"
+    },
+    {
+      "path": "examples/.generated/acme-design-system/packages/react/src/components/tooltip/Tooltip.stories.tsx",
+      "sha256": "542f2ae0d5b7d7ecbc0ab1290bc0424b053989d46b838cda788939d36242280f",
+      "action": "excluded",
+      "reason": "Generated output, dependency or cache"
+    },
+    {
+      "path": "examples/.generated/acme-design-system/packages/react/src/components/tooltip/index.ts",
+      "sha256": "6b82f2b93bbe19c0558e6ecca161412e92d222a151fe0de86757921d8d2a81ce",
+      "action": "excluded",
+      "reason": "Generated output, dependency or cache"
+    },
+    {
+      "path": "examples/.generated/acme-design-system/packages/react/src/components/tooltip/tooltip.tsx",
+      "sha256": "ae56a5050b7b930243b12aa4b966787e6d37beadcccb69d4c362f7844a9457f8",
+      "action": "excluded",
+      "reason": "Generated output, dependency or cache"
+    },
+    {
+      "path": "examples/.generated/acme-design-system/packages/react/src/hooks/use-narrow.ts",
+      "sha256": "cd02c3eca64e0229b5f13405577e3abae607bfb0070ef6f71ee3e6bcfc9d73d8",
+      "action": "excluded",
+      "reason": "Generated output, dependency or cache"
+    },
+    {
+      "path": "examples/.generated/acme-design-system/packages/react/src/index.css",
+      "sha256": "f3b970a4fdfc8ff96ac5d8c2fc1662ebfe59168f797d9ed09452bda202e1e765",
+      "action": "excluded",
+      "reason": "Generated output, dependency or cache"
+    },
+    {
+      "path": "examples/.generated/acme-design-system/packages/react/src/index.ts",
+      "sha256": "1e9d70ccb3c054cbed2722dd9c0b83573e602dc9137fdbdddd5b0cc6b2f82065",
+      "action": "excluded",
+      "reason": "Generated output, dependency or cache"
+    },
+    {
+      "path": "examples/.generated/acme-design-system/packages/react/src/lib/chart.ts",
+      "sha256": "9019c3808237a3a6cc7b437e7a8ca03701a5990defb999abd84d297391e5cf80",
+      "action": "excluded",
+      "reason": "Generated output, dependency or cache"
+    },
+    {
+      "path": "examples/.generated/acme-design-system/packages/react/src/lib/icons.ts",
+      "sha256": "19129fa1996ac61c7d15acf93e7a948758f8cbbf738bdd773b2381bf2c46566d",
+      "action": "excluded",
+      "reason": "Generated output, dependency or cache"
+    },
+    {
+      "path": "examples/.generated/acme-design-system/packages/react/src/lib/motion.ts",
+      "sha256": "8dd4706ffbed66d1a9052a32c955e475bee3924aa28bd9d9921dc484a6c67531",
+      "action": "excluded",
+      "reason": "Generated output, dependency or cache"
+    },
+    {
+      "path": "examples/.generated/acme-design-system/packages/react/src/lib/responsive-visibility.ts",
+      "sha256": "a32a56893e87cf7844533fb5ab0fa3f23219891ae202fc103ec1c8c10ad39239",
+      "action": "excluded",
+      "reason": "Generated output, dependency or cache"
+    },
+    {
+      "path": "examples/.generated/acme-design-system/packages/react/src/lib/utils.test.ts",
+      "sha256": "a88d82c2430bad24cb27c04ba1f2172cfc8a120ae1a965c7ed0bc67795035464",
+      "action": "excluded",
+      "reason": "Generated output, dependency or cache"
+    },
+    {
+      "path": "examples/.generated/acme-design-system/packages/react/src/lib/utils.ts",
+      "sha256": "9ebc666a80fa8f946ff09cd58a8738cb8bb1f1a289c8477975659efaec6f5e65",
+      "action": "excluded",
+      "reason": "Generated output, dependency or cache"
+    },
+    {
+      "path": "examples/.generated/acme-design-system/packages/react/src/stories/Colors.stories.tsx",
+      "sha256": "26d55022192793f84ddbe7dc91c4cdb532ae0b7832fb60b7bbd5643bb1e62098",
+      "action": "excluded",
+      "reason": "Generated output, dependency or cache"
+    },
+    {
+      "path": "examples/.generated/acme-design-system/packages/react/src/stories/DataViz.stories.tsx",
+      "sha256": "5352d10b673322b2f1b827a77e59e0a9d27b8bfb169a8bcdb73f13f07c18f849",
+      "action": "excluded",
+      "reason": "Generated output, dependency or cache"
+    },
+    {
+      "path": "examples/.generated/acme-design-system/packages/react/src/stories/Radius.stories.tsx",
+      "sha256": "75d2703564ffb821d77ab3c9585724f9a1e7a680b70d5237e5989e8b51df188e",
+      "action": "excluded",
+      "reason": "Generated output, dependency or cache"
+    },
+    {
+      "path": "examples/.generated/acme-design-system/packages/react/src/stories/RadiusOverrides.stories.tsx",
+      "sha256": "668eec33cae76cbf207531c69315d536e669308cbbb59db74bc4630c1f277df6",
+      "action": "excluded",
+      "reason": "Generated output, dependency or cache"
+    },
+    {
+      "path": "examples/.generated/acme-design-system/packages/react/src/stories/Shadow.stories.tsx",
+      "sha256": "a61238f72648902c71eb9991ac5f5e974e1e680add28207cd7a7823f9ddf980a",
+      "action": "excluded",
+      "reason": "Generated output, dependency or cache"
+    },
+    {
+      "path": "examples/.generated/acme-design-system/packages/react/src/stories/Spacing.stories.tsx",
+      "sha256": "6a83cb4244ee998de4339136454bb61f9faf39f2b8ffc7c34e9d826c4ac64a70",
+      "action": "excluded",
+      "reason": "Generated output, dependency or cache"
+    },
+    {
+      "path": "examples/.generated/acme-design-system/packages/react/src/stories/SurfaceLadder.stories.tsx",
+      "sha256": "f6122c14779b3b9b7bed50f153ea441634ace86c2054506a6ccb3c25a5b5f941",
+      "action": "excluded",
+      "reason": "Generated output, dependency or cache"
+    },
+    {
+      "path": "examples/.generated/acme-design-system/packages/react/src/stories/Typography.stories.tsx",
+      "sha256": "274579a9ca598141b335b9e7e19417c6b7e4d82853259a73cbd7c479f6409dd1",
+      "action": "excluded",
+      "reason": "Generated output, dependency or cache"
+    },
+    {
+      "path": "examples/.generated/acme-design-system/packages/react/src/stories/support/autofill-pairing.ts",
+      "sha256": "1e9de18a0567653491342ce477859d7ab4f1f0f67b75a6514127f920101aa7b9",
+      "action": "excluded",
+      "reason": "Generated output, dependency or cache"
+    },
+    {
+      "path": "examples/.generated/acme-design-system/packages/react/src/stories/support/motion-test-utils.ts",
+      "sha256": "66414be9c953d6362f7aa7b2611e1fb1bd3406b04bcfbfd905b3c0bbed1b0210",
+      "action": "excluded",
+      "reason": "Generated output, dependency or cache"
+    },
+    {
+      "path": "examples/.generated/acme-design-system/packages/react/src/stories/support/overlay-motion-test-utils.ts",
+      "sha256": "c85dd53d569ee6b2e3b28b69656a9d76dee6530d67eecebc9220375f53763381",
+      "action": "excluded",
+      "reason": "Generated output, dependency or cache"
+    },
+    {
+      "path": "examples/.generated/acme-design-system/packages/react/src/stories/support/pseudo-element-style.ts",
+      "sha256": "b65e6805445d5ee03c26f6ac5e0e83eda5366770b0bcfc85391c492347d0ec5b",
+      "action": "excluded",
+      "reason": "Generated output, dependency or cache"
+    },
+    {
+      "path": "examples/.generated/acme-design-system/packages/react/src/stories/support/runtime-token-values.ts",
+      "sha256": "fd6455b9287777643d53fd9eaf1fb40749686f44ec0869377928505bf282c06d",
+      "action": "excluded",
+      "reason": "Generated output, dependency or cache"
+    },
+    {
+      "path": "examples/.generated/acme-design-system/packages/react/src/stories/support/story-height-test-utils.ts",
+      "sha256": "f88c1e640495f9bdbc6cfe43ace01c98abeb69bd748b62d70c32c59571306fb3",
+      "action": "excluded",
+      "reason": "Generated output, dependency or cache"
+    },
+    {
+      "path": "examples/.generated/acme-design-system/packages/react/src/stories/support/typography-utilities.ts",
+      "sha256": "289dc75cc256da02905a1e57a5e5d14d662b48c2687e00e427991cb28f57b641",
+      "action": "excluded",
+      "reason": "Generated output, dependency or cache"
+    },
+    {
+      "path": "examples/.generated/acme-design-system/packages/react/tsconfig.json",
+      "sha256": "ff986334912e62603c8f3a00bc525b8f09b3f56d93c90c37e2bc85c3b30bbf23",
+      "action": "excluded",
+      "reason": "Generated output, dependency or cache"
+    },
+    {
+      "path": "examples/.generated/acme-design-system/packages/react/vite.config.ts",
+      "sha256": "7f04cf5ef98784b79d30a534dab967cb6db6fae1e442b76e51f5a1057b79ad7c",
+      "action": "excluded",
+      "reason": "Generated output, dependency or cache"
+    },
+    {
+      "path": "examples/.generated/acme-design-system/packages/tailwind/border-color-aliases.css",
+      "sha256": "c9f181f6b667efbd5a4a3fa9fe9c34162313cc086bf11255a87332f1b09a85c6",
+      "action": "excluded",
+      "reason": "Generated output, dependency or cache"
+    },
+    {
+      "path": "examples/.generated/acme-design-system/packages/tailwind/borderwidth-utilities.css",
+      "sha256": "b9c0d565fe689d7cf0d7e815b389c89dee262263b56d43feb1dada4daf81d1fa",
+      "action": "excluded",
+      "reason": "Generated output, dependency or cache"
+    },
+    {
+      "path": "examples/.generated/acme-design-system/packages/tailwind/motion-utilities.css",
+      "sha256": "669ed55e3bf983cd3b5edc58c92d0be961ce3948c1bcd917cdf782bc52bb149b",
+      "action": "excluded",
+      "reason": "Generated output, dependency or cache"
+    },
+    {
+      "path": "examples/.generated/acme-design-system/packages/tailwind/nexus.css",
+      "sha256": "9d390d76d035e8e2cb1ce2e1cf3537032d02eb10a1723b24e68d9423b9dbc21b",
+      "action": "excluded",
+      "reason": "Generated output, dependency or cache"
+    },
+    {
+      "path": "examples/.generated/acme-design-system/packages/tailwind/package.json",
+      "sha256": "80d8d70853c7f32e932b888c28bcb90f0aa019d42d5ce59fb076a23df79b8993",
+      "action": "excluded",
+      "reason": "Generated output, dependency or cache"
+    },
+    {
+      "path": "examples/.generated/acme-design-system/packages/tailwind/spacing-utilities.css",
+      "sha256": "5aa26120a47d5f63b3f564c573c0d2052b9f82a766b33ba1134eeaddc3f487c5",
+      "action": "excluded",
+      "reason": "Generated output, dependency or cache"
+    },
+    {
+      "path": "examples/.generated/acme-design-system/packages/tailwind/typography-utilities.css",
+      "sha256": "93fd1858dbd91cfbe03884813c2488d35ab64ef6adf22ea9cca810bd0fedfbc3",
+      "action": "excluded",
+      "reason": "Generated output, dependency or cache"
+    },
+    {
+      "path": "examples/.generated/acme-design-system/packages/tailwind/variables.css",
+      "sha256": "bd335a3b52348797a883d583183c319f62fa56879772a5dcedfe570d7be54f99",
+      "action": "excluded",
+      "reason": "Generated output, dependency or cache"
+    },
+    {
+      "path": "examples/.generated/acme-design-system/pnpm-lock.yaml",
+      "sha256": "3b55f75e34bd4e698ed019ff91113f778665400b3070f00c64987a7cd51fb55e",
+      "action": "excluded",
+      "reason": "Generated output, dependency or cache"
+    },
+    {
+      "path": "examples/.generated/acme-design-system/pnpm-workspace.yaml",
+      "sha256": "be70b9a413f4d42f3cbb9c15897037b89e8c4939340209dc151b63f72cdd9f4a",
+      "action": "excluded",
+      "reason": "Generated output, dependency or cache"
+    },
+    {
+      "path": "examples/.generated/acme-design-system/registry.json",
+      "sha256": "e4710f4f0c3bcc82f2008831ebd7b15c6955f97d3fa3da522ca0fa97f96bf059",
+      "action": "excluded",
+      "reason": "Generated output, dependency or cache"
+    },
+    {
+      "path": "examples/.verdaccio/storage/.verdaccio-db.json",
+      "sha256": "132affe80b79dd29dacaa06fdb4dc7c3b781a95d62d969afe2c1c1b29e66543d",
+      "action": "excluded",
+      "reason": "Generated output, dependency or cache"
+    },
+    {
+      "path": "examples/.verdaccio/storage/@acme/react/package.json",
+      "sha256": "769b4d1f377efcb9c284270dbabf2482c6ced4834316a83c183594feb126411a",
+      "action": "excluded",
+      "reason": "Generated output, dependency or cache"
+    },
+    {
+      "path": "examples/.verdaccio/storage/@acme/react/react-0.1.0.tgz",
+      "sha256": "869eae1cc795d077804272ad404a339585c455a59fe19d98a2519f5700eaaede",
+      "action": "excluded",
+      "reason": "Generated output, dependency or cache"
+    },
+    {
+      "path": "examples/.verdaccio/storage/@acme/tailwind/package.json",
+      "sha256": "9df3b2f47364a3cd95e8d6d83cfbdc26ff57051d2f0ccd5bc14e9ad5a865c5eb",
+      "action": "excluded",
+      "reason": "Generated output, dependency or cache"
+    },
+    {
+      "path": "examples/.verdaccio/storage/@acme/tailwind/tailwind-0.1.0.tgz",
+      "sha256": "4cf4f66fc1ae5c6b93ca0f9cab33f798aba88420d85332938faa65109eea633e",
+      "action": "excluded",
+      "reason": "Generated output, dependency or cache"
+    },
+    {
+      "path": "examples/nextjs-consumer/next-env.d.ts",
+      "sha256": "85ae5aee75f011967cf2d25cbc342f62d69314e9d925f7f4aa3456fc2cffcca6",
+      "action": "excluded",
+      "reason": "Untracked consumer-generated artifacts; no authored source present"
+    },
+    {
+      "path": "examples/nextjs-consumer/package-lock.json",
+      "sha256": "b02e725d2c6d756a84ee6d7912c3f553c153e80574ceade49bacbc07c7a52b77",
+      "action": "excluded",
+      "reason": "Untracked consumer-generated artifacts; no authored source present"
+    },
+    {
+      "path": "examples/nextjs-consumer/tailwind.intellisense.css",
+      "sha256": "5e023ecf5fc0c8e53955c4ff1d68955d4047e61d268daa0abcd6cb8134f3d958",
+      "action": "excluded",
+      "reason": "Untracked consumer-generated artifacts; no authored source present"
+    },
+    {
+      "path": "examples/registry/.generated/nexus.css",
+      "sha256": "4ef08f75b9242c5c90ab82b7d8991a00c0c41d5d28089c96311f82c744a070bf",
+      "action": "excluded",
+      "reason": "Generated output, dependency or cache"
+    },
+    {
+      "path": "examples/registry/.generated/nexus_ds-core-0.5.0.tgz",
+      "sha256": "cb66d230b67c94af4fb52d7d5221e0d8411e0f938fdb475663607854af535064",
+      "action": "excluded",
+      "reason": "Generated output, dependency or cache"
+    },
+    {
+      "path": "examples/registry/.generated/r/appearance-provider.json",
+      "sha256": "104c9f7cd754dc5749c5aca4998f608565f879b974ece8350e824bf4a23fdf0a",
+      "action": "excluded",
+      "reason": "Generated output, dependency or cache"
+    },
+    {
+      "path": "examples/registry/.generated/r/button-bare-dependency.json",
+      "sha256": "a2b4597beff2b74a3ccac2e948862ad40a1672e017a6c6801000975fa6ed6a39",
+      "action": "excluded",
+      "reason": "Generated output, dependency or cache"
+    },
+    {
+      "path": "examples/registry/.generated/r/button.json",
+      "sha256": "7a846d19bf07ccefce3ab7c9e54836a936cca15af854bd1d9276b32b7f3b4961",
+      "action": "excluded",
+      "reason": "Generated output, dependency or cache"
+    },
+    {
+      "path": "examples/registry/.generated/r/card.json",
+      "sha256": "a279a01f818556c6ac0d2f4cb2b4e23989e017f675ab8a34e368a19dfa806921",
+      "action": "excluded",
+      "reason": "Generated output, dependency or cache"
+    },
+    {
+      "path": "examples/registry/.generated/r/choice-filter.json",
+      "sha256": "df0c83be08dfab11e866f21ca97b328b54afc945e5ced7e9acd9aa225a1e7d66",
+      "action": "excluded",
+      "reason": "Generated output, dependency or cache"
+    },
+    {
+      "path": "examples/registry/.generated/r/dialog.json",
+      "sha256": "e994cec7f4a26617f2bbc8060a9679d52daa2237241e92bb1e58f1d14158d3bf",
+      "action": "excluded",
+      "reason": "Generated output, dependency or cache"
+    },
+    {
+      "path": "examples/registry/.generated/r/popover.json",
+      "sha256": "fee9110120bd57ae4ce29fb80fcc82260f031c9c83300a39c29c27caab278b00",
+      "action": "excluded",
+      "reason": "Generated output, dependency or cache"
+    },
+    {
+      "path": "examples/registry/.generated/r/progress.json",
+      "sha256": "615d5b8a9854790a84034711e7eb43247e2ca65c0159830a3bcdd12b9006df77",
+      "action": "excluded",
+      "reason": "Generated output, dependency or cache"
+    },
+    {
+      "path": "examples/registry/.generated/r/registry.json",
+      "sha256": "d08fa206d198800e828156b4bd7d53303edd055f47805aee652b3e99efe25b5e",
+      "action": "excluded",
+      "reason": "Generated output, dependency or cache"
+    },
+    {
+      "path": "examples/registry/.generated/r/styles.json",
+      "sha256": "7ae28cf71e651403002d20bd4cc8eeac89cbf6c8f1f876ceb8917085f7b9c0f3",
+      "action": "excluded",
+      "reason": "Generated output, dependency or cache"
+    },
+    {
+      "path": "examples/registry/.generated/r/transform-probe.json",
+      "sha256": "44fc629f21f6d38ba9fa018400e59d7670f49395dec89ff55c8ea181c7b6e610",
+      "action": "excluded",
+      "reason": "Generated output, dependency or cache"
+    },
+    {
+      "path": "examples/registry/.generated/registry.json",
+      "sha256": "d08fa206d198800e828156b4bd7d53303edd055f47805aee652b3e99efe25b5e",
+      "action": "excluded",
+      "reason": "Generated output, dependency or cache"
+    },
+    {
+      "path": "packages/react-18/src/blocks/jobs/backfill/Backfill.stories.tsx",
+      "sha256": "fcf5f4a858ee9e1eeb1cbc273ef6bc8e070325bdd71094a86ff63785420fde87",
+      "action": "excluded",
+      "reason": "Generated React 18 mirror; authored React source imported instead"
+    },
+    {
+      "path": "packages/react-18/src/blocks/jobs/backfill/backfill-model.ts",
+      "sha256": "cf7a87a3fc92ab6da1ff6f6412471d329daa91b2e56ffaee10f369b4e83c35cc",
+      "action": "excluded",
+      "reason": "Generated React 18 mirror; authored React source imported instead"
+    },
+    {
+      "path": "packages/react-18/src/blocks/jobs/backfill/backfill.tsx",
+      "sha256": "e84770b19ef804374b2461ec2dcf2435b35ba230b74586ae68940fa807e7b8cd",
+      "action": "excluded",
+      "reason": "Generated React 18 mirror; authored React source imported instead"
+    },
+    {
+      "path": "packages/react/src/blocks/jobs/backfill/Backfill.stories.tsx",
+      "sha256": "fcf5f4a858ee9e1eeb1cbc273ef6bc8e070325bdd71094a86ff63785420fde87",
+      "action": "imported",
+      "reason": "Authored source, licensed fonts or curated design evidence"
+    },
+    {
+      "path": "packages/react/src/blocks/jobs/backfill/backfill-model.ts",
+      "sha256": "cf7a87a3fc92ab6da1ff6f6412471d329daa91b2e56ffaee10f369b4e83c35cc",
+      "action": "imported",
+      "reason": "Authored source, licensed fonts or curated design evidence"
+    },
+    {
+      "path": "packages/react/src/blocks/jobs/backfill/backfill.tsx",
+      "sha256": "e84770b19ef804374b2461ec2dcf2435b35ba230b74586ae68940fa807e7b8cd",
+      "action": "imported",
+      "reason": "Authored source, licensed fonts or curated design evidence"
+    }
+  ],
+  "external_evidence": [
+    "recipes/SODIUM.md",
+    "recipes/sources/sodium",
+    "docs/plans/SODIUM-IMPLEMENTATION-PLAN.md"
+  ]
+}

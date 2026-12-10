@@ -1,0 +1,335 @@
+import { RuleTester } from 'eslint';
+import fs from 'fs';
+import path from 'path';
+import { fileURLToPath } from 'url';
+import { describe, expect, it } from 'vitest';
+
+import plugin from '../src/index.js';
+import {
+  RAW_FONT_WEIGHTS,
+  RAW_LETTER_SPACINGS,
+} from '../src/rules/nx-class-conventions.js';
+
+RuleTester.describe = describe;
+RuleTester.it = it;
+
+const ruleTester = new RuleTester({
+  languageOptions: { ecmaVersion: 2022, sourceType: 'module' },
+});
+
+const rule = plugin.rules['nx-class-conventions'];
+
+ruleTester.run('nx-class-conventions', rule, {
+  valid: [
+    // Correct prefix order + complete semantic paths.
+    "const c = 'nx:hover:bg-primary-background';",
+    "const c = 'nx:bg-primary-background nx:text-foreground';",
+    "const c = 'nx:focus-visible:outline-focus-default';",
+    // Template literal with an interpolation — quasis are still scanned.
+    'const c = `nx:p-4 ${cond} nx:gap-2`;',
+    // Non-nx classes are ignored.
+    "const c = 'flex items-center gap-2';",
+    // Text alignment, wrapping, arbitrary values, and colours are not font-size
+    // utilities and must stay legal.
+    "const c = 'nx:text-center';",
+    "const c = 'nx:text-wrap';",
+    "const c = 'nx:text-balance';",
+    "const c = 'nx:text-ellipsis';",
+    "const c = 'nx:text-[clamp(1rem,2vw,3rem)]';",
+    "const c = 'nx:text-muted-foreground';",
+    "const c = 'nx:text-foreground';",
+    // Font families are still legal; the raw typography guard targets weight,
+    // line-height, and tracking utilities that bypass the composite scale.
+    "const c = 'nx:font-mono nx:tabular-nums';",
+    // The raw typography guard is runtime-scoped. Stories and docs remain useful
+    // demo surfaces, but are not part of this hard gate.
+    {
+      code: "const c = 'nx:font-medium nx:leading-none nx:tracking-wide';",
+      filename: '/repo/packages/react/src/components/table/Table.stories.tsx',
+    },
+    {
+      code: "const c = 'nx:font-semibold nx:tracking-wider';",
+      filename: '/repo/apps/docs/app/page.tsx',
+    },
+    // Avatar initials inherit diameter-driven text size from the root variant;
+    // this stays a narrow exception until there is an Avatar-specific typography
+    // token that preserves that relationship.
+    {
+      code: "const c = 'nx:flex nx:size-full nx:items-center nx:justify-center nx:rounded-[inherit] nx:bg-muted nx:text-foreground nx:font-medium nx:leading-none';",
+      filename: '/repo/packages/react/src/components/avatar/avatar.tsx',
+    },
+    {
+      code: "const c = 'nx:text-foreground nx:font-mono nx:font-medium nx:tabular-nums';",
+      filename: '/repo/packages/react/src/components/chart/chart.tsx',
+    },
+    // `transition-colors` is legal on a surface that paints no ring — menu rows
+    // take the popover tint instead.
+    "const c = 'nx:transition-colors nx:focus:bg-popover-hover';",
+    // A ring surface on one of the two ring-safe utilities is the fixed shape.
+    "const c = 'nx:transition-control nx:focus-visible:outline-2 nx:focus-visible:outline-focus-default';",
+    "const c = cva(['nx:transition-field', 'nx:focus-visible:outline-default']);",
+    // The pair must actually share a scope — two unrelated class strings do not.
+    "const a = 'nx:transition-colors'; const b = 'nx:focus-visible:outline-2';",
+    // An unjoined array is a list of per-item class strings, not one attribute.
+    "const c = ['nx:transition-colors', 'nx:focus-visible:outline-2'];",
+    // A chained call in between breaks the scope, like an aliased composer.
+    "const c = ['nx:transition-colors', 'nx:focus-visible:outline-2'].filter(Boolean).join(' ');",
+    // A private `#join` is not `Array.prototype.join`.
+    "class A { #join() {} m() { return ['nx:transition-colors', 'nx:focus-visible:outline-2'].#join(' '); } }",
+    // Only a width or a colour paints a ring, so there is nothing for
+    // `transition-colors` to fade — InputGroup's inner control ships exactly
+    // the first of these suppressions.
+    "const c = cn('nx:transition-colors nx:bg-transparent', 'nx:focus-visible:outline-none');",
+    "const c = 'nx:transition-colors nx:focus-visible:outline-hidden';",
+    "const c = 'nx:transition-colors nx:focus-visible:outline-offset-2';",
+    "const c = 'nx:transition-colors nx:focus-visible:outline-0';",
+    "const c = 'nx:transition-colors nx:focus-visible:outline-solid';",
+    "const c = 'nx:transition-colors nx:focus-visible:outline-dashed';",
+    "const c = 'nx:transition-colors nx:focus-visible:outline-dotted';",
+    "const c = 'nx:transition-colors nx:focus-visible:outline-double';",
+    // A string handed to another function, including from a callback body,
+    // reaches the attribute only through that call's return value.
+    "const c = cn('nx:transition-colors', useRing({ ring: 'nx:focus-visible:outline-2' }));",
+    "const c = cn('nx:transition-colors', items.map(() => 'nx:focus-visible:outline-2'));",
+    // Only the docs pages render a pairing as the subject of the prose.
+    {
+      code: "const c = 'nx:transition-colors nx:focus-visible:outline-2';",
+      filename: '/repo/apps/docs/app/_pages/foundations/focus.tsx',
+    },
+  ],
+  invalid: [
+    {
+      code: "const c = 'hover:nx:bg-primary-background';",
+      errors: [{ messageId: 'prefixOrder' }],
+    },
+    {
+      code: "const c = 'nx:bg-accent';",
+      errors: [{ messageId: 'bannedAccent' }],
+    },
+    {
+      code: "const c = 'nx:hover:text-accent';",
+      errors: [{ messageId: 'bannedAccent' }],
+    },
+    {
+      code: "const c = 'nx:bg-primary';",
+      errors: [{ messageId: 'incompletePath' }],
+    },
+    {
+      code: "const c = 'nx:text-error';",
+      errors: [{ messageId: 'incompletePath' }],
+    },
+    {
+      code: "const c = 'nx:bg-blue-500';",
+      errors: [{ messageId: 'rawPrimitive' }],
+    },
+    {
+      code: "const c = 'nx:hover:bg-slate-100';",
+      errors: [{ messageId: 'rawPrimitive' }],
+    },
+    {
+      code: "const c = 'nx:text-sm nx:text-muted-foreground';",
+      errors: [{ messageId: 'rawFontSize' }],
+    },
+    {
+      code: "const c = 'nx:group-hover:text-2xl';",
+      errors: [{ messageId: 'rawFontSize' }],
+    },
+    {
+      code: "const c = 'nx:text-sm nx:bg-primary';",
+      errors: [{ messageId: 'incompletePath' }, { messageId: 'rawFontSize' }],
+    },
+    {
+      code: "const c = 'nx:font-medium';",
+      errors: [{ messageId: 'rawFontWeight' }],
+    },
+    {
+      code: "const c = 'nx:data-[today=true]:font-semibold';",
+      errors: [{ messageId: 'rawFontWeight' }],
+    },
+    {
+      code: "const c = 'nx:**:font-medium';",
+      errors: [{ messageId: 'rawFontWeight' }],
+    },
+    {
+      code: "const c = 'nx:**:[[cmdk-group-heading]]:font-semibold';",
+      errors: [{ messageId: 'rawFontWeight' }],
+    },
+    {
+      code: "const c = 'nx:[&[data-state=open]]:font-bold';",
+      errors: [{ messageId: 'rawFontWeight' }],
+    },
+    {
+      code: "const c = 'nx:has-[[role=checkbox]]:font-medium';",
+      errors: [{ messageId: 'rawFontWeight' }],
+    },
+    {
+      code: "const c = 'nx:group-has-[[role=checkbox]]:font-semibold';",
+      errors: [{ messageId: 'rawFontWeight' }],
+    },
+    {
+      code: "const c = 'nx:@md/field-group:font-medium';",
+      errors: [{ messageId: 'rawFontWeight' }],
+    },
+    {
+      code: "const c = 'nx:leading-none';",
+      errors: [{ messageId: 'rawLineHeight' }],
+    },
+    {
+      code: "const c = 'nx:group-hover:leading-[1.1]';",
+      errors: [{ messageId: 'rawLineHeight' }],
+    },
+    {
+      code: "const c = 'nx:not-has-[>[data-align^=block]]:leading-tight';",
+      errors: [{ messageId: 'rawLineHeight' }],
+    },
+    {
+      code: "const c = 'nx:tracking-wide';",
+      errors: [{ messageId: 'rawLetterSpacing' }],
+    },
+    {
+      code: 'const c = `nx:tracking-[0.14em] ${x}`;',
+      errors: [{ messageId: 'rawLetterSpacing' }],
+    },
+    {
+      code: "const c = 'nx:has-[[data-slot=input-group-control]:focus-visible]:tracking-wide';",
+      errors: [{ messageId: 'rawLetterSpacing' }],
+    },
+    {
+      code: "const c = 'nx:flex nx:size-full nx:items-center nx:justify-center nx:rounded-[inherit] nx:bg-muted nx:text-foreground nx:font-medium nx:leading-none nx:tracking-wide';",
+      filename: '/repo/packages/react/src/components/avatar/avatar.tsx',
+      errors: [
+        { messageId: 'rawFontWeight' },
+        { messageId: 'rawLineHeight' },
+        { messageId: 'rawLetterSpacing' },
+      ],
+    },
+    {
+      code: "const c = 'nx:text-foreground nx:font-mono nx:font-medium nx:tabular-nums nx:tracking-wide';",
+      filename: '/repo/packages/react/src/components/chart/chart.tsx',
+      errors: [
+        { messageId: 'rawFontWeight' },
+        { messageId: 'rawLetterSpacing' },
+      ],
+    },
+    {
+      code: "const c = 'nx:text-sm nx:font-medium nx:leading-tight';",
+      errors: [
+        { messageId: 'rawFontSize' },
+        { messageId: 'rawFontWeight' },
+        { messageId: 'rawLineHeight' },
+      ],
+    },
+    // Modifiers beyond hover/active/focus must not evade the checks.
+    {
+      code: "const c = 'nx:disabled:bg-primary';",
+      errors: [{ messageId: 'incompletePath' }],
+    },
+    {
+      code: "const c = 'nx:group-hover:bg-accent';",
+      errors: [{ messageId: 'bannedAccent' }],
+    },
+    {
+      code: "const c = 'nx:aria-invalid:bg-blue-500';",
+      errors: [{ messageId: 'rawPrimitive' }],
+    },
+    {
+      code: 'const c = `nx:bg-blue-500 ${x}`;',
+      errors: [{ messageId: 'rawPrimitive' }],
+    },
+    // `transition-colors` carries `outline-color`, so it fades the ring in.
+    {
+      code: "const c = 'nx:transition-colors nx:focus-visible:outline-2 nx:focus-visible:outline-focus-default';",
+      errors: [{ messageId: 'ringFadingTransition' }],
+    },
+    // `[…].join(' ')` is one attribute — the shape `overlay-layout.ts` uses.
+    {
+      code: "const c = ['nx:transition-colors', 'nx:focus-visible:outline-2'].join(' ');",
+      errors: [{ messageId: 'ringFadingTransition' }],
+    },
+    // A `cva([...])` array is one class string, so the pair is caught across
+    // elements — which is the shape every field surface is written in.
+    {
+      code: "const c = cva(['nx:rounded-md nx:transition-colors', 'nx:focus-visible:outline-default nx:focus-visible:border-focus-default']);",
+      errors: [{ messageId: 'ringFadingTransition' }],
+    },
+    // A `cva()` base and a `variants` value land on the same element too.
+    {
+      code: "const c = cva('nx:transition-colors', { variants: { variant: { solid: 'nx:focus-visible:outline-2' } } });",
+      errors: [{ messageId: 'ringFadingTransition' }],
+    },
+    // So do two `cn()` arguments.
+    {
+      code: "const c = cn('nx:transition-colors', 'nx:focus-visible:outline-2');",
+      errors: [{ messageId: 'ringFadingTransition' }],
+    },
+    {
+      code: 'const c = `nx:transition-colors ${x} nx:focus-visible:outline-2`;',
+      errors: [{ messageId: 'ringFadingTransition' }],
+    },
+    // The barrier cuts both ways: a string behind a non-class call leaves the
+    // enclosing `cn()` scope, so it becomes a scope of its own rather than
+    // falling through the gap between the two.
+    {
+      code: "const c = cn('nx:rounded-md', useRing('nx:transition-colors nx:focus-visible:outline-2'));",
+      errors: [{ messageId: 'ringFadingTransition' }],
+    },
+    // `clsx` and `cx` compose a class attribute the same way, including from
+    // object keys.
+    {
+      code: "const c = clsx('nx:transition-colors', 'nx:focus-visible:outline-2');",
+      errors: [{ messageId: 'ringFadingTransition' }],
+    },
+    {
+      code: "const c = cx({ 'nx:transition-colors': true, 'nx:focus-visible:outline-2': on });",
+      errors: [{ messageId: 'ringFadingTransition' }],
+    },
+    // A story's class strings are the component's real ones, and the docs app
+    // outside `_pages` is its own shipped chrome — both are checked.
+    {
+      code: "const c = 'nx:transition-colors nx:focus-visible:outline-2';",
+      filename: '/repo/packages/react/src/components/input/Input.stories.tsx',
+      errors: [{ messageId: 'ringFadingTransition' }],
+    },
+    {
+      code: "const c = 'nx:transition-colors nx:focus-visible:outline-2';",
+      filename: '/repo/apps/docs/app/_components/TopNav.tsx',
+      errors: [{ messageId: 'ringFadingTransition' }],
+    },
+  ],
+});
+
+describe('raw typography guard drift checks', () => {
+  it('keeps raw font-weight names aligned with the typography primitive tokens', () => {
+    const dir = path.dirname(fileURLToPath(import.meta.url));
+    const tokens = JSON.parse(
+      fs.readFileSync(
+        path.resolve(
+          dir,
+          '../../core/tokens/primitives/typography/typography-default.json'
+        ),
+        'utf8'
+      )
+    );
+
+    expect([...Object.keys(tokens.weight)].sort()).toEqual(
+      [...RAW_FONT_WEIGHTS].sort()
+    );
+  });
+
+  it('keeps raw letter-spacing names aligned with the typography primitive tokens', () => {
+    const dir = path.dirname(fileURLToPath(import.meta.url));
+    const tokens = JSON.parse(
+      fs.readFileSync(
+        path.resolve(
+          dir,
+          '../../core/tokens/primitives/typography/typography-default.json'
+        ),
+        'utf8'
+      )
+    );
+
+    expect([...Object.keys(tokens.letterspacing)].sort()).toEqual(
+      [...RAW_LETTER_SPACINGS].sort()
+    );
+  });
+});

@@ -1,0 +1,644 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    # Run on PRs targeting any branch
+  workflow_dispatch:
+
+# The newest pending run replaces older ones; an in-progress main run is never
+# cancelled.
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+permissions:
+  contents: read
+
+# Branch protection on `main` requires only the `CI Status` aggregator job
+# (defined near the bottom of this file). Every check job runs on every push
+# and pull request. Nothing is path-filtered and nothing is skippable, so the
+# gate cannot go green on a change no job looked at. The deploy jobs after the
+# aggregator run only on main (push or manual dispatch), once it passes.
+
+jobs:
+  # format-check and lint run full-tree to mirror local `pnpm lint` /
+  # `pnpm format:check`.
+
+  format-check:
+    name: Format Check
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Install pnpm
+        uses: pnpm/action-setup@v4
+
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version-file: '.nvmrc'
+          cache: 'pnpm'
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Check formatting
+        run: pnpm format:check
+
+  lint:
+    name: Lint
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          # The release-catalog check diffs HEAD against its first parent.
+          fetch-depth: 2
+
+      - name: Install pnpm
+        uses: pnpm/action-setup@v4
+
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version-file: '.nvmrc'
+          cache: 'pnpm'
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      # Reads two manifests and needs no build, so it runs before the ESLint
+      # cache restore — a lint failure must not hide a grammar skew.
+      - name: Docs grammar pin
+        run: pnpm --filter @nxds/docs audit:grammar-pin
+
+      - name: Agent drift audit
+        run: pnpm audit:agent-drift
+
+      - name: Release catalogs are never edited
+        run: |
+          edited=$(git diff --name-only --diff-filter=MDR HEAD^1 HEAD -- packages/catalog/releases)
+          if [ -n "$edited" ]; then
+            echo "::error::Release catalogs never change once committed. Revert:"
+            echo "$edited"
+            exit 1
+          fi
+
+      - name: packages/react-18 matches packages/react
+        run: pnpm --filter @nxds/react-18 check
+
+      - name: Restore ESLint cache
+        uses: actions/cache@v4
+        with:
+          path: .eslintcache
+          key: eslint-${{ runner.os }}-${{ hashFiles('pnpm-lock.yaml', 'eslint.config.js', 'packages/eslint-plugin/src/**') }}-${{ github.sha }}
+          restore-keys: |
+            eslint-${{ runner.os }}-${{ hashFiles('pnpm-lock.yaml', 'eslint.config.js', 'packages/eslint-plugin/src/**') }}-
+            eslint-${{ runner.os }}-
+
+      - name: Lint
+        run: pnpm lint --cache --cache-location .eslintcache --cache-strategy content
+
+  # ============================================
+  # Build
+  # ============================================
+
+  build:
+    name: Build
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Install pnpm
+        uses: pnpm/action-setup@v4
+
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version-file: '.nvmrc'
+          cache: 'pnpm'
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Restore Turbo cache
+        uses: actions/cache@v4
+        with:
+          path: .turbo
+          key: turbo-${{ runner.os }}-${{ github.sha }}
+          restore-keys: |
+            turbo-${{ runner.os }}-
+
+      - name: Audit turbo output declarations
+        run: pnpm audit:turbo-outputs
+
+      - name: Build all packages
+        run: |
+          set -euo pipefail
+          pnpm turbo build
+          node scripts/audit-turbo-outputs.js --post-build
+
+      # Reads the built @nxds/core runtime's token registry, so it
+      # runs after the build rather than beside the token regeneration.
+      - name: Tailwind class-ref audit
+        run: pnpm --filter @nxds/core audit:class-refs
+
+      # The build step's docs JSON and page manifest may be a turbo cache
+      # restore; regenerating them outside turbo catches a stale cache
+      # entry or nondeterministic output.
+      - name: Check docs generated inputs match a fresh regeneration
+        run: |
+          set -euo pipefail
+          mkdir "$RUNNER_TEMP/docs-generated-build"
+          cp -r apps/docs/generated packages/catalog/generated apps/docs/app/_lib/*.generated.ts "$RUNNER_TEMP/docs-generated-build"
+          pnpm --filter @nxds/docs generate:props
+          pnpm --filter @nxds/catalog generate:catalog
+          pnpm --filter @nxds/docs generate:manifest
+          pnpm --filter @nxds/docs generate:vue
+          mkdir "$RUNNER_TEMP/docs-generated-fresh"
+          cp -r apps/docs/generated packages/catalog/generated apps/docs/app/_lib/*.generated.ts "$RUNNER_TEMP/docs-generated-fresh"
+          if ! diff -r "$RUNNER_TEMP/docs-generated-build" "$RUNNER_TEMP/docs-generated-fresh"; then
+            echo "::error::The docs generated inputs differ from the build step's copy: either a generate:* task in apps/docs/turbo.json is missing an input its generator reads, or the generator's output is nondeterministic."
+            exit 1
+          fi
+
+      - name: Docs CSP inventory
+        run: |
+          pnpm turbo build --filter=@nxds/docs
+          pnpm --filter @nxds/docs audit:csp
+
+      - name: Upload docs site
+        if: (github.event_name == 'push' || github.event_name == 'workflow_dispatch') && github.ref == 'refs/heads/main'
+        uses: actions/upload-artifact@v4
+        with:
+          name: docs-site
+          path: apps/docs/out
+          retention-days: 7
+          if-no-files-found: error
+
+      - name: Upload build artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: build-artifacts
+          path: packages/**/dist
+          retention-days: 1
+          if-no-files-found: error
+
+  # ============================================
+  # TypeScript Check
+  # ============================================
+
+  typecheck:
+    name: TypeScript Check
+    runs-on: ubuntu-latest
+    needs: build
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Install pnpm
+        uses: pnpm/action-setup@v4
+
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version-file: '.nvmrc'
+          cache: 'pnpm'
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Download build artifacts
+        uses: actions/download-artifact@v4
+        with:
+          name: build-artifacts
+          path: packages
+
+      - name: Restore Turbo cache (read-only)
+        uses: actions/cache/restore@v4
+        with:
+          path: .turbo
+          key: turbo-${{ runner.os }}-${{ github.sha }}
+          restore-keys: |
+            turbo-${{ runner.os }}-
+
+      - name: TypeScript check
+        run: pnpm turbo typecheck
+
+      - name: Core runtime export contract
+        run: pnpm --filter @nxds/core audit:runtime-exports
+
+      - name: Core dist-type contract
+        run: pnpm --filter @nxds/core typecheck:dist
+
+      - name: React dist-type contract
+        run: pnpm --filter @nxds/react typecheck:dist
+
+      - name: Vue dist-type contract
+        run: pnpm --filter @nxds/vue typecheck:dist
+
+      - name: Tailwind and CSS export contract
+        run: node scripts/typecheck-tailwind-dist.mjs
+
+  # ============================================
+  # React Package Jobs
+  # ============================================
+
+  # Fast-fail unit project; storybook project runs separately in test-react.
+  test-unit:
+    name: Unit Tests
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Install pnpm
+        uses: pnpm/action-setup@v4
+
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version-file: '.nvmrc'
+          cache: 'pnpm'
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      # The parity prop contract reads each package's types, which import
+      # @nxds/core's built declarations.
+      - name: Build @nxds/core
+        run: pnpm --filter @nxds/core build
+
+      - name: Run unit tests
+        run: pnpm test:unit
+
+  audit-tokens:
+    name: Audit Tokens
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Install pnpm
+        uses: pnpm/action-setup@v4
+
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version-file: '.nvmrc'
+          cache: 'pnpm'
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      # Run BEFORE the regen step so the build doesn't run on a broken
+      # mode-file set. Validator is stdlib-only and runs in well under a
+      # second — fail-fast for the cheapest possible signal.
+      - name: Validate spacing mode files
+        run: pnpm validate:spacing-modes
+
+      # Guard against drift between the committed canonical-step-set.json
+      # and the live union across spacing-*.json. Same fail-fast tier as
+      # the validator above — stdlib-only, sub-second.
+      - name: Check canonical step set freshness
+        run: pnpm --filter @nxds/eslint-plugin refresh:canonical-set --check
+
+      - name: Check token scales freshness
+        run: pnpm --filter @nxds/core generate:scales --check
+
+      - name: Regenerate token outputs (tailwind)
+        id: regen
+        run: |
+          set -euo pipefail
+          pnpm tokens:tailwind
+
+      - name: Check token output freshness
+        if: ${{ !cancelled() && steps.regen.conclusion == 'success' }}
+        # `git status --porcelain` (not `git diff`) so untracked new files also fail.
+        run: |
+          set -euo pipefail
+          DIRTY=$(git status --porcelain -- \
+            packages/tailwind)
+          if [ -n "$DIRTY" ]; then
+            echo "::error::Token output is stale. Affected paths:"
+            echo "$DIRTY"
+            echo "::error::Run 'pnpm tokens:tailwind' and commit the result."
+            exit 1
+          fi
+
+      - name: APCA contrast vitest sweep
+        if: ${{ !cancelled() && steps.regen.conclusion == 'success' }}
+        run: pnpm --filter @nxds/core audit:contrast
+
+      - name: Color-blind audit
+        if: ${{ !cancelled() && steps.regen.conclusion == 'success' }}
+        run: pnpm audit:colorblind
+
+      - name: Token-mode codename audit
+        if: ${{ !cancelled() && steps.regen.conclusion == 'success' }}
+        run: pnpm audit:mode-codenames
+
+      - name: Token-mode distinctness audit
+        if: ${{ !cancelled() && steps.regen.conclusion == 'success' }}
+        run: pnpm audit:mode-distinctness
+
+  test-react:
+    name: Test (${{ matrix.lane.name }})
+    # Playwright 1.60 can't install Chromium on ubuntu-latest's 26.04 image.
+    runs-on: ubuntu-24.04
+    strategy:
+      fail-fast: false
+      matrix:
+        lane:
+          - name: React 19, Vue, parity
+            script: react19
+          - name: React 18
+            script: react18
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Install pnpm
+        uses: pnpm/action-setup@v4
+
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version-file: '.nvmrc'
+          cache: 'pnpm'
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      # The AdjustContrast story imports @nxds/core, which is consumed via
+      # its built dist/runtime entry (package.json exports). Build it so
+      # Storybook/Vite can resolve the package during the story tests.
+      - name: Build @nxds/core
+        run: pnpm --filter @nxds/core build
+
+      - name: Cache Playwright browsers
+        uses: actions/cache@v4
+        id: playwright-cache
+        with:
+          path: ~/.cache/ms-playwright
+          key: playwright-${{ runner.os }}-${{ hashFiles('pnpm-lock.yaml') }}
+
+      - name: Install Playwright system deps
+        # apt-installed deps aren't part of the browser cache; always install.
+        run: npx playwright install-deps chromium
+
+      - name: Install Playwright browsers
+        if: steps.playwright-cache.outputs.cache-hit != 'true'
+        run: npx playwright install chromium
+
+      - name: Run story tests
+        run: pnpm test:storybook:${{ matrix.lane.script }}
+
+  build-storybook:
+    name: Build Storybook
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Build Storybook
+        uses: ./.github/actions/build-storybook
+
+      - name: Upload Storybook build
+        uses: actions/upload-artifact@v4
+        with:
+          name: storybook-static
+          path: packages/react/storybook-static
+          retention-days: 7
+
+  bundle-size:
+    name: Bundle Size
+    runs-on: ubuntu-latest
+    needs: build
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Install pnpm
+        uses: pnpm/action-setup@v4
+
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version-file: '.nvmrc'
+          cache: 'pnpm'
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Download build artifacts
+        uses: actions/download-artifact@v4
+        with:
+          name: build-artifacts
+          path: packages
+
+      - name: Check bundle size
+        run: pnpm size-limit
+
+  # ============================================
+  # CLI install check
+  # ============================================
+  # Installs nxds with the built CLI into a fresh app, pastes every docs
+  # example, then runs the app's own typecheck, lint, build and `doctor`.
+
+  cli-install:
+    name: CLI Install (${{ matrix.app }})
+    runs-on: ubuntu-latest
+    needs: build
+    strategy:
+      fail-fast: false
+      matrix:
+        app: [next, next-themed, vite, vite-react18]
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Install pnpm
+        uses: pnpm/action-setup@v4
+
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version-file: '.nvmrc'
+          cache: 'pnpm'
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Download build artifacts
+        uses: actions/download-artifact@v4
+        with:
+          name: build-artifacts
+          path: packages
+
+      - name: Generate docs examples
+        run: pnpm turbo run generate:demos --filter=@nxds/docs
+
+      - name: Install nxds into a fresh app
+        run: node packages/cli/scripts/check-install.mjs ${{ matrix.app }}
+
+  # ============================================
+  # Claude Design System smoke test
+  # ============================================
+  # Loads the built @nxds/claude-design output the way Claude Design does:
+  # React 18 globals, then the bundle as a classic script. Every preview
+  # renders in both themes, overlays open and close, and nothing hits the
+  # network.
+
+  claude-design-smoke:
+    name: Claude Design Smoke
+    # Playwright 1.60 can't install Chromium on ubuntu-latest's 26.04 image.
+    runs-on: ubuntu-24.04
+    needs: build
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Install pnpm
+        uses: pnpm/action-setup@v4
+
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version-file: '.nvmrc'
+          cache: 'pnpm'
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Download build artifacts
+        uses: actions/download-artifact@v4
+        with:
+          name: build-artifacts
+          path: packages
+
+      - name: Cache Playwright browsers
+        uses: actions/cache@v4
+        id: playwright-cache
+        with:
+          path: ~/.cache/ms-playwright
+          key: playwright-${{ runner.os }}-${{ hashFiles('pnpm-lock.yaml') }}
+
+      - name: Install Playwright system deps
+        run: npx playwright install-deps chromium
+
+      - name: Install Playwright browsers
+        if: steps.playwright-cache.outputs.cache-hit != 'true'
+        run: npx playwright install chromium
+
+      - name: Smoke-test the Claude Design System
+        run: pnpm --filter @nxds/claude-design smoke
+
+  # ============================================
+  # Aggregator — the single required status check
+  # ============================================
+  # Runs unconditionally so a status always lands for branch protection. No
+  # upstream job is gated, so none can skip; only `failure` and `cancelled`
+  # propagate.
+  #
+  # Contract: every required job must appear in `needs:` below — otherwise its
+  # failure won't propagate through the aggregator.
+  ci-status:
+    name: CI Status
+    runs-on: ubuntu-latest
+    if: always()
+    needs:
+      - format-check
+      - lint
+      - build
+      - typecheck
+      - test-unit
+      - audit-tokens
+      - test-react
+      - build-storybook
+      - bundle-size
+      - cli-install
+      - claude-design-smoke
+    steps:
+      - name: Fail on any required-job failure or cancellation
+        if: ${{ contains(needs.*.result, 'failure') || contains(needs.*.result, 'cancelled') }}
+        run: |
+          echo "::error::One or more required jobs failed or were cancelled."
+          exit 1
+
+  # ============================================
+  # Deploy — main only, after the aggregator passes
+  # ============================================
+  # Each deploy job publishes the exact artifact CI built and checked above.
+
+  # A re-run of an older main run would publish over a newer deploy, so deploy
+  # only while this commit is still main's head.
+  deploy-gate:
+    name: Deploy Gate
+    runs-on: ubuntu-latest
+    needs: ci-status
+    if: (github.event_name == 'push' || github.event_name == 'workflow_dispatch') && github.ref == 'refs/heads/main'
+    outputs:
+      latest: ${{ steps.head.outputs.latest }}
+    steps:
+      - name: Check this commit is main's head
+        id: head
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          head=$(gh api "repos/$GITHUB_REPOSITORY/git/ref/heads/main" --jq .object.sha)
+          if [ "$head" = "$GITHUB_SHA" ]; then
+            echo "latest=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "::notice::Skipping deploy: main is at ${head::7}, not ${GITHUB_SHA::7}. Use wrangler rollback to publish an older version."
+          fi
+
+  deploy-docs:
+    name: Deploy Docs
+    runs-on: ubuntu-latest
+    needs: deploy-gate
+    if: needs.deploy-gate.outputs.latest == 'true'
+    environment:
+      name: docs
+      url: https://nxds.dev
+    steps:
+      - name: Checkout
+        uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5 # v4.3.1
+
+      - name: Deploy
+        uses: ./.github/actions/deploy-cloudflare
+        with:
+          artifact: docs-site
+          config: apps/docs/wrangler.jsonc
+          assets-dir: apps/docs/out
+          host: nxds.dev
+          api-token: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          account-id: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+
+  deploy-storybook:
+    name: Deploy Storybook
+    runs-on: ubuntu-latest
+    needs: deploy-gate
+    if: needs.deploy-gate.outputs.latest == 'true'
+    environment:
+      name: storybook
+      url: https://storybook.nxds.dev
+    steps:
+      - name: Checkout
+        uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5 # v4.3.1
+
+      - name: Deploy
+        uses: ./.github/actions/deploy-cloudflare
+        with:
+          artifact: storybook-static
+          config: packages/react/wrangler.jsonc
+          assets-dir: packages/react/storybook-static
+          host: storybook.nxds.dev
+          api-token: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          account-id: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}

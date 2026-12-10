@@ -1,0 +1,80 @@
+# Dependencies
+node_modules
+.pnp
+.pnp.js
+
+# Build outputs
+dist
+build
+.next
+out
+storybook-static
+
+# Turbo
+.turbo
+
+# Wrangler (local dev/deploy state)
+.wrangler
+
+# Testing
+coverage
+
+# Environment
+.env
+.env.local
+.env.development.local
+.env.test.local
+.env.production.local
+
+# IDE
+.idea
+*.swp
+*.swo
+.DS_Store
+
+# Logs
+npm-debug.log*
+pnpm-debug.log*
+build-storybook.log
+debug-storybook.log
+
+# TypeScript
+*.tsbuildinfo
+
+# ESLint cache
+.eslintcache
+
+# Claude Code (local settings + runtime state, not committed)
+.claude/settings.local.json
+.claude/scheduled_tasks.json
+.claude/scheduled_tasks.lock
+.claude/worktrees/
+CLAUDE.local.md
+**/CLAUDE.local.md
+
+# MCP / AI tool configs (may contain credentials)
+.mcp.json
+opencode.json
+
+# Playwright MCP (local browser session logs/snapshots)
+.playwright-mcp/
+
+# Vitest browser-mode failure screenshots
+__screenshots__/
+
+# Local scratch artifacts (throwaway screenshots, dependency reports, etc.)
+/dataviz-*.png
+/scrim-*.png
+/codex-*.png
+/.deps-reports/
+
+# Superpowers brainstorming companion (local mockups + server state)
+.superpowers/
+
+# Docs build inputs, written by the `@nxds/docs#generate:*` tasks
+apps/docs/generated/
+packages/catalog/generated/
+apps/docs/__generated__/
+apps/docs/public/avatars/
+apps/docs/public/vue-demos/
+apps/docs/app/_lib/*.generated.ts

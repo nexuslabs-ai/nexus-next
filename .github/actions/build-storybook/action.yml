@@ -1,0 +1,29 @@
+name: 'Build Storybook'
+description: 'Installs workspace dependencies and produces the static Storybook build at packages/react/storybook-static.'
+
+runs:
+  using: composite
+  steps:
+    - name: Install pnpm
+      uses: pnpm/action-setup@fc06bc1257f339d1d5d8b3a19a8cae5388b55320 # v4.4.0
+
+    - name: Setup Node
+      uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+      with:
+        node-version-file: '.nvmrc'
+        cache: 'pnpm'
+
+    - name: Install dependencies
+      shell: bash
+      run: pnpm install --frozen-lockfile
+
+    # The AdjustContrast story imports @nxds/core, which is consumed via
+    # its built dist/runtime entry (package.json exports). Build it so the
+    # Storybook production build can resolve the package.
+    - name: Build @nxds/core
+      shell: bash
+      run: pnpm --filter @nxds/core build
+
+    - name: Build Storybook
+      shell: bash
+      run: pnpm build-storybook

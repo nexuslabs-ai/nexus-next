@@ -1,0 +1,12 @@
+{
+  "extends": "./tsconfig.base.json",
+  "compilerOptions": {
+    "baseUrl": ".",
+    "paths": {
+      "@nxds/react": ["packages/react/src"]
+    }
+  },
+  "references": [{ "path": "./packages/react" }],
+  "include": [],
+  "exclude": ["node_modules"]
+}
