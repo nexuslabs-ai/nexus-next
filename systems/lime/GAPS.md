@@ -344,3 +344,26 @@ Pairs live in `color/pairs.ts`. Light and dark use the same list.
   selectors are reused as they are.
 - **No warning edge.** As for Input, a warning is helper text beside a field
   without `aria-invalid`.
+
+## Card
+
+- **Variants.** The spec defines surface, outline, raised and glow, plus an
+  `interactive` prop. Lime keeps the source's two variants: `frame` (the spec's
+  surface) and `panel` (the spec's outline). Raised, glow and interactive had no
+  slot before and are not added.
+- **Metadata.** The spec has no metadata part. `CardMeta` stays as a `span` in
+  `muted-foreground-subtle`, the incidental-tier text the generator already
+  checks on the Card surface.
+- **Actions.** The spec has no header action. `CardAction` stays as a wrapping
+  flex row with an 8px gap, the same gap as the footer.
+- **Rows.** The spec's Card holds no row list. `CardRow` stays as a flex row with
+  12px block padding and a `border-hairline` divider that the last row drops.
+- **Flush content.** `padding="none"` on `CardContent` removes the 12px gap
+  between its children so rows sit edge to edge. The spec has no such mode. The
+  root's 20px padding is unchanged, so rows are flush with each other, not with
+  the card edge.
+- **Panel fill.** The spec's outline card sits on a grey area, so it takes the
+  page color and a hairline. `frame` uses the container color with no border.
+- **Part spacing.** The 16px gap between parts, 4px header gap and 18px title
+  size come from the source recipe. The spec lists only the 20px padding and the
+  panel radius.
