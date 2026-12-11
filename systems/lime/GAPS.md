@@ -321,3 +321,29 @@ Pairs live in `color/pairs.ts`. Light and dark use the same list.
   warning edge and no warning text style on Input. A warning is plain helper
   text next to a field without `aria-invalid`, so only errors change the edge.
   Giving warnings their own edge would add a state the spec does not have.
+
+## InputGroup
+
+- **Whole component.** The spec defines no InputGroup. Lime keeps the source
+  component and its parts (`InputGroup`, `InputGroupAddon`, `InputGroupButton`,
+  `InputGroupText`, `InputGroupInput`, `InputGroupTextarea`) and styles it from
+  the spec's field: the group draws the field edge, fill, radius, hover, focus
+  ring and error edge, and the inner Input or textarea draws none of them.
+  Reusing the field keeps a grouped field identical to a standalone Input.
+- **Addon text color.** Addon text uses `muted-foreground-subtle` on the
+  `control-background` fill, the pair the generator checks at the ui tier.
+- **Dropped source props.** `variant` (borderless) and `mono` are gone, as the
+  spec has no slot for them.
+- **Parts and sizes the spec lacks.** Addon alignments (inline and block,
+  start and end), `InputGroupTextarea` and the button sizes `xs`, `sm`,
+  `icon-xs` and `icon-sm` stay. They are 32px buttons inside the 40px field,
+  so they fit the spec's control heights without adding a new height.
+- **Addon click focus.** Clicking a non-button addon focuses the control, as a
+  label would. The handler is a pointer convenience, so it carries a
+  jsx-a11y disable.
+- **Disabled and focus follow `:has()`.** The group dims when any descendant is
+  disabled and shows its ring when any descendant, a button included, has
+  focus-visible. The spec has no group-level state, so the field's `:has()`
+  selectors are reused as they are.
+- **No warning edge.** As for Input, a warning is helper text beside a field
+  without `aria-invalid`.
