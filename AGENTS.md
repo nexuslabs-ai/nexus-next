@@ -9,9 +9,10 @@ Then read `.claude/rules/code-quality.md` and the relevant domain rules.
   defects for separately scoped work instead of editing it.
 - This project stays local with no remote, publication or deployment configured.
 - Phases 0–4 are complete. Phase 5 implementation is validated; phone/contrast acceptance is open in docs/phase-5. Later identity work needs separate authorization and a separate chat.
-- Phase 6 Lime reference proof is separately authorized despite the open Sodium gates; see docs/phase-6. Synthetic/rollout work is outside this phase.
-- Button, Input, InputGroup, Card and Dialog now select Lime in source; Sodium recipes and evidence remain preserved.
+- Lime is a separate design system in `systems/lime/` (see the design in `docs/superpowers/specs/`). `docs/phase-6` is history.
+- The shared packages select Sodium in source. Lime's Button, Input, InputGroup, Card and Dialog live in `systems/lime/components/`.
 - Use `pnpm dev`, `pnpm build`, `pnpm typecheck`, `pnpm lint`, and `pnpm test`.
+  For Lime, use `pnpm lime:check`, `pnpm lime:lab`, and `pnpm test:lime`.
   The default checks target the active pilot; broader commands are in CONTRIBUTING.md.
 - Component tests live in stories. Read `.claude/rules/testing.md` and
   `.claude/rules/testing-react.md` before changing checks.
@@ -20,7 +21,7 @@ Then read `.claude/rules/code-quality.md` and the relevant domain rules.
 - Use `.agents/skills/modern-web-guidance/SKILL.md` for substantial UI decisions.
 - The approved design is in `docs/plans/SODIUM-IMPLEMENTATION-PLAN.md`.
   `recipes/SODIUM.md` and `recipes/sources/sodium/` pin Sodium evidence.
-  `recipes/LIME.md` and `recipes/sources/lime/` pin the independent Lime adaptation.
+  `systems/lime/spec/` pins Lime's spec and sources; `systems/lime/GAPS.md` lists every gap the agent filled.
 
 `apps/docs`, the other inactive apps/packages, and old docs/plans are reference
 material. Their release, website and framework obligations do not govern this pilot.
