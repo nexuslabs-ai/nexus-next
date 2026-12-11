@@ -50,7 +50,7 @@ export function evaluateRules(
   }
 
   function reference(ref: string, user: string): string {
-    if (Object.hasOwn(rules, ref)) return token(ref);
+    if (Object.prototype.hasOwnProperty.call(rules, ref)) return token(ref);
     if (ref === 'brand') return brand;
     if (!parse(ref)) {
       throw new Error(
