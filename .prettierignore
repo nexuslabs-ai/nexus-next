@@ -23,3 +23,7 @@ packages/catalog/releases/
 
 # Untracked git worktree copies under .claude (full-repo clones, not part of the tree)
 .claude/worktrees/
+
+# Generated look foundations; the generators' --check compares exact bytes
+packages/core/src/looks/*/foundations.ts
+packages/core/src/looks/*/spec-hash.ts
