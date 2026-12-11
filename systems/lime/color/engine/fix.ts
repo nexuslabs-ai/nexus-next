@@ -202,7 +202,10 @@ function solveText(
   Object.assign(map, best);
 }
 
-/** Move an edge away from its surface until it reaches 3:1, on its own side first. */
+/**
+ * Move an edge away from its surface until it reaches 3:1, on its own side first.
+ * Throws when the edge is locked or reaches 3:1 at neither black nor white.
+ */
 function solveEdge(
   map: TokenMap,
   pair: EdgePair,
@@ -216,7 +219,11 @@ function solveEdge(
   const at = (l: number) => withLightness(edge, l);
   const reaches = (l: number) => wcagRatio(at(l), surface) >= EDGE_RATIO;
   const ownSide: Side = seedOklch(edge).l > seedOklch(surface).l ? 1 : 0;
-  const extreme = reaches(ownSide) ? ownSide : 1 - ownSide;
+  const extreme = [ownSide, 1 - ownSide].find(reaches);
+  if (extreme === undefined) {
+    const best = Math.max(...SIDES.map((side) => wcagRatio(at(side), surface)));
+    throw new FixError(pair, best);
+  }
   map[pair.fg] = at(bisect(seedOklch(edge).l, extreme, reaches));
 }
 
@@ -244,8 +251,9 @@ function solveRound(
 /**
  * A copy of `map` in which every pair passes. Colors in `locked` never move.
  * Throws `FixError` when a foreground can read as neither dark nor light text
- * without moving a locked color, when a locked edge misses 3:1, or when pairs
- * that share colors still conflict after four rounds.
+ * without moving a locked color, when an edge is locked or can reach 3:1 at
+ * neither extreme, or when pairs that share colors still conflict after four
+ * rounds.
  */
 export function fixColors(
   map: TokenMap,

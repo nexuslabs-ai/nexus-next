@@ -237,9 +237,10 @@ Pairs live in `color/pairs.ts`. Light and dark use the same list.
   These follow `docs/phase-6/CONTRAST.md`.
 - **InputGroup addon text.** Phase 6 did not measure it. Addons render labels,
   value prefixes such as `https://`, counters and helper text, which are UI
-  text, so addon text is ui (60). The placeholder shares its color and stays
-  incidental (45). The addon pair lifts dark `muted-foreground-subtle` from
-  `#9a9890` to `#b6b4ab`, which Card and Dialog metadata share.
+  text, so addon text is ui (60). The placeholder shares its color, so the ui
+  pair covers it and no separate incidental pair is listed. The addon pair
+  lifts dark `muted-foreground-subtle` from `#9a9890` to `#b6b4ab`, which Card
+  and Dialog metadata share.
 - **Error messages.** No component renders one, but a form puts one in a field
   description's place, in `error-subtle-foreground`. Phase 6 measured
   descriptions as body (75), so error messages are body on every surface.
@@ -250,15 +251,17 @@ Pairs live in `color/pairs.ts`. Light and dark use the same list.
   outline on `background` and `container` only. Dialogs hold fields and
   focusable controls on `popover`, which is lighter than both in dark mode.
   Without a `popover` pair the navy dark focus outline lands at 2.84:1 there.
-  Both edges are checked on `popover` too.
+  The field edges and the focus outline are checked on `popover` too.
 - **Edges that are not checked.** The outline Button border, hairlines and Card
   borders are decorative. The focused field's `primary-border` sits under the
   focus outline, which is checked. Translucent tokens such as `overlay` are
   never a pair's text or surface.
-- **Field edge tokens.** The edge pairs protect `control-border` for the resting
-  and hovered field edge, and `error-subtle-foreground` for the invalid edge.
-  The field styles must draw those edges with these tokens for the checks to
-  apply.
+- **Field edge tokens.** The edge pairs protect `control-border` and
+  `control-border-hover` for the resting and hovered field edge, and
+  `error-subtle-foreground` for the invalid edge. Each is checked on
+  `background`, `container` and `popover`, and the invalid edge also on the
+  field's own `control-background` fill. The field styles must draw those
+  edges with these tokens for the checks to apply.
 
 ## Styles
 

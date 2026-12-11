@@ -56,10 +56,38 @@ describe('pairs', () => {
   });
 });
 
+/** Each `{ … }` block of the CSS as a map of its custom properties. */
+function blocksOf(css: string): Record<string, string>[] {
+  return [...css.matchAll(/\{([^}]*)\}/g)].map(([, body]) =>
+    Object.fromEntries(
+      [...(body ?? '').matchAll(/(--[\w-]+): ([^;]+);/g)].map(
+        ([, name, value]) => [name, value]
+      )
+    )
+  );
+}
+
 describe('tokensCss', () => {
   it('writes tokens without the system name', () => {
     const css = tokensCss(generatePalette('#e4f222'), values);
     expect(css).toContain('--nx-color-primary-background: #e4f222');
     expect(css).not.toMatch(/lime/i);
+  });
+
+  it('writes every value in light and only the changed ones in dark', () => {
+    const palette = generatePalette('#e4f222');
+    const [light = {}, dark = {}] = blocksOf(tokensCss(palette, values));
+    const darkMode = { ...light, ...dark };
+    for (const mode of ['light', 'dark'] as const) {
+      const resolved = mode === 'light' ? light : darkMode;
+      for (const [name, value] of Object.entries(palette[mode]))
+        expect(resolved[`--nx-color-${name}`], `${mode} ${name}`).toBe(value);
+      for (const [name, value] of Object.entries(values[mode]))
+        expect(resolved[name], `${mode} ${name}`).toBe(value);
+    }
+    for (const [name, value] of Object.entries(dark))
+      expect(value, name).not.toBe(light[name]);
+    expect(dark).toHaveProperty('--nx-color-background');
+    expect(dark).not.toHaveProperty('--nx-motion-scale-press');
   });
 });
