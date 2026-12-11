@@ -299,3 +299,21 @@ Pairs live in `color/pairs.ts`. Light and dark use the same list.
 - **Unused anatomy attributes.** `data-icon-only` and `data-end-icon` stay on
   Button. They are part of its public anatomy, which the design keeps identical
   across systems, although Lime's CSS does not select on them.
+
+## Input
+
+- **Size name.** The spec defines three sizes (32, 40 and 48px) and calls the
+  middle one `md`. Lime keeps the source name `default`, so `size` stays
+  `'sm' | 'default' | 'lg'` and callers such as InputGroup use one vocabulary
+  across systems. The heights, type sizes (14, 14, 16px) and line heights come
+  from the spec.
+- **Native element, no `onValueChange`.** The spec's Input wraps Base UI and
+  adds `onValueChange`. Lime keeps today's native `<input>`: `onChange`, refs
+  and form participation work as before, and there is no `fieldControl` export.
+  Labelling uses native `htmlFor`/`id`, as the spec's own notes already say.
+- **Read-only and file inputs.** The spec lists a read-only state but gives no
+  separate look. Read-only keeps the resting edge and fill and is only excluded
+  from the hover edge. `type="file"` is kept as a plain input with the same
+  look, because the spec does not define a file picker.
+- **Dropped source props.** `variant` (borderless, ghost) and `mono` are gone,
+  as the spec has no slot for them.
