@@ -1,15 +1,16 @@
-> Current source selection: **Lime reference proof (Phase 6)**. See
-> [the walkthrough and evidence](docs/phase-6/README.md). Sodium's real-iPhone and
-> contrast acceptance remain open; its separate color proposal is set aside.
-> The user explicitly authorized this phase despite those open gates. Work stays
-> local and uncommitted; no synthetic or rollout phase is authorized.
->
-> Lime production preview: http://127.0.0.1:4313/ (when running). Its build output
-> is `apps/identity-lab/dist/lime`; the prior Sodium production files are preserved.
+> The shared packages select **Sodium**. **Lime** is a separate system in
+> [`systems/lime`](systems/lime). Sodium's real-iPhone and contrast acceptance
+> remain open; its separate color proposal is set aside.
 
 # Nexus Next
 
-An independent, local React 19 pilot for reusable visual identities.
+An independent, local React 19 pilot for reusable visual identities. Each
+identity is a separate design system.
+
+| System | Location                          | Colors                                         |
+| ------ | --------------------------------- | ---------------------------------------------- |
+| Sodium | `packages/`, `apps/identity-lab/` | Authored values                                |
+| Lime   | `systems/lime/`                   | Generated from one brand color on a fixed list |
 
 **Phases 0–4 complete:** the lab shows exact Sodium foundations, independent
 preferences, scoped dialogs and complete Button, Input/InputGroup and Frame-style
@@ -32,6 +33,15 @@ pnpm lint
 pnpm test
 ```
 
+Lime commands:
+
+```sh
+pnpm lime:generate   # write Lime's tokens for the chosen brand color
+pnpm lime:check      # check every listed brand color
+pnpm lime:lab        # run Lime's lab
+pnpm test:lime       # run Lime's stories and unit tests
+```
+
 See [CONTRIBUTING.md](CONTRIBUTING.md) for check scope and broader commands,
 [the implementation plan](docs/plans/SODIUM-IMPLEMENTATION-PLAN.md),
 [the recipe](recipes/SODIUM.md), and
@@ -41,7 +51,10 @@ See [CONTRIBUTING.md](CONTRIBUTING.md) for check scope and broader commands,
 [Phase 3 evidence](docs/phase-3/README.md), and
 [Phase 4 evidence](docs/phase-4/README.md), and
 [Phase 5 walkthrough and acceptance](docs/phase-5/README.md).
-See [AUTHORING.md](AUTHORING.md) for the source-to-recipe workflow and local packaging.
+See [AUTHORING.md](AUTHORING.md) for the authoring workflow and local packaging,
+[the spec template](docs/recipe-template.md) for new systems, and
+[Lime's spec](systems/lime/spec/LIME.md) and [gap list](systems/lime/GAPS.md).
+[Phase 6](docs/phase-6/README.md) is the history of the first Lime proof.
 
 The original project's history and tags are retained. The source branch tips are
 archived under `refs/archive/nexus/`. The first new commit imports selected authored

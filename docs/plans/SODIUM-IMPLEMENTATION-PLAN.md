@@ -1,8 +1,10 @@
 # New Nexus project — Sodium implementation plan
 
-Status: **Phases 0–4 complete; Phase 5 implementation validated with Sodium acceptance open; Phase 6 Lime reference proof implemented.** Updated 11 December 2026. The user separately authorized Lime in a fresh chat while deferring the real-iPhone check and setting aside the Sodium color proposal. This sequencing exception does not close the phone or contrast gates. The independent project remains local and uncommitted with no remote, publication or deployment. Lime is selected in source; exact Sodium recipes and historical evidence remain preserved. Synthetic and rollout phases are not authorized.
+Status: **Phases 0–4 complete; Phase 5 implementation validated with Sodium acceptance open; Phase 6 Lime reference proof implemented.** Updated 11 December 2026. The user separately authorized Lime in a fresh chat while deferring the real-iPhone check and setting aside the Sodium color proposal. This sequencing exception does not close the phone or contrast gates. The independent project remains local with no remote, publication or deployment. The shared packages select Sodium. Lime is a separate system in `systems/lime`. Synthetic and rollout phases are not authorized.
 
-Evidence: [Phase 0 setup](../phase-0/README.md), [Phase 1 foundations](../phase-1/README.md), [Phase 2 Button implementation](../phase-2/README.md), [derived design review](../phase-2/DESIGN-REVIEW.md), [Phase 3 implementation](../phase-3/README.md), [Input/Card design review](../phase-3/DESIGN-REVIEW.md), [Phase 4 completion](../phase-4/README.md), and [Phase 5 integration evidence](../phase-5/README.md). Lime evidence: [Phase 6](../phase-6/README.md). Current Lime production preview: http://127.0.0.1:4313/. Prior Sodium production output is retained separately for the deferred phone check.
+**Separate systems.** The [separate-design-systems design](../superpowers/specs/2026-12-11-lime-first-separate-design-systems-design.md) supersedes three decisions below for Lime and for Sodium's own later round: brand-color derivation "replaced by authored look values", the look scope excluding brand-color derivation, and the rejection of a palette-only preset. Under that design each system generates its colors from one brand color picked from a fixed list.
+
+Evidence: [Phase 0 setup](../phase-0/README.md), [Phase 1 foundations](../phase-1/README.md), [Phase 2 Button implementation](../phase-2/README.md), [derived design review](../phase-2/DESIGN-REVIEW.md), [Phase 3 implementation](../phase-3/README.md), [Input/Card design review](../phase-3/DESIGN-REVIEW.md), [Phase 4 completion](../phase-4/README.md), and [Phase 5 integration evidence](../phase-5/README.md). Lime evidence: [Phase 6](../phase-6/README.md). Phase 6 is the history of the first Lime proof.
 
 ## Outcome
 
@@ -47,7 +49,7 @@ state gallery + one working screen + verification record
 | Foundation values | Light/dark semantic roles, type roles, sizes, borders, materials and motion | Component markup or behavior |
 | Component visual recipes | Classes/styles for named parts, sizes, variants and state precedence | Data fetching, event handlers, focus algorithms or reference-only behavior policies |
 | Components | Markup, semantics, props, event handling and existing accessible interactions | Unconditional Sodium colors, dimensions or effects outside their recipe |
-| Look scope | Mode (the `.dark` class on the scope element), authored variables and a matching portal container | Brand-color derivation, user preferences, the document root or a global styling registry |
+| Look scope | Mode (the `.dark` class on the scope element), authored variables and a matching portal container | User preferences, the document root or a global styling registry. Brand-color derivation is excluded for Sodium's authored look only; a system built under the separate-systems design generates colors from its brand color |
 | Preferences | User settings that do not depend on identity: text size, reduced motion, pointer cursors, font smoothing | A look's colors, geometry or font families |
 | Screens | Content, layout, local demo state and callbacks | Per-instance repairs to component colors, borders, typography or state styling |
 
@@ -77,7 +79,7 @@ Future requests do not automatically enlarge the shared API. Review whether each
 
 | Alternative | Decision |
 | --- | --- |
-| Palette-only preset | Insufficient: geometry, type roles, materials and state behavior differ; Input and Card need different role bindings |
+| Palette-only preset | Insufficient for a whole look: geometry, type roles, materials and state behavior differ; Input and Card need different role bindings. Within one system, the palette is generated from one brand color (see the separate-systems design) |
 | Keep existing defaults and add CSS patches everywhere | Useful for experiments, but fails the reusable-look acceptance criterion |
 | Delete the entire appearance engine first | Not justified: it would not remove styling embedded in components; bypass it for authored looks first |
 | Install Sodium's complete component implementation | Not the proof we want; it replaces Nexus rather than establishing adaptable Nexus components |
@@ -201,7 +203,7 @@ See `/Users/temp/code/nexus-next/docs/phase-0/README.md`, `validation.json`, `im
 
   | Group | Current fields | In the new project |
   | --- | --- | --- |
-  | Color derivation | `brandColor`, `surfaceTone`, `lightContrast`, `darkContrast` | Replaced by authored look values |
+  | Color derivation | `brandColor`, `surfaceTone`, `lightContrast`, `darkContrast` | Replaced by authored look values for Sodium. Lime generates colors from its brand color |
   | Structure modes | `density`, `corners`, `elevation`, `stroke` | Replaced by look recipes; not applied under Sodium |
   | User preferences | `uiFontSize`, `codeFontSize`, `reduceMotion`, `pointerCursors`, `fontSmoothing`, `uiFont`, `headingFont`, `codeFont`, `mode` (the look scope applies it) | Kept in a preferences module that works without the appearance provider |
 
@@ -571,6 +573,8 @@ HTML/Markdown artifacts reflect this sequencing decision. The user explicitly ap
 
 
 ## Phase 6 — Lime reference proof
+
+This section is history. Lime now lives in `systems/lime` under the [separate-design-systems design](../superpowers/specs/2026-12-11-lime-first-separate-design-systems-design.md). The shared packages select Sodium.
 
 Authorized 11 December 2026 in this separate chat. The user said “cool go ahead”
 after the proposed fresh-session Lime phase; the iPhone check remains deferred,
