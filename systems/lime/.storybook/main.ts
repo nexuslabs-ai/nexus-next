@@ -18,7 +18,13 @@ const config: StorybookConfig = {
     const { mergeConfig } = await import('vite');
     const react = (await import('@vitejs/plugin-react')).default;
     const tailwindcss = (await import('@tailwindcss/vite')).default;
-    return mergeConfig(config, { plugins: [react(), tailwindcss()] });
+    return mergeConfig(config, {
+      plugins: [react(), tailwindcss()],
+      // Pre-bundled at startup, so a run never re-optimizes and reloads mid-test.
+      optimizeDeps: {
+        include: ['@radix-ui/react-dialog', '@radix-ui/react-slot'],
+      },
+    });
   },
 };
 

@@ -512,6 +512,26 @@ export const WithDataAttributes: Story = {
     await expect(content).toHaveAttribute('data-orientation', 'horizontal');
     await expect(content).toHaveAttribute('data-size', 'default');
     await expect(getComputedStyle(content).maxWidth).toBe('480px');
+
+    // Offsets ignore the opening scale. Each distance is from the panel's outer edge.
+    const header = content.querySelector(
+      '[data-slot="dialog-header"]'
+    ) as HTMLElement;
+    const close = content.querySelector(
+      '[data-slot="dialog-close-button"]'
+    ) as HTMLElement;
+    await expect(getComputedStyle(content).borderTopStyle).toBe('solid');
+    await expect(getComputedStyle(content).borderTopWidth).toBe('1px');
+    await expect(header.offsetLeft + content.clientLeft).toBe(24);
+    await expect(header.offsetTop + content.clientTop).toBe(24);
+    await expect(close.offsetTop + content.clientTop).toBe(12);
+    await expect(
+      content.offsetWidth -
+        content.clientLeft -
+        close.offsetLeft -
+        close.offsetWidth
+    ).toBe(12);
+
     await expect(
       document.querySelector('[data-slot="dialog-header"]')
     ).toContainElement(
@@ -964,6 +984,45 @@ export const RepeatedLifetime: Story = {
         hosts
       );
     }
+  },
+};
+
+export const RightToLeft: Story = {
+  render: () => (
+    <Dialog defaultOpen>
+      <DialogContent
+        dir="rtl"
+        title="Review connection"
+        description="Check the destination before continuing."
+      >
+        <DialogFooter meta="1 connection">
+          <DialogClose asChild>
+            <Button size="sm">Done</Button>
+          </DialogClose>
+        </DialogFooter>
+      </DialogContent>
+    </Dialog>
+  ),
+  play: async () => {
+    const dialog = await within(document.body).findByRole('dialog', {
+      name: 'Review connection',
+    });
+    const close = within(dialog).getByRole('button', { name: 'Close' });
+    const footer = dialog.querySelector(
+      '[data-slot="dialog-footer"]'
+    ) as HTMLElement;
+    const meta = within(footer).getByText('1 connection');
+    const done = within(footer).getByRole('button', { name: 'Done' });
+
+    // Right to left: the close button takes the end (left) edge, the meta the start (right) edge.
+    await expect(close.offsetLeft + dialog.clientLeft).toBe(12);
+    await expect(meta.offsetLeft + meta.offsetWidth).toBe(
+      footer.offsetLeft + footer.offsetWidth
+    );
+    await expect(done.offsetLeft).toBe(footer.offsetLeft);
+
+    await userEvent.keyboard('{Escape}');
+    await waitFor(() => expect(dialog).not.toBeInTheDocument());
   },
 };
 

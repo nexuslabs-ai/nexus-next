@@ -397,8 +397,10 @@ Pairs live in `color/pairs.ts`. Light and dark use the same list.
   wrap inside the panel.
 - **Centering.** The spec positions the panel with `start-1/2` and a
   right-to-left correction. Lime centers it with `left: 50%` and
-  `translate: -50% -50%`, which needs no correction. The close button still
-  moves to the left in right-to-left text, because it uses `inset-inline-end`.
+  `translate: -50% -50%`, which needs no correction. In right-to-left text the
+  close button moves to the left, because it uses `inset-inline-end`. The
+  footer metadata keeps the start edge, because it uses
+  `margin-inline-end: auto`.
 - **Close glyph.** The spec's close button uses its own icon set. Lime draws
   Phosphor's X at regular weight (MIT), the glyph the shared icon set used,
   copied into `close-icon.tsx`. It is 20px inside the 32px ghost `icon-sm`
@@ -422,10 +424,13 @@ Pairs live in `color/pairs.ts`. Light and dark use the same list.
   uses `--nx-z-index-modal`, so a later layer stacks above by document order in
   the same portal element. The spec's `--z-popover` is dropped, so no layer sits
   higher.
-- **Forced colors.** The spec adds a transparent border so the panel edge
-  survives forced colors. The source recipe declares
-  `border: 0 solid transparent`, which has no width. Lime keeps the recipe, so
-  forced colors draw no panel edge. A 1px transparent border would draw one, but
-  it would change the panel's geometry away from the recipe.
+- **Forced colors.** The spec's edge cases add a transparent border so the
+  panel edge survives forced colors, but its panel classes draw no border. The
+  source recipe declared `border: 0 solid transparent`, which has no width.
+  Lime draws a 1px transparent border, so forced colors show the edge with no
+  extra code path. Under border-box sizing the border moved content 1px inward,
+  so the padding is 23px and the close offsets are 11px. Content still sits
+  24px and the close 12px from the outer edge, as in the spec. The width, the
+  width caps and the height cap are outer sizes, so they are unchanged.
 - **Labels in stories.** Lime has no Label component, so the Dialog stories use
   native `<label>` elements.

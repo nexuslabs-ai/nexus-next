@@ -14,8 +14,11 @@ import { containsComposedSlot } from './overlay-layout.ts';
 const parts = {
   overlay:
     'nx:fixed nx:[inset:0] nx:[z-index:var(--nx-z-index-modal)] nx:[background:var(--nx-color-overlay)] nx:scrim-presence',
+  // The transparent border draws the panel edge in forced colors. Padding and
+  // the close offsets are 1px smaller, so content sits 24px and the close 12px
+  // from the outer edge.
   content:
-    'nx:fixed nx:top-1/2 nx:left-1/2 nx:-translate-x-1/2 nx:-translate-y-1/2 nx:flex nx:[min-height:0] nx:flex-col nx:[gap:16px] nx:[width:calc(100vw-32px)] nx:[max-height:calc(100svh-64px)] nx:[padding:24px] nx:[border:0_solid_transparent] nx:[border-radius:var(--nx-radius-sheet)] nx:[background:var(--nx-color-popover)] nx:[color:var(--nx-color-foreground)] nx:[box-shadow:var(--nx-shadow-overlay)] nx:[font:var(--nx-typography-font-body)] nx:[z-index:var(--nx-z-index-modal)] nx:outline-hidden nx:dialog-presence',
+    'nx:fixed nx:top-1/2 nx:left-1/2 nx:-translate-x-1/2 nx:-translate-y-1/2 nx:flex nx:[min-height:0] nx:flex-col nx:[gap:16px] nx:[width:calc(100vw-32px)] nx:[max-height:calc(100svh-64px)] nx:[padding:23px] nx:[border:1px_solid_transparent] nx:[border-radius:var(--nx-radius-sheet)] nx:[background:var(--nx-color-popover)] nx:[color:var(--nx-color-foreground)] nx:[box-shadow:var(--nx-shadow-overlay)] nx:[font:var(--nx-typography-font-body)] nx:[z-index:var(--nx-z-index-modal)] nx:outline-hidden nx:dialog-presence',
   header:
     'nx:flex nx:shrink-0 nx:flex-col nx:[gap:6px] nx:[padding-inline-end:32px]',
   headerMeta: 'nx:[color:var(--nx-color-muted-foreground-subtle)]',
@@ -27,8 +30,8 @@ const parts = {
   footer:
     'nx:flex nx:shrink-0 nx:flex-col-reverse nx:[gap:8px] nx:sm:flex-row nx:sm:flex-wrap nx:sm:justify-end',
   footerMeta:
-    'nx:[color:var(--nx-color-muted-foreground-subtle)] nx:sm:mr-auto',
-  close: 'nx:absolute nx:[inset-inline-end:12px] nx:[top:12px]',
+    'nx:[color:var(--nx-color-muted-foreground-subtle)] nx:sm:[margin-inline-end:auto]',
+  close: 'nx:absolute nx:[inset-inline-end:11px] nx:[top:11px]',
   closeIcon: 'nx:[width:20px] nx:[height:20px]',
 };
 

@@ -490,6 +490,10 @@ function recordPanelPlacement(node: HTMLDivElement | null) {
 }
 
 export const ExistingDialogUsesScope: Story = {
+  // Runs before the render, so a replayed story starts with an empty record.
+  beforeEach: () => {
+    panelPlacements.length = 0;
+  },
   render: () => (
     <StrictMode>
       <SystemScope mode="dark">
