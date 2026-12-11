@@ -1,0 +1,112 @@
+import { rgb } from 'culori';
+import { describe, expect, it } from 'vitest';
+
+import { seedOklch } from './ramp.ts';
+import { evaluateRules, lockedTokens, type RuleTable } from './rules.ts';
+
+const table: RuleTable = {
+  light: {
+    'primary-background': { brand: true },
+    'primary-subtle': { step: '100' },
+    'primary-glow-to': { mix: ['brand', '#ffffff'], amount: 60 },
+    'primary-ring': { alpha: 0.4, of: 'primary-background' },
+    background: { fixed: '#ffffff' },
+    'primary-foreground': {
+      readable: ['#0f0f0d', '#ffffff'],
+      on: 'primary-background',
+      tier: 'ui',
+    },
+  },
+  dark: {},
+};
+
+describe('evaluateRules', () => {
+  it('returns the brand exactly for brand rules', () => {
+    expect(evaluateRules('#e4f222', table, 'light')['primary-background']).toBe(
+      '#e4f222'
+    );
+  });
+
+  it('picks the readable label for a dark brand', () => {
+    expect(evaluateRules('#1e3a8a', table, 'light')['primary-foreground']).toBe(
+      '#ffffff'
+    );
+  });
+
+  it('returns an entry for every token in the mode, and only those', () => {
+    expect(Object.keys(evaluateRules('#e4f222', table, 'light'))).toEqual(
+      Object.keys(table.light)
+    );
+    expect(evaluateRules('#e4f222', table, 'dark')).toEqual({});
+  });
+
+  it('writes alpha as rgb(r g b / a) with integer channels', () => {
+    expect(evaluateRules('#e4f222', table, 'light')['primary-ring']).toBe(
+      'rgb(228 242 34 / 0.4)'
+    );
+  });
+
+  it('mixes amount percent of the first operand, using literal operands', () => {
+    const mixTable: RuleTable = {
+      light: {
+        mostly: { mix: ['#000000', '#ffffff'], amount: 90 },
+        little: { mix: ['#000000', '#ffffff'], amount: 10 },
+      },
+      dark: {},
+    };
+    const map = evaluateRules('#e4f222', mixTable, 'light');
+    expect(seedOklch(map.mostly ?? '').l).toBeLessThan(0.3);
+    expect(seedOklch(map.little ?? '').l).toBeGreaterThan(0.7);
+  });
+
+  it('emits step and mix results inside sRGB', () => {
+    const map = evaluateRules('#00e5ff', table, 'light');
+    for (const name of ['primary-subtle', 'primary-glow-to']) {
+      const { r, g, b } = rgb(map[name] ?? '') ?? { r: NaN, g: NaN, b: NaN };
+      // Four-decimal OKLCH rounding may overshoot a channel by about 1e-5.
+      for (const channel of [r, g, b]) {
+        expect(channel).toBeGreaterThanOrEqual(-1e-4);
+        expect(channel).toBeLessThanOrEqual(1 + 1e-4);
+      }
+    }
+  });
+
+  it('rejects a reference that is neither a token, brand, nor a color', () => {
+    const bad: RuleTable = {
+      light: { a: { alpha: 0.5, of: 'nonsense' } },
+      dark: {},
+    };
+    expect(() => evaluateRules('#e4f222', bad, 'light')).toThrow(
+      /nonsense.*a/s
+    );
+  });
+
+  it('rejects a rule that refers to itself', () => {
+    expect(() =>
+      evaluateRules(
+        '#e4f222',
+        { light: { a: { alpha: 0.5, of: 'a' } }, dark: {} },
+        'light'
+      )
+    ).toThrow(/^cycle: a → a/);
+  });
+
+  it('rejects a two-token cycle and shows the path', () => {
+    const loop: RuleTable = {
+      light: {
+        a: { alpha: 0.5, of: 'b' },
+        b: { alpha: 0.5, of: 'a' },
+      },
+      dark: {},
+    };
+    expect(() => evaluateRules('#e4f222', loop, 'light')).toThrow(
+      /^cycle: a → b → a/
+    );
+  });
+});
+
+describe('lockedTokens', () => {
+  it('locks only brand-rule tokens', () => {
+    expect([...lockedTokens(table, 'light')]).toEqual(['primary-background']);
+  });
+});
