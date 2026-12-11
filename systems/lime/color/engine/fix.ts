@@ -7,11 +7,14 @@ import { EDGE_RATIO, type Pair, TIER_FLOORS, type TokenMap } from './types.ts';
 
 type TextPair = Extract<Pair, { kind: 'text' }>;
 type EdgePair = Extract<Pair, { kind: 'edge' }>;
-/** OKLCH lightness of black (0) or white (1). */
-type Endpoint = 0 | 1;
+/** Dark (0) or light (1) side; also the OKLCH lightness of black or white. */
+type Side = 0 | 1;
 
+const SIDES: readonly Side[] = [0, 1];
 const BISECT_STEPS = 12;
 const MAX_ROUNDS = 4;
+/** Each passing pair a plan breaks costs as much as half the lightness range of move. */
+const BROKEN_PAIR_COST = 0.5;
 
 function color(map: TokenMap, name: string): string {
   const value = map[name];
@@ -20,16 +23,18 @@ function color(map: TokenMap, name: string): string {
 }
 
 function stopsOf(pair: Pair): readonly string[] {
-  return typeof pair.bg === 'string' ? [pair.bg] : pair.bg;
+  const stops = typeof pair.bg === 'string' ? [pair.bg] : pair.bg;
+  if (stops.length === 0) throw new Error(`fix: ${pair.fg} has no background`);
+  return stops;
 }
 
 function floorOf(pair: Pair): number {
   return pair.kind === 'edge' ? EDGE_RATIO : TIER_FLOORS[pair.tier];
 }
 
-/** `input` at OKLCH lightness `l`, chroma clamped to P3. */
+/** `input` at OKLCH lightness `l`, chroma clamped to sRGB so it renders as measured. */
 function withLightness(input: string, l: number): string {
-  return formatOklch(clampChroma({ ...seedOklch(input), l }, 'oklch', 'p3'));
+  return formatOklch(clampChroma({ ...seedOklch(input), l }, 'oklch', 'rgb'));
 }
 
 /** Narrow a failing and a passing bound; returns the passing value closest to `fail`. */
@@ -53,9 +58,9 @@ export class FixError extends Error {
 
   constructor(pair: Pair, measured: number) {
     const floor = floorOf(pair);
-    super(
-      `${pair.fg} on ${stopsOf(pair).join(', ')}: ${measured.toFixed(1)} < ${floor}`
-    );
+    // Rounded down, so a near miss never prints as the floor itself.
+    const shown = (Math.floor(measured * 10) / 10).toFixed(1);
+    super(`${pair.fg} on ${stopsOf(pair).join(', ')}: ${shown} < ${floor}`);
     this.name = 'FixError';
     this.pair = pair;
     this.measured = measured;
@@ -88,69 +93,116 @@ export function passes(map: TokenMap, pair: Pair): boolean {
   return measure(map, pair) >= floorOf(pair);
 }
 
-/** Black or white, whichever leaves the larger worst margin over the floors. */
-function pickEndpoint(
-  map: TokenMap,
-  pairs: readonly TextPair[],
-  fg: string
-): Endpoint {
-  const worstMargin = (endpoint: Endpoint) =>
-    Math.min(
-      ...pairs.map(
-        (pair) =>
-          textLc(map, pair, withLightness(fg, endpoint)) -
-          TIER_FLOORS[pair.tier]
-      )
-    );
-  return worstMargin(1) > worstMargin(0) ? 1 : 0;
-}
-
-/** Move each stop the endpoint can't read on away from it, just far enough. */
-function moveStops(
-  map: TokenMap,
-  pair: TextPair,
-  fg: string,
-  endpoint: Endpoint,
-  locked: ReadonlySet<string>
-): void {
-  const best = withLightness(fg, endpoint);
-  const layers = layerColors(map, pair);
-  const readable = (stop: string) =>
-    apcaLc(best, compositeOver(stop, layers)) >= TIER_FLOORS[pair.tier];
-  const far = 1 - endpoint;
-  for (const stop of stopsOf(pair)) {
-    const current = color(map, stop);
-    if (readable(current)) continue;
-    const at = (l: number) => withLightness(current, l);
-    if (locked.has(stop) || !readable(at(far)))
-      throw new FixError(pair, textLc(map, pair, best));
-    map[stop] = at(bisect(seedOklch(current).l, far, (l) => readable(at(l))));
+/** Total OKLCH lightness distance across every color `plan` changed. */
+function moveSize(map: TokenMap, plan: TokenMap): number {
+  let total = 0;
+  for (const [name, value] of Object.entries(plan)) {
+    const before = color(map, name);
+    if (value === before) continue;
+    total += Math.abs(seedOklch(value).l - seedOklch(before).l);
   }
+  return total;
 }
 
-/** Solve one foreground against every text pair that shares it. */
+/** Total lightness move, plus a penalty for each passing pair `plan` breaks. */
+function planCost(
+  map: TokenMap,
+  plan: TokenMap,
+  pairs: readonly Pair[]
+): number {
+  const broken = pairs.filter(
+    (pair) => passes(map, pair) && !passes(plan, pair)
+  ).length;
+  return moveSize(map, plan) + BROKEN_PAIR_COST * broken;
+}
+
+/** Move each stop `reader` can't read on toward `far`, just far enough. */
+function moveStops(
+  plan: TokenMap,
+  pair: TextPair,
+  reader: string,
+  far: Side,
+  locked: ReadonlySet<string>
+): FixError | undefined {
+  const layers = layerColors(plan, pair);
+  const readable = (stop: string) =>
+    apcaLc(reader, compositeOver(stop, layers)) >= TIER_FLOORS[pair.tier];
+  for (const stop of stopsOf(pair)) {
+    const current = color(plan, stop);
+    if (readable(current)) continue;
+    if (locked.has(stop)) return new FixError(pair, textLc(plan, pair, reader));
+    const at = (l: number) => withLightness(current, l);
+    if (!readable(at(far)))
+      return new FixError(
+        pair,
+        textLc({ ...plan, [stop]: at(far) }, pair, reader)
+      );
+    plan[stop] = at(bisect(seedOklch(current).l, far, (l) => readable(at(l))));
+  }
+  return undefined;
+}
+
+/**
+ * The map with `fg` reading as `side` text on all its pairs, or the pair that blocks it.
+ * An unlocked fg is checked at black or white, its stops move away from it, then it
+ * moves the least distance that passes. A locked fg stays and only its stops move.
+ */
+function planText(
+  map: TokenMap,
+  fg: string,
+  pairs: readonly TextPair[],
+  side: Side,
+  locked: ReadonlySet<string>
+): TokenMap | FixError {
+  const current = color(map, fg);
+  const reader = locked.has(fg) ? current : withLightness(current, side);
+  const plan = { ...map };
+  for (const pair of pairs) {
+    const blocked = moveStops(plan, pair, reader, side === 0 ? 1 : 0, locked);
+    if (blocked) return blocked;
+  }
+  if (locked.has(fg) || pairs.every((pair) => passes(plan, pair))) return plan;
+
+  const at = (l: number) => withLightness(current, l);
+  const readsEverywhere = (l: number) =>
+    pairs.every((pair) => textLc(plan, pair, at(l)) >= TIER_FLOORS[pair.tier]);
+  plan[fg] = at(bisect(seedOklch(current).l, side, readsEverywhere));
+  return plan;
+}
+
+/**
+ * Solve one foreground against every text pair that shares it. Of the dark and light
+ * plans that need no locked color moved, take the cheaper one. Throw only when
+ * neither plan is possible.
+ */
 function solveText(
   map: TokenMap,
+  fg: string,
   pairs: readonly TextPair[],
+  allPairs: readonly Pair[],
   locked: ReadonlySet<string>
 ): void {
-  const failing = pairs.find((pair) => !passes(map, pair));
-  if (!failing) return;
-  const name = failing.fg;
-  if (locked.has(name)) throw new FixError(failing, measure(map, failing));
-
-  const fg = color(map, name);
-  const endpoint = pickEndpoint(map, pairs, fg);
-  for (const pair of pairs) moveStops(map, pair, fg, endpoint, locked);
   if (pairs.every((pair) => passes(map, pair))) return;
 
-  const at = (l: number) => withLightness(fg, l);
-  const readsEverywhere = (l: number) =>
-    pairs.every((pair) => textLc(map, pair, at(l)) >= TIER_FLOORS[pair.tier]);
-  map[name] = at(bisect(seedOklch(fg).l, endpoint, readsEverywhere));
+  const plans = SIDES.map((side) => planText(map, fg, pairs, side, locked));
+  const feasible = plans.filter(
+    (plan): plan is TokenMap => !(plan instanceof FixError)
+  );
+  const errors = plans.filter(
+    (plan): plan is FixError => plan instanceof FixError
+  );
+  if (feasible.length === 0)
+    throw errors.reduce((a, b) =>
+      b.measured - b.floor > a.measured - a.floor ? b : a
+    );
+
+  const best = feasible.reduce((a, b) =>
+    planCost(map, b, allPairs) < planCost(map, a, allPairs) ? b : a
+  );
+  Object.assign(map, best);
 }
 
-/** Darken an edge on a light surface, lighten it on a dark one, until it reaches 3:1. */
+/** Move an edge away from its surface until it reaches 3:1, on its own side first. */
 function solveEdge(
   map: TokenMap,
   pair: EdgePair,
@@ -163,10 +215,8 @@ function solveEdge(
   const surface = color(map, pair.bg);
   const at = (l: number) => withLightness(edge, l);
   const reaches = (l: number) => wcagRatio(at(l), surface) >= EDGE_RATIO;
-  const extreme: Endpoint =
-    wcagRatio('#000000', surface) >= wcagRatio('#ffffff', surface) ? 0 : 1;
-  if (!reaches(extreme))
-    throw new FixError(pair, wcagRatio(at(extreme), surface));
+  const ownSide: Side = seedOklch(edge).l > seedOklch(surface).l ? 1 : 0;
+  const extreme = reaches(ownSide) ? ownSide : 1 - ownSide;
   map[pair.fg] = at(bisect(seedOklch(edge).l, extreme, reaches));
 }
 
@@ -187,13 +237,15 @@ function solveRound(
       (other): other is TextPair =>
         other.kind === 'text' && other.fg === pair.fg
     );
-    solveText(map, shared, locked);
+    solveText(map, pair.fg, shared, pairs, locked);
   }
 }
 
 /**
  * A copy of `map` in which every pair passes. Colors in `locked` never move.
- * Throws `FixError` for the first pair no move can make pass.
+ * Throws `FixError` when a foreground can read as neither dark nor light text
+ * without moving a locked color, when a locked edge misses 3:1, or when pairs
+ * that share colors still conflict after four rounds.
  */
 export function fixColors(
   map: TokenMap,
