@@ -1,11 +1,15 @@
 import { createContext, useContext } from 'react';
 
-export const PortalContext = createContext<HTMLElement | null>(null);
+/** Undefined outside a scope. Null inside one until its portal element mounts. */
+export const PortalContext = createContext<HTMLElement | null | undefined>(
+  undefined
+);
 
 /**
  * Returns the scope's portal element, which carries the scope's mode and
- * preferences. Returns null outside a scope and before the element mounts.
+ * preferences. Returns undefined outside a scope, and null inside one before
+ * the element mounts.
  */
-export function usePortalContainer(): HTMLElement | null {
+export function usePortalContainer(): HTMLElement | null | undefined {
   return useContext(PortalContext);
 }

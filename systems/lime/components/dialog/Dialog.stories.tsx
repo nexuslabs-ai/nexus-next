@@ -1,8 +1,10 @@
+/// <reference types="vite/client" />
 import * as React from 'react';
 
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import { expect, userEvent, waitFor, within } from 'storybook/test';
 
+import tokensCss from '../../styles/tokens.css?raw';
 import { Button } from '../button/button.tsx';
 import { Input } from '../input/input.tsx';
 
@@ -36,6 +38,12 @@ type Story = StoryObj<typeof meta>;
 
 const token = (element: Element, name: string) =>
   getComputedStyle(element).getPropertyValue(name).trim();
+
+/** `--nx-color-background` as the generated tokens' dark block writes it. */
+const darkBackground =
+  /\[data-nx-scope\]\.dark \{[^}]*--nx-color-background: ([^;]+);/.exec(
+    tokensCss
+  )?.[1];
 
 // ============================================
 // BASIC STORIES
@@ -1130,5 +1138,7 @@ export const DarkOpenAccessibility: Story = {
     await expect(token(dialog, '--nx-color-background')).toBe(
       token(scope, '--nx-color-background')
     );
+    await expect(darkBackground).toBeDefined();
+    await expect(token(dialog, '--nx-color-background')).toBe(darkBackground);
   },
 };

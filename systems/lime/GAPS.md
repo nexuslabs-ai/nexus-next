@@ -415,16 +415,13 @@ Pairs live in `color/pairs.ts`. Light and dark use the same list.
   Button, 12px from the panel's top and end edges. `spec/LIME.md` keeps
   existing glyphs.
 - **Outside a scope.** The spec only says the dialog portals into the scope.
-  `usePortalContainer()` returns null outside a scope and before the scope's
-  portal element mounts, so Dialog cannot tell the two apart. Dialog passes the
-  scope's element to Radix when there is one, and Radix's default,
-  `document.body`, otherwise. Radix's Portal renders nothing until its own
-  layout effect runs, and the scope sets its element in that same commit. An
-  initially open dialog in a scope therefore mounts straight into the scope's
-  portal element. Outside a scope the dialog still renders, but no tokens apply
-  there. During server hydration the scope's element arrives one render later,
-  so an initially open dialog would mount in `document.body` first and then
-  move. Lime has no server rendering, so this case is not covered.
+  `usePortalContainer()` returns undefined outside a scope, and null inside one
+  until the scope's portal element mounts, as the source's portal context did.
+  Inside a scope, Dialog renders nothing while the element is null, so an
+  initially open dialog never mounts in `document.body` first, during server
+  hydration included. Outside a scope, Dialog leaves Radix's default,
+  `document.body`, in place. The dialog still renders there, but no tokens
+  apply.
 - **Nested overlays.** The spec's `dialog-no-nesting` rule bans a Dialog inside
   a Dialog, and Lime has no menu or popover. The `NestedOverlayStacking` story
   opens a second Dialog only to prove Radix's layering. The top layer paints
@@ -442,3 +439,10 @@ Pairs live in `color/pairs.ts`. Light and dark use the same list.
   width caps and the height cap are outer sizes, so they are unchanged.
 - **Labels in stories.** Lime has no Label component, so the Dialog stories use
   native `<label>` elements.
+
+## Scope
+
+- **Code font size.** Lime has no code text, so nothing reads `--nx-code-scale`.
+  `Preferences` keeps `codeFontSize` and the scope still writes
+  `--nx-code-scale`, so one preferences object has the same type in every
+  system and a caller can switch systems without changing it.

@@ -316,6 +316,19 @@ export const PortalContainerCopiesScope: Story = {
   },
 };
 
+export const DarkReducedMotion: Story = {
+  args: { mode: 'dark', preferences: { reduceMotion: true } },
+  play: async ({ canvasElement }) => {
+    const scope = canvasElement.querySelector('[data-nx-scope]') as Element;
+    const portal = document.querySelector('[data-nx-portal]') as Element;
+    for (const element of [scope, portal]) {
+      await expect(element).toHaveClass('dark');
+      await expect(token(element, '--nx-motion-scale-press')).toBe('1');
+      await expect(token(element, '--nx-motion-scale-enter')).toBe('1');
+    }
+  },
+};
+
 export const FieldPreferences: Story = {
   args: { preferences: { uiFontSize: 28, reduceMotion: true } },
   render: (args) => (

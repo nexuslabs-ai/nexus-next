@@ -61,10 +61,9 @@ function DialogPortal({
   container,
   ...props
 }: React.ComponentProps<typeof DialogPrimitive.Portal>) {
-  // Null before the scope's element mounts. Radix's Portal also renders nothing
-  // until its own layout effect runs, and the scope sets its element in that same
-  // commit, so an initially open dialog lands in the scope, never in body.
   const scopeContainer = usePortalContainer();
+  // A scoped, initially open dialog waits for the scope's element, never body.
+  if (scopeContainer === null) return null;
   return (
     <DialogPrimitive.Portal
       {...props}
