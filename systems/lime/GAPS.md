@@ -338,9 +338,6 @@ Pairs live in `color/pairs.ts`. Light and dark use the same list.
   start and end), `InputGroupTextarea` and the button sizes `xs`, `sm`,
   `icon-xs` and `icon-sm` stay. They are 32px buttons inside the 40px field,
   so they fit the spec's control heights without adding a new height.
-- **Addon click focus.** Clicking a non-button addon focuses the control, as a
-  label would. The handler is a pointer convenience, so it carries a
-  jsx-a11y disable.
 - **Disabled and focus follow `:has()`.** The group dims when any descendant is
   disabled and shows its ring when any descendant, a button included, has
   focus-visible. The spec has no group-level state, so the field's `:has()`

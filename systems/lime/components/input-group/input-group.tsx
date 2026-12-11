@@ -8,8 +8,6 @@ import { cn } from '../../lib/cn.ts';
 import { Button } from '../button/button.tsx';
 import { Input, type InputProps } from '../input/input.tsx';
 
-const controlSelector = '[data-slot="input-group-control"]';
-
 // The group draws the one field box. The inner control gives up its own edge,
 // fill and focus ring; the group's :has() states stand in for them.
 const controlReset =
@@ -58,26 +56,14 @@ type InputGroupAddonProps = React.ComponentProps<'div'> &
 function InputGroupAddon({
   className,
   align = 'inline-start',
-  onClick,
   ...props
 }: InputGroupAddonProps) {
-  function focusControl(event: React.MouseEvent<HTMLDivElement>) {
-    onClick?.(event);
-    if (event.defaultPrevented) return;
-    if ((event.target as HTMLElement).closest('button')) return;
-    event.currentTarget.parentElement
-      ?.querySelector<HTMLElement>(controlSelector)
-      ?.focus();
-  }
-
   return (
-    // eslint-disable-next-line jsx-a11y/click-events-have-key-events, jsx-a11y/no-noninteractive-element-interactions -- pointer convenience only, the control stays keyboard-reachable
     <div
       role="group"
       data-slot="input-group-addon"
       data-align={align}
       className={cn(inputGroupAddonVariants({ align }), className)}
-      onClick={focusControl}
       {...props}
     />
   );
@@ -96,8 +82,12 @@ const inputGroupButtonVariants = cva('nx:[padding-block:0]', {
   },
   defaultVariants: { size: 'xs' },
 });
-type InputGroupButtonProps = Omit<React.ComponentProps<typeof Button>, 'size'> &
-  VariantProps<typeof inputGroupButtonVariants>;
+type InputGroupButtonProps = Omit<
+  React.ComponentProps<typeof Button>,
+  'size'
+> & {
+  size?: NonNullable<VariantProps<typeof inputGroupButtonVariants>['size']>;
+};
 function InputGroupButton({
   className,
   type = 'button',
@@ -105,18 +95,14 @@ function InputGroupButton({
   size = 'xs',
   ...props
 }: InputGroupButtonProps) {
-  const resolvedSize = size ?? 'xs';
   return (
     <Button
       type={type}
       data-slot="input-group-button"
-      data-size={resolvedSize}
-      size={resolvedSize.startsWith('icon') ? 'icon-sm' : 'sm'}
+      data-size={size}
+      size={size.startsWith('icon') ? 'icon-sm' : 'sm'}
       variant={variant}
-      className={cn(
-        inputGroupButtonVariants({ size: resolvedSize }),
-        className
-      )}
+      className={cn(inputGroupButtonVariants({ size: size }), className)}
       {...props}
     />
   );

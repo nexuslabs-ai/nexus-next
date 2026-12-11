@@ -188,10 +188,11 @@ export const ButtonSizes: Story = {
     const buttons = canvas.getAllByRole('button');
 
     await document.fonts.ready;
-    buttons.forEach((button) => {
-      expect(getComputedStyle(button).paddingTop).toBe('0px');
-      expect(getComputedStyle(button).paddingBottom).toBe('0px');
-    });
+    for (const button of buttons) {
+      await expect(getComputedStyle(button).paddingTop).toBe('0px');
+      await expect(getComputedStyle(button).paddingBottom).toBe('0px');
+      await expect(button.getBoundingClientRect().height).toBe(32);
+    }
   },
 };
 
@@ -238,7 +239,7 @@ export const WithDataAttributes: Story = {
     const group = canvasElement.querySelector('[data-slot="input-group"]');
     await expect(group).toBeInTheDocument();
     await expect(group).toHaveAttribute('role', 'group');
-    await await expect(
+    await expect(
       canvasElement.querySelector('[data-slot="input-group-addon"]')
     ).toBeInTheDocument();
     await expect(
@@ -292,33 +293,6 @@ export const KeyboardInteraction: Story = {
     const input = canvas.getByRole('textbox', { name: 'Search' });
     await userEvent.type(input, 'nxds');
     await expect(input).toHaveValue('nxds');
-  },
-};
-
-// Clicking a non-button addon moves focus to the control.
-export const AddonClickFocus: Story = {
-  render: () => (
-    <InputGroup className="nx:w-80">
-      <InputGroupAddon data-testid="ig-addon">
-        <MagnifyingGlassIcon aria-hidden />
-      </InputGroupAddon>
-      <InputGroupInput aria-label="Search" placeholder="Search…" />
-      <InputGroupAddon align="inline-end">
-        <InputGroupButton>Go</InputGroupButton>
-      </InputGroupAddon>
-    </InputGroup>
-  ),
-  play: async ({ canvasElement }) => {
-    const canvas = within(canvasElement);
-    const input = canvas.getByRole('textbox', { name: 'Search' });
-    await userEvent.click(canvas.getByTestId('ig-addon'));
-    await expect(input).toHaveFocus();
-    const group = input.closest('[data-slot="input-group"]')!;
-    await expect(getComputedStyle(group).outlineStyle).toBe('solid');
-    await expect(getComputedStyle(input).outlineStyle).toBe('none');
-
-    await userEvent.click(canvas.getByRole('button', { name: 'Go' }));
-    await expect(input).not.toHaveFocus();
   },
 };
 
