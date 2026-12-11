@@ -68,7 +68,10 @@ const cardContentVariants = cva(
 type CardContentProps = React.ComponentProps<'div'> & {
   padding?: 'default' | 'none';
 };
-/** Consecutive bodies divide themselves. Use none for edge-to-edge CardRows. */
+/**
+ * A column of content with a 12px gap. Use `none` to remove the gap, so
+ * CardRows sit flush with each other inside the card's padding.
+ */
 function CardContent({
   className,
   padding = 'default',

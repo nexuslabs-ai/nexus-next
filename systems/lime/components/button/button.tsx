@@ -105,7 +105,7 @@ function ButtonIcon({
   );
 }
 
-/** The retained label names the button while its visual recipe hides it. */
+/** While loading, the label stays in place at opacity 0, so it still names the button. */
 function ButtonContent({
   loading,
   startIcon,

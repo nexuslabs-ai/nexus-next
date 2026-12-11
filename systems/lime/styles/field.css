@@ -14,7 +14,9 @@
       var(--nx-motion-ease-enter);
   @variant hover {
     &:not(:disabled):not([readonly]):not([aria-invalid='true']):not(
-        :has(:disabled, [readonly], [aria-invalid='true'])
+        :has(
+          :is(input, textarea):is(:disabled, [readonly], [aria-invalid='true'])
+        )
       ) {
       border-color: var(--nx-color-control-border-hover);
     }
@@ -24,10 +26,10 @@
     outline: var(--nx-borderwidth-focus) solid var(--nx-color-focus-default);
     outline-offset: 0;
   }
-  &:is([aria-invalid='true'], :has([aria-invalid='true'])) {
+  &:is([aria-invalid='true'], :has(:is(input, textarea)[aria-invalid='true'])) {
     border-color: var(--nx-color-error-subtle-foreground);
   }
-  &:is(:disabled, :has(:disabled)) {
+  &:is(:disabled, :has(:is(input, textarea):disabled)) {
     background: var(--nx-color-secondary-background);
     color: var(--nx-color-disabled-foreground);
     cursor: not-allowed;

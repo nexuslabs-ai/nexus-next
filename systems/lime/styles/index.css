@@ -1,6 +1,10 @@
 @layer theme, base, components, utilities;
 @import 'tailwindcss/theme.css' layer(theme) prefix(nx);
 @import 'tailwindcss/utilities.css' layer(utilities) prefix(nx) source(none);
+/* Colors come only from the generated tokens, so no palette utility exists. */
+@theme {
+  --color-*: initial;
+}
 @source '../components';
 @source '../scope';
 

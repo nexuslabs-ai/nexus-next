@@ -102,7 +102,7 @@ function InputGroupButton({
       data-size={size}
       size={size.startsWith('icon') ? 'icon-sm' : 'sm'}
       variant={variant}
-      className={cn(inputGroupButtonVariants({ size: size }), className)}
+      className={cn(inputGroupButtonVariants({ size }), className)}
       {...props}
     />
   );

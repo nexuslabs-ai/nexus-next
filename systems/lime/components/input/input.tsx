@@ -37,4 +37,4 @@ function Input({ className, type, size = 'default', ...props }: InputProps) {
   );
 }
 
-export { Input, type InputProps };
+export { Input, type InputProps, inputVariants };

@@ -313,7 +313,7 @@ export const Invalid: Story = {
   },
 };
 
-// A disabled control + button; the group dims through :has(:disabled).
+// A disabled control dims the group through :has() on its input.
 export const Disabled: Story = {
   tags: ['docs'],
   parameters: {
@@ -342,6 +342,48 @@ export const Disabled: Story = {
     await expect(
       canvas.getByRole('button', { name: 'Subscribe' })
     ).toBeDisabled();
+    const group = input.closest('[data-slot="input-group"]') as Element;
+    await expect(getComputedStyle(group).cursor).toBe('not-allowed');
+  },
+};
+
+// A disabled or pending button leaves its group enabled.
+export const DisabledButtonOnly: Story = {
+  render: () => (
+    <div className="nx:flex nx:w-80 nx:flex-col nx:gap-4">
+      {[
+        { label: 'Enabled', disabled: false, loading: false },
+        { label: 'Disabled button', disabled: true, loading: false },
+        { label: 'Pending button', disabled: false, loading: true },
+      ].map(({ label, disabled, loading }) => (
+        <InputGroup key={label} aria-label={label}>
+          <InputGroupInput aria-label="Email" defaultValue="jane@example.com" />
+          <InputGroupAddon align="inline-end">
+            <InputGroupButton disabled={disabled} loading={loading}>
+              Subscribe
+            </InputGroupButton>
+          </InputGroupAddon>
+        </InputGroup>
+      ))}
+    </div>
+  ),
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const enabled = canvas.getByRole('group', { name: 'Enabled' });
+    const enabledStyle = getComputedStyle(enabled);
+    const enabledText = getComputedStyle(within(enabled).getByRole('textbox'));
+    for (const name of ['Disabled button', 'Pending button']) {
+      const group = canvas.getByRole('group', { name });
+      const style = getComputedStyle(group);
+      await expect(within(group).getByRole('button')).toBeDisabled();
+      await expect(style.backgroundColor).toBe(enabledStyle.backgroundColor);
+      await expect(style.borderTopColor).toBe(enabledStyle.borderTopColor);
+      await expect(style.cursor).toBe(enabledStyle.cursor);
+      await expect(style.cursor).not.toBe('not-allowed');
+      await expect(
+        getComputedStyle(within(group).getByRole('textbox')).color
+      ).toBe(enabledText.color);
+    }
   },
 };
 
@@ -534,7 +576,7 @@ export const Sizes: Story = {
   ),
 };
 
-// A trailing keyboard hint stays inside its grouped field in the active look.
+// A trailing keyboard hint stays inside its grouped field.
 export const WithKbd: Story = {
   render: () => (
     <InputGroup className="nx:w-80">

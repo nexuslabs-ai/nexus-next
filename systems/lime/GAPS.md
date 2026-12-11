@@ -278,8 +278,8 @@ Pairs live in `color/pairs.ts`. Light and dark use the same list.
 - **Removed variants.** The Button error and dashed variants and the Input
   borderless, ghost and mono options carried no rules in the moved style blocks.
   They lived in the recipes and are not re-added.
-- **Slot variables.** `--nx-glow-*`, `--nx-field-edge`, `--nx-field-fill` and
-  `--nx-control-height` are set by the component classes, not declared in CSS.
+- **Slot variables.** `--nx-glow-*`, `--nx-field-edge` and `--nx-field-fill`
+  are set by the component classes, not declared in CSS.
 
 ## Button
 
@@ -338,10 +338,15 @@ Pairs live in `color/pairs.ts`. Light and dark use the same list.
   start and end), `InputGroupTextarea` and the button sizes `xs`, `sm`,
   `icon-xs` and `icon-sm` stay. They are 32px buttons inside the 40px field,
   so they fit the spec's control heights without adding a new height.
-- **Disabled and focus follow `:has()`.** The group dims when any descendant is
-  disabled and shows its ring when any descendant, a button included, has
-  focus-visible. The spec has no group-level state, so the field's `:has()`
-  selectors are reused as they are.
+- **Disabled, read-only and invalid follow the control.** The spec has no
+  group-level state. The field's `:has()` selectors look only at the group's
+  `input` or `textarea`: a disabled control dims the group, a read-only one
+  drops the hover edge, and an invalid one draws the error edge. A disabled or
+  pending `InputGroupButton` changes only the button, so the typed value stays
+  readable and the field keeps its look.
+- **Focus follows any descendant.** The group shows its ring when any
+  descendant, a button included, has focus-visible, so keyboard focus on an
+  addon button still marks the field it belongs to.
 - **No warning edge.** As for Input, a warning is helper text beside a field
   without `aria-invalid`.
 
