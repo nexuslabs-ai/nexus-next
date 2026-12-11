@@ -135,7 +135,7 @@ export const ReadOnlyVsDisabled: Story = {
   },
 };
 
-export const WarningVsError: Story = {
+export const InvalidWithErrorMessage: Story = {
   render: () => (
     <div className="nx:flex nx:flex-col nx:gap-4">
       <div className="nx:grid nx:gap-1.5">
