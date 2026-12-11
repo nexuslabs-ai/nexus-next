@@ -317,3 +317,7 @@ Pairs live in `color/pairs.ts`. Light and dark use the same list.
   look, because the spec does not define a file picker.
 - **Dropped source props.** `variant` (borderless, ghost) and `mono` are gone,
   as the spec has no slot for them.
+- **Warning state.** The spec defines no warning field state. Lime has no
+  warning edge and no warning text style on Input. A warning is plain helper
+  text next to a field without `aria-invalid`, so only errors change the edge.
+  Giving warnings their own edge would add a state the spec does not have.
