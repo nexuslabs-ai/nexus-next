@@ -367,3 +367,4 @@ Pairs live in `color/pairs.ts`. Light and dark use the same list.
 - **Part spacing.** The 16px gap between parts, 4px header gap and 18px title
   size come from the source recipe. The spec lists only the 20px padding and the
   panel radius.
+- **Labels in stories.** Lime has no Label component, so the Card stories use native `<label>` elements.

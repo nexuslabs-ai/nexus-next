@@ -328,7 +328,7 @@ export const BorderedFooter: Story = {
           <span className={caption}>per seat</span>
         </div>
       </CardContent>
-      <CardFooter className="nx:border-t nx:border-border-hairline nx:pt-4">
+      <CardFooter className="nx:border-t nx:[border-color:var(--nx-color-border-hairline)] nx:pt-4">
         <Button variant="outline">Compare</Button>
         <Button>Upgrade</Button>
       </CardFooter>
@@ -339,9 +339,16 @@ export const BorderedFooter: Story = {
       '[data-slot="card-footer"]'
     );
     await expect(footer).toBeInTheDocument();
-    await expect(getComputedStyle(footer as HTMLElement).borderTopWidth).toBe(
-      '1px'
+    const style = getComputedStyle(footer as HTMLElement);
+    await expect(style.borderTopWidth).toBe('1px');
+
+    const probe = (footer as HTMLElement).appendChild(
+      document.createElement('span')
     );
+    probe.style.color = 'var(--nx-color-border-hairline)';
+    const hairline = getComputedStyle(probe).color;
+    probe.remove();
+    await expect(style.borderTopColor).toBe(hairline);
   },
 };
 
@@ -491,6 +498,94 @@ export const Variants: Story = {
     await expect(getComputedStyle(frame).backgroundColor).not.toBe(
       getComputedStyle(panel).backgroundColor
     );
+  },
+};
+
+const allVariantsParts = (
+  <>
+    <CardHeader>
+      <CardTitle>Card Title</CardTitle>
+      <CardDescription>Card description text.</CardDescription>
+    </CardHeader>
+    <CardContent>
+      <p>Card content goes here.</p>
+    </CardContent>
+  </>
+);
+
+export const AllVariants: Story = {
+  render: () => (
+    <div className="nx:flex nx:flex-col nx:gap-8">
+      {(['frame', 'panel'] as const).map((variant) => (
+        <div key={variant} className="nx:flex nx:flex-col nx:gap-4">
+          <h3>{variant}</h3>
+          <Card variant={variant} className="nx:w-[350px]">
+            {allVariantsParts}
+          </Card>
+          <Card variant={variant} className="nx:w-[350px]">
+            <CardHeader>
+              <CardTitle>Card with Footer</CardTitle>
+              <CardDescription>Includes action buttons.</CardDescription>
+            </CardHeader>
+            <CardContent>
+              <p>Main content area.</p>
+            </CardContent>
+            <CardFooter>
+              <Button variant="outline">Cancel</Button>
+              <Button>Confirm</Button>
+            </CardFooter>
+          </Card>
+          <Card variant={variant} className="nx:w-[350px]">
+            <CardHeader>
+              <CardTitle>Card with Action</CardTitle>
+              <CardDescription>Has an action in the header.</CardDescription>
+              <CardAction>
+                <Button size="sm" variant="outline">
+                  Edit
+                </Button>
+              </CardAction>
+            </CardHeader>
+            <CardContent>
+              <p>Content with header action.</p>
+            </CardContent>
+          </Card>
+          <div className="nx:flex nx:gap-4">
+            <Card variant={variant} className="nx:w-[180px]">
+              <CardHeader>
+                <CardDescription>Revenue</CardDescription>
+                <p className="nx:m-0 nx:text-[length:20px] nx:font-semibold nx:text-foreground">
+                  $12,345
+                </p>
+              </CardHeader>
+              <CardContent>
+                <p className={caption}>+12% growth</p>
+              </CardContent>
+            </Card>
+            <Card variant={variant} className="nx:w-[180px]">
+              <CardHeader>
+                <CardDescription>Users</CardDescription>
+                <p className="nx:m-0 nx:text-[length:20px] nx:font-semibold nx:text-foreground">
+                  1,234
+                </p>
+              </CardHeader>
+              <CardContent>
+                <p className={caption}>+5% growth</p>
+              </CardContent>
+            </Card>
+          </div>
+        </div>
+      ))}
+    </div>
+  ),
+  play: async ({ canvasElement }) => {
+    const cards = canvasElement.querySelectorAll('[data-slot="card"]');
+    await expect(cards).toHaveLength(10);
+    await expect(
+      canvasElement.querySelectorAll('[data-variant="frame"]')
+    ).toHaveLength(5);
+    await expect(
+      canvasElement.querySelectorAll('[data-variant="panel"]')
+    ).toHaveLength(5);
   },
 };
 
