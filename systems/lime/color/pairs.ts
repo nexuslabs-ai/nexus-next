@@ -57,9 +57,10 @@ const pairList: readonly Pair[] = [
   text('foreground', 'control-background', 'body'),
   text('muted-foreground-subtle', 'control-background', 'incidental'),
   text('muted-foreground-subtle', 'control-background', 'ui'),
-  // Field edge and focus outline on each surface, then the invalid field edge.
+  // Field edge, hovered edge and focus outline on each surface, then the invalid field edge.
   ...SURFACES.flatMap((bg) => [
     edge('control-border', bg),
+    edge('control-border-hover', bg),
     edge('focus-default', bg),
   ]),
   edge('error-subtle-foreground', 'control-background'),

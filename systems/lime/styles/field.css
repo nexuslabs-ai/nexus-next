@@ -16,7 +16,7 @@
     &:not(:disabled):not([readonly]):not([aria-invalid='true']):not(
         :has(:disabled, [readonly], [aria-invalid='true'])
       ) {
-      border-color: var(--nx-color-control-border);
+      border-color: var(--nx-color-control-border-hover);
     }
   }
   &:is(:focus-visible, :has(:focus-visible)) {

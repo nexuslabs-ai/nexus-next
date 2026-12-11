@@ -69,6 +69,11 @@ the two are hard to tell apart.
 - **Label color.** The spec fixes the glow label at `#0f0f0d` in both modes. A
   `readable` rule picks `#0f0f0d` or `#ffffff`, whichever reads better on the
   fill, so a dark brand gets a white label.
+- **Hovered field edge.** `control-border-hover` mixes `control-border` 70% with
+  `foreground` in OKLab: `#85827a` to `#5e5c56` in light mode and `#8a8880` to
+  `#a9a7a0` in dark mode (chartreuse). It moves away from the surface, so it
+  only gains contrast, and it is checked on `background`, `container` and
+  `popover` like `control-border`.
 - **Grays and status colors stay fixed.** The spec's warm grays and error colors
   are `fixed` rules with the spec's values, except the dark error fills below.
   The grays are not tinted by the brand. Tinting is not in the spec and would
@@ -114,6 +119,7 @@ below. Names marked **new** are not existing nxds names.
 | `--line`                                                      | `--nx-color-border-hairline`                     |         |
 | `--line-strong`                                               | `--nx-color-border-default`                      |         |
 | `--control`                                                   | `--nx-color-control-border`                      | **new** |
+| (none; hovered field edge)                                    | `--nx-color-control-border-hover`                | **new** |
 | `--accent`                                                    | `--nx-color-primary-background`                  |         |
 | `--accent-line`                                               | `--nx-color-primary-border`                      |         |
 | `--ring`                                                      | `--nx-color-focus-default`                       |         |
@@ -260,8 +266,9 @@ Pairs live in `color/pairs.ts`. Light and dark use the same list.
   `--line-strong` (`border-default`), which is 1.6:1 on the page and fails 3:1.
   Lime draws it with `--nx-color-control-border` (`--control`, 3.84:1), the token
   the edge pairs protect. The field recipe sets `--nx-field-edge` to it. The
-  source's hover edge was `--control`, so resting and hovered edges are now the
-  same color and a field shows no hover change in its edge.
+  source's hover edge was also `--control`, which would leave hover with no
+  visible change. The hovered edge now has its own token,
+  `--nx-color-control-border-hover`, a step toward `foreground`.
 - **Invalid field edge.** The source used `--danger` (`error-background`). Lime
   uses `--nx-color-error-subtle-foreground` (`--danger-text`), the token the
   edge pairs protect.

@@ -7,6 +7,7 @@
   --nx-color-container: #f6f5f2;
   --nx-color-control-background: #f6f5f2;
   --nx-color-control-border: #85827a;
+  --nx-color-control-border-hover: #5e5c56;
   --nx-color-disabled-foreground: #a6a49b;
   --nx-color-error-background: #d93636;
   --nx-color-error-foreground: #ffffff;
@@ -90,6 +91,7 @@
   --nx-color-container: #1a1a17;
   --nx-color-control-background: #1a1a17;
   --nx-color-control-border: #8a8880;
+  --nx-color-control-border-hover: #a9a7a0;
   --nx-color-disabled-foreground: #5e5d57;
   --nx-color-error-background: #f89b96;
   --nx-color-error-foreground: oklch(0.1463 0.0041 106.832);

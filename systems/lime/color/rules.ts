@@ -41,6 +41,10 @@ export const rules: RuleTable = {
     'border-hairline': { fixed: '#e6e4df' },
     'border-default': { fixed: '#cfcdc6' },
     'control-border': { fixed: '#85827a' },
+    'control-border-hover': {
+      mix: ['control-border', 'foreground'],
+      amount: 70,
+    },
 
     'primary-background': { brand: true },
     'primary-foreground': label,
@@ -89,6 +93,10 @@ export const rules: RuleTable = {
     'border-hairline': { fixed: '#2e2e29' },
     'border-default': { fixed: '#3f3f39' },
     'control-border': { fixed: '#8a8880' },
+    'control-border-hover': {
+      mix: ['control-border', 'foreground'],
+      amount: 70,
+    },
 
     'primary-background': darkAccent,
     'primary-foreground': label,
