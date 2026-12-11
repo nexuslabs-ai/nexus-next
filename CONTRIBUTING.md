@@ -11,8 +11,8 @@ This is a local React 19 pilot, not a release of the original Nexus packages.
 | `pnpm typecheck`          | Lab, imported source, authored contracts and stories                                               |
 | `pnpm lint`               | Lab/configuration and the Phase 1–5 implementation and appearance rule                             |
 | `pnpm test:components`    | Sodium: Button/Input/InputGroup/Dialog (styled/bare), Card, LookScope and PipelineSettings stories |
-| `pnpm test:unit`          | Generated freshness, core, ledger/coverage, merging and lint suites                                |
-| `pnpm test`               | Unit suites, the eleven selected Sodium story files and Lime's `lime` project                      |
+| `pnpm test:unit`          | Generated freshness, core, ledger/coverage, merging and lint suites, and Lime's unit tests         |
+| `pnpm test`               | Unit suites, the eleven selected Sodium story files, Lime's `lime` project and `pnpm lime:layout`  |
 | `pnpm typecheck:packages` | Whole retained core and React packages                                                             |
 | `pnpm lint:packages`      | Whole active source packages                                                                       |
 | `pnpm build:packages`     | Core and React library distribution builds                                                         |
@@ -57,16 +57,15 @@ selects it, and `pnpm build` checks its generated foundations. Lime lives in
 scope, fonts, Storybook and lab. See `systems/lime/spec/LIME.md` and
 `systems/lime/GAPS.md`. New systems follow `docs/recipe-template.md`.
 
-| Command               | Scope                                                                                                         |
-| --------------------- | ------------------------------------------------------------------------------------------------------------- |
-| `pnpm lime:generate`  | Write `systems/lime/styles/tokens.css` for the brand color in `systems/lime/brand.config.ts`                  |
-| `pnpm lime:check`     | Generate every listed brand color, check text and edge contrast, and check that `tokens.css` is fresh         |
-| `pnpm lime:lab`       | Run Lime's lab                                                                                                |
-| `pnpm lime:lab:build` | Build Lime's lab into `systems/lime/lab/dist`                                                                 |
-| `pnpm test:lime`      | Lime's stories (`systems/lime/components/*/`, `systems/lime/scope/`) and unit tests, as Vitest project `lime` |
+| Command               | Scope                                                                                                                              |
+| --------------------- | ---------------------------------------------------------------------------------------------------------------------------------- |
+| `pnpm lime:generate`  | Write `systems/lime/styles/tokens.css` for the brand color in `systems/lime/brand.config.ts`                                       |
+| `pnpm lime:check`     | Generate every listed brand color, check text and edge contrast, and check that `tokens.css` is fresh                              |
+| `pnpm lime:lab`       | Run Lime's lab                                                                                                                     |
+| `pnpm lime:lab:build` | Build Lime's lab into `systems/lime/lab/dist`                                                                                      |
+| `pnpm lime:layout`    | Build Lime's lab, then check its layout at phone and desktop widths and at 200% text                                               |
+| `pnpm test:lime`      | Lime's stories (`systems/lime/components/*/`, `systems/lime/scope/`), as Vitest project `lime`. Unit tests run in `pnpm test:unit` |
 
 `pnpm build`, `pnpm lint`, `pnpm typecheck` and `pnpm test` include Lime.
-`pnpm test:components` runs the shared stories against Sodium. Run
-`pnpm lime:lab:build` before `node systems/lime/lab/check-layout.mjs`, which checks
-layout at phone and desktop widths and at 200% text. The Phase 6 evidence in
-`docs/phase-6` is history.
+`pnpm test:components` runs the shared stories against Sodium. The Phase 6
+evidence in `docs/phase-6` is history.

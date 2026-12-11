@@ -41,10 +41,12 @@ status lives in docs/phase-5 and the implementation plan.
      including layout. Components keep native semantics, refs, events and behavior
      necessities. Recipes never import renderers. Every agreed key needs a value.
    - Foundations supply values and utilities, never component selectors.
-5. **Exercise component cases.** Use story play functions for consumer behavior,
-   and the internal bare recipes for the selected behavior subset. Check CSS
-   discovery, emitted variable dependencies, density independence and scoped
-   portals. Bare behavior is not a visual accessibility certification.
+5. **Exercise component cases.** Use story play functions for consumer behavior.
+   Check CSS discovery, emitted variable dependencies, density independence and
+   scoped portals.
+   - Sodium only: also run the internal bare recipes for the selected behavior
+     subset. Bare behavior is not a visual accessibility certification. Lime has
+     no bare recipes.
 6. **Fill gaps.**
    - Lime: when the spec is silent, choose a value and record it in
      `systems/lime/GAPS.md` with what was missing, what you chose and why. There
@@ -55,12 +57,16 @@ status lives in docs/phase-5 and the implementation plan.
      reviewer and outcome. A label saying "derived" is not acceptance. A new
      shared part or variant needs contract review. New anatomy may require
      component work. Do not promise arbitrary structure through CSS.
-7. **Compose a screen.** Use shared components, content, layout and callbacks.
-   Run the identity-lab appearance rule. Its scope also covers the Pipeline
-   settings composition. Do not repair colors, typography, borders, geometry or
-   internal selectors in screen code. Use explicit props and layout strings;
-   opaque class expressions, prop spreads and inline style are rejected on the
-   covered components, including direct `asChild` children.
+7. **Compose a screen.**
+   - Sodium only: use shared components, content, layout and callbacks in the
+     identity lab. Run the identity-lab appearance rule. Its scope also covers
+     the Pipeline settings composition. Do not repair colors, typography,
+     borders, geometry or internal selectors in screen code. Use explicit props
+     and layout strings; opaque class expressions, prop spreads and inline style
+     are rejected on the covered components, including direct `asChild`
+     children.
+   - Lime has no screen step. Its lab in `systems/lime/lab/` shows every
+     component state, and the same appearance rule covers it.
 8. **Generate and check.**
    - Lime: `pnpm lime:generate` writes `systems/lime/styles/tokens.css` for the
      brand color in `systems/lime/brand.config.ts`. `pnpm lime:check` generates
@@ -161,10 +167,11 @@ instead of silently changing source colors. Do not substitute emulation for an
 iPhone check or claim a screen-reader study.
 
 Lime has its own checks. `pnpm lime:check` verifies generation for every brand
-color. `pnpm test:lime` runs Lime's stories and unit tests. `pnpm lime:lab:build`
-then `node systems/lime/lab/check-layout.mjs` checks the lab at phone and desktop
-widths and at 200% text. `pnpm build`, `pnpm lint`, `pnpm typecheck` and
-`pnpm test` include Lime. Phase 6 (`docs/phase-6`) is the history of the first
+color. `pnpm test:lime` runs Lime's stories. `pnpm test:unit` runs Lime's unit
+tests, including the spec hash check in `systems/lime/spec.test.ts`.
+`pnpm lime:layout` builds the lab and checks it at phone and desktop widths and
+at 200% text. `pnpm build`, `pnpm lint`, `pnpm typecheck` and `pnpm test`
+include Lime. Phase 6 (`docs/phase-6`) is the history of the first
 Lime proof. Sodium's phone and contrast acceptance in `docs/phase-5` stays open.
 
 Keep unsupported source variants and gaps explicit. A component's behavior and

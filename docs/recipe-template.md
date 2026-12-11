@@ -5,7 +5,8 @@ builds the system from it. Give exact values where the system has them. Write a
 rule where the system describes behavior in words.
 
 Name the file `systems/<name>/spec/<NAME>.md`. Keep the headings and their order.
-Write "None" under a heading that does not apply. Do not leave a heading empty.
+Write "None" under a heading that does not apply. Do not leave a heading empty,
+except Gaps, which stays empty in the spec.
 
 ## Title and pin
 

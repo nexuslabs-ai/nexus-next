@@ -39,7 +39,8 @@ Lime commands:
 pnpm lime:generate   # write Lime's tokens for the chosen brand color
 pnpm lime:check      # check every listed brand color
 pnpm lime:lab        # run Lime's lab
-pnpm test:lime       # run Lime's stories and unit tests
+pnpm lime:layout     # build Lime's lab and check its layout
+pnpm test:lime       # run Lime's stories; its unit tests run in test:unit
 ```
 
 See [CONTRIBUTING.md](CONTRIBUTING.md) for check scope and broader commands,
