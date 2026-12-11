@@ -23,6 +23,8 @@ function reactSources(...globs) {
   return globs.map((glob) => `packages/react/${glob}`);
 }
 
+const limeComponents = 'systems/lime/components/**/*.{ts,tsx}';
+
 const radiusBaseConsumer = String.raw`/rounded(?:-[a-z]{1,2})?-base\b|radius-base/`;
 const radiusBaseMessage =
   'Only Button consumes --nx-radius-base (rounded-base). Use another radius token, or update apps/docs/content/theming/overrides.mdx if this component should follow the base override.';
@@ -55,6 +57,8 @@ export default tseslint.config(
       'packages/claude-design/**',
       // Untracked git worktree copies (full-repo clones) under .claude — never lint them.
       '**/.claude/worktrees/**',
+      // Lime's pinned upstream spec and sources; their bytes are hash-checked.
+      'systems/lime/spec/**',
     ],
   },
 
@@ -136,15 +140,18 @@ export default tseslint.config(
   // eslint-disable comment, so copied source lints clean in apps without
   // jsx-a11y.
   {
-    files: reactSources(
-      'src/components/alert-dialog/alert-dialog.tsx',
-      'src/components/attachment/attachment.tsx',
-      'src/components/breadcrumb/breadcrumb.tsx',
-      'src/components/dialog/dialog.tsx',
-      'src/components/drawer/drawer.tsx',
-      'src/components/sheet/sheet.tsx',
-      'src/components/table/table.tsx'
-    ),
+    files: [
+      ...reactSources(
+        'src/components/alert-dialog/alert-dialog.tsx',
+        'src/components/attachment/attachment.tsx',
+        'src/components/breadcrumb/breadcrumb.tsx',
+        'src/components/dialog/dialog.tsx',
+        'src/components/drawer/drawer.tsx',
+        'src/components/sheet/sheet.tsx',
+        'src/components/table/table.tsx'
+      ),
+      'systems/lime/components/dialog/dialog.tsx',
+    ],
     rules: { 'jsx-a11y/no-noninteractive-tabindex': 'off' },
   },
 
@@ -253,15 +260,29 @@ export default tseslint.config(
 
   // CLI scripts - allow console.log for user output
   {
-    files: ['**/scripts/**/*.{js,mjs,ts}'],
+    files: [
+      '**/scripts/**/*.{js,mjs,ts}',
+      'systems/lime/generate.mjs',
+      'systems/lime/lab/check-layout.mjs',
+    ],
     rules: {
       'no-console': 'off',
     },
   },
 
+  // The layout check passes functions to page.evaluate, which runs them in the browser.
+  {
+    files: ['systems/lime/lab/check-layout.mjs'],
+    languageOptions: {
+      globals: {
+        ...globals.browser,
+      },
+    },
+  },
+
   // UI components: an empty interface extending ComponentProps is the documented props pattern
   {
-    files: reactSources('src/components/**/*.{ts,tsx}'),
+    files: [...reactSources('src/components/**/*.{ts,tsx}'), limeComponents],
     rules: {
       '@typescript-eslint/no-empty-object-type': [
         'error',
@@ -273,10 +294,16 @@ export default tseslint.config(
   // nxds: enforce documented component rules as lint — nx: class conventions
   // (ported from the former lint-nx-prefix Claude hook), composition over
   // render props, and handler extraction. Scoped to component-bearing source
-  // (React package + apps). Hand-written stories are linted too; any
+  // (React package, apps and Lime). Hand-written stories are linted too; any
   // `__generated__` output stays excluded via the global ignore.
   {
-    files: [...reactSources('src/**/*.{ts,tsx}'), 'apps/**/*.{ts,tsx}'],
+    files: [
+      ...reactSources('src/**/*.{ts,tsx}'),
+      'apps/**/*.{ts,tsx}',
+      limeComponents,
+      'systems/lime/scope/**/*.{ts,tsx}',
+      'systems/lime/lab/**/*.{ts,tsx}',
+    ],
     ...nxdsComponentConfig(),
   },
 
@@ -284,6 +311,7 @@ export default tseslint.config(
     files: [
       'apps/identity-lab/**/*.{ts,tsx}',
       'packages/react/src/patterns/pipeline-settings/pipeline-settings.tsx',
+      'systems/lime/lab/**/*.{ts,tsx}',
     ],
     rules: { '@nxds/no-component-appearance-overrides': 'error' },
   },
@@ -291,7 +319,7 @@ export default tseslint.config(
   // The docs read defaults from code and examples from docs stories, so the
   // published source carries no `@default` or `@example` copies of them.
   {
-    files: [...reactSources('src/**/*.{ts,tsx}')],
+    files: [...reactSources('src/**/*.{ts,tsx}'), limeComponents],
     rules: { '@nxds/no-jsdoc-data-tags': 'error' },
   },
 
@@ -302,6 +330,10 @@ export default tseslint.config(
   nxdsTailwindClassesConfig({
     files: ['apps/identity-lab/**/*.{ts,tsx}'],
     entryPoint: repoPath('apps/identity-lab/src/styles.css'),
+  }),
+  nxdsTailwindClassesConfig({
+    files: ['systems/lime/**/*.{ts,tsx}'],
+    entryPoint: repoPath('systems/lime/styles/index.css'),
   }),
 
   // Button consumes --nx-radius-base, and FilterConditionField's joined

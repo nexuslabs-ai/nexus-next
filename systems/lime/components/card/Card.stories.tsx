@@ -26,7 +26,8 @@ const meta = {
 export default meta;
 type Story = StoryObj<typeof meta>;
 
-const caption = 'nx:text-[length:12px] nx:text-muted-foreground';
+const caption =
+  'nx:text-[length:12px] nx:[color:var(--nx-color-muted-foreground)]';
 
 export const Default: Story = {
   tags: ['docs'],
@@ -225,7 +226,7 @@ export const MediaCard: Story = {
       <div
         aria-hidden="true"
         data-testid="media"
-        className="nx:aspect-video nx:bg-secondary-background"
+        className="nx:aspect-video nx:[background:var(--nx-color-secondary-background)]"
       />
       <CardHeader>
         <CardTitle>Campaign Snapshot</CardTitle>
@@ -322,7 +323,7 @@ export const BorderedFooter: Story = {
       </CardHeader>
       <CardContent>
         <div className="nx:flex nx:items-baseline nx:gap-2">
-          <span className="nx:text-[length:24px] nx:font-semibold nx:text-foreground">
+          <span className="nx:text-[length:24px] nx:font-semibold nx:[color:var(--nx-color-foreground)]">
             $49
           </span>
           <span className={caption}>per seat</span>
@@ -357,7 +358,7 @@ export const StatsCard: Story = {
     <Card className="nx:w-[200px]">
       <CardHeader>
         <CardDescription>Total Revenue</CardDescription>
-        <p className="nx:m-0 nx:text-[length:24px] nx:font-semibold nx:text-foreground">
+        <p className="nx:m-0 nx:text-[length:24px] nx:font-semibold nx:[color:var(--nx-color-foreground)]">
           $45,231
         </p>
       </CardHeader>
@@ -553,7 +554,7 @@ export const AllVariants: Story = {
             <Card variant={variant} className="nx:w-[180px]">
               <CardHeader>
                 <CardDescription>Revenue</CardDescription>
-                <p className="nx:m-0 nx:text-[length:20px] nx:font-semibold nx:text-foreground">
+                <p className="nx:m-0 nx:text-[length:20px] nx:font-semibold nx:[color:var(--nx-color-foreground)]">
                   $12,345
                 </p>
               </CardHeader>
@@ -564,7 +565,7 @@ export const AllVariants: Story = {
             <Card variant={variant} className="nx:w-[180px]">
               <CardHeader>
                 <CardDescription>Users</CardDescription>
-                <p className="nx:m-0 nx:text-[length:20px] nx:font-semibold nx:text-foreground">
+                <p className="nx:m-0 nx:text-[length:20px] nx:font-semibold nx:[color:var(--nx-color-foreground)]">
                   1,234
                 </p>
               </CardHeader>

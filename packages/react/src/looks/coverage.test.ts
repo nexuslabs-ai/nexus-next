@@ -63,12 +63,6 @@ describe('authored foundation and implemented recipe coverage', () => {
             encoding: 'utf8',
           })
             .filter(
-              (file) =>
-                !file.includes('lime') &&
-                !file.includes('Lime') &&
-                file !== 'active-look.ts'
-            )
-            .filter(
               (file) => /\.tsx?$/.test(file) && !/\.(test|stories)\./.test(file)
             )
             .filter(

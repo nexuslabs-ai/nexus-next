@@ -8,7 +8,7 @@
 @layer theme, base, components, utilities;
 @import '@nxds/tailwind';
 @import '../src/index.css';
-@import '../../tailwind/looks/lime.css';
+@import '../../tailwind/looks/sodium.css';
 
 /* nxds ships no reset, and components reset the browser defaults they rely
  * on. Storybook keeps only the border-box sizing every host reset provides,
@@ -38,7 +38,3 @@
   font-weight: 400;
   font-display: swap;
 }
-
-@font-face { font-family: 'Hanken Grotesk'; src: url('/fonts/lime/HankenGrotesk-400.ttf') format('truetype'); font-weight: 400; font-style: normal; font-display: swap; }
-@font-face { font-family: 'Hanken Grotesk'; src: url('/fonts/lime/HankenGrotesk-500.ttf') format('truetype'); font-weight: 500; font-style: normal; font-display: swap; }
-@font-face { font-family: 'Hanken Grotesk'; src: url('/fonts/lime/HankenGrotesk-600.ttf') format('truetype'); font-weight: 600; font-style: normal; font-display: swap; }

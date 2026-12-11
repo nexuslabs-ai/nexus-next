@@ -21,7 +21,3 @@
 
 @source './looks';
 @import './preferences/preferences.css';
-
-@import './components/button/looks/lime.css';
-@import './components/input/looks/lime.css';
-@import './components/dialog/looks/lime.css';

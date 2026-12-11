@@ -1,7 +1,7 @@
 @layer theme, base, components, utilities;
 @import '@nxds/tailwind';
 @import '../../../packages/react/src/index.css';
-@import '../../../packages/tailwind/looks/lime.css';
+@import '../../../packages/tailwind/looks/sodium.css';
 @source '../../../packages/react/src/looks';
 @source './';
 
@@ -33,7 +33,3 @@
   font-style: normal;
   font-display: swap;
 }
-
-@font-face { font-family: 'Hanken Grotesk'; src: url('/fonts/lime/HankenGrotesk-400.ttf') format('truetype'); font-weight: 400; font-style: normal; font-display: swap; }
-@font-face { font-family: 'Hanken Grotesk'; src: url('/fonts/lime/HankenGrotesk-500.ttf') format('truetype'); font-weight: 500; font-style: normal; font-display: swap; }
-@font-face { font-family: 'Hanken Grotesk'; src: url('/fonts/lime/HankenGrotesk-600.ttf') format('truetype'); font-weight: 600; font-style: normal; font-display: swap; }

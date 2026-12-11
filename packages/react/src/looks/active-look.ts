@@ -1,17 +1,17 @@
-import { limeButton } from '../components/button/looks/lime.recipe';
-import { limeCard } from '../components/card/looks/lime.recipe';
-import { limeDialog } from '../components/dialog/looks/lime.recipe';
-import { limeInput } from '../components/input/looks/lime.recipe';
-import { limeInputGroup } from '../components/input-group/looks/lime.recipe';
+import { sodiumButton } from '../components/button/looks/sodium.recipe';
+import { sodiumCard } from '../components/card/looks/sodium.recipe';
+import { sodiumDialog } from '../components/dialog/looks/sodium.recipe';
+import { sodiumInput } from '../components/input/looks/sodium.recipe';
+import { sodiumInputGroup } from '../components/input-group/looks/sodium.recipe';
 
 /** One source-level selection; recipes never import component renderers. */
 export const activeLook = {
-  id: 'lime',
-  button: limeButton,
-  input: limeInput,
-  inputGroup: limeInputGroup,
-  card: limeCard,
-  dialog: limeDialog,
+  id: 'sodium',
+  button: sodiumButton,
+  input: sodiumInput,
+  inputGroup: sodiumInputGroup,
+  card: sodiumCard,
+  dialog: sodiumDialog,
   scopeClassName:
-    'nx:[color:var(--nx-color-foreground)] nx:[font:var(--nx-lime-font-body)]',
+    'nx:[color:var(--nx-color-foreground)] nx:[font:var(--nx-sodium-font-body)]',
 } as const;

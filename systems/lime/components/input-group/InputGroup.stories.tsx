@@ -357,7 +357,7 @@ export const StateMatrix: Story = {
   render: () => (
     <div className="nx:flex nx:w-[420px] nx:flex-col nx:gap-4">
       <div className="nx:grid nx:gap-1.5">
-        <span className="nx:text-[length:14px] nx:font-medium nx:text-foreground">
+        <span className="nx:text-[length:14px] nx:font-medium nx:[color:var(--nx-color-foreground)]">
           Default
         </span>
         <InputGroup>
@@ -368,7 +368,7 @@ export const StateMatrix: Story = {
         </InputGroup>
       </div>
       <div className="nx:grid nx:gap-1.5">
-        <span className="nx:text-[length:14px] nx:font-medium nx:text-foreground">
+        <span className="nx:text-[length:14px] nx:font-medium nx:[color:var(--nx-color-foreground)]">
           Read-only
         </span>
         <InputGroup>
@@ -386,7 +386,7 @@ export const StateMatrix: Story = {
         </InputGroup>
       </div>
       <div className="nx:grid nx:gap-1.5">
-        <span className="nx:text-[length:14px] nx:font-medium nx:text-foreground">
+        <span className="nx:text-[length:14px] nx:font-medium nx:[color:var(--nx-color-foreground)]">
           Disabled
         </span>
         <InputGroup>
@@ -398,7 +398,7 @@ export const StateMatrix: Story = {
         </InputGroup>
       </div>
       <div className="nx:grid nx:gap-1.5">
-        <span className="nx:text-[length:14px] nx:font-medium nx:text-foreground">
+        <span className="nx:text-[length:14px] nx:font-medium nx:[color:var(--nx-color-foreground)]">
           Warning
         </span>
         <InputGroup>
@@ -415,7 +415,7 @@ export const StateMatrix: Story = {
         </InputGroup>
       </div>
       <div className="nx:grid nx:gap-1.5">
-        <span className="nx:text-[length:14px] nx:font-medium nx:text-foreground">
+        <span className="nx:text-[length:14px] nx:font-medium nx:[color:var(--nx-color-foreground)]">
           Error
         </span>
         <InputGroup>
@@ -429,7 +429,7 @@ export const StateMatrix: Story = {
             <InputGroupText
               id="state-error-message"
               role="alert"
-              className="nx:text-error-subtle-foreground"
+              className="nx:[color:var(--nx-color-error-subtle-foreground)]"
             >
               Enter a complete email address.
             </InputGroupText>
@@ -437,7 +437,7 @@ export const StateMatrix: Story = {
         </InputGroup>
       </div>
       <div className="nx:grid nx:gap-1.5">
-        <span className="nx:text-[length:14px] nx:font-medium nx:text-foreground">
+        <span className="nx:text-[length:14px] nx:font-medium nx:[color:var(--nx-color-foreground)]">
           Loading
         </span>
         <InputGroup data-testid="state-loading-group" aria-busy="true">
@@ -450,7 +450,7 @@ export const StateMatrix: Story = {
             <span
               role="status"
               aria-label="Checking username"
-              className="nx:spinner nx:text-muted-foreground"
+              className="nx:spinner nx:[color:var(--nx-color-muted-foreground)]"
             />
           </InputGroupAddon>
           <InputGroupAddon align="block-end">

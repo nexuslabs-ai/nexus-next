@@ -1,7 +1,7 @@
 const parts =
   /^(?:Button|Input|InputGroup(?:Addon|Button|Input|Textarea|Text)?|Card(?:Header|Title|Description|Content|Footer|Action|Meta|Row)?|Dialog(?:Trigger|Close|Portal|Overlay|Content|Header|Title|Description|Body|Footer)?)$/;
 const source =
-  /^(?:@nxds\/react(?:\/.*)?|.*\/components\/(?:button|input|input-group|card|dialog)\/(?:button|input|input-group|card|dialog))$/;
+  /^(?:@nxds\/react(?:\/.*)?|.*\/components\/(?:button|input|input-group|card|dialog)\/(?:button|input|input-group|card|dialog)(?:\.tsx?)?)$/;
 
 function layoutOnly(token) {
   // Only responsive prefixes can precede a layout utility. Selectors and state

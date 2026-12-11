@@ -489,7 +489,7 @@ export const AllVariants: Story = {
   render: () => (
     <div className="nx:flex nx:flex-col nx:gap-6">
       <div>
-        <h3 className="nx:text-foreground nx:mb-2 nx:typography-label-default">
+        <h3 className="nx:mb-2 nx:text-[length:14px] nx:font-medium nx:[color:var(--nx-color-foreground)]">
           Variants
         </h3>
         <div className="nx:flex nx:flex-wrap nx:items-center nx:gap-2">
@@ -502,7 +502,7 @@ export const AllVariants: Story = {
         </div>
       </div>
       <div>
-        <h3 className="nx:text-foreground nx:mb-2 nx:typography-label-default">
+        <h3 className="nx:mb-2 nx:text-[length:14px] nx:font-medium nx:[color:var(--nx-color-foreground)]">
           Sizes
         </h3>
         <div className="nx:flex nx:items-center nx:gap-2">
@@ -521,7 +521,7 @@ export const AllVariants: Story = {
         </div>
       </div>
       <div>
-        <h3 className="nx:text-foreground nx:mb-2 nx:typography-label-default">
+        <h3 className="nx:mb-2 nx:text-[length:14px] nx:font-medium nx:[color:var(--nx-color-foreground)]">
           Icon slots
         </h3>
         <div className="nx:flex nx:flex-wrap nx:items-center nx:gap-2">
@@ -530,7 +530,7 @@ export const AllVariants: Story = {
         </div>
       </div>
       <div>
-        <h3 className="nx:text-foreground nx:mb-2 nx:typography-label-default">
+        <h3 className="nx:mb-2 nx:text-[length:14px] nx:font-medium nx:[color:var(--nx-color-foreground)]">
           Disabled
         </h3>
         <div className="nx:flex nx:flex-wrap nx:items-center nx:gap-2">
@@ -555,7 +555,7 @@ export const AllVariants: Story = {
         </div>
       </div>
       <div>
-        <h3 className="nx:text-foreground nx:mb-2 nx:typography-label-default">
+        <h3 className="nx:mb-2 nx:text-[length:14px] nx:font-medium nx:[color:var(--nx-color-foreground)]">
           Loading
         </h3>
         <div className="nx:flex nx:flex-wrap nx:items-center nx:gap-2">

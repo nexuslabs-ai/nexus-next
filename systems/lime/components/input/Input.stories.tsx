@@ -33,7 +33,8 @@ const meta = {
 export default meta;
 type Story = StoryObj<typeof meta>;
 
-const caption = 'nx:text-[length:12px] nx:text-muted-foreground';
+const caption =
+  'nx:text-[length:12px] nx:[color:var(--nx-color-muted-foreground)]';
 
 export const TypeEmail: Story = {
   tags: ['docs'],
@@ -164,7 +165,7 @@ export const InvalidWithErrorMessage: Story = {
         <p
           id="input-error-message"
           role="alert"
-          className="nx:text-[length:12px] nx:text-error-subtle-foreground"
+          className="nx:text-[length:12px] nx:[color:var(--nx-color-error-subtle-foreground)]"
         >
           Budget cannot exceed 100.
         </p>

@@ -24,18 +24,6 @@ export const NXDS_THEME_SCALES = {
  * each one extends, so a conflicting pair collapses to last-wins in `cn()`.
  */
 export const NXDS_CLASS_GROUPS = {
-  'lime-field': ['lime-field'],
-  'lime-input': ['lime-input'],
-  'lime-dialog-presence': ['lime-dialog-presence'],
-  'lime-scrim-presence': ['lime-scrim-presence'],
-  'lime-button': ['lime-button'],
-  'lime-spinner': ['lime-spinner'],
-  'lime-glow': ['lime-glow'],
-  'lime-glow-before': ['lime-glow-before'],
-  'lime-glow-subtle': ['lime-glow-subtle'],
-  'lime-glow-subtle-before': ['lime-glow-subtle-before'],
-  'lime-glow-state': ['lime-glow-state'],
-
   animate: ['animate-overlay-presence-exit'],
   duration: [
     'duration-0',
@@ -196,18 +184,7 @@ export const NXDS_CLASS_GROUPS = {
     | 'typography'
     | 'autofill-bg'
     | 'autofill-text'
-    | 'surface'
-    | 'lime-field'
-    | 'lime-input'
-    | 'lime-dialog-presence'
-    | 'lime-scrim-presence'
-    | 'lime-button'
-    | 'lime-spinner'
-    | 'lime-glow'
-    | 'lime-glow-before'
-    | 'lime-glow-subtle'
-    | 'lime-glow-subtle-before'
-    | 'lime-glow-state',
+    | 'surface',
     (string | Record<string, ClassValidator[]>)[]
   >
 >;
