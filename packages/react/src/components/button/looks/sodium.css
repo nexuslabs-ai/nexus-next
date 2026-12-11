@@ -1,0 +1,19 @@
+/* Per-element light interpolation; this is not a foundation token. */
+@property --nx-sodium-k {
+  syntax: '<color>';
+  inherits: false;
+  initial-value: transparent;
+}
+
+@keyframes nx-sodium-pending {
+  from {
+    background-position:
+      0 0,
+      0 0;
+  }
+  to {
+    background-position:
+      calc((var(--nx-sodium-pending-cell) + var(--nx-sodium-space-0-5)) * 4) 0,
+      0 0;
+  }
+}

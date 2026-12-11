@@ -1,0 +1,32 @@
+{
+  "checkedAt": "2026-12-11T09:47:17.065207+00:00",
+  "baselineFiles": 1915,
+  "modifiedBaselineFiles": [
+    "AUTHORING.md",
+    "packages/react/src/looks/active-look.ts",
+    "packages/react/src/looks/coverage.test.ts",
+    ".claude/rules/pilot-scope.md",
+    "AGENTS.md",
+    "CONTRIBUTING.md",
+    "README.md",
+    "apps/identity-lab/src/app.tsx",
+    "apps/identity-lab/src/styles.css",
+    "apps/identity-lab/vite.config.ts",
+    "docs/plans/SODIUM-IMPLEMENTATION-PLAN.md",
+    "package.json",
+    "packages/react/.storybook/preview.css",
+    "packages/react/src/components/dialog/dialog.tsx",
+    "packages/react/src/components/input-group/InputGroup.stories.tsx",
+    "packages/react/src/components/input/Input.stories.tsx",
+    "packages/react/src/index.css",
+    "packages/react/src/lib/utils.ts",
+    "packages/tailwind/package.json"
+  ],
+  "missingBaselineFiles": [],
+  "protectedSodiumAndHistoricalFiles": 379,
+  "protectedChanges": [],
+  "pipelineCompositionUnchanged": true,
+  "headUnchanged": "4fe441a772c3b865b3e820fc49dd24efa28e0030",
+  "remotes": "",
+  "note": "Compared with this phase start, not Git HEAD. Earlier phase changes remain dirty and uncommitted. Original-project verification is separately recorded in dependency-and-original-audit.json."
+}

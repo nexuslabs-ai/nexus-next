@@ -1,0 +1,34 @@
+/* Preferences stay inside authored surfaces; nested scopes reset inherited flags. */
+@layer nx-preferences {
+  :where(
+    [data-look],
+    [data-look] *,
+    [data-look] *::before,
+    [data-look] *::after
+  ) {
+    animation-duration: var(
+      --nx-preference-motion-duration,
+      revert-layer
+    ) !important;
+    animation-iteration-count: var(
+      --nx-preference-motion-iterations,
+      revert-layer
+    ) !important;
+    transition-duration: var(
+      --nx-preference-motion-duration,
+      revert-layer
+    ) !important;
+    scroll-behavior: var(--nx-preference-scroll, revert-layer) !important;
+  }
+  :where([data-look])
+    :where(
+      button:not(:disabled),
+      [role='button']:not([aria-disabled='true']),
+      [role='tab'],
+      [role='radio'],
+      a[href],
+      summary
+    ) {
+    cursor: var(--nx-preference-cursor, revert-layer);
+  }
+}

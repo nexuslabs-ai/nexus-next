@@ -1,0 +1,9 @@
+{
+  "userApproval": "Approve updating those two standalone plan files",
+  "externalFiles": {
+    "/Users/temp/.codex/visualizations/2026/12/09/01a25ac7-8d2a-75e0-b687-a6deceb31b6f/SODIUM-IMPLEMENTATION-PLAN.md": "26fb06eea77068f45669df0df64ef9a9672ed6a066d310357ddec6daa24932ac",
+    "/Users/temp/.codex/visualizations/2026/12/09/01a25ac7-8d2a-75e0-b687-a6deceb31b6f/sodium-implementation-plan.html": "e7320690873e7e3a0cb2586d992b22386fbcad5811516d6e45a594cc5708ac33"
+  },
+  "markdownMatchesRepository": true,
+  "htmlMatchesPreparedCopy": true
+}

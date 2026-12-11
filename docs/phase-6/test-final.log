@@ -1,0 +1,114 @@
+
+> nexus-next@0.0.0 test /Users/temp/code/nexus-next
+> pnpm test:unit && pnpm test:components
+
+
+> nexus-next@0.0.0 test:unit /Users/temp/code/nexus-next
+> pnpm sodium:check && pnpm lime:check && vitest run --project=unit
+
+
+> nexus-next@0.0.0 sodium:check /Users/temp/code/nexus-next
+> node packages/core/scripts/generate-sodium.mjs --check
+
+Sodium: 164 exact tokens in both modes; 30 semantic mappings. /Users/temp/code/nexus-next/
+
+> nexus-next@0.0.0 lime:check /Users/temp/code/nexus-next
+> node packages/core/scripts/generate-lime.mjs --check
+
+Lime: 128 exact source values in both modes
+│ ┌────────────────────────────────────────────────────────────────────────────┐
+│ │  Info: Found a setup file with "setProjectAnnotations".                    │
+│ │  Skipping automatic provisioning of preview annotations to avoid           │
+│ │  conflicts. Since Storybook 10.3, "@storybook/addon-vitest" applies these  │
+│ │   automatically.                                                           │
+│ │  You can safely remove the "setProjectAnnotations" call from your setup    │
+│ │  file, or remove the file entirely if you don't have custom code there.    │
+│ └────────────────────────────────────────────────────────────────────────────┘
+
+ RUN  v4.0.18 /Users/temp/code/nexus-next
+
+ ✓ |unit| packages/react/src/looks/coverage.test.ts (3 tests) 191ms
+ ✓ |unit| packages/core/src/lib/appearance-model.test.ts (49 tests) 336ms
+ ✓ |unit| packages/core/src/lib/generated-css-scope.test.ts (4 tests) 956ms
+ ✓ |unit| packages/core/src/lib/appearance-snapshot.test.ts (31 tests) 577ms
+ ✓ |unit| packages/eslint-plugin/__tests__/nx-class-conventions.test.js (79 tests) 183ms
+ ✓ |unit| packages/core/src/lib/theme-contrast.test.ts (28 tests) 163ms
+ ✓ |unit| packages/core/src/lib/appearance-shuffle.test.ts (51 tests) 1017ms
+ ✓ |unit| packages/react/src/looks/lime-coverage.test.ts (1 test) 99ms
+ ✓ |unit| packages/core/src/lib/token-registry.test.ts (2 tests) 43ms
+ ✓ |unit| packages/core/src/lib/token-catalogue.test.ts (16 tests) 79ms
+ ✓ |unit| packages/eslint-plugin/__tests__/canonical-spacing-steps.test.js (31 tests) 125ms
+ ✓ |unit| packages/core/src/lib/primitive-palette.test.ts (25 tests) 45ms
+ ✓ |unit| packages/eslint-plugin/__tests__/no-react-19-only.test.js (30 tests) 334ms
+ ✓ |unit| packages/eslint-plugin/__tests__/no-jsdoc-data-tags.test.js (11 tests) 252ms
+ ✓ |unit| packages/eslint-plugin/__tests__/no-component-appearance-overrides.test.js (28 tests) 224ms
+ ✓ |unit| packages/core/src/lib/adjust-contrast.test.ts (24 tests) 10ms
+ ✓ |unit| packages/eslint-plugin/__tests__/no-render-prop-types.test.js (12 tests) 47ms
+ ✓ |unit| packages/react/src/lib/utils.test.ts (76 tests) 26ms
+ ✓ |unit| packages/core/src/looks/sodium/ledger.test.ts (4 tests) 15ms
+ ✓ |unit| packages/core/src/looks/lime/ledger.test.ts (2 tests) 9ms
+ ✓ |unit| packages/core/src/lib/token-files.test.ts (2 tests) 14ms
+ ✓ |unit| packages/core/src/lib/perceptual-ramp.test.ts (6 tests) 9ms
+ ✓ |unit| packages/core/src/lib/theme-fields.test.ts (12 tests) 9ms
+ ✓ |unit| packages/core/src/lib/apca.test.ts (7 tests) 4ms
+ ✓ |unit| packages/core/src/lib/brand-presets.test.ts (7 tests) 5ms
+ ✓ |unit| packages/eslint-plugin/__tests__/no-multi-statement-jsx-handler.test.js (8 tests) 34ms
+ ✓ |unit| packages/core/src/lib/derive-theme.test.ts (231 tests) 3781ms
+     ✓ keeps the shared label legible on the base, hover, and active fills  374ms
+ ✓ |unit| packages/core/src/lib/contrast.test.ts (15 tests) 34643ms
+     ✓ legibility invariant across the full slider range in light mode  19236ms
+     ✓ legibility invariant across the full slider range in dark mode  15216ms
+
+ Test Files  28 passed (28)
+      Tests  795 passed (795)
+   Start at  15:10:57
+   Duration  40.99s (transform 5.41s, setup 0ms, import 23.76s, tests 43.23s, environment 63.20s)
+
+
+> nexus-next@0.0.0 test:components /Users/temp/code/nexus-next
+> vitest run --project=storybook src/components/button/Button.stories.tsx src/components/input/Input.stories.tsx src/components/card/Card.stories.tsx src/components/dialog/Dialog.stories.tsx src/looks/LimeScope.stories.tsx src/components/button/ButtonBare.stories.tsx src/components/input/InputBare.stories.tsx src/components/input-group/InputGroup.stories.tsx src/components/input-group/InputGroupBare.stories.tsx src/components/dialog/DialogBare.stories.tsx src/patterns/pipeline-settings/PipelineSettings.stories.tsx
+
+│ ┌────────────────────────────────────────────────────────────────────────────┐
+│ │  Info: Found a setup file with "setProjectAnnotations".                    │
+│ │  Skipping automatic provisioning of preview annotations to avoid           │
+│ │  conflicts. Since Storybook 10.3, "@storybook/addon-vitest" applies these  │
+│ │   automatically.                                                           │
+│ │  You can safely remove the "setProjectAnnotations" call from your setup    │
+│ │  file, or remove the file entirely if you don't have custom code there.    │
+│ └────────────────────────────────────────────────────────────────────────────┘
+
+ RUN  v4.0.18 /Users/temp/code/nexus-next
+
+ ✓ |storybook (chromium)| src/components/card/Card.stories.tsx (16 tests) 1121ms
+   ✓ Default  832ms
+ ✓ |storybook (chromium)| src/components/input/InputBare.stories.tsx (9 tests) 1139ms
+   ✓ Disabled  830ms
+ ✓ |storybook (chromium)| src/components/input-group/InputGroupBare.stories.tsx (7 tests) 622ms
+   ✓ Click Interaction  383ms
+ ✓ |storybook (chromium)| src/components/input/Input.stories.tsx (17 tests) 1378ms
+   ✓ Type Email  829ms
+ ✓ |storybook (chromium)| src/components/button/ButtonBare.stories.tsx (14 tests) 667ms
+ ✓ |storybook (chromium)| src/components/button/Button.stories.tsx (26 tests) 1120ms
+   ✓ Default  403ms
+ ✓ |storybook (chromium)| src/looks/LimeScope.stories.tsx (5 tests) 1058ms
+   ✓ Isolation And Portal  883ms
+ ✓ |storybook (chromium)| src/components/dialog/DialogBare.stories.tsx (10 tests) 1051ms
+   ✓ Open Close  439ms
+ ✓ |storybook (chromium)| src/components/input-group/InputGroup.stories.tsx (16 tests) 1218ms
+   ✓ Default  670ms
+ ✓ |storybook (chromium)| src/patterns/pipeline-settings/PipelineSettings.stories.tsx (8 tests) 2402ms
+   ✓ Save And Reopen  896ms
+   ✓ Failed Save And Retry  421ms
+   ✓ Pending Dismissal And Late Result  370ms
+   ✓ Cancel Discards Edits  328ms
+ ✓ |storybook (chromium)| src/components/dialog/Dialog.stories.tsx (21 tests) 3962ms
+   ✓ Default  599ms
+   ✓ Open Close Interaction  383ms
+   ✓ Nested Overlay Stacking  399ms
+   ✓ Repeated Lifetime  563ms
+
+ Test Files  11 passed (11)
+      Tests  149 passed (149)
+   Start at  15:11:41
+   Duration  9.59s (transform 0ms, setup 22.19s, import 14.22s, tests 15.74s, environment 0ms)
+

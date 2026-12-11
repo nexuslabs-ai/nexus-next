@@ -3,6 +3,7 @@ import * as React from 'react';
 import type { Meta, StoryObj } from '@storybook/react';
 import { expect, within } from 'storybook/test';
 
+import { LookScope } from '../../looks/look-scope';
 import { Button } from '../button/button';
 import { Input } from '../input/input';
 import { Label } from '../label/label';
@@ -14,13 +15,23 @@ import {
   CardDescription,
   CardFooter,
   CardHeader,
+  CardMeta,
+  CardRow,
   CardTitle,
 } from './card';
 
 const meta: Meta<typeof Card> = {
   title: 'Components/Card',
   component: Card,
+  decorators: [
+    (Story) => (
+      <LookScope mode="light">
+        <Story />
+      </LookScope>
+    ),
+  ],
   parameters: {
+    authoredLook: true,
     layout: 'padded',
     docs: {
       description: {
@@ -334,7 +345,7 @@ export const LongTitleWithAction: Story = {
           Quarterly revenue operations review with customer expansion notes
         </CardTitle>
         <CardDescription>
-          The action should keep its own reserved column.
+          The title retains its full accessible name.
         </CardDescription>
         <CardAction>
           <Button size="sm" variant="outline">
@@ -343,7 +354,7 @@ export const LongTitleWithAction: Story = {
         </CardAction>
       </CardHeader>
       <CardContent>
-        <p>Header text wraps before it reaches the action.</p>
+        <p>Long names truncate; actions remain available.</p>
       </CardContent>
     </Card>
   ),
@@ -364,7 +375,13 @@ export const LongTitleWithAction: Story = {
     const titleRect = title.getBoundingClientRect();
     const actionRect = action.getBoundingClientRect();
 
-    await expect(titleRect.right).toBeLessThanOrEqual(actionRect.left + 0.5);
+    const separated =
+      titleRect.right <= actionRect.left + 0.5 ||
+      titleRect.bottom <= actionRect.top + 0.5;
+    await expect(separated).toBe(true);
+    await expect(title).toHaveAccessibleName(
+      'Quarterly revenue operations review with customer expansion notes'
+    );
   },
 };
 
@@ -526,3 +543,53 @@ export const AllVariants: Story = {
 // A11Y is tested automatically on ALL stories
 // via addon-a11y with test: 'error'
 // ============================================
+
+export const NamedRegion: Story = {
+  render: () => (
+    <Card asChild>
+      <section aria-labelledby="card-region-name">
+        <CardHeader>
+          <CardTitle asChild>
+            <h2 id="card-region-name">Pipeline runs</h2>
+          </CardTitle>
+          <CardMeta>12 runs</CardMeta>
+        </CardHeader>
+        <CardContent padding="none">
+          <CardRow>09:42 · Completed</CardRow>
+          <CardRow>08:42 · Completed</CardRow>
+        </CardContent>
+        <CardFooter>
+          <Button size="sm">View runs</Button>
+        </CardFooter>
+      </section>
+    </Card>
+  ),
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await expect(
+      canvas.getByRole('region', { name: 'Pipeline runs' })
+    ).toBeInTheDocument();
+    await expect(
+      canvas.getByRole('heading', { level: 2 })
+    ).toHaveAccessibleName('Pipeline runs');
+  },
+};
+export const DefaultSemantics: Story = {
+  render: () => (
+    <Card variant="panel">
+      <CardHeader>
+        <CardTitle>Connection</CardTitle>
+      </CardHeader>
+      <CardContent>
+        <Input aria-label="Connection name" />
+      </CardContent>
+    </Card>
+  ),
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await expect(canvas.queryByRole('region')).not.toBeInTheDocument();
+    await expect(
+      canvas.getByRole('textbox', { name: 'Connection name' })
+    ).toBeInTheDocument();
+  },
+};

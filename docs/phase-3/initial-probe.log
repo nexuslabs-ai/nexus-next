@@ -1,0 +1,663 @@
+[
+  {
+    "state": "empty",
+    "variant": "bordered",
+    "slot": "input",
+    "height": 32,
+    "font": "14px / 20px \"Inter Display\", Inter, ui-sans-serif, system-ui, -apple-system, \"Segoe UI\", sans-serif",
+    "fill": "rgb(248, 247, 243)",
+    "edge": "rgb(226, 223, 213)",
+    "shadow": "rgba(0, 0, 0, 0) 0px 0px 0px 1px",
+    "padding": "0px 10px",
+    "vars": [
+      "32px",
+      "#f8f7f3"
+    ]
+  },
+  {
+    "state": "filled",
+    "variant": "bordered",
+    "slot": "input",
+    "height": 32,
+    "font": "14px / 20px \"Inter Display\", Inter, ui-sans-serif, system-ui, -apple-system, \"Segoe UI\", sans-serif",
+    "fill": "rgb(248, 247, 243)",
+    "edge": "rgb(226, 223, 213)",
+    "shadow": "rgba(0, 0, 0, 0) 0px 0px 0px 1px",
+    "padding": "0px 10px",
+    "vars": [
+      "32px",
+      "#f8f7f3"
+    ]
+  },
+  {
+    "state": "hover",
+    "variant": "bordered",
+    "slot": "input",
+    "height": 32,
+    "font": "14px / 20px \"Inter Display\", Inter, ui-sans-serif, system-ui, -apple-system, \"Segoe UI\", sans-serif",
+    "fill": "rgb(254, 254, 253)",
+    "edge": "rgb(236, 235, 229)",
+    "shadow": "rgb(244, 243, 238) 0px 0px 0px 1px",
+    "padding": "0px 10px",
+    "vars": [
+      "32px",
+      "#fefefd"
+    ]
+  },
+  {
+    "state": "focus",
+    "variant": "bordered",
+    "slot": "input",
+    "height": 32,
+    "font": "14px / 20px \"Inter Display\", Inter, ui-sans-serif, system-ui, -apple-system, \"Segoe UI\", sans-serif",
+    "fill": "rgb(255, 255, 255)",
+    "edge": "rgb(168, 140, 0)",
+    "shadow": "rgb(255, 241, 184) 0px 0px 0px 1px",
+    "padding": "0px 10px",
+    "vars": [
+      "32px",
+      "#fff"
+    ]
+  },
+  {
+    "state": "invalid",
+    "variant": "bordered",
+    "slot": "input",
+    "height": 32,
+    "font": "14px / 20px \"Inter Display\", Inter, ui-sans-serif, system-ui, -apple-system, \"Segoe UI\", sans-serif",
+    "fill": "rgb(248, 247, 243)",
+    "edge": "rgb(179, 38, 30)",
+    "shadow": "rgb(251, 220, 216) 0px 0px 0px 1px",
+    "padding": "0px 10px",
+    "vars": [
+      "32px",
+      "#f8f7f3"
+    ]
+  },
+  {
+    "state": "invalid-focus",
+    "variant": "bordered",
+    "slot": "input",
+    "height": 32,
+    "font": "14px / 20px \"Inter Display\", Inter, ui-sans-serif, system-ui, -apple-system, \"Segoe UI\", sans-serif",
+    "fill": "rgb(255, 255, 255)",
+    "edge": "rgb(179, 38, 30)",
+    "shadow": "rgb(179, 38, 30) 0px 0px 0px 1px inset, rgb(251, 220, 216) 0px 0px 0px 1px",
+    "padding": "0px 10px",
+    "vars": [
+      "32px",
+      "#fff"
+    ]
+  },
+  {
+    "state": "disabled",
+    "variant": "bordered",
+    "slot": "input",
+    "height": 32,
+    "font": "14px / 20px \"Inter Display\", Inter, ui-sans-serif, system-ui, -apple-system, \"Segoe UI\", sans-serif",
+    "fill": "rgb(244, 243, 238)",
+    "edge": "rgb(226, 223, 213)",
+    "shadow": "rgba(0, 0, 0, 0) 0px 0px 0px 0px",
+    "padding": "0px 10px",
+    "vars": [
+      "32px",
+      "#f4f3ee"
+    ]
+  },
+  {
+    "state": "readonly",
+    "variant": "bordered",
+    "slot": "input",
+    "height": 32,
+    "font": "14px / 20px \"Inter Display\", Inter, ui-sans-serif, system-ui, -apple-system, \"Segoe UI\", sans-serif",
+    "fill": "rgb(248, 247, 243)",
+    "edge": "rgb(226, 223, 213)",
+    "shadow": "rgba(0, 0, 0, 0) 0px 0px 0px 1px",
+    "padding": "0px 10px",
+    "vars": [
+      "32px",
+      "#f8f7f3"
+    ]
+  },
+  {
+    "state": "long",
+    "variant": "bordered",
+    "slot": "input",
+    "height": 32,
+    "font": "14px / 20px \"Inter Display\", Inter, ui-sans-serif, system-ui, -apple-system, \"Segoe UI\", sans-serif",
+    "fill": "rgb(248, 247, 243)",
+    "edge": "rgb(226, 223, 213)",
+    "shadow": "rgba(0, 0, 0, 0) 0px 0px 0px 1px",
+    "padding": "0px 10px",
+    "vars": [
+      "32px",
+      "#f8f7f3"
+    ]
+  },
+  {
+    "state": "empty",
+    "variant": "borderless",
+    "slot": "input",
+    "height": 32,
+    "font": "14px / 20px \"Inter Display\", Inter, ui-sans-serif, system-ui, -apple-system, \"Segoe UI\", sans-serif",
+    "fill": "rgb(248, 247, 243)",
+    "edge": "rgba(0, 0, 0, 0)",
+    "shadow": "rgba(0, 0, 0, 0) 0px 0px 0px 1px",
+    "padding": "0px 10px",
+    "vars": [
+      "32px",
+      "#f8f7f3"
+    ]
+  },
+  {
+    "state": "filled",
+    "variant": "borderless",
+    "slot": "input",
+    "height": 32,
+    "font": "14px / 20px \"Inter Display\", Inter, ui-sans-serif, system-ui, -apple-system, \"Segoe UI\", sans-serif",
+    "fill": "rgb(248, 247, 243)",
+    "edge": "rgba(0, 0, 0, 0)",
+    "shadow": "rgba(0, 0, 0, 0) 0px 0px 0px 1px",
+    "padding": "0px 10px",
+    "vars": [
+      "32px",
+      "#f8f7f3"
+    ]
+  },
+  {
+    "state": "hover",
+    "variant": "borderless",
+    "slot": "input",
+    "height": 32,
+    "font": "14px / 20px \"Inter Display\", Inter, ui-sans-serif, system-ui, -apple-system, \"Segoe UI\", sans-serif",
+    "fill": "rgb(254, 254, 253)",
+    "edge": "rgb(236, 235, 229)",
+    "shadow": "rgb(244, 243, 238) 0px 0px 0px 1px",
+    "padding": "0px 10px",
+    "vars": [
+      "32px",
+      "#fefefd"
+    ]
+  },
+  {
+    "state": "focus",
+    "variant": "borderless",
+    "slot": "input",
+    "height": 32,
+    "font": "14px / 20px \"Inter Display\", Inter, ui-sans-serif, system-ui, -apple-system, \"Segoe UI\", sans-serif",
+    "fill": "rgb(255, 255, 255)",
+    "edge": "rgb(168, 140, 0)",
+    "shadow": "rgb(255, 241, 184) 0px 0px 0px 1px",
+    "padding": "0px 10px",
+    "vars": [
+      "32px",
+      "#fff"
+    ]
+  },
+  {
+    "state": "invalid",
+    "variant": "borderless",
+    "slot": "input",
+    "height": 32,
+    "font": "14px / 20px \"Inter Display\", Inter, ui-sans-serif, system-ui, -apple-system, \"Segoe UI\", sans-serif",
+    "fill": "rgb(248, 247, 243)",
+    "edge": "rgb(179, 38, 30)",
+    "shadow": "rgb(251, 220, 216) 0px 0px 0px 1px",
+    "padding": "0px 10px",
+    "vars": [
+      "32px",
+      "#f8f7f3"
+    ]
+  },
+  {
+    "state": "invalid-focus",
+    "variant": "borderless",
+    "slot": "input",
+    "height": 32,
+    "font": "14px / 20px \"Inter Display\", Inter, ui-sans-serif, system-ui, -apple-system, \"Segoe UI\", sans-serif",
+    "fill": "rgb(255, 255, 255)",
+    "edge": "rgb(179, 38, 30)",
+    "shadow": "rgb(179, 38, 30) 0px 0px 0px 1px inset, rgb(251, 220, 216) 0px 0px 0px 1px",
+    "padding": "0px 10px",
+    "vars": [
+      "32px",
+      "#fff"
+    ]
+  },
+  {
+    "state": "disabled",
+    "variant": "borderless",
+    "slot": "input",
+    "height": 32,
+    "font": "14px / 20px \"Inter Display\", Inter, ui-sans-serif, system-ui, -apple-system, \"Segoe UI\", sans-serif",
+    "fill": "rgb(244, 243, 238)",
+    "edge": "rgb(226, 223, 213)",
+    "shadow": "rgba(0, 0, 0, 0) 0px 0px 0px 0px",
+    "padding": "0px 10px",
+    "vars": [
+      "32px",
+      "#f4f3ee"
+    ]
+  },
+  {
+    "state": "readonly",
+    "variant": "borderless",
+    "slot": "input",
+    "height": 32,
+    "font": "14px / 20px \"Inter Display\", Inter, ui-sans-serif, system-ui, -apple-system, \"Segoe UI\", sans-serif",
+    "fill": "rgb(248, 247, 243)",
+    "edge": "rgba(0, 0, 0, 0)",
+    "shadow": "rgba(0, 0, 0, 0) 0px 0px 0px 1px",
+    "padding": "0px 10px",
+    "vars": [
+      "32px",
+      "#f8f7f3"
+    ]
+  },
+  {
+    "state": "long",
+    "variant": "borderless",
+    "slot": "input",
+    "height": 32,
+    "font": "14px / 20px \"Inter Display\", Inter, ui-sans-serif, system-ui, -apple-system, \"Segoe UI\", sans-serif",
+    "fill": "rgb(248, 247, 243)",
+    "edge": "rgba(0, 0, 0, 0)",
+    "shadow": "rgba(0, 0, 0, 0) 0px 0px 0px 1px",
+    "padding": "0px 10px",
+    "vars": [
+      "32px",
+      "#f8f7f3"
+    ]
+  },
+  {
+    "state": "empty",
+    "variant": "ghost",
+    "slot": "input",
+    "height": 32,
+    "font": "14px / 20px \"Inter Display\", Inter, ui-sans-serif, system-ui, -apple-system, \"Segoe UI\", sans-serif",
+    "fill": "rgba(0, 0, 0, 0)",
+    "edge": "rgba(0, 0, 0, 0)",
+    "shadow": "rgba(0, 0, 0, 0) 0px 0px 0px 1px",
+    "padding": "0px 10px",
+    "vars": [
+      "32px",
+      "transparent"
+    ]
+  },
+  {
+    "state": "filled",
+    "variant": "ghost",
+    "slot": "input",
+    "height": 32,
+    "font": "14px / 20px \"Inter Display\", Inter, ui-sans-serif, system-ui, -apple-system, \"Segoe UI\", sans-serif",
+    "fill": "rgba(0, 0, 0, 0)",
+    "edge": "rgba(0, 0, 0, 0)",
+    "shadow": "rgba(0, 0, 0, 0) 0px 0px 0px 1px",
+    "padding": "0px 10px",
+    "vars": [
+      "32px",
+      "transparent"
+    ]
+  },
+  {
+    "state": "hover",
+    "variant": "ghost",
+    "slot": "input",
+    "height": 32,
+    "font": "14px / 20px \"Inter Display\", Inter, ui-sans-serif, system-ui, -apple-system, \"Segoe UI\", sans-serif",
+    "fill": "rgb(254, 254, 253)",
+    "edge": "rgb(236, 235, 229)",
+    "shadow": "rgb(244, 243, 238) 0px 0px 0px 1px",
+    "padding": "0px 10px",
+    "vars": [
+      "32px",
+      "#fefefd"
+    ]
+  },
+  {
+    "state": "focus",
+    "variant": "ghost",
+    "slot": "input",
+    "height": 32,
+    "font": "14px / 20px \"Inter Display\", Inter, ui-sans-serif, system-ui, -apple-system, \"Segoe UI\", sans-serif",
+    "fill": "rgb(255, 255, 255)",
+    "edge": "rgb(168, 140, 0)",
+    "shadow": "rgb(255, 241, 184) 0px 0px 0px 1px",
+    "padding": "0px 10px",
+    "vars": [
+      "32px",
+      "#fff"
+    ]
+  },
+  {
+    "state": "invalid",
+    "variant": "ghost",
+    "slot": "input",
+    "height": 32,
+    "font": "14px / 20px \"Inter Display\", Inter, ui-sans-serif, system-ui, -apple-system, \"Segoe UI\", sans-serif",
+    "fill": "rgba(0, 0, 0, 0)",
+    "edge": "rgb(179, 38, 30)",
+    "shadow": "rgb(251, 220, 216) 0px 0px 0px 1px",
+    "padding": "0px 10px",
+    "vars": [
+      "32px",
+      "transparent"
+    ]
+  },
+  {
+    "state": "invalid-focus",
+    "variant": "ghost",
+    "slot": "input",
+    "height": 32,
+    "font": "14px / 20px \"Inter Display\", Inter, ui-sans-serif, system-ui, -apple-system, \"Segoe UI\", sans-serif",
+    "fill": "rgb(255, 255, 255)",
+    "edge": "rgb(179, 38, 30)",
+    "shadow": "rgb(179, 38, 30) 0px 0px 0px 1px inset, rgb(251, 220, 216) 0px 0px 0px 1px",
+    "padding": "0px 10px",
+    "vars": [
+      "32px",
+      "#fff"
+    ]
+  },
+  {
+    "state": "disabled",
+    "variant": "ghost",
+    "slot": "input",
+    "height": 32,
+    "font": "14px / 20px \"Inter Display\", Inter, ui-sans-serif, system-ui, -apple-system, \"Segoe UI\", sans-serif",
+    "fill": "rgb(244, 243, 238)",
+    "edge": "rgb(226, 223, 213)",
+    "shadow": "rgba(0, 0, 0, 0) 0px 0px 0px 0px",
+    "padding": "0px 10px",
+    "vars": [
+      "32px",
+      "#f4f3ee"
+    ]
+  },
+  {
+    "state": "readonly",
+    "variant": "ghost",
+    "slot": "input",
+    "height": 32,
+    "font": "14px / 20px \"Inter Display\", Inter, ui-sans-serif, system-ui, -apple-system, \"Segoe UI\", sans-serif",
+    "fill": "rgba(0, 0, 0, 0)",
+    "edge": "rgba(0, 0, 0, 0)",
+    "shadow": "rgba(0, 0, 0, 0) 0px 0px 0px 1px",
+    "padding": "0px 10px",
+    "vars": [
+      "32px",
+      "transparent"
+    ]
+  },
+  {
+    "state": "long",
+    "variant": "ghost",
+    "slot": "input",
+    "height": 32,
+    "font": "14px / 20px \"Inter Display\", Inter, ui-sans-serif, system-ui, -apple-system, \"Segoe UI\", sans-serif",
+    "fill": "rgba(0, 0, 0, 0)",
+    "edge": "rgba(0, 0, 0, 0)",
+    "shadow": "rgba(0, 0, 0, 0) 0px 0px 0px 1px",
+    "padding": "0px 10px",
+    "vars": [
+      "32px",
+      "transparent"
+    ]
+  },
+  {
+    "state": "empty",
+    "variant": "bordered",
+    "slot": "input-group",
+    "height": 32,
+    "font": "14px / 20px \"Inter Display\", Inter, ui-sans-serif, system-ui, -apple-system, \"Segoe UI\", sans-serif",
+    "fill": "rgb(248, 247, 243)",
+    "edge": "rgb(226, 223, 213)",
+    "shadow": "rgba(0, 0, 0, 0) 0px 0px 0px 1px",
+    "padding": "0px 10px",
+    "vars": [
+      "32px",
+      "#f8f7f3"
+    ],
+    "inner": 30
+  },
+  {
+    "state": "filled",
+    "variant": "bordered",
+    "slot": "input-group",
+    "height": 32,
+    "font": "14px / 20px \"Inter Display\", Inter, ui-sans-serif, system-ui, -apple-system, \"Segoe UI\", sans-serif",
+    "fill": "rgb(248, 247, 243)",
+    "edge": "rgb(226, 223, 213)",
+    "shadow": "rgba(0, 0, 0, 0) 0px 0px 0px 1px",
+    "padding": "0px 10px",
+    "vars": [
+      "32px",
+      "#f8f7f3"
+    ],
+    "inner": 30
+  },
+  {
+    "state": "hover",
+    "variant": "bordered",
+    "slot": "input-group",
+    "height": 32,
+    "font": "14px / 20px \"Inter Display\", Inter, ui-sans-serif, system-ui, -apple-system, \"Segoe UI\", sans-serif",
+    "fill": "rgb(254, 254, 253)",
+    "edge": "rgb(236, 235, 229)",
+    "shadow": "rgb(244, 243, 238) 0px 0px 0px 1px",
+    "padding": "0px 10px",
+    "vars": [
+      "32px",
+      "#fefefd"
+    ],
+    "inner": 30
+  },
+  {
+    "state": "focus",
+    "variant": "bordered",
+    "slot": "input-group",
+    "height": 32,
+    "font": "14px / 20px \"Inter Display\", Inter, ui-sans-serif, system-ui, -apple-system, \"Segoe UI\", sans-serif",
+    "fill": "rgb(255, 255, 255)",
+    "edge": "rgb(168, 140, 0)",
+    "shadow": "rgb(255, 241, 184) 0px 0px 0px 1px",
+    "padding": "0px 10px",
+    "vars": [
+      "32px",
+      "#fff"
+    ],
+    "inner": 30
+  },
+  {
+    "state": "invalid",
+    "variant": "bordered",
+    "slot": "input-group",
+    "height": 32,
+    "font": "14px / 20px \"Inter Display\", Inter, ui-sans-serif, system-ui, -apple-system, \"Segoe UI\", sans-serif",
+    "fill": "rgb(248, 247, 243)",
+    "edge": "rgb(179, 38, 30)",
+    "shadow": "rgb(251, 220, 216) 0px 0px 0px 1px",
+    "padding": "0px 10px",
+    "vars": [
+      "32px",
+      "#f8f7f3"
+    ],
+    "inner": 30
+  },
+  {
+    "state": "invalid-focus",
+    "variant": "bordered",
+    "slot": "input-group",
+    "height": 32,
+    "font": "14px / 20px \"Inter Display\", Inter, ui-sans-serif, system-ui, -apple-system, \"Segoe UI\", sans-serif",
+    "fill": "rgb(255, 255, 255)",
+    "edge": "rgb(179, 38, 30)",
+    "shadow": "rgb(179, 38, 30) 0px 0px 0px 1px inset, rgb(251, 220, 216) 0px 0px 0px 1px",
+    "padding": "0px 10px",
+    "vars": [
+      "32px",
+      "#fff"
+    ],
+    "inner": 30
+  },
+  {
+    "state": "disabled",
+    "variant": "bordered",
+    "slot": "input-group",
+    "height": 32,
+    "font": "14px / 20px \"Inter Display\", Inter, ui-sans-serif, system-ui, -apple-system, \"Segoe UI\", sans-serif",
+    "fill": "rgb(244, 243, 238)",
+    "edge": "rgb(226, 223, 213)",
+    "shadow": "rgba(0, 0, 0, 0) 0px 0px 0px 0px",
+    "padding": "0px 10px",
+    "vars": [
+      "32px",
+      "#f4f3ee"
+    ],
+    "inner": 30
+  },
+  {
+    "state": "readonly",
+    "variant": "bordered",
+    "slot": "input-group",
+    "height": 32,
+    "font": "14px / 20px \"Inter Display\", Inter, ui-sans-serif, system-ui, -apple-system, \"Segoe UI\", sans-serif",
+    "fill": "rgb(248, 247, 243)",
+    "edge": "rgb(226, 223, 213)",
+    "shadow": "rgba(0, 0, 0, 0) 0px 0px 0px 1px",
+    "padding": "0px 10px",
+    "vars": [
+      "32px",
+      "#f8f7f3"
+    ],
+    "inner": 30
+  },
+  {
+    "state": "empty",
+    "variant": "borderless",
+    "slot": "input-group",
+    "height": 32,
+    "font": "14px / 20px \"Inter Display\", Inter, ui-sans-serif, system-ui, -apple-system, \"Segoe UI\", sans-serif",
+    "fill": "rgb(248, 247, 243)",
+    "edge": "rgba(0, 0, 0, 0)",
+    "shadow": "rgba(0, 0, 0, 0) 0px 0px 0px 1px",
+    "padding": "0px 10px",
+    "vars": [
+      "32px",
+      "#f8f7f3"
+    ],
+    "inner": 30
+  },
+  {
+    "state": "filled",
+    "variant": "borderless",
+    "slot": "input-group",
+    "height": 32,
+    "font": "14px / 20px \"Inter Display\", Inter, ui-sans-serif, system-ui, -apple-system, \"Segoe UI\", sans-serif",
+    "fill": "rgb(248, 247, 243)",
+    "edge": "rgba(0, 0, 0, 0)",
+    "shadow": "rgba(0, 0, 0, 0) 0px 0px 0px 1px",
+    "padding": "0px 10px",
+    "vars": [
+      "32px",
+      "#f8f7f3"
+    ],
+    "inner": 30
+  },
+  {
+    "state": "hover",
+    "variant": "borderless",
+    "slot": "input-group",
+    "height": 32,
+    "font": "14px / 20px \"Inter Display\", Inter, ui-sans-serif, system-ui, -apple-system, \"Segoe UI\", sans-serif",
+    "fill": "rgb(254, 254, 253)",
+    "edge": "rgb(236, 235, 229)",
+    "shadow": "rgb(244, 243, 238) 0px 0px 0px 1px",
+    "padding": "0px 10px",
+    "vars": [
+      "32px",
+      "#fefefd"
+    ],
+    "inner": 30
+  },
+  {
+    "state": "focus",
+    "variant": "borderless",
+    "slot": "input-group",
+    "height": 32,
+    "font": "14px / 20px \"Inter Display\", Inter, ui-sans-serif, system-ui, -apple-system, \"Segoe UI\", sans-serif",
+    "fill": "rgb(255, 255, 255)",
+    "edge": "rgb(168, 140, 0)",
+    "shadow": "rgb(255, 241, 184) 0px 0px 0px 1px",
+    "padding": "0px 10px",
+    "vars": [
+      "32px",
+      "#fff"
+    ],
+    "inner": 30
+  },
+  {
+    "state": "invalid",
+    "variant": "borderless",
+    "slot": "input-group",
+    "height": 32,
+    "font": "14px / 20px \"Inter Display\", Inter, ui-sans-serif, system-ui, -apple-system, \"Segoe UI\", sans-serif",
+    "fill": "rgb(248, 247, 243)",
+    "edge": "rgb(179, 38, 30)",
+    "shadow": "rgb(251, 220, 216) 0px 0px 0px 1px",
+    "padding": "0px 10px",
+    "vars": [
+      "32px",
+      "#f8f7f3"
+    ],
+    "inner": 30
+  },
+  {
+    "state": "invalid-focus",
+    "variant": "borderless",
+    "slot": "input-group",
+    "height": 32,
+    "font": "14px / 20px \"Inter Display\", Inter, ui-sans-serif, system-ui, -apple-system, \"Segoe UI\", sans-serif",
+    "fill": "rgb(255, 255, 255)",
+    "edge": "rgb(179, 38, 30)",
+    "shadow": "rgb(179, 38, 30) 0px 0px 0px 1px inset, rgb(251, 220, 216) 0px 0px 0px 1px",
+    "padding": "0px 10px",
+    "vars": [
+      "32px",
+      "#fff"
+    ],
+    "inner": 30
+  },
+  {
+    "state": "disabled",
+    "variant": "borderless",
+    "slot": "input-group",
+    "height": 32,
+    "font": "14px / 20px \"Inter Display\", Inter, ui-sans-serif, system-ui, -apple-system, \"Segoe UI\", sans-serif",
+    "fill": "rgb(244, 243, 238)",
+    "edge": "rgb(226, 223, 213)",
+    "shadow": "rgba(0, 0, 0, 0) 0px 0px 0px 0px",
+    "padding": "0px 10px",
+    "vars": [
+      "32px",
+      "#f4f3ee"
+    ],
+    "inner": 30
+  },
+  {
+    "state": "readonly",
+    "variant": "borderless",
+    "slot": "input-group",
+    "height": 32,
+    "font": "14px / 20px \"Inter Display\", Inter, ui-sans-serif, system-ui, -apple-system, \"Segoe UI\", sans-serif",
+    "fill": "rgb(248, 247, 243)",
+    "edge": "rgba(0, 0, 0, 0)",
+    "shadow": "rgba(0, 0, 0, 0) 0px 0px 0px 1px",
+    "padding": "0px 10px",
+    "vars": [
+      "32px",
+      "#f8f7f3"
+    ],
+    "inner": 30
+  }
+]

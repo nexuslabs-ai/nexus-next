@@ -12,6 +12,7 @@ const entries = Object.fromEntries(
   [
     'index',
     'lib/utils',
+    'looks/index',
     'components/code-block/code-block-theme',
     clientEntry,
     'components/appearance/provider/server',
@@ -48,6 +49,7 @@ export default defineConfig({
     rollupOptions: {
       external: [
         '@nxds/core',
+        '@nxds/core/preferences',
         'react',
         'react-dom',
         'react/jsx-runtime',
@@ -60,7 +62,10 @@ export default defineConfig({
       ],
       output: {
         banner: (chunk) =>
-          chunk.isEntry && chunk.name === clientEntry ? "'use client';" : '',
+          chunk.isEntry &&
+          (chunk.name === clientEntry || chunk.name === 'looks/index')
+            ? "'use client';"
+            : '',
         globals: {
           '@nxds/core': 'NxdsCore',
           react: 'React',

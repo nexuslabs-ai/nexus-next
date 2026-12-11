@@ -1,0 +1,107 @@
+{
+  "completed": "2026-12-11",
+  "checkout": "/Users/temp/code/nexus-next",
+  "branch": "main",
+  "head": "4fe441a772c3b865b3e820fc49dd24efa28e0030",
+  "localUncommitted": true,
+  "phase5Started": false,
+  "commands": {
+    "pnpm build": "passed",
+    "pnpm typecheck": "passed",
+    "command pnpm run lint": "passed",
+    "pnpm test": {
+      "unit": 764,
+      "storiesAtThatRun": 141
+    },
+    "pnpm test:components": {
+      "finalStories": 144,
+      "files": 10
+    },
+    "final targeted Dialog stories": {
+      "styled": 21,
+      "bare": 10,
+      "passed": 31
+    },
+    "pnpm build:packages": "passed",
+    "pnpm typecheck:packages": "passed",
+    "final emitted-variable coverage": {
+      "passed": 3
+    },
+    "node scripts/phase-4-browser.mjs": {
+      "passed": true,
+      "matrixCases": 12,
+      "additionalChecks": 34,
+      "browser": "156.0.8078.4"
+    },
+    "node scripts/phase-4-field-regression.mjs": {
+      "passed": true,
+      "matrixCases": 1032,
+      "actualChromeAutofill": true
+    },
+    "node scripts/phase-4-button-regression.mjs": {
+      "passed": true,
+      "matrixCases": 1152
+    },
+    "node scripts/phase-4-audit.mjs": {
+      "passed": true,
+      "originalFiles": 2543
+    },
+    "git diff --check": "passed"
+  },
+  "finalSuiteTotals": {
+    "unit": 764,
+    "stories": 144
+  },
+  "bareStories": {
+    "button": 14,
+    "input": 9,
+    "inputGroup": 7,
+    "dialog": 10
+  },
+  "evidenceLimits": [
+    "Real-phone zoom/focus and actual composited contrast remain Phase 5",
+    "State fixtures have controlled form/open state but no async save flow or dismissal lock",
+    "Bare Dialog checks are behavior-only; open styled axe checks include the body portal but retain color-contrast exclusions",
+    "Original binary-index comparison omitted per Phase 0 caveat",
+    "No remote, publication, deployment, commit or worktree creation"
+  ],
+  "fileSha256": {
+    "AGENTS.md": "791b37da3aeca4d7bfbcfbb49578e861774a0b584200725def843ef0719923d2",
+    ".claude/rules/pilot-scope.md": "fb2bd41369eefea4f44fddf8bec34d2c553986daef94d0f15107457d64f17761",
+    "README.md": "546240265286f4a2df18aa0c511db6a50f9abfa2e8178ca95ad5af87e935c977",
+    "CONTRIBUTING.md": "327cc1c8020eed87cfe031c246d1d54846dfd4186c9f7e743c1ac7b1db9e70a4",
+    "package.json": "1040d18d99b66047b795024ee12769adb877f4786eea33a3d50df792d7e5a16d",
+    "docs/plans/SODIUM-IMPLEMENTATION-PLAN.md": "1d2917a294c5c529c26641b52ecb8dc3c2097bf3ba8d21c183b29a394ab709fc",
+    "apps/identity-lab/src/app.tsx": "118c706b2b89a3365d20fd41f8b3872ddc358a2a2a7057b6258ecd232a0087ad",
+    "apps/identity-lab/src/dialog-proof.tsx": "83912267df82d2a76131ab2f698cb40d59b0e79aa60a157740509248ecddb1b7",
+    "packages/react/src/components/dialog/dialog.tsx": "205a78bc182b4609aea0a14de93a508ececf45885766dd7c0eb1d6c4a2aa6772",
+    "packages/react/src/components/dialog/dialog.recipe.ts": "404a9ce9b4de63f2dc2076a34cd9a7196b8f453025b462fddba93ca90a109d7d",
+    "packages/react/src/components/dialog/dialog-visual-context.ts": "323582944617125146c1fefc2511ba09c3b408b7834ed5ea12054356cdf1339b",
+    "packages/react/src/components/dialog/looks/sodium.recipe.ts": "235ad69f5b25755683d72d1b0b4853dadb5665c594f107a87d6b554ecb66b97c",
+    "packages/react/src/components/dialog/looks/sodium.css": "5b2939b47f924f88f87b4a43f1879904aeee29eb1071b3b72f07d8629e4904fd",
+    "packages/react/src/components/dialog/Dialog.stories.tsx": "891789fb29c32504772195175c98d48772fec6a2d964b89f73ab7d12899d4111",
+    "packages/react/src/components/dialog/DialogBare.stories.tsx": "1272adf0e2edeacef2a5fa9e1e3f731163738399628e1a4a7ea2df97faaff069",
+    "packages/react/src/index.css": "73fd7702d9b415c09bbd032c70cd7a4bcfd255a2fba67816367376ff3e22b79c",
+    "packages/react/src/looks/active-look.ts": "e7f7a63e029cac47b7a972fb7272ceda122908082d563b449fa2cffa874b9c63",
+    "packages/react/src/looks/bare.ts": "31b8ac12ccb33d92c9981353827192fd9e3d93e7efc27089f37d81d49e6a7bb1",
+    "packages/react/src/looks/coverage.test.ts": "0579e1ee1896d3140a67293c09bb29bda823a8e421f15ffb5731b8bfa4b13aee",
+    "scripts/phase-4-browser.mjs": "a9ed3647266f91c119830b5a13c152870e434a6a087853ba3479b929acefbc01",
+    "scripts/phase-4-field-regression.mjs": "b1ba2f7c16af87e0f6ee3e851b77afa7357685a6c99c6b587dd862791af24274",
+    "scripts/phase-4-button-regression.mjs": "28fda70f6c5e6ee6cf989345e5041b3193159e463b2444f1d5e24da4b5679dd6",
+    "scripts/phase-4-audit.mjs": "daef0191e1aba7f42bef6a1a9805714acdfa6864b11febf22891d47d745a31c0",
+    "docs/phase-4/README.md": "4cceadcc2b8db1cf8ebdfa249168975750ac983072a5cba80e97ae9f03791436",
+    "docs/phase-4/COVERAGE.md": "a2b5d4edee416503c7950406214006b5377a6f5957fbadc2d60fa042ba9cfc77",
+    "docs/phase-4/DESIGN-REVIEW.md": "f827891e36952942465ec0f4da1360e82cbc5b91f400cb7e8f7d6ed4e9e7c5db",
+    "docs/phase-4/CONTRACT-REVIEW.md": "5ad3f0fd1720fb8a3c5f30c9362ac342f434ea14b4e408562a5160d8b9f7414e",
+    "docs/phase-4/GUIDANCE.md": "b6ccb9b3d650f603bcb49866abf6056ff80f108b204d6cf9a46f4b675a8837a1",
+    "docs/phase-4/PHASE-5-HANDOFF.md": "b114414c9030aa6f3361c7189ab6f1a7baf93b1a1f5f40a5561d86bb2ad2bdd9",
+    "docs/phase-4/browser-results.json": "3bb8772ccf1eab61983c3d3943efc0d0307101cc52e00864d2818c65e74f0c07",
+    "docs/phase-4/motion-and-focus.json": "31e9688ac833b0ea8d2a86035536fe6aff314cf99369d21367645a5b1f9d96c1",
+    "docs/phase-4/dependency-and-original-audit.json": "82eecf6ca5939ad85366a19afbb962ac9b3c1c3a8f510bd1b5b061c29fd91589",
+    "docs/phase-4/plan-validation.json": "b158d57e81751a5dbe65da94307c36016601468f1595402d1591e54aca4a5a4e"
+  },
+  "standaloneArtifactSha256": {
+    "/Users/temp/.codex/visualizations/2026/12/09/01a25ac7-8d2a-75e0-b687-a6deceb31b6f/SODIUM-IMPLEMENTATION-PLAN.md": "1d2917a294c5c529c26641b52ecb8dc3c2097bf3ba8d21c183b29a394ab709fc",
+    "/Users/temp/.codex/visualizations/2026/12/09/01a25ac7-8d2a-75e0-b687-a6deceb31b6f/sodium-implementation-plan.html": "dd5727355f5a6befad02328f45e4d5fe162a921c6da98ee9d20297c750954409"
+  }
+}

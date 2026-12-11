@@ -1,0 +1,63 @@
+{
+  scroll: 426,
+  body: 426,
+  result: [
+    {
+      text: 'Open Button proof dialog',
+      tag: 'SPAN',
+      slot: 'button-label',
+      right: 442.609375,
+      html: '<span data-slot="button-label" class="nx:[min-width:0] nx:truncate">Open Button proof dialog</span>'
+    },
+    {
+      text: 'Save all changes to the production configuration',
+      tag: 'SPAN',
+      slot: 'button-label',
+      right: 848.203125,
+      html: '<span data-slot="button-label" class="nx:[min-width:0] nx:truncate">Save all changes to the production configuration</span>'
+    },
+    {
+      text: 'Open Button proof dialog',
+      tag: 'SPAN',
+      slot: 'button-label',
+      right: 442.609375,
+      html: '<span data-slot="button-label" class="nx:[min-width:0] nx:truncate">Open Button proof dialog</span>'
+    },
+    {
+      text: 'Save all changes to the production configuration',
+      tag: 'SPAN',
+      slot: 'button-label',
+      right: 848.203125,
+      html: '<span data-slot="button-label" class="nx:[min-width:0] nx:truncate">Save all changes to the production configuration</span>'
+    },
+    {
+      text: 'orders-daily-production-europe-west',
+      tag: 'H4',
+      slot: 'card-title',
+      right: 583,
+      html: '<h4 id="light-data-title" data-slot="card-title" class="nx:[font:var(--nx-sodium-font-header)] nx:[letter-spacing:var(--nx-sodium-tracking-header-role)] nx:[text-transform:var(--nx-sodium-case-header)] nx:tabular-nums nx:[margin:0] nx:[min-width:0] nx:[flex:1_1_12ch] nx:truncate nx:[color:var(--nx-s'
+    },
+    {
+      text: ' field dialog',
+      tag: 'SPAN',
+      slot: 'button-loading-label',
+      right: 425.703125,
+      html: '<span data-slot="button-loading-label" class="nx:inline-flex nx:[min-width:0] nx:max-w-full nx:items-center nx:[gap:6px] nx:[grid-area:1/1] nx:group-data-[loading=true]/button:opacity-0">Open light field dialog</span>'
+    },
+    {
+      text: 'orders-daily-production-europe-west',
+      tag: 'H4',
+      slot: 'card-title',
+      right: 583,
+      html: '<h4 id="dark-data-title" data-slot="card-title" class="nx:[font:var(--nx-sodium-font-header)] nx:[letter-spacing:var(--nx-sodium-tracking-header-role)] nx:[text-transform:var(--nx-sodium-case-header)] nx:tabular-nums nx:[margin:0] nx:[min-width:0] nx:[flex:1_1_12ch] nx:truncate nx:[color:var(--nx-so'
+    },
+    {
+      text: ' field dialog',
+      tag: 'SPAN',
+      slot: 'button-loading-label',
+      right: 408.8125,
+      html: '<span data-slot="button-loading-label" class="nx:inline-flex nx:[min-width:0] nx:max-w-full nx:items-center nx:[gap:6px] nx:[grid-area:1/1] nx:group-data-[loading=true]/button:opacity-0">Open dark field dialog</span>'
+    }
+  ]
+}
+[]

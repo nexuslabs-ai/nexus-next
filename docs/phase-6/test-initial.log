@@ -1,0 +1,585 @@
+
+> nexus-next@0.0.0 test /Users/temp/code/nexus-next
+> pnpm test:unit && pnpm test:components
+
+
+> nexus-next@0.0.0 test:unit /Users/temp/code/nexus-next
+> pnpm sodium:check && pnpm lime:check && vitest run --project=unit
+
+
+> nexus-next@0.0.0 sodium:check /Users/temp/code/nexus-next
+> node packages/core/scripts/generate-sodium.mjs --check
+
+Sodium: 164 exact tokens in both modes; 30 semantic mappings. /Users/temp/code/nexus-next/
+
+> nexus-next@0.0.0 lime:check /Users/temp/code/nexus-next
+> node packages/core/scripts/generate-lime.mjs --check
+
+Lime: 128 exact source values in both modes
+│ ┌────────────────────────────────────────────────────────────────────────────┐
+│ │  Info: Found a setup file with "setProjectAnnotations".                    │
+│ │  Skipping automatic provisioning of preview annotations to avoid           │
+│ │  conflicts. Since Storybook 10.3, "@storybook/addon-vitest" applies these  │
+│ │   automatically.                                                           │
+│ │  You can safely remove the "setProjectAnnotations" call from your setup    │
+│ │  file, or remove the file entirely if you don't have custom code there.    │
+│ └────────────────────────────────────────────────────────────────────────────┘
+
+ RUN  v4.0.18 /Users/temp/code/nexus-next
+
+ ✓ |unit| packages/eslint-plugin/__tests__/nx-class-conventions.test.js (79 tests) 74ms
+ ✓ |unit| packages/react/src/looks/coverage.test.ts (3 tests) 220ms
+ ✓ |unit| packages/eslint-plugin/__tests__/no-jsdoc-data-tags.test.js (11 tests) 285ms
+ ✓ |unit| packages/core/src/lib/generated-css-scope.test.ts (4 tests) 894ms
+ ✓ |unit| packages/eslint-plugin/__tests__/no-component-appearance-overrides.test.js (28 tests) 493ms
+ ✓ |unit| packages/core/src/lib/appearance-model.test.ts (49 tests) 509ms
+     ✓ round-trips through deriveTheme without missing keys (stone)  304ms
+ ✓ |unit| packages/core/src/lib/appearance-snapshot.test.ts (31 tests) 618ms
+ ✓ |unit| packages/core/src/lib/theme-contrast.test.ts (28 tests) 167ms
+ ✓ |unit| packages/core/src/lib/appearance-shuffle.test.ts (51 tests) 1159ms
+     ✓ clears every contrast floor on the stone surface tone  315ms
+ ✓ |unit| packages/eslint-plugin/__tests__/canonical-spacing-steps.test.js (31 tests) 125ms
+ ✓ |unit| packages/core/src/lib/token-registry.test.ts (2 tests) 77ms
+ ✓ |unit| packages/core/src/lib/primitive-palette.test.ts (25 tests) 113ms
+ ✓ |unit| packages/core/src/lib/adjust-contrast.test.ts (24 tests) 15ms
+ ✓ |unit| packages/core/src/lib/token-catalogue.test.ts (16 tests) 92ms
+ ✓ |unit| packages/eslint-plugin/__tests__/no-react-19-only.test.js (30 tests) 225ms
+ ✓ |unit| packages/core/src/looks/sodium/ledger.test.ts (4 tests) 7ms
+ ✓ |unit| packages/eslint-plugin/__tests__/no-multi-statement-jsx-handler.test.js (8 tests) 90ms
+ ✓ |unit| packages/eslint-plugin/__tests__/no-render-prop-types.test.js (12 tests) 140ms
+ ✓ |unit| packages/react/src/lib/utils.test.ts (76 tests) 24ms
+ ✓ |unit| packages/core/src/lib/token-files.test.ts (2 tests) 6ms
+ ✓ |unit| packages/core/src/lib/theme-fields.test.ts (12 tests) 6ms
+ ✓ |unit| packages/core/src/lib/brand-presets.test.ts (7 tests) 4ms
+ ✓ |unit| packages/core/src/lib/apca.test.ts (7 tests) 3ms
+ ✓ |unit| packages/core/src/lib/perceptual-ramp.test.ts (6 tests) 5ms
+ ✓ |unit| packages/core/src/looks/lime/ledger.test.ts (2 tests) 7ms
+ ✓ |unit| packages/core/src/lib/derive-theme.test.ts (231 tests) 2880ms
+     ✓ keeps the shared label legible on the base, hover, and active fills  416ms
+ ✓ |unit| packages/core/src/lib/contrast.test.ts (15 tests) 31865ms
+     ✓ legibility invariant across the full slider range in light mode  16734ms
+     ✓ legibility invariant across the full slider range in dark mode  15011ms
+
+ Test Files  27 passed (27)
+      Tests  794 passed (794)
+   Start at  15:01:13
+   Duration  35.62s (transform 3.87s, setup 0ms, import 14.32s, tests 40.10s, environment 37.45s)
+
+
+> nexus-next@0.0.0 test:components /Users/temp/code/nexus-next
+> vitest run --project=storybook src/components/button/Button.stories.tsx src/components/input/Input.stories.tsx src/components/card/Card.stories.tsx src/components/dialog/Dialog.stories.tsx src/looks/LimeScope.stories.tsx src/components/button/ButtonBare.stories.tsx src/components/input/InputBare.stories.tsx src/components/input-group/InputGroup.stories.tsx src/components/input-group/InputGroupBare.stories.tsx src/components/dialog/DialogBare.stories.tsx src/patterns/pipeline-settings/PipelineSettings.stories.tsx
+
+│ ┌────────────────────────────────────────────────────────────────────────────┐
+│ │  Info: Found a setup file with "setProjectAnnotations".                    │
+│ │  Skipping automatic provisioning of preview annotations to avoid           │
+│ │  conflicts. Since Storybook 10.3, "@storybook/addon-vitest" applies these  │
+│ │   automatically.                                                           │
+│ │  You can safely remove the "setProjectAnnotations" call from your setup    │
+│ │  file, or remove the file entirely if you don't have custom code there.    │
+│ └────────────────────────────────────────────────────────────────────────────┘
+
+ RUN  v4.0.18 /Users/temp/code/nexus-next
+
+ ✓ |storybook (chromium)| src/components/input/InputBare.stories.tsx (9 tests) 832ms
+   ✓ Disabled  415ms
+ ✓ |storybook (chromium)| src/components/card/Card.stories.tsx (16 tests) 904ms
+   ✓ Default  447ms
+ ✓ |storybook (chromium)| src/components/input/Input.stories.tsx (17 tests) 1115ms
+   ✓ Type Email  476ms
+ ✓ |storybook (chromium)| src/components/button/ButtonBare.stories.tsx (14 tests) 736ms
+   ✓ Disabled  301ms
+ ✓ |storybook (chromium)| src/components/input-group/InputGroupBare.stories.tsx (7 tests) 598ms
+   ✓ Click Interaction  347ms
+ ✓ |storybook (chromium)| src/components/input-group/InputGroup.stories.tsx (16 tests) 810ms
+ ❯ |storybook (chromium)| src/looks/LimeScope.stories.tsx (5 tests | 1 failed) 726ms
+   ✓ Isolation And Portal  578ms
+   × Preferences 14ms
+   ✓ Nested Preference Isolation 23ms
+   ✓ Geometry Independent Of Engine 70ms
+   ✓ Open Scope Cleanup 39ms
+ ✓ |storybook (chromium)| src/components/dialog/DialogBare.stories.tsx (10 tests) 850ms
+ ❯ |storybook (chromium)| src/components/button/Button.stories.tsx (26 tests | 4 failed) 1428ms
+   ✓ Default 275ms
+   ✓ Secondary 26ms
+   ✓ Destructive 20ms
+   ✓ Error 18ms
+   ✓ Outline 10ms
+   ✓ Dashed 22ms
+   ✓ Ghost 29ms
+   ✓ Link 24ms
+   ✓ Small 26ms
+   ✓ Large 36ms
+   ✓ Icon Only Sizes 23ms
+   ✓ Disabled 35ms
+   × Loading 24ms
+   × Loading With Variants 539ms
+   ✓ Click Interaction 27ms
+   ✓ Keyboard Interaction 63ms
+   ✓ With Data Attributes 27ms
+   ✓ Ref Forwarding 12ms
+   ✓ As Link 17ms
+   ✓ Disabled As Link 20ms
+   ✓ Start Icon Slot 14ms
+   ✓ End Icon Slot 18ms
+   × All Variants 40ms
+   ✓ Form Submission 36ms
+   × Pending Transition 17ms
+   ✓ Disabled Child Handler 29ms
+ ❯ |storybook (chromium)| src/patterns/pipeline-settings/PipelineSettings.stories.tsx (8 tests | 1 failed) 2290ms
+   ✓ Save And Reopen  1053ms
+   ✓ Validation 253ms
+   ✓ Failed Save And Retry  426ms
+   × Pending Dismissal And Late Result 127ms
+   ✓ Cancel Discards Edits  310ms
+   ✓ Open Light 37ms
+   ✓ Open Dark 33ms
+   ✓ Unmount During Save 51ms
+ ✓ |storybook (chromium)| src/components/dialog/Dialog.stories.tsx (21 tests) 3663ms
+   ✓ Open Close Interaction  384ms
+   ✓ Nested Overlay Stacking  402ms
+   ✓ Repeated Lifetime  554ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 6 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  |storybook (chromium)| src/looks/LimeScope.stories.tsx > Preferences
+AssertionError: 
+[34mClick to debug the error directly in Storybook: http://localhost:6006/?path=/story/foundations-limescope--preferences&addonPanel=storybook/interactions/panel[39m
+
+expected 47.984375 to be greater than or equal to 48
+ ❯ toBeGreaterThanOrEqual src/looks/LimeScope.stories.tsx:55:55
+     53|     await expect(getComputedStyle(field).fontFamily).toContain('Hanken…
+     54|     await expect(getComputedStyle(field).fontSize).toBe('28px');
+     55|     await expect(field.getBoundingClientRect().height).toBeGreaterThan…
+       |                                                       ^
+     56|     await userEvent.click(within(canvasElement).getByRole('button'));
+     57|     const dialog = await within(document.body).findByRole('dialog');
+ ❯ ../../node_modules/.cache/storybook/10.4.2/afd335b70b5df58228c9308f25a64990ca8d739603459725bb69b9b8798dcd14/sb-vitest/deps/@storybook_addon-vitest_internal_test-utils.js?v=43ebaeb3:165:184
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/6]⎯
+
+ FAIL  |storybook (chromium)| src/components/button/Button.stories.tsx > Loading
+TestingLibraryElementError: 
+[34mClick to debug the error directly in Storybook: http://localhost:6006/?path=/story/components-button--loading&addonPanel=storybook/interactions/panel[39m
+
+Unable to find an accessible element with the role "button" and name "Submitting"
+
+Here are the accessible roles:
+
+  button:
+
+  Name "":
+  <button
+    aria-busy="true"
+    aria-disabled="true"
+    class="nx:lime-button nx:group/button nx:lime-glow nx:lime-glow-before nx:lime-glow-state nx:[--nx-lime-glow-from:var(--nx-lime-glow-accent-from)] nx:[--nx-lime-glow-to:var(--nx-lime-glow-accent-to)] nx:[--nx-lime-glow-edge:var(--nx-lime-glow-accent-edge)] nx:[--nx-lime-glow-bloom:var(--nx-lime-glow-accent-bloom)] nx:[--nx-lime-glow-cast:var(--nx-lime-glow-accent-cast)] nx:[--nx-lime-glow-light:var(--nx-lime-glow-accent-light)] nx:[--nx-lime-glow-from-lit:var(--nx-lime-glow-accent-from-lit)] nx:[--nx-lime-glow-to-lit:var(--nx-lime-glow-accent-to-lit)] nx:[--nx-lime-glow-edge-lit:var(--nx-lime-glow-accent-edge-lit)] nx:[--nx-lime-glow-bloom-lit:var(--nx-lime-glow-accent-bloom-lit)] nx:[--nx-lime-glow-press-from:var(--nx-lime-glow-accent-from-press)] nx:[--nx-lime-glow-press-to:var(--nx-lime-glow-accent-to-press)] nx:[background-color:var(--nx-lime-accent)] nx:[color:var(--nx-lime-glow-accent-fg)] nx:[min-height:max(var(--nx-lime-control-md),calc(1lh+8px))] nx:[font-size:calc(var(--nx-lime-text-sm)*var(--nx-ui-scale))] nx:[padding-inline:16px]"
+    data-end-icon="true"
+    data-loading="true"
+    data-size="default"
+    data-slot="button"
+    data-variant="default"
+    disabled=""
+    type="button"
+  />
+
+  --------------------------------------------------
+
+Ignored nodes: comments, script, style
+<div>
+  <div
+    class="nx:[color:var(--nx-color-foreground)] nx:[font:var(--nx-lime-font-body)] nx:[color-scheme:light] nx:[background:var(--nx-color-background)] "
+    data-font-smoothing="false"
+    data-look="lime"
+    data-look-owner="_r_c_"
+    data-pointer-cursors="false"
+    data-reduce-motion="false"
+    style="--nx-ui-scale: 1; --nx-code-scale: 1; --nx-preference-motion-duration: initial; --nx-preference-motion-iterations: initial; --nx-preference-animation-play-state: running; --nx-preference-scroll: initial; --nx-preference-cursor: initial; -webkit-font-smoothing: auto;"
+  >
+    <button
+      aria-busy="true"
+      aria-disabled="true"
+      class="nx:lime-button nx:group/button nx:lime-glow nx:lime-glow-before nx:lime-glow-state nx:[--nx-lime-glow-from:var(--nx-lime-glow-accent-from)] nx:[--nx-lime-glow-to:var(--nx-lime-glow-accent-to)] nx:[--nx-lime-glow-edge:var(--nx-lime-glow-accent-edge)] nx:[--nx-lime-glow-bloom:var(--nx-lime-glow-accent-bloom)] nx:[--nx-lime-glow-cast:var(--nx-lime-glow-accent-cast)] nx:[--nx-lime-glow-light:var(--nx-lime-glow-accent-light)] nx:[--nx-lime-glow-from-lit:var(--nx-lime-glow-accent-from-lit)] nx:[--nx-lime-glow-to-lit:var(--nx-lime-glow-accent-to-lit)] nx:[--nx-lime-glow-edge-lit:var(--nx-lime-glow-accent-edge-lit)] nx:[--nx-lime-glow-bloom-lit:var(--nx-lime-glow-accent-bloom-lit)] nx:[--nx-lime-glow-press-from:var(--nx-lime-glow-accent-from-press)] nx:[--nx-lime-glow-press-to:var(--nx-lime-glow-accent-to-press)] nx:[background-color:var(--nx-lime-accent)] nx:[color:var(--nx-lime-glow-accent-fg)] nx:[min-height:max(var(--nx-lime-control-md),calc(1lh+8px))] nx:[font-size:calc(var(--nx-lime-text-sm)*var(--nx-ui-scale))] nx:[padding-inline:16px]"
+      data-end-icon="true"
+      data-loading="true"
+      data-size="default"
+      data-slot="button"
+      data-variant="default"
+      disabled=""
+      type="button"
+    >
+      <span
+        class="nx:relative nx:z-[1] nx:grid nx:min-w-0 nx:place-items-center"
+        data-slot="button-loading-content"
+      >
+        <span
+          class="nx:col-start-1 nx:row-start-1 nx:inline-flex nx:max-w-full nx:min-w-0 nx:items-center nx:justify-center nx:[gap:8px] nx:group-data-[loading]/button:invisible"
+          data-slot="button-loading-label"
+        >
+          <span
+            aria-hidden="true"
+            class="nx:inline-flex nx:shrink-0 nx:[&_svg]:size-4 nx:[&_svg]:pointer-events-none"
+            data-slot="button-start-icon"
+          >
+            <svg
+              fill="currentColor"
+              height="1em"
+              viewBox="0 0 256 256"
+              width="1em"
+              xmlns="http://www.w3.org/2000/svg"
+            >
+              <path
+                d="M152,224a8,8,0,0,1-8,8H112a8,8,0,0,1,0-16h32A8,8,0,0,1,152,224ZM128,112a12,12,0,1,0-12-12A12,12,0,0,0,128,112Zm95.62,43.83-12.36,55.63a16,16,0,0,1-25.51,9.11L158.51,200h-61L70.25,220.57a16,16,0,0,1-25.51-9.11L32.38,155.83a16.09,16.09,0,0,1,3.32-13.71l28.56-34.26a123.07,123.07,0,0,1,8.57-36.67c12.9-32.34,36-52.63,45.37-59.85a16,16,0,0,1,19.6,0c9.34,7.22,32.47,27.51,45.37,59.85a123.07,123.07,0,0,1,8.57,36.67l28.56,34.26A16.09,16.09,0,0,1,223.62,155.83ZM99.43,184h57.14c21.12-37.54,25.07-73.48,11.74-106.88C156.55,47.64,134.49,29,128,24c-6.51,5-28.57,23.64-40.33,53.12C74.36,110.52,78.31,146.46,99.43,184Zm-15,5.85Q68.28,160.5,64.83,132.16L48,152.36,60.36,208l.18-.13ZM208,152.36l-16.83-20.2q-3.42,28.28-19.56,57.69l23.85,18,.18.13Z"
+              />
+            </svg>
+          </span>
+          <span
+            class="nx:min-w-0 nx:truncate"
+            data-slot="button-label"
+          >
+            Submitting
+          </span>
+          <span
+            aria-hidden="true"
+            class="nx:inline-flex nx:shrink-0 nx:[&_svg]:size-4 nx:[&_svg]:pointer-events-none"
+            data-slot="button-end-icon"
+          >
+            <svg
+              fill="currentColor"
+              height="1em"
+              viewBox="0 0 256 256"
+              width="1em"
+              xmlns="http://www.w3.org/2000/svg"
+            >
+              <path
+                d="M221.66,133.66l-72,72a8,8,0,0,1-11.32-11.32L196.69,136H40a8,8,0,0,1,0-16H196.69L138.34,61.66a8,8,0,0,1,11.32-11.32l72,72A8,8,0,0,1,221.66,133.66Z"
+              />
+            </svg>
+          </span>
+        </span>
+        <span
+          aria-hidden="true"
+          class="nx:lime-spinner nx:absolute"
+          data-slot="button-loading-indicator"
+        />
+      </span>
+    </button>
+  </div>
+</div>
+ ❯ getByRole src/components/button/Button.stories.tsx:241:26
+    239|   play: async ({ canvasElement, args }) => {
+    240|     const canvas = within(canvasElement);
+    241|     const button = canvas.getByRole('button', { name: 'Submitting' });
+       |                          ^
+    242|     const loadingLabel = button.querySelector(
+    243|       '[data-slot="button-loading-label"]'
+ ❯ ../../node_modules/.cache/storybook/10.4.2/afd335b70b5df58228c9308f25a64990ca8d739603459725bb69b9b8798dcd14/sb-vitest/deps/@storybook_addon-vitest_internal_test-utils.js?v=43ebaeb3:165:184
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/6]⎯
+
+ FAIL  |storybook (chromium)| src/components/button/Button.stories.tsx > Loading With Variants
+Error: 
+[34mClick to debug the error directly in Storybook: http://localhost:6006/?path=/story/components-button--loading-with-variants&addonPanel=storybook/interactions/panel[39m
+
+[2mexpect([22m[31mreceived[39m[2m).toHaveNoViolations([22m[32mexpected[39m[2m)[22m
+
+Expected the HTML found at $('.nx\:\[--nx-lime-glow-from\:var\(--nx-lime-glow-accent-from\)\]') to have no violations:
+
+[90m<button data-slot="button" data-variant="default" data-size="default" data-loading="true" class="nx:lime-button nx:gr..." aria-busy="true" aria-disabled="true" type="button" disabled="">[39m
+
+Received:
+
+[31m"Buttons must have discernible text (button-name)"[39m
+
+[33mFix any of the following:[39m
+[33m  Element does not have inner text that is visible to screen readers[39m
+[33m  aria-label attribute does not exist or is empty[39m
+[33m  aria-labelledby attribute does not exist, references elements that do not exist or references elements that are empty[39m
+[33m  Element has no title attribute[39m
+[33m  Element does not have an implicit (wrapped) <label>[39m
+[33m  Element does not have an explicit <label>[39m
+[33m  Element's default semantics were not overridden with role="none" or role="presentation"[39m
+
+You can find more information on this issue here: 
+[34mhttps://dequeuniversity.com/rules/axe/4.12/button-name?application=axeAPI[39m
+
+Expected the HTML found at $('.nx\:\[background\:var\(--nx-lime-surface-2\)\]') to have no violations:
+
+[90m<button data-slot="button" data-variant="secondary" data-size="default" data-loading="true" class="nx:lime-button nx:gr..." aria-busy="true" aria-disabled="true" type="button" disabled="">[39m
+
+Received:
+
+[31m"Buttons must have discernible text (button-name)"[39m
+
+[33mFix any of the following:[39m
+[33m  Element does not have inner text that is visible to screen readers[39m
+[33m  aria-label attribute does not exist or is empty[39m
+[33m  aria-labelledby attribute does not exist, references elements that do not exist or references elements that are empty[39m
+[33m  Element has no title attribute[39m
+[33m  Element does not have an implicit (wrapped) <label>[39m
+[33m  Element does not have an explicit <label>[39m
+[33m  Element's default semantics were not overridden with role="none" or role="presentation"[39m
+
+You can find more information on this issue here: 
+[34mhttps://dequeuniversity.com/rules/axe/4.12/button-name?application=axeAPI[39m
+
+Expected the HTML found at $('.nx\:\[background\:var\(--nx-lime-danger-tint\)\]') to have no violations:
+
+[90m<button data-slot="button" data-variant="error" data-size="default" data-loading="true" class="nx:lime-button nx:gr..." aria-busy="true" aria-disabled="true" type="button" disabled="">[39m
+
+Received:
+
+[31m"Buttons must have discernible text (button-name)"[39m
+
+[33mFix any of the following:[39m
+[33m  Element does not have inner text that is visible to screen readers[39m
+[33m  aria-label attribute does not exist or is empty[39m
+[33m  aria-labelledby attribute does not exist, references elements that do not exist or references elements that are empty[39m
+[33m  Element has no title attribute[39m
+[33m  Element does not have an implicit (wrapped) <label>[39m
+[33m  Element does not have an explicit <label>[39m
+[33m  Element's default semantics were not overridden with role="none" or role="presentation"[39m
+
+You can find more information on this issue here: 
+[34mhttps://dequeuniversity.com/rules/axe/4.12/button-name?application=axeAPI[39m
+
+Expected the HTML found at $('.nx\:\[--nx-lime-glow-from\:var\(--nx-lime-glow-danger-from\)\]') to have no violations:
+
+[90m<button data-slot="button" data-variant="destructive" data-size="default" data-loading="true" class="nx:lime-button nx:gr..." aria-busy="true" aria-disabled="true" type="button" disabled="">[39m
+
+Received:
+
+[31m"Buttons must have discernible text (button-name)"[39m
+
+[33mFix any of the following:[39m
+[33m  Element does not have inner text that is visible to screen readers[39m
+[33m  aria-label attribute does not exist or is empty[39m
+[33m  aria-labelledby attribute does not exist, references elements that do not exist or references elements that are empty[39m
+[33m  Element has no title attribute[39m
+[33m  Element does not have an implicit (wrapped) <label>[39m
+[33m  Element does not have an explicit <label>[39m
+[33m  Element's default semantics were not overridden with role="none" or role="presentation"[39m
+
+You can find more information on this issue here: 
+[34mhttps://dequeuniversity.com/rules/axe/4.12/button-name?application=axeAPI[39m
+
+Expected the HTML found at $('.nx\:\[border\:1px_solid_var\(--nx-lime-line-strong\)\]') to have no violations:
+
+[90m<button data-slot="button" data-variant="outline" data-size="default" data-loading="true" class="nx:lime-button nx:gr..." aria-busy="true" aria-disabled="true" type="button" disabled="">[39m
+
+Received:
+
+[31m"Buttons must have discernible text (button-name)"[39m
+
+[33mFix any of the following:[39m
+[33m  Element does not have inner text that is visible to screen readers[39m
+[33m  aria-label attribute does not exist or is empty[39m
+[33m  aria-labelledby attribute does not exist, references elements that do not exist or references elements that are empty[39m
+[33m  Element has no title attribute[39m
+[33m  Element does not have an implicit (wrapped) <label>[39m
+[33m  Element does not have an explicit <label>[39m
+[33m  Element's default semantics were not overridden with role="none" or role="presentation"[39m
+
+You can find more information on this issue here: 
+[34mhttps://dequeuniversity.com/rules/axe/4.12/button-name?application=axeAPI[39m
+
+Expected the HTML found at $('.nx\:\[border\:1px_dashed_var\(--nx-lime-line-strong\)\]') to have no violations:
+
+[90m<button data-slot="button" data-variant="dashed" data-size="default" data-loading="true" class="nx:lime-button nx:gr..." aria-busy="true" aria-disabled="true" type="button" disabled="">[39m
+
+Received:
+
+[31m"Buttons must have discernible text (button-name)"[39m
+
+[33mFix any of the following:[39m
+[33m  Element does not have inner text that is visible to screen readers[39m
+[33m  aria-label attribute does not exist or is empty[39m
+[33m  aria-labelledby attribute does not exist, references elements that do not exist or references elements that are empty[39m
+[33m  Element has no title attribute[39m
+[33m  Element does not have an implicit (wrapped) <label>[39m
+[33m  Element does not have an explicit <label>[39m
+[33m  Element's default semantics were not overridden with role="none" or role="presentation"[39m
+
+You can find more information on this issue here: 
+[34mhttps://dequeuniversity.com/rules/axe/4.12/button-name?application=axeAPI[39m
+ ❯ afterEach ../../node_modules/.cache/storybook/10.4.2/afd335b70b5df58228c9308f25a64990ca8d739603459725bb69b9b8798dcd14/sb-vitest/deps/@storybook_addon-a11y_preview.js?v=43ebaeb3:279:26
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/6]⎯
+
+ FAIL  |storybook (chromium)| src/components/button/Button.stories.tsx > All Variants
+Error: 
+[34mClick to debug the error directly in Storybook: http://localhost:6006/?path=/story/components-button--all-variants&addonPanel=storybook/interactions/panel[39m
+
+[2mexpect([22m[31mreceived[39m[2m).toHaveNoViolations([22m[32mexpected[39m[2m)[22m
+
+Expected the HTML found at $('.nx\:\[--nx-lime-glow-from\:var\(--nx-lime-glow-accent-from\)\].nx\:\[--nx-lime-glow-to\:var\(--nx-lime-glow-accent-to\)\][data-loading="true"]') to have no violations:
+
+[90m<button data-slot="button" data-variant="default" data-size="default" data-loading="true" class="nx:lime-button nx:gr..." aria-busy="true" aria-disabled="true" type="button" disabled="">[39m
+
+Received:
+
+[31m"Buttons must have discernible text (button-name)"[39m
+
+[33mFix any of the following:[39m
+[33m  Element does not have inner text that is visible to screen readers[39m
+[33m  aria-label attribute does not exist or is empty[39m
+[33m  aria-labelledby attribute does not exist, references elements that do not exist or references elements that are empty[39m
+[33m  Element has no title attribute[39m
+[33m  Element does not have an implicit (wrapped) <label>[39m
+[33m  Element does not have an explicit <label>[39m
+[33m  Element's default semantics were not overridden with role="none" or role="presentation"[39m
+
+You can find more information on this issue here: 
+[34mhttps://dequeuniversity.com/rules/axe/4.12/button-name?application=axeAPI[39m
+
+Expected the HTML found at $('div:nth-child(5) > .nx\:flex-wrap.nx\:gap-2.nx\:flex > .nx\:\[background\:var\(--nx-lime-surface-2\)\].nx\:hover\:enabled\:\[background\:var\(--nx-lime-surface-3\)\][data-variant="secondary"]') to have no violations:
+
+[90m<button data-slot="button" data-variant="secondary" data-size="default" data-loading="true" class="nx:lime-button nx:gr..." aria-busy="true" aria-disabled="true" type="button" disabled="">[39m
+
+Received:
+
+[31m"Buttons must have discernible text (button-name)"[39m
+
+[33mFix any of the following:[39m
+[33m  Element does not have inner text that is visible to screen readers[39m
+[33m  aria-label attribute does not exist or is empty[39m
+[33m  aria-labelledby attribute does not exist, references elements that do not exist or references elements that are empty[39m
+[33m  Element has no title attribute[39m
+[33m  Element does not have an implicit (wrapped) <label>[39m
+[33m  Element does not have an explicit <label>[39m
+[33m  Element's default semantics were not overridden with role="none" or role="presentation"[39m
+
+You can find more information on this issue here: 
+[34mhttps://dequeuniversity.com/rules/axe/4.12/button-name?application=axeAPI[39m
+
+Expected the HTML found at $('div:nth-child(5) > .nx\:flex-wrap.nx\:gap-2.nx\:flex > .nx\:\[background\:var\(--nx-lime-danger-tint\)\].nx\:\[color\:var\(--nx-lime-danger-text\)\].nx\:hover\:enabled\:\[border\:1px_solid_var\(--nx-lime-danger-text\)\]') to have no violations:
+
+[90m<button data-slot="button" data-variant="error" data-size="default" data-loading="true" class="nx:lime-button nx:gr..." aria-busy="true" aria-disabled="true" type="button" disabled="">[39m
+
+Received:
+
+[31m"Buttons must have discernible text (button-name)"[39m
+
+[33mFix any of the following:[39m
+[33m  Element does not have inner text that is visible to screen readers[39m
+[33m  aria-label attribute does not exist or is empty[39m
+[33m  aria-labelledby attribute does not exist, references elements that do not exist or references elements that are empty[39m
+[33m  Element has no title attribute[39m
+[33m  Element does not have an implicit (wrapped) <label>[39m
+[33m  Element does not have an explicit <label>[39m
+[33m  Element's default semantics were not overridden with role="none" or role="presentation"[39m
+
+You can find more information on this issue here: 
+[34mhttps://dequeuniversity.com/rules/axe/4.12/button-name?application=axeAPI[39m
+
+Expected the HTML found at $('div:nth-child(5) > .nx\:flex-wrap.nx\:gap-2.nx\:flex > .nx\:\[--nx-lime-glow-from\:var\(--nx-lime-glow-danger-from\)\].nx\:\[--nx-lime-glow-to\:var\(--nx-lime-glow-danger-to\)\].nx\:\[--nx-lime-glow-edge\:var\(--nx-lime-glow-danger-edge\)\]') to have no violations:
+
+[90m<button data-slot="button" data-variant="destructive" data-size="default" data-loading="true" class="nx:lime-button nx:gr..." aria-busy="true" aria-disabled="true" type="button" disabled="">[39m
+
+Received:
+
+[31m"Buttons must have discernible text (button-name)"[39m
+
+[33mFix any of the following:[39m
+[33m  Element does not have inner text that is visible to screen readers[39m
+[33m  aria-label attribute does not exist or is empty[39m
+[33m  aria-labelledby attribute does not exist, references elements that do not exist or references elements that are empty[39m
+[33m  Element has no title attribute[39m
+[33m  Element does not have an implicit (wrapped) <label>[39m
+[33m  Element does not have an explicit <label>[39m
+[33m  Element's default semantics were not overridden with role="none" or role="presentation"[39m
+
+You can find more information on this issue here: 
+[34mhttps://dequeuniversity.com/rules/axe/4.12/button-name?application=axeAPI[39m
+
+Expected the HTML found at $('div:nth-child(5) > .nx\:flex-wrap.nx\:gap-2.nx\:flex > .nx\:\[border\:1px_solid_var\(--nx-lime-line-strong\)\].nx\:hover\:enabled\:\[background\:var\(--nx-lime-surface\)\][data-variant="outline"]') to have no violations:
+
+[90m<button data-slot="button" data-variant="outline" data-size="default" data-loading="true" class="nx:lime-button nx:gr..." aria-busy="true" aria-disabled="true" type="button" disabled="">[39m
+
+Received:
+
+[31m"Buttons must have discernible text (button-name)"[39m
+
+[33mFix any of the following:[39m
+[33m  Element does not have inner text that is visible to screen readers[39m
+[33m  aria-label attribute does not exist or is empty[39m
+[33m  aria-labelledby attribute does not exist, references elements that do not exist or references elements that are empty[39m
+[33m  Element has no title attribute[39m
+[33m  Element does not have an implicit (wrapped) <label>[39m
+[33m  Element does not have an explicit <label>[39m
+[33m  Element's default semantics were not overridden with role="none" or role="presentation"[39m
+
+You can find more information on this issue here: 
+[34mhttps://dequeuniversity.com/rules/axe/4.12/button-name?application=axeAPI[39m
+
+Expected the HTML found at $('div:nth-child(5) > .nx\:flex-wrap.nx\:gap-2.nx\:flex > .nx\:\[border\:1px_dashed_var\(--nx-lime-line-strong\)\].nx\:hover\:enabled\:\[background\:var\(--nx-lime-surface\)\][data-variant="dashed"]') to have no violations:
+
+[90m<button data-slot="button" data-variant="dashed" data-size="default" data-loading="true" class="nx:lime-button nx:gr..." aria-busy="true" aria-disabled="true" type="button" disabled="">[39m
+
+Received:
+
+[31m"Buttons must have discernible text (button-name)"[39m
+
+[33mFix any of the following:[39m
+[33m  Element does not have inner text that is visible to screen readers[39m
+[33m  aria-label attribute does not exist or is empty[39m
+[33m  aria-labelledby attribute does not exist, references elements that do not exist or references elements that are empty[39m
+[33m  Element has no title attribute[39m
+[33m  Element does not have an implicit (wrapped) <label>[39m
+[33m  Element does not have an explicit <label>[39m
+[33m  Element's default semantics were not overridden with role="none" or role="presentation"[39m
+
+You can find more information on this issue here: 
+[34mhttps://dequeuniversity.com/rules/axe/4.12/button-name?application=axeAPI[39m
+ ❯ afterEach ../../node_modules/.cache/storybook/10.4.2/afd335b70b5df58228c9308f25a64990ca8d739603459725bb69b9b8798dcd14/sb-vitest/deps/@storybook_addon-a11y_preview.js?v=43ebaeb3:279:26
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/6]⎯
+
+ FAIL  |storybook (chromium)| src/components/button/Button.stories.tsx > Pending Transition
+Error: 
+[34mClick to debug the error directly in Storybook: http://localhost:6006/?path=/story/components-button--pending-transition&addonPanel=storybook/interactions/panel[39m
+
+expect(element).toHaveAccessibleName()
+
+Expected element to have accessible name:
+  Save changes
+Received:
+
+ ❯ toHaveAccessibleName src/components/button/Button.stories.tsx:657:25
+    655|     await userEvent.keyboard('{Enter}');
+    656|     await expect(button).toBeDisabled();
+    657|     await expect(button).toHaveAccessibleName('Save changes');
+       |                         ^
+    658|     await expect(button).toHaveAttribute('aria-busy', 'true');
+    659|     await userEvent.click(button);
+ ❯ ../../node_modules/.cache/storybook/10.4.2/afd335b70b5df58228c9308f25a64990ca8d739603459725bb69b9b8798dcd14/sb-vitest/deps/@storybook_addon-vitest_internal_test-utils.js?v=43ebaeb3:165:184
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[5/6]⎯
+
+ FAIL  |storybook (chromium)| src/patterns/pipeline-settings/PipelineSettings.stories.tsx > Pending Dismissal And Late Result
+Error: 
+[34mClick to debug the error directly in Storybook: http://localhost:6006/?path=/story/patterns-pipelinesettings--pending-dismissal-and-late-result&addonPanel=storybook/interactions/panel[39m
+
+expect(element).toHaveAccessibleName()
+
+Expected element to have accessible name:
+  Save
+Received:
+
+ ❯ toHaveAccessibleName src/patterns/pipeline-settings/PipelineSettings.stories.tsx:146:23
+    144|     await expect(save).toBeDisabled();
+    145|     await expect(save).toHaveAttribute('aria-busy', 'true');
+    146|     await expect(save).toHaveAccessibleName('Save');
+       |                       ^
+    147|     await expect(dialog.getByLabelText('Pipeline name')).toHaveAttribu…
+    148|       'readonly'
+ ❯ ../../node_modules/.cache/storybook/10.4.2/afd335b70b5df58228c9308f25a64990ca8d739603459725bb69b9b8798dcd14/sb-vitest/deps/@storybook_addon-vitest_internal_test-utils.js?v=43ebaeb3:165:184
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[6/6]⎯
+
+
+ Test Files  3 failed | 8 passed (11)
+      Tests  6 failed | 143 passed (149)
+   Start at  15:01:51
+   Duration  8.39s (transform 0ms, setup 13.67s, import 13.72s, tests 13.95s, environment 0ms)
+
+ ELIFECYCLE  Command failed with exit code 1.
+ ELIFECYCLE  Test failed. See above for more details.

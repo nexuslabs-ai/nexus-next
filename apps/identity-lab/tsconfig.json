@@ -2,11 +2,25 @@
   "extends": "../../tsconfig.base.json",
   "compilerOptions": {
     "jsx": "react-jsx",
-    "types": ["vite/client", "node"],
+    "types": [
+      "vite/client",
+      "node"
+    ],
     "paths": {
-      "@/*": ["../../packages/react/src/*"],
-      "@nxds/core": ["../../packages/core/src/index.ts"]
+      "@/*": [
+        "../../packages/react/src/*"
+      ],
+      "@nxds/core": [
+        "../../packages/core/src/index.ts"
+      ],
+      "@nxds/core/preferences": [
+        "../../packages/core/src/preferences.ts"
+      ]
     }
   },
-  "include": ["src", "vite.config.ts"]
+  "include": [
+    "src",
+    "vite.config.ts",
+    "../../packages/react/src/looks"
+  ]
 }

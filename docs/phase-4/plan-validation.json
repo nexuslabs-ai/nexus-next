@@ -1,0 +1,15 @@
+{
+  "mirrorMatches": true,
+  "results": [
+    {
+      "width": 1280,
+      "statusVerified": true,
+      "noOverflow": true
+    },
+    {
+      "width": 390,
+      "statusVerified": true,
+      "noOverflow": true
+    }
+  ]
+}

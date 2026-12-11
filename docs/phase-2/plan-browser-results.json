@@ -1,0 +1,19 @@
+{
+  "results": [
+    {
+      "width": 1280,
+      "overflow": false,
+      "buttonPhase": "COMPLETE",
+      "controls": true,
+      "errors": []
+    },
+    {
+      "width": 390,
+      "overflow": false,
+      "buttonPhase": "COMPLETE",
+      "controls": true,
+      "errors": []
+    }
+  ],
+  "passed": true
+}

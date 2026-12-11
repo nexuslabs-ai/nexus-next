@@ -6,24 +6,14 @@ import * as DialogPrimitive from '@radix-ui/react-dialog';
 
 import { IconX } from '../../lib/icons';
 import { cn } from '../../lib/utils';
-import {
-  containsComposedSlot,
-  defaultOverlayLayout,
-  overlayBodyClassName,
-  overlayCloseButtonClassName,
-  overlayContentVariants,
-  overlayHeaderVariants,
-  type OverlayLayoutContextValue,
-  overlayScrimVariants,
-} from '../overlay-layout/overlay-layout';
+import { LookPortalContext } from '../../looks/portal-context';
+import { Button } from '../button/button';
+import { containsComposedSlot } from '../overlay-layout/overlay-layout';
 
-type DialogLayoutContextValue = Pick<
-  OverlayLayoutContextValue,
-  'variant' | 'buttonOrientation'
->;
+import type { DialogVisualRecipe } from './dialog.recipe';
+import { DialogVisualContext } from './dialog-visual-context';
 
-const DialogLayoutContext =
-  React.createContext<DialogLayoutContextValue>(defaultOverlayLayout);
+const DialogCloseContext = React.createContext(false);
 
 /**
  * Root component for the dialog. Holds the open state.
@@ -36,9 +26,21 @@ const Dialog = DialogPrimitive.Root;
 const DialogTrigger = DialogPrimitive.Trigger;
 
 /**
- * Renders the dialog content into `document.body`.
+ * Uses the nearest look destination, or document.body outside an authored scope.
  */
-const DialogPortal = DialogPrimitive.Portal;
+function DialogPortal(
+  props: React.ComponentProps<typeof DialogPrimitive.Portal>
+) {
+  const scopedContainer = React.useContext(LookPortalContext);
+  // A scoped, initially open dialog waits for its themed destination, never body.
+  if (scopedContainer === null) return null;
+  return (
+    <DialogPrimitive.Portal
+      {...props}
+      container={scopedContainer ?? props.container}
+    />
+  );
+}
 
 /**
  * Closes the dialog. Use `asChild` to render your own button.
@@ -56,10 +58,11 @@ type DialogOverlayProps = React.ComponentProps<typeof DialogPrimitive.Overlay>;
  * Semi-transparent backdrop behind the dialog.
  */
 function DialogOverlay({ className, ...props }: DialogOverlayProps) {
+  const visuals = React.useContext(DialogVisualContext);
   return (
     <DialogPrimitive.Overlay
       data-slot="dialog-overlay"
-      className={cn(overlayScrimVariants(), className)}
+      className={cn(visuals.parts.overlay, className)}
       {...props}
     />
   );
@@ -75,9 +78,12 @@ interface DialogContentProps extends Omit<
   'title'
 > {
   /**
-   * Shows the close button in the top-right corner.
+   * Shows the close button in the header.
    */
   showCloseButton?: boolean;
+
+  /** Maximum panel width selected by the active look. */
+  size?: keyof DialogVisualRecipe['sizes'];
 
   /**
    * Title for a generated header. Ignored when `DialogHeader` is a direct
@@ -108,11 +114,13 @@ function DialogContent({
   description,
   body,
   showCloseButton = true,
+  size = 'default',
   ...props
 }: DialogContentProps) {
+  const visuals = React.useContext(DialogVisualContext);
   const showGeneratedHeader =
     !containsComposedSlot(children, DialogHeader) &&
-    (title != null || description != null);
+    (title != null || description != null || showCloseButton);
   const showGeneratedBody =
     !containsComposedSlot(children, DialogBody) && body != null;
 
@@ -121,12 +129,13 @@ function DialogContent({
       <DialogOverlay />
       <DialogPrimitive.Content
         data-slot="dialog-content"
-        data-variant={defaultOverlayLayout.variant}
-        data-orientation={defaultOverlayLayout.buttonOrientation}
-        className={cn(overlayContentVariants(), className)}
+        data-variant="default"
+        data-orientation="horizontal"
+        data-size={size}
+        className={cn(visuals.parts.content, visuals.sizes[size], className)}
         {...props}
       >
-        <DialogLayoutContext.Provider value={defaultOverlayLayout}>
+        <DialogCloseContext value={showCloseButton}>
           {showGeneratedHeader && (
             <DialogHeader>
               {title != null && <DialogTitle>{title}</DialogTitle>}
@@ -137,16 +146,7 @@ function DialogContent({
           )}
           {showGeneratedBody && <DialogBody>{body}</DialogBody>}
           {children}
-          {showCloseButton && (
-            <DialogPrimitive.Close
-              data-slot="dialog-close-button"
-              className={overlayCloseButtonClassName}
-            >
-              <IconX className="nx:size-4" />
-              <span className="nx:sr-only">Close</span>
-            </DialogPrimitive.Close>
-          )}
-        </DialogLayoutContext.Provider>
+        </DialogCloseContext>
       </DialogPrimitive.Content>
     </DialogPortal>
   );
@@ -157,25 +157,53 @@ function DialogContent({
  *
  * Props for the DialogHeader component.
  */
-type DialogHeaderProps = React.ComponentProps<'div'>;
+type DialogHeaderProps = React.ComponentProps<'div'> & {
+  /** Supporting value before the header close action. */
+  meta?: React.ReactNode;
+};
 
 /**
  * Holds the dialog title and description. If `DialogContent` also gets a
  * `title`, keep DialogHeader a direct child so only one header renders.
  */
-function DialogHeader({ className, ...props }: DialogHeaderProps) {
-  const layout = React.useContext(DialogLayoutContext);
-
+function DialogHeader({
+  className,
+  children,
+  meta,
+  ...props
+}: DialogHeaderProps) {
+  const visuals = React.useContext(DialogVisualContext);
+  const showCloseButton = React.useContext(DialogCloseContext);
   return (
     <div
       data-slot="dialog-header"
-      data-variant={layout.variant}
-      className={cn(
-        overlayHeaderVariants({ variant: layout.variant }),
-        className
-      )}
+      data-variant="default"
+      className={cn(visuals.parts.header, className)}
       {...props}
-    />
+    >
+      {children}
+      {meta != null && (
+        <span
+          data-slot="dialog-header-meta"
+          className={visuals.parts.headerMeta}
+        >
+          {meta}
+        </span>
+      )}
+      {showCloseButton && (
+        <DialogPrimitive.Close asChild>
+          <Button
+            data-slot="dialog-close-button"
+            variant="ghost"
+            size="icon-sm"
+            aria-label="Close"
+            className={visuals.parts.close}
+          >
+            <IconX aria-hidden="true" className={visuals.parts.closeIcon} />
+          </Button>
+        </DialogPrimitive.Close>
+      )}
+    </div>
   );
 }
 
@@ -190,10 +218,11 @@ type DialogBodyProps = React.ComponentProps<'div'>;
  * Holds the dialog's main content. Scrolls when the content overflows.
  */
 function DialogBody({ className, ...props }: DialogBodyProps) {
+  const visuals = React.useContext(DialogVisualContext);
   return (
     <div
       data-slot="dialog-body"
-      className={cn(overlayBodyClassName, className)}
+      className={cn(visuals.parts.body, className)}
       // Overlay bodies own the scroll region, so pure-text overflow must be keyboard reachable.
       tabIndex={0}
       {...props}
@@ -206,25 +235,36 @@ function DialogBody({ className, ...props }: DialogBodyProps) {
  *
  * Props for the DialogFooter component.
  */
-type DialogFooterProps = React.ComponentProps<'div'>;
+type DialogFooterProps = React.ComponentProps<'div'> & {
+  /** Supporting value before the footer actions. */
+  meta?: React.ReactNode;
+};
 
-/**
- * Holds the dialog's action buttons. Stacks them on narrow screens and lines
- * them up in a row from the `sm` breakpoint.
- */
-function DialogFooter({ className, ...props }: DialogFooterProps) {
-  const layout = React.useContext(DialogLayoutContext);
-
+/** Holds the dialog's actions outside the scrolling body. */
+function DialogFooter({
+  className,
+  children,
+  meta,
+  ...props
+}: DialogFooterProps) {
+  const visuals = React.useContext(DialogVisualContext);
   return (
     <div
       data-slot="dialog-footer"
-      data-orientation={layout.buttonOrientation}
-      className={cn(
-        'nx:flex nx:shrink-0 nx:flex-col-reverse nx:px-6 nx:sm:flex-row nx:sm:justify-end nx:sm:gap-2',
-        className
-      )}
+      data-orientation="horizontal"
+      className={cn(visuals.parts.footer, className)}
       {...props}
-    />
+    >
+      {meta != null && (
+        <span
+          data-slot="dialog-footer-meta"
+          className={visuals.parts.footerMeta}
+        >
+          {meta}
+        </span>
+      )}
+      {children}
+    </div>
   );
 }
 
@@ -239,10 +279,11 @@ type DialogTitleProps = React.ComponentProps<typeof DialogPrimitive.Title>;
  * The dialog's title. Place it inside DialogHeader.
  */
 function DialogTitle({ className, ...props }: DialogTitleProps) {
+  const visuals = React.useContext(DialogVisualContext);
   return (
     <DialogPrimitive.Title
       data-slot="dialog-title"
-      className={cn('nx:m-0 nx:typography-heading-xsmall', className)}
+      className={cn(visuals.parts.title, className)}
       {...props}
     />
   );
@@ -261,13 +302,11 @@ type DialogDescriptionProps = React.ComponentProps<
  * Supporting text that explains the dialog.
  */
 function DialogDescription({ className, ...props }: DialogDescriptionProps) {
+  const visuals = React.useContext(DialogVisualContext);
   return (
     <DialogPrimitive.Description
       data-slot="dialog-description"
-      className={cn(
-        'nx:m-0 nx:typography-body-default nx:text-muted-foreground',
-        className
-      )}
+      className={cn(visuals.parts.description, className)}
       {...props}
     />
   );

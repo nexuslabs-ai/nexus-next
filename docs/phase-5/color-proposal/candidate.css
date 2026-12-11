@@ -1,0 +1,10 @@
+/* Proposal only: never imported by the app. */
+[data-look="sodium"].dark {
+  --nx-sodium-fail-text: #ffa99d;
+  --nx-sodium-text-2: #d5d2ca;
+}
+[data-look="sodium"],
+[data-look="sodium"].dark {
+  --nx-sodium-field-edge: var(--nx-sodium-line-control);
+  --nx-sodium-field-edge-hover: var(--nx-sodium-line-control);
+}

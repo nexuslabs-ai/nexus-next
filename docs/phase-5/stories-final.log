@@ -1,0 +1,21 @@
+│ ┌────────────────────────────────────────────────────────────────────────────┐
+│ │  Info: Found a setup file with "setProjectAnnotations".                    │
+│ │  Skipping automatic provisioning of preview annotations to avoid           │
+│ │  conflicts. Since Storybook 10.3, "@storybook/addon-vitest" applies these  │
+│ │   automatically.                                                           │
+│ │  You can safely remove the "setProjectAnnotations" call from your setup    │
+│ │  file, or remove the file entirely if you don't have custom code there.    │
+│ └────────────────────────────────────────────────────────────────────────────┘
+
+ RUN  v4.0.18 /Users/temp/code/nexus-next
+
+ ✓ |storybook (chromium)| src/patterns/pipeline-settings/PipelineSettings.stories.tsx (8 tests) 1880ms
+   ✓ Save And Reopen  528ms
+   ✓ Failed Save And Retry  380ms
+   ✓ Pending Dismissal And Late Result  354ms
+
+ Test Files  1 passed (1)
+      Tests  8 passed (8)
+   Start at  13:35:24
+   Duration  3.81s (transform 0ms, setup 510ms, import 744ms, tests 1.88s, environment 0ms)
+

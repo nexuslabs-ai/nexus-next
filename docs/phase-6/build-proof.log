@@ -1,0 +1,27 @@
+
+> nexus-next@0.0.0 build /Users/temp/code/nexus-next
+> pnpm sodium:check && pnpm lime:check && pnpm --filter @nexus-next/identity-lab build
+
+
+> nexus-next@0.0.0 sodium:check /Users/temp/code/nexus-next
+> node packages/core/scripts/generate-sodium.mjs --check
+
+Sodium: 164 exact tokens in both modes; 30 semantic mappings. /Users/temp/code/nexus-next/
+
+> nexus-next@0.0.0 lime:check /Users/temp/code/nexus-next
+> node packages/core/scripts/generate-lime.mjs --check
+
+Lime: 128 exact source values in both modes
+
+> @nexus-next/identity-lab@0.0.0 build /Users/temp/code/nexus-next/apps/identity-lab
+> tsc --noEmit && vite build
+
+vite v7.3.5 building client environment for production...
+transforming...
+✓ 3141 modules transformed.
+rendering chunks...
+computing gzip size...
+dist/lime/index.html                   0.41 kB │ gzip:  0.28 kB
+dist/lime/assets/index-yJq4paYa.css  278.60 kB │ gzip: 40.11 kB
+dist/lime/assets/index-CynI0UqA.js   294.40 kB │ gzip: 91.12 kB
+✓ built in 1.49s

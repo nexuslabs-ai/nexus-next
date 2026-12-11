@@ -1,0 +1,379 @@
+{
+  "testedAt": "2026-12-11T09:34:06.759Z",
+  "browser": "156.0.8078.4",
+  "target": "production :4313",
+  "cases": [
+    {
+      "width": 1280,
+      "mode": "light",
+      "geometry": {
+        "width": 480,
+        "height": 359.390625,
+        "x": 400,
+        "y": 242.3046875,
+        "bottom": 601.6953125,
+        "font": "14px",
+        "family": "\"Hanken Grotesk\", ui-sans-serif, system-ui, -apple-system, \"Segoe UI\", sans-serif",
+        "fill": "rgb(255, 255, 255)",
+        "ink": "rgb(15, 15, 13)",
+        "border": "0px",
+        "radius": "24px",
+        "shadow": "rgba(40, 36, 20, 0.24) 0px 24px 48px -12px, rgba(40, 36, 20, 0.08) 0px 4px 12px 0px",
+        "padding": "24px"
+      },
+      "failedSaveFocus": "alert",
+      "retryWithPreservedEdits": true,
+      "duringPending": {
+        "tag": "BODY",
+        "slot": null
+      },
+      "keyboard": true,
+      "forcedColors": [
+        "2px",
+        "solid",
+        "0px",
+        "rgba(5, 0, 73, 0.8)",
+        "none"
+      ],
+      "lateResultIgnored": true,
+      "largeText": {
+        "dialog": {
+          "width": 478.8197937011719,
+          "height": 778.0821533203125,
+          "x": 400.5901184082031,
+          "y": 32.95892333984375,
+          "bottom": 811.0410766601562,
+          "font": "28px",
+          "family": "\"Hanken Grotesk\", ui-sans-serif, system-ui, -apple-system, \"Segoe UI\", sans-serif",
+          "fill": "rgb(255, 255, 255)",
+          "ink": "rgb(15, 15, 13)",
+          "border": "0px",
+          "radius": "24px",
+          "shadow": "rgba(40, 36, 20, 0.24) 0px 24px 48px -12px, rgba(40, 36, 20, 0.08) 0px 4px 12px 0px",
+          "padding": "24px"
+        },
+        "field": {
+          "width": 430.9377746582031,
+          "height": 47.88201904296875,
+          "x": 424.5310974121094,
+          "y": 621.4926147460938,
+          "bottom": 669.3746337890625,
+          "font": "28px",
+          "family": "\"Hanken Grotesk\", ui-sans-serif, system-ui, -apple-system, \"Segoe UI\", sans-serif",
+          "fill": "rgb(246, 245, 242)",
+          "ink": "rgb(15, 15, 13)",
+          "border": "1px",
+          "radius": "12px",
+          "shadow": "none",
+          "padding": "0px 12px"
+        },
+        "body": {
+          "width": 435.30316162109375,
+          "height": 391.3891296386719,
+          "x": 422.34844970703125,
+          "y": 334.1250305175781,
+          "bottom": 725.51416015625,
+          "font": "28px",
+          "family": "\"Hanken Grotesk\", ui-sans-serif, system-ui, -apple-system, \"Segoe UI\", sans-serif",
+          "fill": "rgba(0, 0, 0, 0)",
+          "ink": "rgb(15, 15, 13)",
+          "border": "0px",
+          "radius": "0px",
+          "shadow": "none",
+          "padding": "2px"
+        }
+      }
+    },
+    {
+      "width": 1280,
+      "mode": "dark",
+      "geometry": {
+        "width": 480,
+        "height": 359.390625,
+        "x": 400,
+        "y": 242.3046875,
+        "bottom": 601.6953125,
+        "font": "14px",
+        "family": "\"Hanken Grotesk\", ui-sans-serif, system-ui, -apple-system, \"Segoe UI\", sans-serif",
+        "fill": "rgb(31, 31, 28)",
+        "ink": "rgb(244, 243, 238)",
+        "border": "0px",
+        "radius": "24px",
+        "shadow": "rgba(0, 0, 0, 0.7) 0px 24px 48px -12px, rgb(46, 46, 41) 0px 0px 0px 1px",
+        "padding": "24px"
+      },
+      "failedSaveFocus": "alert",
+      "retryWithPreservedEdits": true,
+      "duringPending": {
+        "tag": "BODY",
+        "slot": null
+      },
+      "keyboard": true,
+      "forcedColors": [
+        "2px",
+        "solid",
+        "0px",
+        "rgba(55, 0, 110, 0.8)",
+        "none"
+      ],
+      "lateResultIgnored": true,
+      "largeText": {
+        "dialog": {
+          "width": 478.2038269042969,
+          "height": 777.0811767578125,
+          "x": 400.8981018066406,
+          "y": 33.45941162109375,
+          "bottom": 810.5405883789062,
+          "font": "28px",
+          "family": "\"Hanken Grotesk\", ui-sans-serif, system-ui, -apple-system, \"Segoe UI\", sans-serif",
+          "fill": "rgb(31, 31, 28)",
+          "ink": "rgb(244, 243, 238)",
+          "border": "0px",
+          "radius": "24px",
+          "shadow": "rgba(0, 0, 0, 0.7) 0px 24px 48px -12px, rgb(46, 46, 41) 0px 0px 0px 1px",
+          "padding": "24px"
+        },
+        "field": {
+          "width": 430.3834228515625,
+          "height": 47.82037353515625,
+          "x": 424.80828857421875,
+          "y": 621.2360229492188,
+          "bottom": 669.056396484375,
+          "font": "28px",
+          "family": "\"Hanken Grotesk\", ui-sans-serif, system-ui, -apple-system, \"Segoe UI\", sans-serif",
+          "fill": "rgb(26, 26, 23)",
+          "ink": "rgb(244, 243, 238)",
+          "border": "1px",
+          "radius": "12px",
+          "shadow": "none",
+          "padding": "0px 12px"
+        },
+        "body": {
+          "width": 434.928466796875,
+          "height": 391.0520935058594,
+          "x": 422.5357666015625,
+          "y": 334.2007141113281,
+          "bottom": 725.2528076171875,
+          "font": "28px",
+          "family": "\"Hanken Grotesk\", ui-sans-serif, system-ui, -apple-system, \"Segoe UI\", sans-serif",
+          "fill": "rgba(0, 0, 0, 0)",
+          "ink": "rgb(244, 243, 238)",
+          "border": "0px",
+          "radius": "0px",
+          "shadow": "none",
+          "padding": "2px"
+        }
+      }
+    }
+  ],
+  "checks": [
+    {
+      "width": 1280,
+      "fontsLoaded": true,
+      "reuse": {
+        "fields": {
+          "before": [
+            {
+              "width": 478,
+              "height": 40,
+              "x": 134,
+              "y": 617.34375,
+              "bottom": 657.34375,
+              "font": "14px",
+              "family": "\"Hanken Grotesk\", ui-sans-serif, system-ui, -apple-system, \"Segoe UI\", sans-serif",
+              "fill": "rgb(246, 245, 242)",
+              "ink": "rgb(15, 15, 13)",
+              "border": "1px",
+              "radius": "12px",
+              "shadow": "none",
+              "padding": "0px 12px"
+            },
+            {
+              "width": 419.0400085449219,
+              "height": 38.800018310546875,
+              "x": 430.4800109863281,
+              "y": 380.9644470214844,
+              "bottom": 419.76446533203125,
+              "font": "14px",
+              "family": "\"Hanken Grotesk\", ui-sans-serif, system-ui, -apple-system, \"Segoe UI\", sans-serif",
+              "fill": "rgb(246, 245, 242)",
+              "ink": "rgb(15, 15, 13)",
+              "border": "1px",
+              "radius": "12px",
+              "shadow": "none",
+              "padding": "0px 12px"
+            }
+          ],
+          "changed": [
+            {
+              "width": 478,
+              "height": 40,
+              "x": 134,
+              "y": 617.34375,
+              "bottom": 657.34375,
+              "font": "14px",
+              "family": "\"Hanken Grotesk\", ui-sans-serif, system-ui, -apple-system, \"Segoe UI\", sans-serif",
+              "fill": "rgb(221, 232, 243)",
+              "ink": "rgb(15, 15, 13)",
+              "border": "1px",
+              "radius": "12px",
+              "shadow": "none",
+              "padding": "0px 12px"
+            },
+            {
+              "width": 432,
+              "height": 40,
+              "x": 424,
+              "y": 379.6953125,
+              "bottom": 419.6953125,
+              "font": "14px",
+              "family": "\"Hanken Grotesk\", ui-sans-serif, system-ui, -apple-system, \"Segoe UI\", sans-serif",
+              "fill": "rgb(221, 232, 243)",
+              "ink": "rgb(15, 15, 13)",
+              "border": "1px",
+              "radius": "12px",
+              "shadow": "none",
+              "padding": "0px 12px"
+            }
+          ],
+          "restored": [
+            {
+              "width": 478,
+              "height": 40,
+              "x": 134,
+              "y": 617.34375,
+              "bottom": 657.34375,
+              "font": "14px",
+              "family": "\"Hanken Grotesk\", ui-sans-serif, system-ui, -apple-system, \"Segoe UI\", sans-serif",
+              "fill": "rgb(246, 245, 242)",
+              "ink": "rgb(15, 15, 13)",
+              "border": "1px",
+              "radius": "12px",
+              "shadow": "none",
+              "padding": "0px 12px"
+            },
+            {
+              "width": 432,
+              "height": 40,
+              "x": 424,
+              "y": 379.6953125,
+              "bottom": 419.6953125,
+              "font": "14px",
+              "family": "\"Hanken Grotesk\", ui-sans-serif, system-ui, -apple-system, \"Segoe UI\", sans-serif",
+              "fill": "rgb(246, 245, 242)",
+              "ink": "rgb(15, 15, 13)",
+              "border": "1px",
+              "radius": "12px",
+              "shadow": "none",
+              "padding": "0px 12px"
+            }
+          ]
+        },
+        "buttons": {
+          "before": [
+            {
+              "width": 100.734375,
+              "height": 32,
+              "x": 134,
+              "y": 787.34375,
+              "bottom": 819.34375,
+              "font": "14px",
+              "family": "\"Hanken Grotesk\", ui-sans-serif, system-ui, -apple-system, \"Segoe UI\", sans-serif",
+              "fill": "rgb(239, 238, 234)",
+              "ink": "rgb(15, 15, 13)",
+              "border": "0px",
+              "radius": "999px",
+              "shadow": "none",
+              "padding": "0px 12px"
+            },
+            {
+              "width": 65.778076171875,
+              "height": 31.0400390625,
+              "x": 723.526123046875,
+              "y": 541.9844360351562,
+              "bottom": 573.0244750976562,
+              "font": "14px",
+              "family": "\"Hanken Grotesk\", ui-sans-serif, system-ui, -apple-system, \"Segoe UI\", sans-serif",
+              "fill": "rgb(239, 238, 234)",
+              "ink": "rgb(15, 15, 13)",
+              "border": "0px",
+              "radius": "999px",
+              "shadow": "none",
+              "padding": "0px 12px"
+            }
+          ],
+          "changed": [
+            {
+              "width": 100.734375,
+              "height": 32,
+              "x": 134,
+              "y": 787.34375,
+              "bottom": 819.34375,
+              "font": "14px",
+              "family": "\"Hanken Grotesk\", ui-sans-serif, system-ui, -apple-system, \"Segoe UI\", sans-serif",
+              "fill": "rgb(221, 232, 243)",
+              "ink": "rgb(15, 15, 13)",
+              "border": "0px",
+              "radius": "999px",
+              "shadow": "none",
+              "padding": "0px 12px"
+            },
+            {
+              "width": 67.8125,
+              "height": 32,
+              "x": 726.109375,
+              "y": 545.6953125,
+              "bottom": 577.6953125,
+              "font": "14px",
+              "family": "\"Hanken Grotesk\", ui-sans-serif, system-ui, -apple-system, \"Segoe UI\", sans-serif",
+              "fill": "rgb(221, 232, 243)",
+              "ink": "rgb(15, 15, 13)",
+              "border": "0px",
+              "radius": "999px",
+              "shadow": "none",
+              "padding": "0px 12px"
+            }
+          ],
+          "restored": [
+            {
+              "width": 100.734375,
+              "height": 32,
+              "x": 134,
+              "y": 787.34375,
+              "bottom": 819.34375,
+              "font": "14px",
+              "family": "\"Hanken Grotesk\", ui-sans-serif, system-ui, -apple-system, \"Segoe UI\", sans-serif",
+              "fill": "rgb(239, 238, 234)",
+              "ink": "rgb(15, 15, 13)",
+              "border": "0px",
+              "radius": "999px",
+              "shadow": "none",
+              "padding": "0px 12px"
+            },
+            {
+              "width": 67.8125,
+              "height": 32,
+              "x": 726.109375,
+              "y": 545.6953125,
+              "bottom": 577.6953125,
+              "font": "14px",
+              "family": "\"Hanken Grotesk\", ui-sans-serif, system-ui, -apple-system, \"Segoe UI\", sans-serif",
+              "fill": "rgb(239, 238, 234)",
+              "ink": "rgb(15, 15, 13)",
+              "border": "0px",
+              "radius": "999px",
+              "shadow": "none",
+              "padding": "0px 12px"
+            }
+          ]
+        }
+      },
+      "isolation": true,
+      "htmlUntouched": true,
+      "reducedMotion": true,
+      "cleanup": true,
+      "errors": []
+    }
+  ],
+  "error": "AssertionError [ERR_ASSERTION]: The expression evaluated to a falsy value:\n\n  assert.ok(field.y>=body.y&&field.bottom<=body.bottom)\n\n    at file:///Users/temp/code/nexus-next/scripts/phase-6-browser.mjs:45:72\n    at runNextTicks (node:internal/process/task_queues:64:5)\n    at process.processImmediate (node:internal/timers:472:9)"
+}

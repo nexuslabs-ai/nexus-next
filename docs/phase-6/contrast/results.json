@@ -1,0 +1,4560 @@
+{
+  "testedAt": "2026-12-11T09:42:17.920Z",
+  "browser": "156.0.8078.4",
+  "source": "production :4313, source-pinned Lime",
+  "method": "Chromium rasterized surfaces include layered gradients, transparent ghost controls and parent fills. Foreground computed from production CSS. Central-strip pixel sweep excludes rounded corners, edges and text paint; no antialiased text pixels used as nominal ink.",
+  "standards": {
+    "apca": "apca-w3 0.1.9 absolute Lc; project floors body 75 / UI 60 / incidental 45. These floors are not a full APCA font-size/weight conformance claim.",
+    "wcag": "WCAG 2.2 SC 1.4.3 4.5:1 normal text; disabled inactive controls exempt. Informative second comparison, no source correction applied."
+  },
+  "rows": [
+    {
+      "id": "light/button/default/rest",
+      "tier": "ui",
+      "ink": "rgb(15, 15, 13)",
+      "font": "\"Hanken Grotesk\", ui-sans-serif, system-ui, -apple-system, \"Segoe UI\", sans-serif",
+      "fontSize": "14px",
+      "weight": "500",
+      "fill": "rgb(228, 242, 34)",
+      "image": "linear-gradient(rgba(255, 255, 255, 0.3), rgba(255, 255, 255, 0) 45%), radial-gradient(110% 90% at 22% 0%, rgba(255, 255, 255, 0.24), rgba(255, 255, 255, 0) 60%), radial-gradient(70% 60% at 50% 115%, rgba(255, 255, 255, 0.32), rgba(255, 255, 255, 0) 70%), linear-gradient(0deg, rgba(0, 0, 0, 0.05), rgba(0, 0, 0, 0) 18%), linear-gradient(rgb(219, 236, 28) 0%, rgb(246, 255, 124) 100%)",
+      "disabled": false,
+      "pending": false,
+      "radius": "999px",
+      "pixelColors": 445,
+      "sampling": "all interior pixels, 6px vertical inset; central strip excluding rounded corners and edge paint, glyph paint hidden; conservative full interior gradient minimum",
+      "worst": {
+        "background": [
+          228,
+          241,
+          74
+        ],
+        "lc": 91.50340820821503,
+        "ratio": 15.514416603006893
+      },
+      "worstRatio": 15.514416603006893,
+      "floor": 60,
+      "apcaPass": true,
+      "wcagTextPass": true,
+      "exempt": false
+    },
+    {
+      "id": "light/button/default/hover",
+      "tier": "ui",
+      "ink": "rgb(15, 15, 13)",
+      "font": "\"Hanken Grotesk\", ui-sans-serif, system-ui, -apple-system, \"Segoe UI\", sans-serif",
+      "fontSize": "14px",
+      "weight": "500",
+      "fill": "rgb(228, 242, 34)",
+      "image": "linear-gradient(rgba(255, 255, 255, 0.3), rgba(255, 255, 255, 0) 45%), radial-gradient(110% 90% at 22% 0%, rgba(255, 255, 255, 0.24), rgba(255, 255, 255, 0) 60%), radial-gradient(70% 60% at 50% 115%, rgba(255, 255, 255, 0.32), rgba(255, 255, 255, 0) 70%), linear-gradient(0deg, rgba(0, 0, 0, 0.05), rgba(0, 0, 0, 0) 18%), linear-gradient(rgb(219, 236, 28) 0%, rgb(246, 255, 124) 100%)",
+      "disabled": false,
+      "pending": false,
+      "radius": "999px",
+      "pixelColors": 497,
+      "sampling": "all interior pixels, 6px vertical inset; central strip excluding rounded corners and edge paint, glyph paint hidden; conservative full interior gradient minimum",
+      "worst": {
+        "background": [
+          234,
+          245,
+          92
+        ],
+        "lc": 94.17707310657558,
+        "ratio": 16.185246959583207
+      },
+      "worstRatio": 16.185246959583207,
+      "floor": 60,
+      "apcaPass": true,
+      "wcagTextPass": true,
+      "exempt": false
+    },
+    {
+      "id": "light/button/default/pressed",
+      "tier": "ui",
+      "ink": "rgb(15, 15, 13)",
+      "font": "\"Hanken Grotesk\", ui-sans-serif, system-ui, -apple-system, \"Segoe UI\", sans-serif",
+      "fontSize": "14px",
+      "weight": "500",
+      "fill": "rgb(228, 242, 34)",
+      "image": "linear-gradient(rgba(255, 255, 255, 0.3), rgba(255, 255, 255, 0) 45%), radial-gradient(110% 90% at 22% 0%, rgba(255, 255, 255, 0.24), rgba(255, 255, 255, 0) 60%), radial-gradient(70% 60% at 50% 115%, rgba(255, 255, 255, 0.32), rgba(255, 255, 255, 0) 70%), linear-gradient(0deg, rgba(0, 0, 0, 0.05), rgba(0, 0, 0, 0) 18%), linear-gradient(rgb(200, 217, 21) 0%, rgb(230, 242, 74) 100%)",
+      "disabled": false,
+      "pending": false,
+      "radius": "999px",
+      "pixelColors": 490,
+      "sampling": "all interior pixels, 6px vertical inset; central strip excluding rounded corners and edge paint, glyph paint hidden; conservative full interior gradient minimum",
+      "worst": {
+        "background": [
+          212,
+          225,
+          52
+        ],
+        "lc": 82.46736621166869,
+        "ratio": 13.357434268889008
+      },
+      "worstRatio": 13.357434268889008,
+      "floor": 60,
+      "apcaPass": true,
+      "wcagTextPass": true,
+      "exempt": false
+    },
+    {
+      "id": "light/button/default/focus",
+      "tier": "ui",
+      "ink": "rgb(15, 15, 13)",
+      "font": "\"Hanken Grotesk\", ui-sans-serif, system-ui, -apple-system, \"Segoe UI\", sans-serif",
+      "fontSize": "14px",
+      "weight": "500",
+      "fill": "rgb(228, 242, 34)",
+      "image": "linear-gradient(rgba(255, 255, 255, 0.3), rgba(255, 255, 255, 0) 45%), radial-gradient(110% 90% at 22% 0%, rgba(255, 255, 255, 0.24), rgba(255, 255, 255, 0) 60%), radial-gradient(70% 60% at 50% 115%, rgba(255, 255, 255, 0.32), rgba(255, 255, 255, 0) 70%), linear-gradient(0deg, rgba(0, 0, 0, 0.05), rgba(0, 0, 0, 0) 18%), linear-gradient(rgb(219, 236, 28) 0%, rgb(246, 255, 124) 100%)",
+      "disabled": false,
+      "pending": false,
+      "radius": "999px",
+      "pixelColors": 445,
+      "sampling": "all interior pixels, 6px vertical inset; central strip excluding rounded corners and edge paint, glyph paint hidden; conservative full interior gradient minimum",
+      "worst": {
+        "background": [
+          228,
+          241,
+          74
+        ],
+        "lc": 91.50340820821503,
+        "ratio": 15.514416603006893
+      },
+      "worstRatio": 15.514416603006893,
+      "floor": 60,
+      "apcaPass": true,
+      "wcagTextPass": true,
+      "exempt": false
+    },
+    {
+      "id": "light/button/default/disabled",
+      "tier": "ui",
+      "ink": "rgb(166, 164, 155)",
+      "font": "\"Hanken Grotesk\", ui-sans-serif, system-ui, -apple-system, \"Segoe UI\", sans-serif",
+      "fontSize": "14px",
+      "weight": "500",
+      "fill": "rgb(239, 238, 234)",
+      "image": "none",
+      "disabled": true,
+      "pending": false,
+      "radius": "999px",
+      "pixelColors": 1,
+      "sampling": "all interior pixels, 6px vertical inset; central strip excluding rounded corners and edge paint, glyph paint hidden; conservative full interior gradient minimum",
+      "worst": {
+        "background": [
+          239,
+          238,
+          234
+        ],
+        "lc": 38.93880713939352,
+        "ratio": 2.1520869060003944
+      },
+      "worstRatio": 2.1520869060003944,
+      "floor": 60,
+      "apcaPass": false,
+      "wcagTextPass": false,
+      "exempt": true
+    },
+    {
+      "id": "light/button/default/pending",
+      "tier": "ui",
+      "ink": "rgb(15, 15, 13)",
+      "font": "\"Hanken Grotesk\", ui-sans-serif, system-ui, -apple-system, \"Segoe UI\", sans-serif",
+      "fontSize": "14px",
+      "weight": "500",
+      "fill": "rgb(228, 242, 34)",
+      "image": "linear-gradient(rgba(255, 255, 255, 0.3), rgba(255, 255, 255, 0) 45%), radial-gradient(110% 90% at 22% 0%, rgba(255, 255, 255, 0.24), rgba(255, 255, 255, 0) 60%), radial-gradient(70% 60% at 50% 115%, rgba(255, 255, 255, 0.32), rgba(255, 255, 255, 0) 70%), linear-gradient(0deg, rgba(0, 0, 0, 0.05), rgba(0, 0, 0, 0) 18%), linear-gradient(rgb(219, 236, 28) 0%, rgb(246, 255, 124) 100%)",
+      "disabled": true,
+      "pending": true,
+      "radius": "999px",
+      "pixelColors": 461,
+      "sampling": "all interior pixels, 6px vertical inset; central strip excluding rounded corners and edge paint, glyph paint hidden; conservative full interior gradient minimum",
+      "worst": {
+        "background": [
+          228,
+          241,
+          74
+        ],
+        "lc": 91.50340820821503,
+        "ratio": 15.514416603006893
+      },
+      "worstRatio": 15.514416603006893,
+      "floor": 60,
+      "apcaPass": true,
+      "wcagTextPass": true,
+      "exempt": false
+    },
+    {
+      "id": "light/button/secondary/rest",
+      "tier": "ui",
+      "ink": "rgb(15, 15, 13)",
+      "font": "\"Hanken Grotesk\", ui-sans-serif, system-ui, -apple-system, \"Segoe UI\", sans-serif",
+      "fontSize": "14px",
+      "weight": "500",
+      "fill": "rgb(239, 238, 234)",
+      "image": "none",
+      "disabled": false,
+      "pending": false,
+      "radius": "999px",
+      "pixelColors": 1,
+      "sampling": "all interior pixels, 6px vertical inset; central strip excluding rounded corners and edge paint, glyph paint hidden; conservative full interior gradient minimum",
+      "worst": {
+        "background": [
+          239,
+          238,
+          234
+        ],
+        "lc": 95.40673401573866,
+        "ratio": 16.527035888434543
+      },
+      "worstRatio": 16.527035888434543,
+      "floor": 60,
+      "apcaPass": true,
+      "wcagTextPass": true,
+      "exempt": false
+    },
+    {
+      "id": "light/button/secondary/hover",
+      "tier": "ui",
+      "ink": "rgb(15, 15, 13)",
+      "font": "\"Hanken Grotesk\", ui-sans-serif, system-ui, -apple-system, \"Segoe UI\", sans-serif",
+      "fontSize": "14px",
+      "weight": "500",
+      "fill": "rgb(230, 228, 223)",
+      "image": "none",
+      "disabled": false,
+      "pending": false,
+      "radius": "999px",
+      "pixelColors": 1,
+      "sampling": "all interior pixels, 6px vertical inset; central strip excluding rounded corners and edge paint, glyph paint hidden; conservative full interior gradient minimum",
+      "worst": {
+        "background": [
+          230,
+          228,
+          223
+        ],
+        "lc": 89.6662197323864,
+        "ratio": 15.101155460404522
+      },
+      "worstRatio": 15.101155460404522,
+      "floor": 60,
+      "apcaPass": true,
+      "wcagTextPass": true,
+      "exempt": false
+    },
+    {
+      "id": "light/button/secondary/pressed",
+      "tier": "ui",
+      "ink": "rgb(15, 15, 13)",
+      "font": "\"Hanken Grotesk\", ui-sans-serif, system-ui, -apple-system, \"Segoe UI\", sans-serif",
+      "fontSize": "14px",
+      "weight": "500",
+      "fill": "rgb(230, 228, 223)",
+      "image": "none",
+      "disabled": false,
+      "pending": false,
+      "radius": "999px",
+      "pixelColors": 1,
+      "sampling": "all interior pixels, 6px vertical inset; central strip excluding rounded corners and edge paint, glyph paint hidden; conservative full interior gradient minimum",
+      "worst": {
+        "background": [
+          230,
+          228,
+          223
+        ],
+        "lc": 89.6662197323864,
+        "ratio": 15.101155460404522
+      },
+      "worstRatio": 15.101155460404522,
+      "floor": 60,
+      "apcaPass": true,
+      "wcagTextPass": true,
+      "exempt": false
+    },
+    {
+      "id": "light/button/secondary/focus",
+      "tier": "ui",
+      "ink": "rgb(15, 15, 13)",
+      "font": "\"Hanken Grotesk\", ui-sans-serif, system-ui, -apple-system, \"Segoe UI\", sans-serif",
+      "fontSize": "14px",
+      "weight": "500",
+      "fill": "rgb(239, 238, 234)",
+      "image": "none",
+      "disabled": false,
+      "pending": false,
+      "radius": "999px",
+      "pixelColors": 1,
+      "sampling": "all interior pixels, 6px vertical inset; central strip excluding rounded corners and edge paint, glyph paint hidden; conservative full interior gradient minimum",
+      "worst": {
+        "background": [
+          239,
+          238,
+          234
+        ],
+        "lc": 95.40673401573866,
+        "ratio": 16.527035888434543
+      },
+      "worstRatio": 16.527035888434543,
+      "floor": 60,
+      "apcaPass": true,
+      "wcagTextPass": true,
+      "exempt": false
+    },
+    {
+      "id": "light/button/secondary/disabled",
+      "tier": "ui",
+      "ink": "rgb(166, 164, 155)",
+      "font": "\"Hanken Grotesk\", ui-sans-serif, system-ui, -apple-system, \"Segoe UI\", sans-serif",
+      "fontSize": "14px",
+      "weight": "500",
+      "fill": "rgb(239, 238, 234)",
+      "image": "none",
+      "disabled": true,
+      "pending": false,
+      "radius": "999px",
+      "pixelColors": 1,
+      "sampling": "all interior pixels, 6px vertical inset; central strip excluding rounded corners and edge paint, glyph paint hidden; conservative full interior gradient minimum",
+      "worst": {
+        "background": [
+          239,
+          238,
+          234
+        ],
+        "lc": 38.93880713939352,
+        "ratio": 2.1520869060003944
+      },
+      "worstRatio": 2.1520869060003944,
+      "floor": 60,
+      "apcaPass": false,
+      "wcagTextPass": false,
+      "exempt": true
+    },
+    {
+      "id": "light/button/secondary/pending",
+      "tier": "ui",
+      "ink": "rgb(15, 15, 13)",
+      "font": "\"Hanken Grotesk\", ui-sans-serif, system-ui, -apple-system, \"Segoe UI\", sans-serif",
+      "fontSize": "14px",
+      "weight": "500",
+      "fill": "rgb(239, 238, 234)",
+      "image": "none",
+      "disabled": true,
+      "pending": true,
+      "radius": "999px",
+      "pixelColors": 1,
+      "sampling": "all interior pixels, 6px vertical inset; central strip excluding rounded corners and edge paint, glyph paint hidden; conservative full interior gradient minimum",
+      "worst": {
+        "background": [
+          239,
+          238,
+          234
+        ],
+        "lc": 95.40673401573866,
+        "ratio": 16.527035888434543
+      },
+      "worstRatio": 16.527035888434543,
+      "floor": 60,
+      "apcaPass": true,
+      "wcagTextPass": true,
+      "exempt": false
+    },
+    {
+      "id": "light/button/outline/rest",
+      "tier": "ui",
+      "ink": "rgb(15, 15, 13)",
+      "font": "\"Hanken Grotesk\", ui-sans-serif, system-ui, -apple-system, \"Segoe UI\", sans-serif",
+      "fontSize": "14px",
+      "weight": "500",
+      "fill": "rgba(0, 0, 0, 0)",
+      "image": "none",
+      "disabled": false,
+      "pending": false,
+      "radius": "999px",
+      "pixelColors": 1,
+      "sampling": "all interior pixels, 6px vertical inset; central strip excluding rounded corners and edge paint, glyph paint hidden; conservative full interior gradient minimum",
+      "worst": {
+        "background": [
+          255,
+          255,
+          255
+        ],
+        "lc": 105.5445135394336,
+        "ratio": 19.187670066151725
+      },
+      "worstRatio": 19.187670066151725,
+      "floor": 60,
+      "apcaPass": true,
+      "wcagTextPass": true,
+      "exempt": false
+    },
+    {
+      "id": "light/button/outline/hover",
+      "tier": "ui",
+      "ink": "rgb(15, 15, 13)",
+      "font": "\"Hanken Grotesk\", ui-sans-serif, system-ui, -apple-system, \"Segoe UI\", sans-serif",
+      "fontSize": "14px",
+      "weight": "500",
+      "fill": "rgb(246, 245, 242)",
+      "image": "none",
+      "disabled": false,
+      "pending": false,
+      "radius": "999px",
+      "pixelColors": 1,
+      "sampling": "all interior pixels, 6px vertical inset; central strip excluding rounded corners and edge paint, glyph paint hidden; conservative full interior gradient minimum",
+      "worst": {
+        "background": [
+          246,
+          245,
+          242
+        ],
+        "lc": 99.57609913502267,
+        "ratio": 17.599378834364813
+      },
+      "worstRatio": 17.599378834364813,
+      "floor": 60,
+      "apcaPass": true,
+      "wcagTextPass": true,
+      "exempt": false
+    },
+    {
+      "id": "light/button/outline/pressed",
+      "tier": "ui",
+      "ink": "rgb(15, 15, 13)",
+      "font": "\"Hanken Grotesk\", ui-sans-serif, system-ui, -apple-system, \"Segoe UI\", sans-serif",
+      "fontSize": "14px",
+      "weight": "500",
+      "fill": "rgb(246, 245, 242)",
+      "image": "none",
+      "disabled": false,
+      "pending": false,
+      "radius": "999px",
+      "pixelColors": 1,
+      "sampling": "all interior pixels, 6px vertical inset; central strip excluding rounded corners and edge paint, glyph paint hidden; conservative full interior gradient minimum",
+      "worst": {
+        "background": [
+          246,
+          245,
+          242
+        ],
+        "lc": 99.57609913502267,
+        "ratio": 17.599378834364813
+      },
+      "worstRatio": 17.599378834364813,
+      "floor": 60,
+      "apcaPass": true,
+      "wcagTextPass": true,
+      "exempt": false
+    },
+    {
+      "id": "light/button/outline/focus",
+      "tier": "ui",
+      "ink": "rgb(15, 15, 13)",
+      "font": "\"Hanken Grotesk\", ui-sans-serif, system-ui, -apple-system, \"Segoe UI\", sans-serif",
+      "fontSize": "14px",
+      "weight": "500",
+      "fill": "rgba(0, 0, 0, 0)",
+      "image": "none",
+      "disabled": false,
+      "pending": false,
+      "radius": "999px",
+      "pixelColors": 1,
+      "sampling": "all interior pixels, 6px vertical inset; central strip excluding rounded corners and edge paint, glyph paint hidden; conservative full interior gradient minimum",
+      "worst": {
+        "background": [
+          255,
+          255,
+          255
+        ],
+        "lc": 105.5445135394336,
+        "ratio": 19.187670066151725
+      },
+      "worstRatio": 19.187670066151725,
+      "floor": 60,
+      "apcaPass": true,
+      "wcagTextPass": true,
+      "exempt": false
+    },
+    {
+      "id": "light/button/outline/disabled",
+      "tier": "ui",
+      "ink": "rgb(166, 164, 155)",
+      "font": "\"Hanken Grotesk\", ui-sans-serif, system-ui, -apple-system, \"Segoe UI\", sans-serif",
+      "fontSize": "14px",
+      "weight": "500",
+      "fill": "rgba(0, 0, 0, 0)",
+      "image": "none",
+      "disabled": true,
+      "pending": false,
+      "radius": "999px",
+      "pixelColors": 1,
+      "sampling": "all interior pixels, 6px vertical inset; central strip excluding rounded corners and edge paint, glyph paint hidden; conservative full interior gradient minimum",
+      "worst": {
+        "background": [
+          255,
+          255,
+          255
+        ],
+        "lc": 49.07658666308844,
+        "ratio": 2.4985444325753328
+      },
+      "worstRatio": 2.4985444325753328,
+      "floor": 60,
+      "apcaPass": false,
+      "wcagTextPass": false,
+      "exempt": true
+    },
+    {
+      "id": "light/button/outline/pending",
+      "tier": "ui",
+      "ink": "rgb(15, 15, 13)",
+      "font": "\"Hanken Grotesk\", ui-sans-serif, system-ui, -apple-system, \"Segoe UI\", sans-serif",
+      "fontSize": "14px",
+      "weight": "500",
+      "fill": "rgba(0, 0, 0, 0)",
+      "image": "none",
+      "disabled": true,
+      "pending": true,
+      "radius": "999px",
+      "pixelColors": 1,
+      "sampling": "all interior pixels, 6px vertical inset; central strip excluding rounded corners and edge paint, glyph paint hidden; conservative full interior gradient minimum",
+      "worst": {
+        "background": [
+          255,
+          255,
+          255
+        ],
+        "lc": 105.5445135394336,
+        "ratio": 19.187670066151725
+      },
+      "worstRatio": 19.187670066151725,
+      "floor": 60,
+      "apcaPass": true,
+      "wcagTextPass": true,
+      "exempt": false
+    },
+    {
+      "id": "light/button/ghost/rest",
+      "tier": "ui",
+      "ink": "rgb(15, 15, 13)",
+      "font": "\"Hanken Grotesk\", ui-sans-serif, system-ui, -apple-system, \"Segoe UI\", sans-serif",
+      "fontSize": "14px",
+      "weight": "500",
+      "fill": "rgba(0, 0, 0, 0)",
+      "image": "none",
+      "disabled": false,
+      "pending": false,
+      "radius": "999px",
+      "pixelColors": 1,
+      "sampling": "all interior pixels, 6px vertical inset; central strip excluding rounded corners and edge paint, glyph paint hidden; conservative full interior gradient minimum",
+      "worst": {
+        "background": [
+          255,
+          255,
+          255
+        ],
+        "lc": 105.5445135394336,
+        "ratio": 19.187670066151725
+      },
+      "worstRatio": 19.187670066151725,
+      "floor": 60,
+      "apcaPass": true,
+      "wcagTextPass": true,
+      "exempt": false
+    },
+    {
+      "id": "light/button/ghost/hover",
+      "tier": "ui",
+      "ink": "rgb(15, 15, 13)",
+      "font": "\"Hanken Grotesk\", ui-sans-serif, system-ui, -apple-system, \"Segoe UI\", sans-serif",
+      "fontSize": "14px",
+      "weight": "500",
+      "fill": "rgb(239, 238, 234)",
+      "image": "none",
+      "disabled": false,
+      "pending": false,
+      "radius": "999px",
+      "pixelColors": 1,
+      "sampling": "all interior pixels, 6px vertical inset; central strip excluding rounded corners and edge paint, glyph paint hidden; conservative full interior gradient minimum",
+      "worst": {
+        "background": [
+          239,
+          238,
+          234
+        ],
+        "lc": 95.40673401573866,
+        "ratio": 16.527035888434543
+      },
+      "worstRatio": 16.527035888434543,
+      "floor": 60,
+      "apcaPass": true,
+      "wcagTextPass": true,
+      "exempt": false
+    },
+    {
+      "id": "light/button/ghost/pressed",
+      "tier": "ui",
+      "ink": "rgb(15, 15, 13)",
+      "font": "\"Hanken Grotesk\", ui-sans-serif, system-ui, -apple-system, \"Segoe UI\", sans-serif",
+      "fontSize": "14px",
+      "weight": "500",
+      "fill": "rgb(239, 238, 234)",
+      "image": "none",
+      "disabled": false,
+      "pending": false,
+      "radius": "999px",
+      "pixelColors": 1,
+      "sampling": "all interior pixels, 6px vertical inset; central strip excluding rounded corners and edge paint, glyph paint hidden; conservative full interior gradient minimum",
+      "worst": {
+        "background": [
+          239,
+          238,
+          234
+        ],
+        "lc": 95.40673401573866,
+        "ratio": 16.527035888434543
+      },
+      "worstRatio": 16.527035888434543,
+      "floor": 60,
+      "apcaPass": true,
+      "wcagTextPass": true,
+      "exempt": false
+    },
+    {
+      "id": "light/button/ghost/focus",
+      "tier": "ui",
+      "ink": "rgb(15, 15, 13)",
+      "font": "\"Hanken Grotesk\", ui-sans-serif, system-ui, -apple-system, \"Segoe UI\", sans-serif",
+      "fontSize": "14px",
+      "weight": "500",
+      "fill": "rgba(0, 0, 0, 0)",
+      "image": "none",
+      "disabled": false,
+      "pending": false,
+      "radius": "999px",
+      "pixelColors": 1,
+      "sampling": "all interior pixels, 6px vertical inset; central strip excluding rounded corners and edge paint, glyph paint hidden; conservative full interior gradient minimum",
+      "worst": {
+        "background": [
+          255,
+          255,
+          255
+        ],
+        "lc": 105.5445135394336,
+        "ratio": 19.187670066151725
+      },
+      "worstRatio": 19.187670066151725,
+      "floor": 60,
+      "apcaPass": true,
+      "wcagTextPass": true,
+      "exempt": false
+    },
+    {
+      "id": "light/button/ghost/disabled",
+      "tier": "ui",
+      "ink": "rgb(166, 164, 155)",
+      "font": "\"Hanken Grotesk\", ui-sans-serif, system-ui, -apple-system, \"Segoe UI\", sans-serif",
+      "fontSize": "14px",
+      "weight": "500",
+      "fill": "rgba(0, 0, 0, 0)",
+      "image": "none",
+      "disabled": true,
+      "pending": false,
+      "radius": "999px",
+      "pixelColors": 1,
+      "sampling": "all interior pixels, 6px vertical inset; central strip excluding rounded corners and edge paint, glyph paint hidden; conservative full interior gradient minimum",
+      "worst": {
+        "background": [
+          255,
+          255,
+          255
+        ],
+        "lc": 49.07658666308844,
+        "ratio": 2.4985444325753328
+      },
+      "worstRatio": 2.4985444325753328,
+      "floor": 60,
+      "apcaPass": false,
+      "wcagTextPass": false,
+      "exempt": true
+    },
+    {
+      "id": "light/button/ghost/pending",
+      "tier": "ui",
+      "ink": "rgb(15, 15, 13)",
+      "font": "\"Hanken Grotesk\", ui-sans-serif, system-ui, -apple-system, \"Segoe UI\", sans-serif",
+      "fontSize": "14px",
+      "weight": "500",
+      "fill": "rgba(0, 0, 0, 0)",
+      "image": "none",
+      "disabled": true,
+      "pending": true,
+      "radius": "999px",
+      "pixelColors": 1,
+      "sampling": "all interior pixels, 6px vertical inset; central strip excluding rounded corners and edge paint, glyph paint hidden; conservative full interior gradient minimum",
+      "worst": {
+        "background": [
+          255,
+          255,
+          255
+        ],
+        "lc": 105.5445135394336,
+        "ratio": 19.187670066151725
+      },
+      "worstRatio": 19.187670066151725,
+      "floor": 60,
+      "apcaPass": true,
+      "wcagTextPass": true,
+      "exempt": false
+    },
+    {
+      "id": "light/button/destructive/rest",
+      "tier": "ui",
+      "ink": "rgb(255, 255, 255)",
+      "font": "\"Hanken Grotesk\", ui-sans-serif, system-ui, -apple-system, \"Segoe UI\", sans-serif",
+      "fontSize": "14px",
+      "weight": "500",
+      "fill": "rgb(217, 54, 54)",
+      "image": "linear-gradient(rgba(255, 255, 255, 0.12), rgba(255, 255, 255, 0) 45%), radial-gradient(110% 90% at 22% 0%, rgba(255, 255, 255, 0.094), rgba(255, 255, 255, 0) 60%), radial-gradient(70% 60% at 50% 115%, rgba(255, 255, 255, 0.13), rgba(255, 255, 255, 0) 70%), linear-gradient(0deg, rgba(0, 0, 0, 0.05), rgba(0, 0, 0, 0) 18%), linear-gradient(rgb(163, 31, 31) 0%, rgb(196, 43, 43) 100%)",
+      "disabled": false,
+      "pending": false,
+      "radius": "999px",
+      "pixelColors": 187,
+      "sampling": "all interior pixels, 6px vertical inset; central strip excluding rounded corners and edge paint, glyph paint hidden; conservative full interior gradient minimum",
+      "worst": {
+        "background": [
+          194,
+          54,
+          54
+        ],
+        "lc": 81.13644923559697,
+        "ratio": 5.419631971141562
+      },
+      "worstRatio": 5.419631971141562,
+      "floor": 60,
+      "apcaPass": true,
+      "wcagTextPass": true,
+      "exempt": false
+    },
+    {
+      "id": "light/button/destructive/hover",
+      "tier": "ui",
+      "ink": "rgb(255, 255, 255)",
+      "font": "\"Hanken Grotesk\", ui-sans-serif, system-ui, -apple-system, \"Segoe UI\", sans-serif",
+      "fontSize": "14px",
+      "weight": "500",
+      "fill": "rgb(217, 54, 54)",
+      "image": "linear-gradient(rgba(255, 255, 255, 0.12), rgba(255, 255, 255, 0) 45%), radial-gradient(110% 90% at 22% 0%, rgba(255, 255, 255, 0.094), rgba(255, 255, 255, 0) 60%), radial-gradient(70% 60% at 50% 115%, rgba(255, 255, 255, 0.13), rgba(255, 255, 255, 0) 70%), linear-gradient(0deg, rgba(0, 0, 0, 0.05), rgba(0, 0, 0, 0) 18%), linear-gradient(rgb(163, 31, 31) 0%, rgb(196, 43, 43) 100%)",
+      "disabled": false,
+      "pending": false,
+      "radius": "999px",
+      "pixelColors": 286,
+      "sampling": "all interior pixels, 6px vertical inset; central strip excluding rounded corners and edge paint, glyph paint hidden; conservative full interior gradient minimum",
+      "worst": {
+        "background": [
+          210,
+          77,
+          77
+        ],
+        "lc": 74.18432733252973,
+        "ratio": 4.277819628441
+      },
+      "worstRatio": 4.277819628441,
+      "floor": 60,
+      "apcaPass": true,
+      "wcagTextPass": false,
+      "exempt": false
+    },
+    {
+      "id": "light/button/destructive/pressed",
+      "tier": "ui",
+      "ink": "rgb(255, 255, 255)",
+      "font": "\"Hanken Grotesk\", ui-sans-serif, system-ui, -apple-system, \"Segoe UI\", sans-serif",
+      "fontSize": "14px",
+      "weight": "500",
+      "fill": "rgb(217, 54, 54)",
+      "image": "linear-gradient(rgba(255, 255, 255, 0.12), rgba(255, 255, 255, 0) 45%), radial-gradient(110% 90% at 22% 0%, rgba(255, 255, 255, 0.094), rgba(255, 255, 255, 0) 60%), radial-gradient(70% 60% at 50% 115%, rgba(255, 255, 255, 0.13), rgba(255, 255, 255, 0) 70%), linear-gradient(0deg, rgba(0, 0, 0, 0.05), rgba(0, 0, 0, 0) 18%), linear-gradient(rgb(138, 24, 24) 0%, rgb(168, 33, 33) 100%)",
+      "disabled": false,
+      "pending": false,
+      "radius": "999px",
+      "pixelColors": 185,
+      "sampling": "all interior pixels, 6px vertical inset; central strip excluding rounded corners and edge paint, glyph paint hidden; conservative full interior gradient minimum",
+      "worst": {
+        "background": [
+          161,
+          63,
+          63
+        ],
+        "lc": 86.11070211302125,
+        "ratio": 6.367123976967196
+      },
+      "worstRatio": 6.367123976967196,
+      "floor": 60,
+      "apcaPass": true,
+      "wcagTextPass": true,
+      "exempt": false
+    },
+    {
+      "id": "light/button/destructive/focus",
+      "tier": "ui",
+      "ink": "rgb(255, 255, 255)",
+      "font": "\"Hanken Grotesk\", ui-sans-serif, system-ui, -apple-system, \"Segoe UI\", sans-serif",
+      "fontSize": "14px",
+      "weight": "500",
+      "fill": "rgb(217, 54, 54)",
+      "image": "linear-gradient(rgba(255, 255, 255, 0.12), rgba(255, 255, 255, 0) 45%), radial-gradient(110% 90% at 22% 0%, rgba(255, 255, 255, 0.094), rgba(255, 255, 255, 0) 60%), radial-gradient(70% 60% at 50% 115%, rgba(255, 255, 255, 0.13), rgba(255, 255, 255, 0) 70%), linear-gradient(0deg, rgba(0, 0, 0, 0.05), rgba(0, 0, 0, 0) 18%), linear-gradient(rgb(163, 31, 31) 0%, rgb(196, 43, 43) 100%)",
+      "disabled": false,
+      "pending": false,
+      "radius": "999px",
+      "pixelColors": 187,
+      "sampling": "all interior pixels, 6px vertical inset; central strip excluding rounded corners and edge paint, glyph paint hidden; conservative full interior gradient minimum",
+      "worst": {
+        "background": [
+          194,
+          54,
+          54
+        ],
+        "lc": 81.13644923559697,
+        "ratio": 5.419631971141562
+      },
+      "worstRatio": 5.419631971141562,
+      "floor": 60,
+      "apcaPass": true,
+      "wcagTextPass": true,
+      "exempt": false
+    },
+    {
+      "id": "light/button/destructive/disabled",
+      "tier": "ui",
+      "ink": "rgb(166, 164, 155)",
+      "font": "\"Hanken Grotesk\", ui-sans-serif, system-ui, -apple-system, \"Segoe UI\", sans-serif",
+      "fontSize": "14px",
+      "weight": "500",
+      "fill": "rgb(239, 238, 234)",
+      "image": "none",
+      "disabled": true,
+      "pending": false,
+      "radius": "999px",
+      "pixelColors": 1,
+      "sampling": "all interior pixels, 6px vertical inset; central strip excluding rounded corners and edge paint, glyph paint hidden; conservative full interior gradient minimum",
+      "worst": {
+        "background": [
+          239,
+          238,
+          234
+        ],
+        "lc": 38.93880713939352,
+        "ratio": 2.1520869060003944
+      },
+      "worstRatio": 2.1520869060003944,
+      "floor": 60,
+      "apcaPass": false,
+      "wcagTextPass": false,
+      "exempt": true
+    },
+    {
+      "id": "light/button/destructive/pending",
+      "tier": "ui",
+      "ink": "rgb(255, 255, 255)",
+      "font": "\"Hanken Grotesk\", ui-sans-serif, system-ui, -apple-system, \"Segoe UI\", sans-serif",
+      "fontSize": "14px",
+      "weight": "500",
+      "fill": "rgb(217, 54, 54)",
+      "image": "linear-gradient(rgba(255, 255, 255, 0.12), rgba(255, 255, 255, 0) 45%), radial-gradient(110% 90% at 22% 0%, rgba(255, 255, 255, 0.094), rgba(255, 255, 255, 0) 60%), radial-gradient(70% 60% at 50% 115%, rgba(255, 255, 255, 0.13), rgba(255, 255, 255, 0) 70%), linear-gradient(0deg, rgba(0, 0, 0, 0.05), rgba(0, 0, 0, 0) 18%), linear-gradient(rgb(163, 31, 31) 0%, rgb(196, 43, 43) 100%)",
+      "disabled": true,
+      "pending": true,
+      "radius": "999px",
+      "pixelColors": 187,
+      "sampling": "all interior pixels, 6px vertical inset; central strip excluding rounded corners and edge paint, glyph paint hidden; conservative full interior gradient minimum",
+      "worst": {
+        "background": [
+          194,
+          54,
+          54
+        ],
+        "lc": 81.13644923559697,
+        "ratio": 5.419631971141562
+      },
+      "worstRatio": 5.419631971141562,
+      "floor": 60,
+      "apcaPass": true,
+      "wcagTextPass": true,
+      "exempt": false
+    },
+    {
+      "id": "light/button/link/rest",
+      "tier": "ui",
+      "ink": "rgb(15, 15, 13)",
+      "font": "\"Hanken Grotesk\", ui-sans-serif, system-ui, -apple-system, \"Segoe UI\", sans-serif",
+      "fontSize": "14px",
+      "weight": "500",
+      "fill": "rgba(0, 0, 0, 0)",
+      "image": "none",
+      "disabled": false,
+      "pending": false,
+      "radius": "6px",
+      "pixelColors": 1,
+      "sampling": "all interior pixels, 6px vertical inset; central strip excluding rounded corners and edge paint, glyph paint hidden; conservative full interior gradient minimum",
+      "worst": {
+        "background": [
+          255,
+          255,
+          255
+        ],
+        "lc": 105.5445135394336,
+        "ratio": 19.187670066151725
+      },
+      "worstRatio": 19.187670066151725,
+      "floor": 60,
+      "apcaPass": true,
+      "wcagTextPass": true,
+      "exempt": false
+    },
+    {
+      "id": "light/button/link/hover",
+      "tier": "ui",
+      "ink": "rgb(15, 15, 13)",
+      "font": "\"Hanken Grotesk\", ui-sans-serif, system-ui, -apple-system, \"Segoe UI\", sans-serif",
+      "fontSize": "14px",
+      "weight": "500",
+      "fill": "rgba(0, 0, 0, 0)",
+      "image": "none",
+      "disabled": false,
+      "pending": false,
+      "radius": "6px",
+      "pixelColors": 1,
+      "sampling": "all interior pixels, 6px vertical inset; central strip excluding rounded corners and edge paint, glyph paint hidden; conservative full interior gradient minimum",
+      "worst": {
+        "background": [
+          255,
+          255,
+          255
+        ],
+        "lc": 105.5445135394336,
+        "ratio": 19.187670066151725
+      },
+      "worstRatio": 19.187670066151725,
+      "floor": 60,
+      "apcaPass": true,
+      "wcagTextPass": true,
+      "exempt": false
+    },
+    {
+      "id": "light/button/link/pressed",
+      "tier": "ui",
+      "ink": "rgb(15, 15, 13)",
+      "font": "\"Hanken Grotesk\", ui-sans-serif, system-ui, -apple-system, \"Segoe UI\", sans-serif",
+      "fontSize": "14px",
+      "weight": "500",
+      "fill": "rgba(0, 0, 0, 0)",
+      "image": "none",
+      "disabled": false,
+      "pending": false,
+      "radius": "6px",
+      "pixelColors": 1,
+      "sampling": "all interior pixels, 6px vertical inset; central strip excluding rounded corners and edge paint, glyph paint hidden; conservative full interior gradient minimum",
+      "worst": {
+        "background": [
+          255,
+          255,
+          255
+        ],
+        "lc": 105.5445135394336,
+        "ratio": 19.187670066151725
+      },
+      "worstRatio": 19.187670066151725,
+      "floor": 60,
+      "apcaPass": true,
+      "wcagTextPass": true,
+      "exempt": false
+    },
+    {
+      "id": "light/button/link/focus",
+      "tier": "ui",
+      "ink": "rgb(15, 15, 13)",
+      "font": "\"Hanken Grotesk\", ui-sans-serif, system-ui, -apple-system, \"Segoe UI\", sans-serif",
+      "fontSize": "14px",
+      "weight": "500",
+      "fill": "rgba(0, 0, 0, 0)",
+      "image": "none",
+      "disabled": false,
+      "pending": false,
+      "radius": "6px",
+      "pixelColors": 1,
+      "sampling": "all interior pixels, 6px vertical inset; central strip excluding rounded corners and edge paint, glyph paint hidden; conservative full interior gradient minimum",
+      "worst": {
+        "background": [
+          255,
+          255,
+          255
+        ],
+        "lc": 105.5445135394336,
+        "ratio": 19.187670066151725
+      },
+      "worstRatio": 19.187670066151725,
+      "floor": 60,
+      "apcaPass": true,
+      "wcagTextPass": true,
+      "exempt": false
+    },
+    {
+      "id": "light/button/link/disabled",
+      "tier": "ui",
+      "ink": "rgb(166, 164, 155)",
+      "font": "\"Hanken Grotesk\", ui-sans-serif, system-ui, -apple-system, \"Segoe UI\", sans-serif",
+      "fontSize": "14px",
+      "weight": "500",
+      "fill": "rgba(0, 0, 0, 0)",
+      "image": "none",
+      "disabled": true,
+      "pending": false,
+      "radius": "6px",
+      "pixelColors": 1,
+      "sampling": "all interior pixels, 6px vertical inset; central strip excluding rounded corners and edge paint, glyph paint hidden; conservative full interior gradient minimum",
+      "worst": {
+        "background": [
+          255,
+          255,
+          255
+        ],
+        "lc": 49.07658666308844,
+        "ratio": 2.4985444325753328
+      },
+      "worstRatio": 2.4985444325753328,
+      "floor": 60,
+      "apcaPass": false,
+      "wcagTextPass": false,
+      "exempt": true
+    },
+    {
+      "id": "light/button/link/pending",
+      "tier": "ui",
+      "ink": "rgb(15, 15, 13)",
+      "font": "\"Hanken Grotesk\", ui-sans-serif, system-ui, -apple-system, \"Segoe UI\", sans-serif",
+      "fontSize": "14px",
+      "weight": "500",
+      "fill": "rgba(0, 0, 0, 0)",
+      "image": "none",
+      "disabled": true,
+      "pending": true,
+      "radius": "6px",
+      "pixelColors": 1,
+      "sampling": "all interior pixels, 6px vertical inset; central strip excluding rounded corners and edge paint, glyph paint hidden; conservative full interior gradient minimum",
+      "worst": {
+        "background": [
+          255,
+          255,
+          255
+        ],
+        "lc": 105.5445135394336,
+        "ratio": 19.187670066151725
+      },
+      "worstRatio": 19.187670066151725,
+      "floor": 60,
+      "apcaPass": true,
+      "wcagTextPass": true,
+      "exempt": false
+    },
+    {
+      "id": "light/button/error/rest",
+      "tier": "ui",
+      "ink": "rgb(180, 35, 35)",
+      "font": "\"Hanken Grotesk\", ui-sans-serif, system-ui, -apple-system, \"Segoe UI\", sans-serif",
+      "fontSize": "14px",
+      "weight": "500",
+      "fill": "rgb(253, 235, 235)",
+      "image": "none",
+      "disabled": false,
+      "pending": false,
+      "radius": "999px",
+      "pixelColors": 1,
+      "sampling": "all interior pixels, 6px vertical inset; central strip excluding rounded corners and edge paint, glyph paint hidden; conservative full interior gradient minimum",
+      "worst": {
+        "background": [
+          253,
+          235,
+          235
+        ],
+        "lc": 71.29581825904609,
+        "ratio": 5.696581545397556
+      },
+      "worstRatio": 5.696581545397556,
+      "floor": 60,
+      "apcaPass": true,
+      "wcagTextPass": true,
+      "exempt": false
+    },
+    {
+      "id": "light/button/error/hover",
+      "tier": "ui",
+      "ink": "rgb(180, 35, 35)",
+      "font": "\"Hanken Grotesk\", ui-sans-serif, system-ui, -apple-system, \"Segoe UI\", sans-serif",
+      "fontSize": "14px",
+      "weight": "500",
+      "fill": "rgb(253, 235, 235)",
+      "image": "none",
+      "disabled": false,
+      "pending": false,
+      "radius": "999px",
+      "pixelColors": 1,
+      "sampling": "all interior pixels, 6px vertical inset; central strip excluding rounded corners and edge paint, glyph paint hidden; conservative full interior gradient minimum",
+      "worst": {
+        "background": [
+          253,
+          235,
+          235
+        ],
+        "lc": 71.29581825904609,
+        "ratio": 5.696581545397556
+      },
+      "worstRatio": 5.696581545397556,
+      "floor": 60,
+      "apcaPass": true,
+      "wcagTextPass": true,
+      "exempt": false
+    },
+    {
+      "id": "light/button/error/pressed",
+      "tier": "ui",
+      "ink": "rgb(180, 35, 35)",
+      "font": "\"Hanken Grotesk\", ui-sans-serif, system-ui, -apple-system, \"Segoe UI\", sans-serif",
+      "fontSize": "14px",
+      "weight": "500",
+      "fill": "rgb(253, 235, 235)",
+      "image": "none",
+      "disabled": false,
+      "pending": false,
+      "radius": "999px",
+      "pixelColors": 1,
+      "sampling": "all interior pixels, 6px vertical inset; central strip excluding rounded corners and edge paint, glyph paint hidden; conservative full interior gradient minimum",
+      "worst": {
+        "background": [
+          253,
+          235,
+          235
+        ],
+        "lc": 71.29581825904609,
+        "ratio": 5.696581545397556
+      },
+      "worstRatio": 5.696581545397556,
+      "floor": 60,
+      "apcaPass": true,
+      "wcagTextPass": true,
+      "exempt": false
+    },
+    {
+      "id": "light/button/error/focus",
+      "tier": "ui",
+      "ink": "rgb(180, 35, 35)",
+      "font": "\"Hanken Grotesk\", ui-sans-serif, system-ui, -apple-system, \"Segoe UI\", sans-serif",
+      "fontSize": "14px",
+      "weight": "500",
+      "fill": "rgb(253, 235, 235)",
+      "image": "none",
+      "disabled": false,
+      "pending": false,
+      "radius": "999px",
+      "pixelColors": 1,
+      "sampling": "all interior pixels, 6px vertical inset; central strip excluding rounded corners and edge paint, glyph paint hidden; conservative full interior gradient minimum",
+      "worst": {
+        "background": [
+          253,
+          235,
+          235
+        ],
+        "lc": 71.29581825904609,
+        "ratio": 5.696581545397556
+      },
+      "worstRatio": 5.696581545397556,
+      "floor": 60,
+      "apcaPass": true,
+      "wcagTextPass": true,
+      "exempt": false
+    },
+    {
+      "id": "light/button/error/disabled",
+      "tier": "ui",
+      "ink": "rgb(166, 164, 155)",
+      "font": "\"Hanken Grotesk\", ui-sans-serif, system-ui, -apple-system, \"Segoe UI\", sans-serif",
+      "fontSize": "14px",
+      "weight": "500",
+      "fill": "rgb(253, 235, 235)",
+      "image": "none",
+      "disabled": true,
+      "pending": false,
+      "radius": "999px",
+      "pixelColors": 1,
+      "sampling": "all interior pixels, 6px vertical inset; central strip excluding rounded corners and edge paint, glyph paint hidden; conservative full interior gradient minimum",
+      "worst": {
+        "background": [
+          253,
+          235,
+          235
+        ],
+        "lc": 39.56116920058223,
+        "ratio": 2.172483594044487
+      },
+      "worstRatio": 2.172483594044487,
+      "floor": 60,
+      "apcaPass": false,
+      "wcagTextPass": false,
+      "exempt": true
+    },
+    {
+      "id": "light/button/error/pending",
+      "tier": "ui",
+      "ink": "rgb(180, 35, 35)",
+      "font": "\"Hanken Grotesk\", ui-sans-serif, system-ui, -apple-system, \"Segoe UI\", sans-serif",
+      "fontSize": "14px",
+      "weight": "500",
+      "fill": "rgb(253, 235, 235)",
+      "image": "none",
+      "disabled": true,
+      "pending": true,
+      "radius": "999px",
+      "pixelColors": 1,
+      "sampling": "all interior pixels, 6px vertical inset; central strip excluding rounded corners and edge paint, glyph paint hidden; conservative full interior gradient minimum",
+      "worst": {
+        "background": [
+          253,
+          235,
+          235
+        ],
+        "lc": 71.29581825904609,
+        "ratio": 5.696581545397556
+      },
+      "worstRatio": 5.696581545397556,
+      "floor": 60,
+      "apcaPass": true,
+      "wcagTextPass": true,
+      "exempt": false
+    },
+    {
+      "id": "light/button/dashed/rest",
+      "tier": "ui",
+      "ink": "rgb(15, 15, 13)",
+      "font": "\"Hanken Grotesk\", ui-sans-serif, system-ui, -apple-system, \"Segoe UI\", sans-serif",
+      "fontSize": "14px",
+      "weight": "500",
+      "fill": "rgba(0, 0, 0, 0)",
+      "image": "none",
+      "disabled": false,
+      "pending": false,
+      "radius": "999px",
+      "pixelColors": 1,
+      "sampling": "all interior pixels, 6px vertical inset; central strip excluding rounded corners and edge paint, glyph paint hidden; conservative full interior gradient minimum",
+      "worst": {
+        "background": [
+          255,
+          255,
+          255
+        ],
+        "lc": 105.5445135394336,
+        "ratio": 19.187670066151725
+      },
+      "worstRatio": 19.187670066151725,
+      "floor": 60,
+      "apcaPass": true,
+      "wcagTextPass": true,
+      "exempt": false
+    },
+    {
+      "id": "light/button/dashed/hover",
+      "tier": "ui",
+      "ink": "rgb(15, 15, 13)",
+      "font": "\"Hanken Grotesk\", ui-sans-serif, system-ui, -apple-system, \"Segoe UI\", sans-serif",
+      "fontSize": "14px",
+      "weight": "500",
+      "fill": "rgb(246, 245, 242)",
+      "image": "none",
+      "disabled": false,
+      "pending": false,
+      "radius": "999px",
+      "pixelColors": 1,
+      "sampling": "all interior pixels, 6px vertical inset; central strip excluding rounded corners and edge paint, glyph paint hidden; conservative full interior gradient minimum",
+      "worst": {
+        "background": [
+          246,
+          245,
+          242
+        ],
+        "lc": 99.57609913502267,
+        "ratio": 17.599378834364813
+      },
+      "worstRatio": 17.599378834364813,
+      "floor": 60,
+      "apcaPass": true,
+      "wcagTextPass": true,
+      "exempt": false
+    },
+    {
+      "id": "light/button/dashed/pressed",
+      "tier": "ui",
+      "ink": "rgb(15, 15, 13)",
+      "font": "\"Hanken Grotesk\", ui-sans-serif, system-ui, -apple-system, \"Segoe UI\", sans-serif",
+      "fontSize": "14px",
+      "weight": "500",
+      "fill": "rgb(246, 245, 242)",
+      "image": "none",
+      "disabled": false,
+      "pending": false,
+      "radius": "999px",
+      "pixelColors": 1,
+      "sampling": "all interior pixels, 6px vertical inset; central strip excluding rounded corners and edge paint, glyph paint hidden; conservative full interior gradient minimum",
+      "worst": {
+        "background": [
+          246,
+          245,
+          242
+        ],
+        "lc": 99.57609913502267,
+        "ratio": 17.599378834364813
+      },
+      "worstRatio": 17.599378834364813,
+      "floor": 60,
+      "apcaPass": true,
+      "wcagTextPass": true,
+      "exempt": false
+    },
+    {
+      "id": "light/button/dashed/focus",
+      "tier": "ui",
+      "ink": "rgb(15, 15, 13)",
+      "font": "\"Hanken Grotesk\", ui-sans-serif, system-ui, -apple-system, \"Segoe UI\", sans-serif",
+      "fontSize": "14px",
+      "weight": "500",
+      "fill": "rgba(0, 0, 0, 0)",
+      "image": "none",
+      "disabled": false,
+      "pending": false,
+      "radius": "999px",
+      "pixelColors": 1,
+      "sampling": "all interior pixels, 6px vertical inset; central strip excluding rounded corners and edge paint, glyph paint hidden; conservative full interior gradient minimum",
+      "worst": {
+        "background": [
+          255,
+          255,
+          255
+        ],
+        "lc": 105.5445135394336,
+        "ratio": 19.187670066151725
+      },
+      "worstRatio": 19.187670066151725,
+      "floor": 60,
+      "apcaPass": true,
+      "wcagTextPass": true,
+      "exempt": false
+    },
+    {
+      "id": "light/button/dashed/disabled",
+      "tier": "ui",
+      "ink": "rgb(166, 164, 155)",
+      "font": "\"Hanken Grotesk\", ui-sans-serif, system-ui, -apple-system, \"Segoe UI\", sans-serif",
+      "fontSize": "14px",
+      "weight": "500",
+      "fill": "rgba(0, 0, 0, 0)",
+      "image": "none",
+      "disabled": true,
+      "pending": false,
+      "radius": "999px",
+      "pixelColors": 1,
+      "sampling": "all interior pixels, 6px vertical inset; central strip excluding rounded corners and edge paint, glyph paint hidden; conservative full interior gradient minimum",
+      "worst": {
+        "background": [
+          255,
+          255,
+          255
+        ],
+        "lc": 49.07658666308844,
+        "ratio": 2.4985444325753328
+      },
+      "worstRatio": 2.4985444325753328,
+      "floor": 60,
+      "apcaPass": false,
+      "wcagTextPass": false,
+      "exempt": true
+    },
+    {
+      "id": "light/button/dashed/pending",
+      "tier": "ui",
+      "ink": "rgb(15, 15, 13)",
+      "font": "\"Hanken Grotesk\", ui-sans-serif, system-ui, -apple-system, \"Segoe UI\", sans-serif",
+      "fontSize": "14px",
+      "weight": "500",
+      "fill": "rgba(0, 0, 0, 0)",
+      "image": "none",
+      "disabled": true,
+      "pending": true,
+      "radius": "999px",
+      "pixelColors": 1,
+      "sampling": "all interior pixels, 6px vertical inset; central strip excluding rounded corners and edge paint, glyph paint hidden; conservative full interior gradient minimum",
+      "worst": {
+        "background": [
+          255,
+          255,
+          255
+        ],
+        "lc": 105.5445135394336,
+        "ratio": 19.187670066151725
+      },
+      "worstRatio": 19.187670066151725,
+      "floor": 60,
+      "apcaPass": true,
+      "wcagTextPass": true,
+      "exempt": false
+    },
+    {
+      "id": "light/input/bordered/empty",
+      "tier": "incidental",
+      "ink": "rgb(107, 106, 99)",
+      "font": "\"Hanken Grotesk\", ui-sans-serif, system-ui, -apple-system, \"Segoe UI\", sans-serif",
+      "fontSize": "14px",
+      "weight": "400",
+      "fill": "rgb(246, 245, 242)",
+      "image": "none",
+      "disabled": false,
+      "pending": false,
+      "radius": "12px",
+      "pixelColors": 1,
+      "sampling": "all interior pixels, 6px vertical inset; central strip excluding rounded corners and edge paint, glyph paint hidden; conservative full interior gradient minimum",
+      "worst": {
+        "background": [
+          246,
+          245,
+          242
+        ],
+        "lc": 71.14390948858123,
+        "ratio": 4.981114210018722
+      },
+      "worstRatio": 4.981114210018722,
+      "floor": 45,
+      "apcaPass": true,
+      "wcagTextPass": true,
+      "exempt": false
+    },
+    {
+      "id": "light/input/bordered/hover",
+      "tier": "incidental",
+      "ink": "rgb(107, 106, 99)",
+      "font": "\"Hanken Grotesk\", ui-sans-serif, system-ui, -apple-system, \"Segoe UI\", sans-serif",
+      "fontSize": "14px",
+      "weight": "400",
+      "fill": "rgb(246, 245, 242)",
+      "image": "none",
+      "disabled": false,
+      "pending": false,
+      "radius": "12px",
+      "pixelColors": 1,
+      "sampling": "all interior pixels, 6px vertical inset; central strip excluding rounded corners and edge paint, glyph paint hidden; conservative full interior gradient minimum",
+      "worst": {
+        "background": [
+          246,
+          245,
+          242
+        ],
+        "lc": 71.14390948858123,
+        "ratio": 4.981114210018722
+      },
+      "worstRatio": 4.981114210018722,
+      "floor": 45,
+      "apcaPass": true,
+      "wcagTextPass": true,
+      "exempt": false
+    },
+    {
+      "id": "light/input/bordered/focus",
+      "tier": "incidental",
+      "ink": "rgb(107, 106, 99)",
+      "font": "\"Hanken Grotesk\", ui-sans-serif, system-ui, -apple-system, \"Segoe UI\", sans-serif",
+      "fontSize": "14px",
+      "weight": "400",
+      "fill": "rgb(246, 245, 242)",
+      "image": "none",
+      "disabled": false,
+      "pending": false,
+      "radius": "12px",
+      "pixelColors": 1,
+      "sampling": "all interior pixels, 6px vertical inset; central strip excluding rounded corners and edge paint, glyph paint hidden; conservative full interior gradient minimum",
+      "worst": {
+        "background": [
+          246,
+          245,
+          242
+        ],
+        "lc": 71.14390948858123,
+        "ratio": 4.981114210018722
+      },
+      "worstRatio": 4.981114210018722,
+      "floor": 45,
+      "apcaPass": true,
+      "wcagTextPass": true,
+      "exempt": false
+    },
+    {
+      "id": "light/input/bordered/invalid",
+      "tier": "body",
+      "ink": "rgb(15, 15, 13)",
+      "font": "\"Hanken Grotesk\", ui-sans-serif, system-ui, -apple-system, \"Segoe UI\", sans-serif",
+      "fontSize": "14px",
+      "weight": "400",
+      "fill": "rgb(246, 245, 242)",
+      "image": "none",
+      "disabled": false,
+      "pending": false,
+      "radius": "12px",
+      "pixelColors": 1,
+      "sampling": "all interior pixels, 6px vertical inset; central strip excluding rounded corners and edge paint, glyph paint hidden; conservative full interior gradient minimum",
+      "worst": {
+        "background": [
+          246,
+          245,
+          242
+        ],
+        "lc": 99.57609913502267,
+        "ratio": 17.599378834364813
+      },
+      "worstRatio": 17.599378834364813,
+      "floor": 75,
+      "apcaPass": true,
+      "wcagTextPass": true,
+      "exempt": false
+    },
+    {
+      "id": "light/input/bordered/invalid-focus",
+      "tier": "body",
+      "ink": "rgb(15, 15, 13)",
+      "font": "\"Hanken Grotesk\", ui-sans-serif, system-ui, -apple-system, \"Segoe UI\", sans-serif",
+      "fontSize": "14px",
+      "weight": "400",
+      "fill": "rgb(246, 245, 242)",
+      "image": "none",
+      "disabled": false,
+      "pending": false,
+      "radius": "12px",
+      "pixelColors": 1,
+      "sampling": "all interior pixels, 6px vertical inset; central strip excluding rounded corners and edge paint, glyph paint hidden; conservative full interior gradient minimum",
+      "worst": {
+        "background": [
+          246,
+          245,
+          242
+        ],
+        "lc": 99.57609913502267,
+        "ratio": 17.599378834364813
+      },
+      "worstRatio": 17.599378834364813,
+      "floor": 75,
+      "apcaPass": true,
+      "wcagTextPass": true,
+      "exempt": false
+    },
+    {
+      "id": "light/input/bordered/disabled",
+      "tier": "body",
+      "ink": "rgb(166, 164, 155)",
+      "font": "\"Hanken Grotesk\", ui-sans-serif, system-ui, -apple-system, \"Segoe UI\", sans-serif",
+      "fontSize": "14px",
+      "weight": "400",
+      "fill": "rgb(239, 238, 234)",
+      "image": "none",
+      "disabled": true,
+      "pending": false,
+      "radius": "12px",
+      "pixelColors": 1,
+      "sampling": "all interior pixels, 6px vertical inset; central strip excluding rounded corners and edge paint, glyph paint hidden; conservative full interior gradient minimum",
+      "worst": {
+        "background": [
+          239,
+          238,
+          234
+        ],
+        "lc": 38.93880713939352,
+        "ratio": 2.1520869060003944
+      },
+      "worstRatio": 2.1520869060003944,
+      "floor": 75,
+      "apcaPass": false,
+      "wcagTextPass": false,
+      "exempt": true
+    },
+    {
+      "id": "light/input/bordered/read-only",
+      "tier": "body",
+      "ink": "rgb(15, 15, 13)",
+      "font": "\"Hanken Grotesk\", ui-sans-serif, system-ui, -apple-system, \"Segoe UI\", sans-serif",
+      "fontSize": "14px",
+      "weight": "400",
+      "fill": "rgb(246, 245, 242)",
+      "image": "none",
+      "disabled": false,
+      "pending": false,
+      "radius": "12px",
+      "pixelColors": 1,
+      "sampling": "all interior pixels, 6px vertical inset; central strip excluding rounded corners and edge paint, glyph paint hidden; conservative full interior gradient minimum",
+      "worst": {
+        "background": [
+          246,
+          245,
+          242
+        ],
+        "lc": 99.57609913502267,
+        "ratio": 17.599378834364813
+      },
+      "worstRatio": 17.599378834364813,
+      "floor": 75,
+      "apcaPass": true,
+      "wcagTextPass": true,
+      "exempt": false
+    },
+    {
+      "id": "light/input/borderless/empty",
+      "tier": "incidental",
+      "ink": "rgb(107, 106, 99)",
+      "font": "\"Hanken Grotesk\", ui-sans-serif, system-ui, -apple-system, \"Segoe UI\", sans-serif",
+      "fontSize": "14px",
+      "weight": "400",
+      "fill": "rgb(246, 245, 242)",
+      "image": "none",
+      "disabled": false,
+      "pending": false,
+      "radius": "12px",
+      "pixelColors": 1,
+      "sampling": "all interior pixels, 6px vertical inset; central strip excluding rounded corners and edge paint, glyph paint hidden; conservative full interior gradient minimum",
+      "worst": {
+        "background": [
+          246,
+          245,
+          242
+        ],
+        "lc": 71.14390948858123,
+        "ratio": 4.981114210018722
+      },
+      "worstRatio": 4.981114210018722,
+      "floor": 45,
+      "apcaPass": true,
+      "wcagTextPass": true,
+      "exempt": false
+    },
+    {
+      "id": "light/input/borderless/hover",
+      "tier": "incidental",
+      "ink": "rgb(107, 106, 99)",
+      "font": "\"Hanken Grotesk\", ui-sans-serif, system-ui, -apple-system, \"Segoe UI\", sans-serif",
+      "fontSize": "14px",
+      "weight": "400",
+      "fill": "rgb(246, 245, 242)",
+      "image": "none",
+      "disabled": false,
+      "pending": false,
+      "radius": "12px",
+      "pixelColors": 1,
+      "sampling": "all interior pixels, 6px vertical inset; central strip excluding rounded corners and edge paint, glyph paint hidden; conservative full interior gradient minimum",
+      "worst": {
+        "background": [
+          246,
+          245,
+          242
+        ],
+        "lc": 71.14390948858123,
+        "ratio": 4.981114210018722
+      },
+      "worstRatio": 4.981114210018722,
+      "floor": 45,
+      "apcaPass": true,
+      "wcagTextPass": true,
+      "exempt": false
+    },
+    {
+      "id": "light/input/borderless/focus",
+      "tier": "incidental",
+      "ink": "rgb(107, 106, 99)",
+      "font": "\"Hanken Grotesk\", ui-sans-serif, system-ui, -apple-system, \"Segoe UI\", sans-serif",
+      "fontSize": "14px",
+      "weight": "400",
+      "fill": "rgb(246, 245, 242)",
+      "image": "none",
+      "disabled": false,
+      "pending": false,
+      "radius": "12px",
+      "pixelColors": 1,
+      "sampling": "all interior pixels, 6px vertical inset; central strip excluding rounded corners and edge paint, glyph paint hidden; conservative full interior gradient minimum",
+      "worst": {
+        "background": [
+          246,
+          245,
+          242
+        ],
+        "lc": 71.14390948858123,
+        "ratio": 4.981114210018722
+      },
+      "worstRatio": 4.981114210018722,
+      "floor": 45,
+      "apcaPass": true,
+      "wcagTextPass": true,
+      "exempt": false
+    },
+    {
+      "id": "light/input/borderless/invalid",
+      "tier": "body",
+      "ink": "rgb(15, 15, 13)",
+      "font": "\"Hanken Grotesk\", ui-sans-serif, system-ui, -apple-system, \"Segoe UI\", sans-serif",
+      "fontSize": "14px",
+      "weight": "400",
+      "fill": "rgb(246, 245, 242)",
+      "image": "none",
+      "disabled": false,
+      "pending": false,
+      "radius": "12px",
+      "pixelColors": 1,
+      "sampling": "all interior pixels, 6px vertical inset; central strip excluding rounded corners and edge paint, glyph paint hidden; conservative full interior gradient minimum",
+      "worst": {
+        "background": [
+          246,
+          245,
+          242
+        ],
+        "lc": 99.57609913502267,
+        "ratio": 17.599378834364813
+      },
+      "worstRatio": 17.599378834364813,
+      "floor": 75,
+      "apcaPass": true,
+      "wcagTextPass": true,
+      "exempt": false
+    },
+    {
+      "id": "light/input/borderless/invalid-focus",
+      "tier": "body",
+      "ink": "rgb(15, 15, 13)",
+      "font": "\"Hanken Grotesk\", ui-sans-serif, system-ui, -apple-system, \"Segoe UI\", sans-serif",
+      "fontSize": "14px",
+      "weight": "400",
+      "fill": "rgb(246, 245, 242)",
+      "image": "none",
+      "disabled": false,
+      "pending": false,
+      "radius": "12px",
+      "pixelColors": 1,
+      "sampling": "all interior pixels, 6px vertical inset; central strip excluding rounded corners and edge paint, glyph paint hidden; conservative full interior gradient minimum",
+      "worst": {
+        "background": [
+          246,
+          245,
+          242
+        ],
+        "lc": 99.57609913502267,
+        "ratio": 17.599378834364813
+      },
+      "worstRatio": 17.599378834364813,
+      "floor": 75,
+      "apcaPass": true,
+      "wcagTextPass": true,
+      "exempt": false
+    },
+    {
+      "id": "light/input/borderless/disabled",
+      "tier": "body",
+      "ink": "rgb(166, 164, 155)",
+      "font": "\"Hanken Grotesk\", ui-sans-serif, system-ui, -apple-system, \"Segoe UI\", sans-serif",
+      "fontSize": "14px",
+      "weight": "400",
+      "fill": "rgb(239, 238, 234)",
+      "image": "none",
+      "disabled": true,
+      "pending": false,
+      "radius": "12px",
+      "pixelColors": 1,
+      "sampling": "all interior pixels, 6px vertical inset; central strip excluding rounded corners and edge paint, glyph paint hidden; conservative full interior gradient minimum",
+      "worst": {
+        "background": [
+          239,
+          238,
+          234
+        ],
+        "lc": 38.93880713939352,
+        "ratio": 2.1520869060003944
+      },
+      "worstRatio": 2.1520869060003944,
+      "floor": 75,
+      "apcaPass": false,
+      "wcagTextPass": false,
+      "exempt": true
+    },
+    {
+      "id": "light/input/borderless/read-only",
+      "tier": "body",
+      "ink": "rgb(15, 15, 13)",
+      "font": "\"Hanken Grotesk\", ui-sans-serif, system-ui, -apple-system, \"Segoe UI\", sans-serif",
+      "fontSize": "14px",
+      "weight": "400",
+      "fill": "rgb(246, 245, 242)",
+      "image": "none",
+      "disabled": false,
+      "pending": false,
+      "radius": "12px",
+      "pixelColors": 1,
+      "sampling": "all interior pixels, 6px vertical inset; central strip excluding rounded corners and edge paint, glyph paint hidden; conservative full interior gradient minimum",
+      "worst": {
+        "background": [
+          246,
+          245,
+          242
+        ],
+        "lc": 99.57609913502267,
+        "ratio": 17.599378834364813
+      },
+      "worstRatio": 17.599378834364813,
+      "floor": 75,
+      "apcaPass": true,
+      "wcagTextPass": true,
+      "exempt": false
+    },
+    {
+      "id": "light/input/ghost/empty",
+      "tier": "incidental",
+      "ink": "rgb(107, 106, 99)",
+      "font": "\"Hanken Grotesk\", ui-sans-serif, system-ui, -apple-system, \"Segoe UI\", sans-serif",
+      "fontSize": "14px",
+      "weight": "400",
+      "fill": "rgba(0, 0, 0, 0)",
+      "image": "none",
+      "disabled": false,
+      "pending": false,
+      "radius": "12px",
+      "pixelColors": 1,
+      "sampling": "all interior pixels, 6px vertical inset; central strip excluding rounded corners and edge paint, glyph paint hidden; conservative full interior gradient minimum",
+      "worst": {
+        "background": [
+          255,
+          255,
+          255
+        ],
+        "lc": 77.11232389299214,
+        "ratio": 5.430644849637313
+      },
+      "worstRatio": 5.430644849637313,
+      "floor": 45,
+      "apcaPass": true,
+      "wcagTextPass": true,
+      "exempt": false
+    },
+    {
+      "id": "light/input/ghost/hover",
+      "tier": "incidental",
+      "ink": "rgb(107, 106, 99)",
+      "font": "\"Hanken Grotesk\", ui-sans-serif, system-ui, -apple-system, \"Segoe UI\", sans-serif",
+      "fontSize": "14px",
+      "weight": "400",
+      "fill": "rgba(0, 0, 0, 0)",
+      "image": "none",
+      "disabled": false,
+      "pending": false,
+      "radius": "12px",
+      "pixelColors": 1,
+      "sampling": "all interior pixels, 6px vertical inset; central strip excluding rounded corners and edge paint, glyph paint hidden; conservative full interior gradient minimum",
+      "worst": {
+        "background": [
+          255,
+          255,
+          255
+        ],
+        "lc": 77.11232389299214,
+        "ratio": 5.430644849637313
+      },
+      "worstRatio": 5.430644849637313,
+      "floor": 45,
+      "apcaPass": true,
+      "wcagTextPass": true,
+      "exempt": false
+    },
+    {
+      "id": "light/input/ghost/focus",
+      "tier": "incidental",
+      "ink": "rgb(107, 106, 99)",
+      "font": "\"Hanken Grotesk\", ui-sans-serif, system-ui, -apple-system, \"Segoe UI\", sans-serif",
+      "fontSize": "14px",
+      "weight": "400",
+      "fill": "rgba(0, 0, 0, 0)",
+      "image": "none",
+      "disabled": false,
+      "pending": false,
+      "radius": "12px",
+      "pixelColors": 1,
+      "sampling": "all interior pixels, 6px vertical inset; central strip excluding rounded corners and edge paint, glyph paint hidden; conservative full interior gradient minimum",
+      "worst": {
+        "background": [
+          255,
+          255,
+          255
+        ],
+        "lc": 77.11232389299214,
+        "ratio": 5.430644849637313
+      },
+      "worstRatio": 5.430644849637313,
+      "floor": 45,
+      "apcaPass": true,
+      "wcagTextPass": true,
+      "exempt": false
+    },
+    {
+      "id": "light/input/ghost/invalid",
+      "tier": "body",
+      "ink": "rgb(15, 15, 13)",
+      "font": "\"Hanken Grotesk\", ui-sans-serif, system-ui, -apple-system, \"Segoe UI\", sans-serif",
+      "fontSize": "14px",
+      "weight": "400",
+      "fill": "rgba(0, 0, 0, 0)",
+      "image": "none",
+      "disabled": false,
+      "pending": false,
+      "radius": "12px",
+      "pixelColors": 1,
+      "sampling": "all interior pixels, 6px vertical inset; central strip excluding rounded corners and edge paint, glyph paint hidden; conservative full interior gradient minimum",
+      "worst": {
+        "background": [
+          255,
+          255,
+          255
+        ],
+        "lc": 105.5445135394336,
+        "ratio": 19.187670066151725
+      },
+      "worstRatio": 19.187670066151725,
+      "floor": 75,
+      "apcaPass": true,
+      "wcagTextPass": true,
+      "exempt": false
+    },
+    {
+      "id": "light/input/ghost/invalid-focus",
+      "tier": "body",
+      "ink": "rgb(15, 15, 13)",
+      "font": "\"Hanken Grotesk\", ui-sans-serif, system-ui, -apple-system, \"Segoe UI\", sans-serif",
+      "fontSize": "14px",
+      "weight": "400",
+      "fill": "rgba(0, 0, 0, 0)",
+      "image": "none",
+      "disabled": false,
+      "pending": false,
+      "radius": "12px",
+      "pixelColors": 1,
+      "sampling": "all interior pixels, 6px vertical inset; central strip excluding rounded corners and edge paint, glyph paint hidden; conservative full interior gradient minimum",
+      "worst": {
+        "background": [
+          255,
+          255,
+          255
+        ],
+        "lc": 105.5445135394336,
+        "ratio": 19.187670066151725
+      },
+      "worstRatio": 19.187670066151725,
+      "floor": 75,
+      "apcaPass": true,
+      "wcagTextPass": true,
+      "exempt": false
+    },
+    {
+      "id": "light/input/ghost/disabled",
+      "tier": "body",
+      "ink": "rgb(166, 164, 155)",
+      "font": "\"Hanken Grotesk\", ui-sans-serif, system-ui, -apple-system, \"Segoe UI\", sans-serif",
+      "fontSize": "14px",
+      "weight": "400",
+      "fill": "rgb(239, 238, 234)",
+      "image": "none",
+      "disabled": true,
+      "pending": false,
+      "radius": "12px",
+      "pixelColors": 1,
+      "sampling": "all interior pixels, 6px vertical inset; central strip excluding rounded corners and edge paint, glyph paint hidden; conservative full interior gradient minimum",
+      "worst": {
+        "background": [
+          239,
+          238,
+          234
+        ],
+        "lc": 38.93880713939352,
+        "ratio": 2.1520869060003944
+      },
+      "worstRatio": 2.1520869060003944,
+      "floor": 75,
+      "apcaPass": false,
+      "wcagTextPass": false,
+      "exempt": true
+    },
+    {
+      "id": "light/input/ghost/read-only",
+      "tier": "body",
+      "ink": "rgb(15, 15, 13)",
+      "font": "\"Hanken Grotesk\", ui-sans-serif, system-ui, -apple-system, \"Segoe UI\", sans-serif",
+      "fontSize": "14px",
+      "weight": "400",
+      "fill": "rgba(0, 0, 0, 0)",
+      "image": "none",
+      "disabled": false,
+      "pending": false,
+      "radius": "12px",
+      "pixelColors": 1,
+      "sampling": "all interior pixels, 6px vertical inset; central strip excluding rounded corners and edge paint, glyph paint hidden; conservative full interior gradient minimum",
+      "worst": {
+        "background": [
+          255,
+          255,
+          255
+        ],
+        "lc": 105.5445135394336,
+        "ratio": 19.187670066151725
+      },
+      "worstRatio": 19.187670066151725,
+      "floor": 75,
+      "apcaPass": true,
+      "wcagTextPass": true,
+      "exempt": false
+    },
+    {
+      "id": "light/group/bordered/filled",
+      "tier": "body",
+      "ink": "rgb(15, 15, 13)",
+      "font": "\"Hanken Grotesk\", ui-sans-serif, system-ui, -apple-system, \"Segoe UI\", sans-serif",
+      "fontSize": "14px",
+      "weight": "400",
+      "fill": "rgba(0, 0, 0, 0)",
+      "image": "none",
+      "disabled": false,
+      "pending": false,
+      "radius": "0px",
+      "pixelColors": 1,
+      "sampling": "all interior pixels, 6px vertical inset; central strip excluding rounded corners and edge paint, glyph paint hidden; conservative full interior gradient minimum",
+      "worst": {
+        "background": [
+          246,
+          245,
+          242
+        ],
+        "lc": 99.57609913502267,
+        "ratio": 17.599378834364813
+      },
+      "worstRatio": 17.599378834364813,
+      "floor": 75,
+      "apcaPass": true,
+      "wcagTextPass": true,
+      "exempt": false
+    },
+    {
+      "id": "light/card/title",
+      "tier": "ui",
+      "ink": "rgb(15, 15, 13)",
+      "font": "\"Hanken Grotesk\", ui-sans-serif, system-ui, -apple-system, \"Segoe UI\", sans-serif",
+      "fontSize": "18px",
+      "weight": "600",
+      "fill": "rgba(0, 0, 0, 0)",
+      "image": "none",
+      "disabled": false,
+      "pending": false,
+      "radius": "0px",
+      "pixelColors": 1,
+      "sampling": "all interior pixels, 6px vertical inset; central strip excluding rounded corners and edge paint, glyph paint hidden; conservative full interior gradient minimum",
+      "worst": {
+        "background": [
+          246,
+          245,
+          242
+        ],
+        "lc": 99.57609913502267,
+        "ratio": 17.599378834364813
+      },
+      "worstRatio": 17.599378834364813,
+      "floor": 60,
+      "apcaPass": true,
+      "wcagTextPass": true,
+      "exempt": false
+    },
+    {
+      "id": "light/card/description",
+      "tier": "body",
+      "ink": "rgb(74, 73, 67)",
+      "font": "\"Hanken Grotesk\", ui-sans-serif, system-ui, -apple-system, \"Segoe UI\", sans-serif",
+      "fontSize": "14px",
+      "weight": "400",
+      "fill": "rgba(0, 0, 0, 0)",
+      "image": "none",
+      "disabled": false,
+      "pending": false,
+      "radius": "0px",
+      "pixelColors": 1,
+      "sampling": "all interior pixels, 6px vertical inset; central strip excluding rounded corners and edge paint, glyph paint hidden; conservative full interior gradient minimum",
+      "worst": {
+        "background": [
+          246,
+          245,
+          242
+        ],
+        "lc": 84.81042093771323,
+        "ratio": 8.28375655464307
+      },
+      "worstRatio": 8.28375655464307,
+      "floor": 75,
+      "apcaPass": true,
+      "wcagTextPass": true,
+      "exempt": false
+    },
+    {
+      "id": "light/card/meta",
+      "tier": "incidental",
+      "ink": "rgb(107, 106, 99)",
+      "font": "\"Hanken Grotesk\", ui-sans-serif, system-ui, -apple-system, \"Segoe UI\", sans-serif",
+      "fontSize": "14px",
+      "weight": "400",
+      "fill": "rgba(0, 0, 0, 0)",
+      "image": "none",
+      "disabled": false,
+      "pending": false,
+      "radius": "0px",
+      "pixelColors": 1,
+      "sampling": "all interior pixels, 6px vertical inset; central strip excluding rounded corners and edge paint, glyph paint hidden; conservative full interior gradient minimum",
+      "worst": {
+        "background": [
+          246,
+          245,
+          242
+        ],
+        "lc": 71.14390948858123,
+        "ratio": 4.981114210018722
+      },
+      "worstRatio": 4.981114210018722,
+      "floor": 45,
+      "apcaPass": true,
+      "wcagTextPass": true,
+      "exempt": false
+    },
+    {
+      "id": "light/dialog/title",
+      "tier": "ui",
+      "ink": "rgb(15, 15, 13)",
+      "font": "\"Hanken Grotesk\", ui-sans-serif, system-ui, -apple-system, \"Segoe UI\", sans-serif",
+      "fontSize": "22px",
+      "weight": "600",
+      "fill": "rgba(0, 0, 0, 0)",
+      "image": "none",
+      "disabled": false,
+      "pending": false,
+      "radius": "0px",
+      "pixelColors": 1,
+      "sampling": "all interior pixels, 6px vertical inset; central strip excluding rounded corners and edge paint, glyph paint hidden; conservative full interior gradient minimum",
+      "worst": {
+        "background": [
+          255,
+          255,
+          255
+        ],
+        "lc": 105.5445135394336,
+        "ratio": 19.187670066151725
+      },
+      "worstRatio": 19.187670066151725,
+      "floor": 60,
+      "apcaPass": true,
+      "wcagTextPass": true,
+      "exempt": false
+    },
+    {
+      "id": "light/dialog/description",
+      "tier": "body",
+      "ink": "rgb(74, 73, 67)",
+      "font": "\"Hanken Grotesk\", ui-sans-serif, system-ui, -apple-system, \"Segoe UI\", sans-serif",
+      "fontSize": "14px",
+      "weight": "400",
+      "fill": "rgba(0, 0, 0, 0)",
+      "image": "none",
+      "disabled": false,
+      "pending": false,
+      "radius": "0px",
+      "pixelColors": 1,
+      "sampling": "all interior pixels, 6px vertical inset; central strip excluding rounded corners and edge paint, glyph paint hidden; conservative full interior gradient minimum",
+      "worst": {
+        "background": [
+          255,
+          255,
+          255
+        ],
+        "lc": 90.77883534212414,
+        "ratio": 9.031340774848974
+      },
+      "worstRatio": 9.031340774848974,
+      "floor": 75,
+      "apcaPass": true,
+      "wcagTextPass": true,
+      "exempt": false
+    },
+    {
+      "id": "light/dialog/Close",
+      "tier": "ui",
+      "ink": "rgb(15, 15, 13)",
+      "font": "\"Hanken Grotesk\", ui-sans-serif, system-ui, -apple-system, \"Segoe UI\", sans-serif",
+      "fontSize": "14px",
+      "weight": "500",
+      "fill": "rgba(0, 0, 0, 0)",
+      "image": "none",
+      "disabled": false,
+      "pending": false,
+      "radius": "999px",
+      "pixelColors": 1,
+      "sampling": "all interior pixels, 6px vertical inset; central strip excluding rounded corners and edge paint, glyph paint hidden; conservative full interior gradient minimum",
+      "worst": {
+        "background": [
+          255,
+          255,
+          255
+        ],
+        "lc": 105.5445135394336,
+        "ratio": 19.187670066151725
+      },
+      "worstRatio": 19.187670066151725,
+      "floor": 60,
+      "apcaPass": true,
+      "wcagTextPass": true,
+      "exempt": false
+    },
+    {
+      "id": "light/dialog/Cancel",
+      "tier": "ui",
+      "ink": "rgb(15, 15, 13)",
+      "font": "\"Hanken Grotesk\", ui-sans-serif, system-ui, -apple-system, \"Segoe UI\", sans-serif",
+      "fontSize": "14px",
+      "weight": "500",
+      "fill": "rgb(239, 238, 234)",
+      "image": "none",
+      "disabled": false,
+      "pending": false,
+      "radius": "999px",
+      "pixelColors": 1,
+      "sampling": "all interior pixels, 6px vertical inset; central strip excluding rounded corners and edge paint, glyph paint hidden; conservative full interior gradient minimum",
+      "worst": {
+        "background": [
+          239,
+          238,
+          234
+        ],
+        "lc": 95.40673401573866,
+        "ratio": 16.527035888434543
+      },
+      "worstRatio": 16.527035888434543,
+      "floor": 60,
+      "apcaPass": true,
+      "wcagTextPass": true,
+      "exempt": false
+    },
+    {
+      "id": "light/dialog/Save",
+      "tier": "ui",
+      "ink": "rgb(15, 15, 13)",
+      "font": "\"Hanken Grotesk\", ui-sans-serif, system-ui, -apple-system, \"Segoe UI\", sans-serif",
+      "fontSize": "14px",
+      "weight": "500",
+      "fill": "rgb(228, 242, 34)",
+      "image": "linear-gradient(rgba(255, 255, 255, 0.3), rgba(255, 255, 255, 0) 45%), radial-gradient(110% 90% at 22% 0%, rgba(255, 255, 255, 0.24), rgba(255, 255, 255, 0) 60%), radial-gradient(70% 60% at 50% 115%, rgba(255, 255, 255, 0.32), rgba(255, 255, 255, 0) 70%), linear-gradient(0deg, rgba(0, 0, 0, 0.05), rgba(0, 0, 0, 0) 18%), linear-gradient(rgb(219, 236, 28) 0%, rgb(246, 255, 124) 100%)",
+      "disabled": false,
+      "pending": false,
+      "radius": "999px",
+      "pixelColors": 151,
+      "sampling": "all interior pixels, 6px vertical inset; central strip excluding rounded corners and edge paint, glyph paint hidden; conservative full interior gradient minimum",
+      "worst": {
+        "background": [
+          230,
+          242,
+          82
+        ],
+        "lc": 92.2597156573057,
+        "ratio": 15.704002711890668
+      },
+      "worstRatio": 15.704002711890668,
+      "floor": 60,
+      "apcaPass": true,
+      "wcagTextPass": true,
+      "exempt": false
+    },
+    {
+      "id": "dark/button/default/rest",
+      "tier": "ui",
+      "ink": "rgb(15, 15, 13)",
+      "font": "\"Hanken Grotesk\", ui-sans-serif, system-ui, -apple-system, \"Segoe UI\", sans-serif",
+      "fontSize": "14px",
+      "weight": "500",
+      "fill": "rgb(202, 214, 73)",
+      "image": "linear-gradient(rgba(255, 255, 255, 0.075), rgba(255, 255, 255, 0) 45%), radial-gradient(110% 90% at 22% 0%, rgba(255, 255, 255, 0.06), rgba(255, 255, 255, 0) 60%), radial-gradient(70% 60% at 50% 115%, rgba(255, 255, 255, 0.08), rgba(255, 255, 255, 0) 70%), linear-gradient(0deg, rgba(0, 0, 0, 0.05), rgba(0, 0, 0, 0) 18%), linear-gradient(rgb(194, 205, 63) 0%, rgb(209, 227, 118) 100%)",
+      "disabled": false,
+      "pending": false,
+      "radius": "999px",
+      "pixelColors": 150,
+      "sampling": "all interior pixels, 6px vertical inset; central strip excluding rounded corners and edge paint, glyph paint hidden; conservative full interior gradient minimum",
+      "worst": {
+        "background": [
+          198,
+          209,
+          83
+        ],
+        "lc": 74.30139592078831,
+        "ratio": 11.55485664706353
+      },
+      "worstRatio": 11.55485664706353,
+      "floor": 60,
+      "apcaPass": true,
+      "wcagTextPass": true,
+      "exempt": false
+    },
+    {
+      "id": "dark/button/default/hover",
+      "tier": "ui",
+      "ink": "rgb(15, 15, 13)",
+      "font": "\"Hanken Grotesk\", ui-sans-serif, system-ui, -apple-system, \"Segoe UI\", sans-serif",
+      "fontSize": "14px",
+      "weight": "500",
+      "fill": "rgb(202, 214, 73)",
+      "image": "linear-gradient(rgba(255, 255, 255, 0.075), rgba(255, 255, 255, 0) 45%), radial-gradient(110% 90% at 22% 0%, rgba(255, 255, 255, 0.06), rgba(255, 255, 255, 0) 60%), radial-gradient(70% 60% at 50% 115%, rgba(255, 255, 255, 0.08), rgba(255, 255, 255, 0) 70%), linear-gradient(0deg, rgba(0, 0, 0, 0.05), rgba(0, 0, 0, 0) 18%), linear-gradient(rgb(194, 205, 63) 0%, rgb(209, 227, 118) 100%)",
+      "disabled": false,
+      "pending": false,
+      "radius": "999px",
+      "pixelColors": 198,
+      "sampling": "all interior pixels, 6px vertical inset; central strip excluding rounded corners and edge paint, glyph paint hidden; conservative full interior gradient minimum",
+      "worst": {
+        "background": [
+          204,
+          215,
+          91
+        ],
+        "lc": 77.6156807522603,
+        "ratio": 12.27893522710158
+      },
+      "worstRatio": 12.27893522710158,
+      "floor": 60,
+      "apcaPass": true,
+      "wcagTextPass": true,
+      "exempt": false
+    },
+    {
+      "id": "dark/button/default/pressed",
+      "tier": "ui",
+      "ink": "rgb(15, 15, 13)",
+      "font": "\"Hanken Grotesk\", ui-sans-serif, system-ui, -apple-system, \"Segoe UI\", sans-serif",
+      "fontSize": "14px",
+      "weight": "500",
+      "fill": "rgb(202, 214, 73)",
+      "image": "linear-gradient(rgba(255, 255, 255, 0.075), rgba(255, 255, 255, 0) 45%), radial-gradient(110% 90% at 22% 0%, rgba(255, 255, 255, 0.06), rgba(255, 255, 255, 0) 60%), radial-gradient(70% 60% at 50% 115%, rgba(255, 255, 255, 0.08), rgba(255, 255, 255, 0) 70%), linear-gradient(0deg, rgba(0, 0, 0, 0.05), rgba(0, 0, 0, 0) 18%), linear-gradient(rgb(183, 194, 48) 0%, rgb(198, 214, 95) 100%)",
+      "disabled": false,
+      "pending": false,
+      "radius": "999px",
+      "pixelColors": 154,
+      "sampling": "all interior pixels, 6px vertical inset; central strip excluding rounded corners and edge paint, glyph paint hidden; conservative full interior gradient minimum",
+      "worst": {
+        "background": [
+          187,
+          200,
+          66
+        ],
+        "lc": 69.13277469039613,
+        "ratio": 10.464899732351453
+      },
+      "worstRatio": 10.464899732351453,
+      "floor": 60,
+      "apcaPass": true,
+      "wcagTextPass": true,
+      "exempt": false
+    },
+    {
+      "id": "dark/button/default/focus",
+      "tier": "ui",
+      "ink": "rgb(15, 15, 13)",
+      "font": "\"Hanken Grotesk\", ui-sans-serif, system-ui, -apple-system, \"Segoe UI\", sans-serif",
+      "fontSize": "14px",
+      "weight": "500",
+      "fill": "rgb(202, 214, 73)",
+      "image": "linear-gradient(rgba(255, 255, 255, 0.075), rgba(255, 255, 255, 0) 45%), radial-gradient(110% 90% at 22% 0%, rgba(255, 255, 255, 0.06), rgba(255, 255, 255, 0) 60%), radial-gradient(70% 60% at 50% 115%, rgba(255, 255, 255, 0.08), rgba(255, 255, 255, 0) 70%), linear-gradient(0deg, rgba(0, 0, 0, 0.05), rgba(0, 0, 0, 0) 18%), linear-gradient(rgb(194, 205, 63) 0%, rgb(209, 227, 118) 100%)",
+      "disabled": false,
+      "pending": false,
+      "radius": "999px",
+      "pixelColors": 150,
+      "sampling": "all interior pixels, 6px vertical inset; central strip excluding rounded corners and edge paint, glyph paint hidden; conservative full interior gradient minimum",
+      "worst": {
+        "background": [
+          198,
+          209,
+          83
+        ],
+        "lc": 74.30139592078831,
+        "ratio": 11.55485664706353
+      },
+      "worstRatio": 11.55485664706353,
+      "floor": 60,
+      "apcaPass": true,
+      "wcagTextPass": true,
+      "exempt": false
+    },
+    {
+      "id": "dark/button/default/disabled",
+      "tier": "ui",
+      "ink": "rgb(94, 93, 87)",
+      "font": "\"Hanken Grotesk\", ui-sans-serif, system-ui, -apple-system, \"Segoe UI\", sans-serif",
+      "fontSize": "14px",
+      "weight": "500",
+      "fill": "rgb(38, 38, 34)",
+      "image": "none",
+      "disabled": true,
+      "pending": false,
+      "radius": "999px",
+      "pixelColors": 1,
+      "sampling": "all interior pixels, 6px vertical inset; central strip excluding rounded corners and edge paint, glyph paint hidden; conservative full interior gradient minimum",
+      "worst": {
+        "background": [
+          38,
+          38,
+          34
+        ],
+        "lc": 16.174950110504927,
+        "ratio": 2.29924656333088
+      },
+      "worstRatio": 2.29924656333088,
+      "floor": 60,
+      "apcaPass": false,
+      "wcagTextPass": false,
+      "exempt": true
+    },
+    {
+      "id": "dark/button/default/pending",
+      "tier": "ui",
+      "ink": "rgb(15, 15, 13)",
+      "font": "\"Hanken Grotesk\", ui-sans-serif, system-ui, -apple-system, \"Segoe UI\", sans-serif",
+      "fontSize": "14px",
+      "weight": "500",
+      "fill": "rgb(202, 214, 73)",
+      "image": "linear-gradient(rgba(255, 255, 255, 0.075), rgba(255, 255, 255, 0) 45%), radial-gradient(110% 90% at 22% 0%, rgba(255, 255, 255, 0.06), rgba(255, 255, 255, 0) 60%), radial-gradient(70% 60% at 50% 115%, rgba(255, 255, 255, 0.08), rgba(255, 255, 255, 0) 70%), linear-gradient(0deg, rgba(0, 0, 0, 0.05), rgba(0, 0, 0, 0) 18%), linear-gradient(rgb(194, 205, 63) 0%, rgb(209, 227, 118) 100%)",
+      "disabled": true,
+      "pending": true,
+      "radius": "999px",
+      "pixelColors": 151,
+      "sampling": "all interior pixels, 6px vertical inset; central strip excluding rounded corners and edge paint, glyph paint hidden; conservative full interior gradient minimum",
+      "worst": {
+        "background": [
+          198,
+          209,
+          83
+        ],
+        "lc": 74.30139592078831,
+        "ratio": 11.55485664706353
+      },
+      "worstRatio": 11.55485664706353,
+      "floor": 60,
+      "apcaPass": true,
+      "wcagTextPass": true,
+      "exempt": false
+    },
+    {
+      "id": "dark/button/secondary/rest",
+      "tier": "ui",
+      "ink": "rgb(244, 243, 238)",
+      "font": "\"Hanken Grotesk\", ui-sans-serif, system-ui, -apple-system, \"Segoe UI\", sans-serif",
+      "fontSize": "14px",
+      "weight": "500",
+      "fill": "rgb(38, 38, 34)",
+      "image": "none",
+      "disabled": false,
+      "pending": false,
+      "radius": "999px",
+      "pixelColors": 1,
+      "sampling": "all interior pixels, 6px vertical inset; central strip excluding rounded corners and edge paint, glyph paint hidden; conservative full interior gradient minimum",
+      "worst": {
+        "background": [
+          38,
+          38,
+          34
+        ],
+        "lc": 96.85912780188212,
+        "ratio": 13.669397723985952
+      },
+      "worstRatio": 13.669397723985952,
+      "floor": 60,
+      "apcaPass": true,
+      "wcagTextPass": true,
+      "exempt": false
+    },
+    {
+      "id": "dark/button/secondary/hover",
+      "tier": "ui",
+      "ink": "rgb(244, 243, 238)",
+      "font": "\"Hanken Grotesk\", ui-sans-serif, system-ui, -apple-system, \"Segoe UI\", sans-serif",
+      "fontSize": "14px",
+      "weight": "500",
+      "fill": "rgb(50, 50, 45)",
+      "image": "none",
+      "disabled": false,
+      "pending": false,
+      "radius": "999px",
+      "pixelColors": 1,
+      "sampling": "all interior pixels, 6px vertical inset; central strip excluding rounded corners and edge paint, glyph paint hidden; conservative full interior gradient minimum",
+      "worst": {
+        "background": [
+          50,
+          50,
+          45
+        ],
+        "lc": 94.38135920013104,
+        "ratio": 11.597733491713
+      },
+      "worstRatio": 11.597733491713,
+      "floor": 60,
+      "apcaPass": true,
+      "wcagTextPass": true,
+      "exempt": false
+    },
+    {
+      "id": "dark/button/secondary/pressed",
+      "tier": "ui",
+      "ink": "rgb(244, 243, 238)",
+      "font": "\"Hanken Grotesk\", ui-sans-serif, system-ui, -apple-system, \"Segoe UI\", sans-serif",
+      "fontSize": "14px",
+      "weight": "500",
+      "fill": "rgb(50, 50, 45)",
+      "image": "none",
+      "disabled": false,
+      "pending": false,
+      "radius": "999px",
+      "pixelColors": 1,
+      "sampling": "all interior pixels, 6px vertical inset; central strip excluding rounded corners and edge paint, glyph paint hidden; conservative full interior gradient minimum",
+      "worst": {
+        "background": [
+          50,
+          50,
+          45
+        ],
+        "lc": 94.38135920013104,
+        "ratio": 11.597733491713
+      },
+      "worstRatio": 11.597733491713,
+      "floor": 60,
+      "apcaPass": true,
+      "wcagTextPass": true,
+      "exempt": false
+    },
+    {
+      "id": "dark/button/secondary/focus",
+      "tier": "ui",
+      "ink": "rgb(244, 243, 238)",
+      "font": "\"Hanken Grotesk\", ui-sans-serif, system-ui, -apple-system, \"Segoe UI\", sans-serif",
+      "fontSize": "14px",
+      "weight": "500",
+      "fill": "rgb(38, 38, 34)",
+      "image": "none",
+      "disabled": false,
+      "pending": false,
+      "radius": "999px",
+      "pixelColors": 1,
+      "sampling": "all interior pixels, 6px vertical inset; central strip excluding rounded corners and edge paint, glyph paint hidden; conservative full interior gradient minimum",
+      "worst": {
+        "background": [
+          38,
+          38,
+          34
+        ],
+        "lc": 96.85912780188212,
+        "ratio": 13.669397723985952
+      },
+      "worstRatio": 13.669397723985952,
+      "floor": 60,
+      "apcaPass": true,
+      "wcagTextPass": true,
+      "exempt": false
+    },
+    {
+      "id": "dark/button/secondary/disabled",
+      "tier": "ui",
+      "ink": "rgb(94, 93, 87)",
+      "font": "\"Hanken Grotesk\", ui-sans-serif, system-ui, -apple-system, \"Segoe UI\", sans-serif",
+      "fontSize": "14px",
+      "weight": "500",
+      "fill": "rgb(38, 38, 34)",
+      "image": "none",
+      "disabled": true,
+      "pending": false,
+      "radius": "999px",
+      "pixelColors": 1,
+      "sampling": "all interior pixels, 6px vertical inset; central strip excluding rounded corners and edge paint, glyph paint hidden; conservative full interior gradient minimum",
+      "worst": {
+        "background": [
+          38,
+          38,
+          34
+        ],
+        "lc": 16.174950110504927,
+        "ratio": 2.29924656333088
+      },
+      "worstRatio": 2.29924656333088,
+      "floor": 60,
+      "apcaPass": false,
+      "wcagTextPass": false,
+      "exempt": true
+    },
+    {
+      "id": "dark/button/secondary/pending",
+      "tier": "ui",
+      "ink": "rgb(244, 243, 238)",
+      "font": "\"Hanken Grotesk\", ui-sans-serif, system-ui, -apple-system, \"Segoe UI\", sans-serif",
+      "fontSize": "14px",
+      "weight": "500",
+      "fill": "rgb(38, 38, 34)",
+      "image": "none",
+      "disabled": true,
+      "pending": true,
+      "radius": "999px",
+      "pixelColors": 1,
+      "sampling": "all interior pixels, 6px vertical inset; central strip excluding rounded corners and edge paint, glyph paint hidden; conservative full interior gradient minimum",
+      "worst": {
+        "background": [
+          38,
+          38,
+          34
+        ],
+        "lc": 96.85912780188212,
+        "ratio": 13.669397723985952
+      },
+      "worstRatio": 13.669397723985952,
+      "floor": 60,
+      "apcaPass": true,
+      "wcagTextPass": true,
+      "exempt": false
+    },
+    {
+      "id": "dark/button/outline/rest",
+      "tier": "ui",
+      "ink": "rgb(244, 243, 238)",
+      "font": "\"Hanken Grotesk\", ui-sans-serif, system-ui, -apple-system, \"Segoe UI\", sans-serif",
+      "fontSize": "14px",
+      "weight": "500",
+      "fill": "rgba(0, 0, 0, 0)",
+      "image": "none",
+      "disabled": false,
+      "pending": false,
+      "radius": "999px",
+      "pixelColors": 1,
+      "sampling": "all interior pixels, 6px vertical inset; central strip excluding rounded corners and edge paint, glyph paint hidden; conservative full interior gradient minimum",
+      "worst": {
+        "background": [
+          14,
+          14,
+          12
+        ],
+        "lc": 99.58788416732743,
+        "ratio": 17.391909069196725
+      },
+      "worstRatio": 17.391909069196725,
+      "floor": 60,
+      "apcaPass": true,
+      "wcagTextPass": true,
+      "exempt": false
+    },
+    {
+      "id": "dark/button/outline/hover",
+      "tier": "ui",
+      "ink": "rgb(244, 243, 238)",
+      "font": "\"Hanken Grotesk\", ui-sans-serif, system-ui, -apple-system, \"Segoe UI\", sans-serif",
+      "fontSize": "14px",
+      "weight": "500",
+      "fill": "rgb(26, 26, 23)",
+      "image": "none",
+      "disabled": false,
+      "pending": false,
+      "radius": "999px",
+      "pixelColors": 1,
+      "sampling": "all interior pixels, 6px vertical inset; central strip excluding rounded corners and edge paint, glyph paint hidden; conservative full interior gradient minimum",
+      "worst": {
+        "background": [
+          26,
+          26,
+          23
+        ],
+        "lc": 98.5860636267369,
+        "ratio": 15.698206165269267
+      },
+      "worstRatio": 15.698206165269267,
+      "floor": 60,
+      "apcaPass": true,
+      "wcagTextPass": true,
+      "exempt": false
+    },
+    {
+      "id": "dark/button/outline/pressed",
+      "tier": "ui",
+      "ink": "rgb(244, 243, 238)",
+      "font": "\"Hanken Grotesk\", ui-sans-serif, system-ui, -apple-system, \"Segoe UI\", sans-serif",
+      "fontSize": "14px",
+      "weight": "500",
+      "fill": "rgb(26, 26, 23)",
+      "image": "none",
+      "disabled": false,
+      "pending": false,
+      "radius": "999px",
+      "pixelColors": 1,
+      "sampling": "all interior pixels, 6px vertical inset; central strip excluding rounded corners and edge paint, glyph paint hidden; conservative full interior gradient minimum",
+      "worst": {
+        "background": [
+          26,
+          26,
+          23
+        ],
+        "lc": 98.5860636267369,
+        "ratio": 15.698206165269267
+      },
+      "worstRatio": 15.698206165269267,
+      "floor": 60,
+      "apcaPass": true,
+      "wcagTextPass": true,
+      "exempt": false
+    },
+    {
+      "id": "dark/button/outline/focus",
+      "tier": "ui",
+      "ink": "rgb(244, 243, 238)",
+      "font": "\"Hanken Grotesk\", ui-sans-serif, system-ui, -apple-system, \"Segoe UI\", sans-serif",
+      "fontSize": "14px",
+      "weight": "500",
+      "fill": "rgba(0, 0, 0, 0)",
+      "image": "none",
+      "disabled": false,
+      "pending": false,
+      "radius": "999px",
+      "pixelColors": 1,
+      "sampling": "all interior pixels, 6px vertical inset; central strip excluding rounded corners and edge paint, glyph paint hidden; conservative full interior gradient minimum",
+      "worst": {
+        "background": [
+          14,
+          14,
+          12
+        ],
+        "lc": 99.58788416732743,
+        "ratio": 17.391909069196725
+      },
+      "worstRatio": 17.391909069196725,
+      "floor": 60,
+      "apcaPass": true,
+      "wcagTextPass": true,
+      "exempt": false
+    },
+    {
+      "id": "dark/button/outline/disabled",
+      "tier": "ui",
+      "ink": "rgb(94, 93, 87)",
+      "font": "\"Hanken Grotesk\", ui-sans-serif, system-ui, -apple-system, \"Segoe UI\", sans-serif",
+      "fontSize": "14px",
+      "weight": "500",
+      "fill": "rgba(0, 0, 0, 0)",
+      "image": "none",
+      "disabled": true,
+      "pending": false,
+      "radius": "999px",
+      "pixelColors": 1,
+      "sampling": "all interior pixels, 6px vertical inset; central strip excluding rounded corners and edge paint, glyph paint hidden; conservative full interior gradient minimum",
+      "worst": {
+        "background": [
+          14,
+          14,
+          12
+        ],
+        "lc": 18.903706475950226,
+        "ratio": 2.9253876406672643
+      },
+      "worstRatio": 2.9253876406672643,
+      "floor": 60,
+      "apcaPass": false,
+      "wcagTextPass": false,
+      "exempt": true
+    },
+    {
+      "id": "dark/button/outline/pending",
+      "tier": "ui",
+      "ink": "rgb(244, 243, 238)",
+      "font": "\"Hanken Grotesk\", ui-sans-serif, system-ui, -apple-system, \"Segoe UI\", sans-serif",
+      "fontSize": "14px",
+      "weight": "500",
+      "fill": "rgba(0, 0, 0, 0)",
+      "image": "none",
+      "disabled": true,
+      "pending": true,
+      "radius": "999px",
+      "pixelColors": 1,
+      "sampling": "all interior pixels, 6px vertical inset; central strip excluding rounded corners and edge paint, glyph paint hidden; conservative full interior gradient minimum",
+      "worst": {
+        "background": [
+          14,
+          14,
+          12
+        ],
+        "lc": 99.58788416732743,
+        "ratio": 17.391909069196725
+      },
+      "worstRatio": 17.391909069196725,
+      "floor": 60,
+      "apcaPass": true,
+      "wcagTextPass": true,
+      "exempt": false
+    },
+    {
+      "id": "dark/button/ghost/rest",
+      "tier": "ui",
+      "ink": "rgb(244, 243, 238)",
+      "font": "\"Hanken Grotesk\", ui-sans-serif, system-ui, -apple-system, \"Segoe UI\", sans-serif",
+      "fontSize": "14px",
+      "weight": "500",
+      "fill": "rgba(0, 0, 0, 0)",
+      "image": "none",
+      "disabled": false,
+      "pending": false,
+      "radius": "999px",
+      "pixelColors": 1,
+      "sampling": "all interior pixels, 6px vertical inset; central strip excluding rounded corners and edge paint, glyph paint hidden; conservative full interior gradient minimum",
+      "worst": {
+        "background": [
+          14,
+          14,
+          12
+        ],
+        "lc": 99.58788416732743,
+        "ratio": 17.391909069196725
+      },
+      "worstRatio": 17.391909069196725,
+      "floor": 60,
+      "apcaPass": true,
+      "wcagTextPass": true,
+      "exempt": false
+    },
+    {
+      "id": "dark/button/ghost/hover",
+      "tier": "ui",
+      "ink": "rgb(244, 243, 238)",
+      "font": "\"Hanken Grotesk\", ui-sans-serif, system-ui, -apple-system, \"Segoe UI\", sans-serif",
+      "fontSize": "14px",
+      "weight": "500",
+      "fill": "rgb(38, 38, 34)",
+      "image": "none",
+      "disabled": false,
+      "pending": false,
+      "radius": "999px",
+      "pixelColors": 1,
+      "sampling": "all interior pixels, 6px vertical inset; central strip excluding rounded corners and edge paint, glyph paint hidden; conservative full interior gradient minimum",
+      "worst": {
+        "background": [
+          38,
+          38,
+          34
+        ],
+        "lc": 96.85912780188212,
+        "ratio": 13.669397723985952
+      },
+      "worstRatio": 13.669397723985952,
+      "floor": 60,
+      "apcaPass": true,
+      "wcagTextPass": true,
+      "exempt": false
+    },
+    {
+      "id": "dark/button/ghost/pressed",
+      "tier": "ui",
+      "ink": "rgb(244, 243, 238)",
+      "font": "\"Hanken Grotesk\", ui-sans-serif, system-ui, -apple-system, \"Segoe UI\", sans-serif",
+      "fontSize": "14px",
+      "weight": "500",
+      "fill": "rgb(38, 38, 34)",
+      "image": "none",
+      "disabled": false,
+      "pending": false,
+      "radius": "999px",
+      "pixelColors": 1,
+      "sampling": "all interior pixels, 6px vertical inset; central strip excluding rounded corners and edge paint, glyph paint hidden; conservative full interior gradient minimum",
+      "worst": {
+        "background": [
+          38,
+          38,
+          34
+        ],
+        "lc": 96.85912780188212,
+        "ratio": 13.669397723985952
+      },
+      "worstRatio": 13.669397723985952,
+      "floor": 60,
+      "apcaPass": true,
+      "wcagTextPass": true,
+      "exempt": false
+    },
+    {
+      "id": "dark/button/ghost/focus",
+      "tier": "ui",
+      "ink": "rgb(244, 243, 238)",
+      "font": "\"Hanken Grotesk\", ui-sans-serif, system-ui, -apple-system, \"Segoe UI\", sans-serif",
+      "fontSize": "14px",
+      "weight": "500",
+      "fill": "rgba(0, 0, 0, 0)",
+      "image": "none",
+      "disabled": false,
+      "pending": false,
+      "radius": "999px",
+      "pixelColors": 1,
+      "sampling": "all interior pixels, 6px vertical inset; central strip excluding rounded corners and edge paint, glyph paint hidden; conservative full interior gradient minimum",
+      "worst": {
+        "background": [
+          14,
+          14,
+          12
+        ],
+        "lc": 99.58788416732743,
+        "ratio": 17.391909069196725
+      },
+      "worstRatio": 17.391909069196725,
+      "floor": 60,
+      "apcaPass": true,
+      "wcagTextPass": true,
+      "exempt": false
+    },
+    {
+      "id": "dark/button/ghost/disabled",
+      "tier": "ui",
+      "ink": "rgb(94, 93, 87)",
+      "font": "\"Hanken Grotesk\", ui-sans-serif, system-ui, -apple-system, \"Segoe UI\", sans-serif",
+      "fontSize": "14px",
+      "weight": "500",
+      "fill": "rgba(0, 0, 0, 0)",
+      "image": "none",
+      "disabled": true,
+      "pending": false,
+      "radius": "999px",
+      "pixelColors": 1,
+      "sampling": "all interior pixels, 6px vertical inset; central strip excluding rounded corners and edge paint, glyph paint hidden; conservative full interior gradient minimum",
+      "worst": {
+        "background": [
+          14,
+          14,
+          12
+        ],
+        "lc": 18.903706475950226,
+        "ratio": 2.9253876406672643
+      },
+      "worstRatio": 2.9253876406672643,
+      "floor": 60,
+      "apcaPass": false,
+      "wcagTextPass": false,
+      "exempt": true
+    },
+    {
+      "id": "dark/button/ghost/pending",
+      "tier": "ui",
+      "ink": "rgb(244, 243, 238)",
+      "font": "\"Hanken Grotesk\", ui-sans-serif, system-ui, -apple-system, \"Segoe UI\", sans-serif",
+      "fontSize": "14px",
+      "weight": "500",
+      "fill": "rgba(0, 0, 0, 0)",
+      "image": "none",
+      "disabled": true,
+      "pending": true,
+      "radius": "999px",
+      "pixelColors": 1,
+      "sampling": "all interior pixels, 6px vertical inset; central strip excluding rounded corners and edge paint, glyph paint hidden; conservative full interior gradient minimum",
+      "worst": {
+        "background": [
+          14,
+          14,
+          12
+        ],
+        "lc": 99.58788416732743,
+        "ratio": 17.391909069196725
+      },
+      "worstRatio": 17.391909069196725,
+      "floor": 60,
+      "apcaPass": true,
+      "wcagTextPass": true,
+      "exempt": false
+    },
+    {
+      "id": "dark/button/destructive/rest",
+      "tier": "ui",
+      "ink": "rgb(15, 15, 13)",
+      "font": "\"Hanken Grotesk\", ui-sans-serif, system-ui, -apple-system, \"Segoe UI\", sans-serif",
+      "fontSize": "14px",
+      "weight": "500",
+      "fill": "rgb(229, 72, 77)",
+      "image": "linear-gradient(rgba(255, 255, 255, 0.3), rgba(255, 255, 255, 0) 45%), radial-gradient(110% 90% at 22% 0%, rgba(255, 255, 255, 0.24), rgba(255, 255, 255, 0) 60%), radial-gradient(70% 60% at 50% 115%, rgba(255, 255, 255, 0.32), rgba(255, 255, 255, 0) 70%), linear-gradient(0deg, rgba(0, 0, 0, 0.05), rgba(0, 0, 0, 0) 18%), linear-gradient(rgb(218, 71, 76) 0%, rgb(243, 106, 111) 100%)",
+      "disabled": false,
+      "pending": false,
+      "radius": "999px",
+      "pixelColors": 402,
+      "sampling": "all interior pixels, 6px vertical inset; central strip excluding rounded corners and edge paint, glyph paint hidden; conservative full interior gradient minimum",
+      "worst": {
+        "background": [
+          228,
+          87,
+          92
+        ],
+        "lc": 40.739648283415406,
+        "ratio": 5.31463323244901
+      },
+      "worstRatio": 5.31463323244901,
+      "floor": 60,
+      "apcaPass": false,
+      "wcagTextPass": true,
+      "exempt": false
+    },
+    {
+      "id": "dark/button/destructive/hover",
+      "tier": "ui",
+      "ink": "rgb(15, 15, 13)",
+      "font": "\"Hanken Grotesk\", ui-sans-serif, system-ui, -apple-system, \"Segoe UI\", sans-serif",
+      "fontSize": "14px",
+      "weight": "500",
+      "fill": "rgb(229, 72, 77)",
+      "image": "linear-gradient(rgba(255, 255, 255, 0.3), rgba(255, 255, 255, 0) 45%), radial-gradient(110% 90% at 22% 0%, rgba(255, 255, 255, 0.24), rgba(255, 255, 255, 0) 60%), radial-gradient(70% 60% at 50% 115%, rgba(255, 255, 255, 0.32), rgba(255, 255, 255, 0) 70%), linear-gradient(0deg, rgba(0, 0, 0, 0.05), rgba(0, 0, 0, 0) 18%), linear-gradient(rgb(218, 71, 76) 0%, rgb(243, 106, 111) 100%)",
+      "disabled": false,
+      "pending": false,
+      "radius": "999px",
+      "pixelColors": 540,
+      "sampling": "all interior pixels, 6px vertical inset; central strip excluding rounded corners and edge paint, glyph paint hidden; conservative full interior gradient minimum",
+      "worst": {
+        "background": [
+          234,
+          107,
+          111
+        ],
+        "lc": 46.50998864647051,
+        "ratio": 6.241568611113926
+      },
+      "worstRatio": 6.241568611113926,
+      "floor": 60,
+      "apcaPass": false,
+      "wcagTextPass": true,
+      "exempt": false
+    },
+    {
+      "id": "dark/button/destructive/pressed",
+      "tier": "ui",
+      "ink": "rgb(15, 15, 13)",
+      "font": "\"Hanken Grotesk\", ui-sans-serif, system-ui, -apple-system, \"Segoe UI\", sans-serif",
+      "fontSize": "14px",
+      "weight": "500",
+      "fill": "rgb(229, 72, 77)",
+      "image": "linear-gradient(rgba(255, 255, 255, 0.3), rgba(255, 255, 255, 0) 45%), radial-gradient(110% 90% at 22% 0%, rgba(255, 255, 255, 0.24), rgba(255, 255, 255, 0) 60%), radial-gradient(70% 60% at 50% 115%, rgba(255, 255, 255, 0.32), rgba(255, 255, 255, 0) 70%), linear-gradient(0deg, rgba(0, 0, 0, 0.05), rgba(0, 0, 0, 0) 18%), linear-gradient(rgb(210, 68, 73) 0%, rgb(236, 99, 104) 100%)",
+      "disabled": false,
+      "pending": false,
+      "radius": "999px",
+      "pixelColors": 433,
+      "sampling": "all interior pixels, 6px vertical inset; central strip excluding rounded corners and edge paint, glyph paint hidden; conservative full interior gradient minimum",
+      "worst": {
+        "background": [
+          221,
+          82,
+          87
+        ],
+        "lc": 38.25908785308108,
+        "ratio": 4.95130673617187
+      },
+      "worstRatio": 4.95130673617187,
+      "floor": 60,
+      "apcaPass": false,
+      "wcagTextPass": true,
+      "exempt": false
+    },
+    {
+      "id": "dark/button/destructive/focus",
+      "tier": "ui",
+      "ink": "rgb(15, 15, 13)",
+      "font": "\"Hanken Grotesk\", ui-sans-serif, system-ui, -apple-system, \"Segoe UI\", sans-serif",
+      "fontSize": "14px",
+      "weight": "500",
+      "fill": "rgb(229, 72, 77)",
+      "image": "linear-gradient(rgba(255, 255, 255, 0.3), rgba(255, 255, 255, 0) 45%), radial-gradient(110% 90% at 22% 0%, rgba(255, 255, 255, 0.24), rgba(255, 255, 255, 0) 60%), radial-gradient(70% 60% at 50% 115%, rgba(255, 255, 255, 0.32), rgba(255, 255, 255, 0) 70%), linear-gradient(0deg, rgba(0, 0, 0, 0.05), rgba(0, 0, 0, 0) 18%), linear-gradient(rgb(218, 71, 76) 0%, rgb(243, 106, 111) 100%)",
+      "disabled": false,
+      "pending": false,
+      "radius": "999px",
+      "pixelColors": 402,
+      "sampling": "all interior pixels, 6px vertical inset; central strip excluding rounded corners and edge paint, glyph paint hidden; conservative full interior gradient minimum",
+      "worst": {
+        "background": [
+          228,
+          87,
+          92
+        ],
+        "lc": 40.739648283415406,
+        "ratio": 5.31463323244901
+      },
+      "worstRatio": 5.31463323244901,
+      "floor": 60,
+      "apcaPass": false,
+      "wcagTextPass": true,
+      "exempt": false
+    },
+    {
+      "id": "dark/button/destructive/disabled",
+      "tier": "ui",
+      "ink": "rgb(94, 93, 87)",
+      "font": "\"Hanken Grotesk\", ui-sans-serif, system-ui, -apple-system, \"Segoe UI\", sans-serif",
+      "fontSize": "14px",
+      "weight": "500",
+      "fill": "rgb(38, 38, 34)",
+      "image": "none",
+      "disabled": true,
+      "pending": false,
+      "radius": "999px",
+      "pixelColors": 1,
+      "sampling": "all interior pixels, 6px vertical inset; central strip excluding rounded corners and edge paint, glyph paint hidden; conservative full interior gradient minimum",
+      "worst": {
+        "background": [
+          38,
+          38,
+          34
+        ],
+        "lc": 16.174950110504927,
+        "ratio": 2.29924656333088
+      },
+      "worstRatio": 2.29924656333088,
+      "floor": 60,
+      "apcaPass": false,
+      "wcagTextPass": false,
+      "exempt": true
+    },
+    {
+      "id": "dark/button/destructive/pending",
+      "tier": "ui",
+      "ink": "rgb(15, 15, 13)",
+      "font": "\"Hanken Grotesk\", ui-sans-serif, system-ui, -apple-system, \"Segoe UI\", sans-serif",
+      "fontSize": "14px",
+      "weight": "500",
+      "fill": "rgb(229, 72, 77)",
+      "image": "linear-gradient(rgba(255, 255, 255, 0.3), rgba(255, 255, 255, 0) 45%), radial-gradient(110% 90% at 22% 0%, rgba(255, 255, 255, 0.24), rgba(255, 255, 255, 0) 60%), radial-gradient(70% 60% at 50% 115%, rgba(255, 255, 255, 0.32), rgba(255, 255, 255, 0) 70%), linear-gradient(0deg, rgba(0, 0, 0, 0.05), rgba(0, 0, 0, 0) 18%), linear-gradient(rgb(218, 71, 76) 0%, rgb(243, 106, 111) 100%)",
+      "disabled": true,
+      "pending": true,
+      "radius": "999px",
+      "pixelColors": 402,
+      "sampling": "all interior pixels, 6px vertical inset; central strip excluding rounded corners and edge paint, glyph paint hidden; conservative full interior gradient minimum",
+      "worst": {
+        "background": [
+          228,
+          87,
+          92
+        ],
+        "lc": 40.739648283415406,
+        "ratio": 5.31463323244901
+      },
+      "worstRatio": 5.31463323244901,
+      "floor": 60,
+      "apcaPass": false,
+      "wcagTextPass": true,
+      "exempt": false
+    },
+    {
+      "id": "dark/button/link/rest",
+      "tier": "ui",
+      "ink": "rgb(244, 243, 238)",
+      "font": "\"Hanken Grotesk\", ui-sans-serif, system-ui, -apple-system, \"Segoe UI\", sans-serif",
+      "fontSize": "14px",
+      "weight": "500",
+      "fill": "rgba(0, 0, 0, 0)",
+      "image": "none",
+      "disabled": false,
+      "pending": false,
+      "radius": "6px",
+      "pixelColors": 1,
+      "sampling": "all interior pixels, 6px vertical inset; central strip excluding rounded corners and edge paint, glyph paint hidden; conservative full interior gradient minimum",
+      "worst": {
+        "background": [
+          14,
+          14,
+          12
+        ],
+        "lc": 99.58788416732743,
+        "ratio": 17.391909069196725
+      },
+      "worstRatio": 17.391909069196725,
+      "floor": 60,
+      "apcaPass": true,
+      "wcagTextPass": true,
+      "exempt": false
+    },
+    {
+      "id": "dark/button/link/hover",
+      "tier": "ui",
+      "ink": "rgb(244, 243, 238)",
+      "font": "\"Hanken Grotesk\", ui-sans-serif, system-ui, -apple-system, \"Segoe UI\", sans-serif",
+      "fontSize": "14px",
+      "weight": "500",
+      "fill": "rgba(0, 0, 0, 0)",
+      "image": "none",
+      "disabled": false,
+      "pending": false,
+      "radius": "6px",
+      "pixelColors": 1,
+      "sampling": "all interior pixels, 6px vertical inset; central strip excluding rounded corners and edge paint, glyph paint hidden; conservative full interior gradient minimum",
+      "worst": {
+        "background": [
+          14,
+          14,
+          12
+        ],
+        "lc": 99.58788416732743,
+        "ratio": 17.391909069196725
+      },
+      "worstRatio": 17.391909069196725,
+      "floor": 60,
+      "apcaPass": true,
+      "wcagTextPass": true,
+      "exempt": false
+    },
+    {
+      "id": "dark/button/link/pressed",
+      "tier": "ui",
+      "ink": "rgb(244, 243, 238)",
+      "font": "\"Hanken Grotesk\", ui-sans-serif, system-ui, -apple-system, \"Segoe UI\", sans-serif",
+      "fontSize": "14px",
+      "weight": "500",
+      "fill": "rgba(0, 0, 0, 0)",
+      "image": "none",
+      "disabled": false,
+      "pending": false,
+      "radius": "6px",
+      "pixelColors": 1,
+      "sampling": "all interior pixels, 6px vertical inset; central strip excluding rounded corners and edge paint, glyph paint hidden; conservative full interior gradient minimum",
+      "worst": {
+        "background": [
+          14,
+          14,
+          12
+        ],
+        "lc": 99.58788416732743,
+        "ratio": 17.391909069196725
+      },
+      "worstRatio": 17.391909069196725,
+      "floor": 60,
+      "apcaPass": true,
+      "wcagTextPass": true,
+      "exempt": false
+    },
+    {
+      "id": "dark/button/link/focus",
+      "tier": "ui",
+      "ink": "rgb(244, 243, 238)",
+      "font": "\"Hanken Grotesk\", ui-sans-serif, system-ui, -apple-system, \"Segoe UI\", sans-serif",
+      "fontSize": "14px",
+      "weight": "500",
+      "fill": "rgba(0, 0, 0, 0)",
+      "image": "none",
+      "disabled": false,
+      "pending": false,
+      "radius": "6px",
+      "pixelColors": 1,
+      "sampling": "all interior pixels, 6px vertical inset; central strip excluding rounded corners and edge paint, glyph paint hidden; conservative full interior gradient minimum",
+      "worst": {
+        "background": [
+          14,
+          14,
+          12
+        ],
+        "lc": 99.58788416732743,
+        "ratio": 17.391909069196725
+      },
+      "worstRatio": 17.391909069196725,
+      "floor": 60,
+      "apcaPass": true,
+      "wcagTextPass": true,
+      "exempt": false
+    },
+    {
+      "id": "dark/button/link/disabled",
+      "tier": "ui",
+      "ink": "rgb(94, 93, 87)",
+      "font": "\"Hanken Grotesk\", ui-sans-serif, system-ui, -apple-system, \"Segoe UI\", sans-serif",
+      "fontSize": "14px",
+      "weight": "500",
+      "fill": "rgba(0, 0, 0, 0)",
+      "image": "none",
+      "disabled": true,
+      "pending": false,
+      "radius": "6px",
+      "pixelColors": 1,
+      "sampling": "all interior pixels, 6px vertical inset; central strip excluding rounded corners and edge paint, glyph paint hidden; conservative full interior gradient minimum",
+      "worst": {
+        "background": [
+          14,
+          14,
+          12
+        ],
+        "lc": 18.903706475950226,
+        "ratio": 2.9253876406672643
+      },
+      "worstRatio": 2.9253876406672643,
+      "floor": 60,
+      "apcaPass": false,
+      "wcagTextPass": false,
+      "exempt": true
+    },
+    {
+      "id": "dark/button/link/pending",
+      "tier": "ui",
+      "ink": "rgb(244, 243, 238)",
+      "font": "\"Hanken Grotesk\", ui-sans-serif, system-ui, -apple-system, \"Segoe UI\", sans-serif",
+      "fontSize": "14px",
+      "weight": "500",
+      "fill": "rgba(0, 0, 0, 0)",
+      "image": "none",
+      "disabled": true,
+      "pending": true,
+      "radius": "6px",
+      "pixelColors": 1,
+      "sampling": "all interior pixels, 6px vertical inset; central strip excluding rounded corners and edge paint, glyph paint hidden; conservative full interior gradient minimum",
+      "worst": {
+        "background": [
+          14,
+          14,
+          12
+        ],
+        "lc": 99.58788416732743,
+        "ratio": 17.391909069196725
+      },
+      "worstRatio": 17.391909069196725,
+      "floor": 60,
+      "apcaPass": true,
+      "wcagTextPass": true,
+      "exempt": false
+    },
+    {
+      "id": "dark/button/error/rest",
+      "tier": "ui",
+      "ink": "rgb(255, 138, 138)",
+      "font": "\"Hanken Grotesk\", ui-sans-serif, system-ui, -apple-system, \"Segoe UI\", sans-serif",
+      "fontSize": "14px",
+      "weight": "500",
+      "fill": "rgb(45, 20, 21)",
+      "image": "none",
+      "disabled": false,
+      "pending": false,
+      "radius": "999px",
+      "pixelColors": 1,
+      "sampling": "all interior pixels, 6px vertical inset; central strip excluding rounded corners and edge paint, glyph paint hidden; conservative full interior gradient minimum",
+      "worst": {
+        "background": [
+          45,
+          20,
+          21
+        ],
+        "lc": 56.169815978554425,
+        "ratio": 7.570245151176037
+      },
+      "worstRatio": 7.570245151176037,
+      "floor": 60,
+      "apcaPass": false,
+      "wcagTextPass": true,
+      "exempt": false
+    },
+    {
+      "id": "dark/button/error/hover",
+      "tier": "ui",
+      "ink": "rgb(255, 138, 138)",
+      "font": "\"Hanken Grotesk\", ui-sans-serif, system-ui, -apple-system, \"Segoe UI\", sans-serif",
+      "fontSize": "14px",
+      "weight": "500",
+      "fill": "rgb(45, 20, 21)",
+      "image": "none",
+      "disabled": false,
+      "pending": false,
+      "radius": "999px",
+      "pixelColors": 1,
+      "sampling": "all interior pixels, 6px vertical inset; central strip excluding rounded corners and edge paint, glyph paint hidden; conservative full interior gradient minimum",
+      "worst": {
+        "background": [
+          45,
+          20,
+          21
+        ],
+        "lc": 56.169815978554425,
+        "ratio": 7.570245151176037
+      },
+      "worstRatio": 7.570245151176037,
+      "floor": 60,
+      "apcaPass": false,
+      "wcagTextPass": true,
+      "exempt": false
+    },
+    {
+      "id": "dark/button/error/pressed",
+      "tier": "ui",
+      "ink": "rgb(255, 138, 138)",
+      "font": "\"Hanken Grotesk\", ui-sans-serif, system-ui, -apple-system, \"Segoe UI\", sans-serif",
+      "fontSize": "14px",
+      "weight": "500",
+      "fill": "rgb(45, 20, 21)",
+      "image": "none",
+      "disabled": false,
+      "pending": false,
+      "radius": "999px",
+      "pixelColors": 1,
+      "sampling": "all interior pixels, 6px vertical inset; central strip excluding rounded corners and edge paint, glyph paint hidden; conservative full interior gradient minimum",
+      "worst": {
+        "background": [
+          45,
+          20,
+          21
+        ],
+        "lc": 56.169815978554425,
+        "ratio": 7.570245151176037
+      },
+      "worstRatio": 7.570245151176037,
+      "floor": 60,
+      "apcaPass": false,
+      "wcagTextPass": true,
+      "exempt": false
+    },
+    {
+      "id": "dark/button/error/focus",
+      "tier": "ui",
+      "ink": "rgb(255, 138, 138)",
+      "font": "\"Hanken Grotesk\", ui-sans-serif, system-ui, -apple-system, \"Segoe UI\", sans-serif",
+      "fontSize": "14px",
+      "weight": "500",
+      "fill": "rgb(45, 20, 21)",
+      "image": "none",
+      "disabled": false,
+      "pending": false,
+      "radius": "999px",
+      "pixelColors": 1,
+      "sampling": "all interior pixels, 6px vertical inset; central strip excluding rounded corners and edge paint, glyph paint hidden; conservative full interior gradient minimum",
+      "worst": {
+        "background": [
+          45,
+          20,
+          21
+        ],
+        "lc": 56.169815978554425,
+        "ratio": 7.570245151176037
+      },
+      "worstRatio": 7.570245151176037,
+      "floor": 60,
+      "apcaPass": false,
+      "wcagTextPass": true,
+      "exempt": false
+    },
+    {
+      "id": "dark/button/error/disabled",
+      "tier": "ui",
+      "ink": "rgb(94, 93, 87)",
+      "font": "\"Hanken Grotesk\", ui-sans-serif, system-ui, -apple-system, \"Segoe UI\", sans-serif",
+      "fontSize": "14px",
+      "weight": "500",
+      "fill": "rgb(45, 20, 21)",
+      "image": "none",
+      "disabled": true,
+      "pending": false,
+      "radius": "999px",
+      "pixelColors": 1,
+      "sampling": "all interior pixels, 6px vertical inset; central strip excluding rounded corners and edge paint, glyph paint hidden; conservative full interior gradient minimum",
+      "worst": {
+        "background": [
+          45,
+          20,
+          21
+        ],
+        "lc": 17.608998035420356,
+        "ratio": 2.60072194141331
+      },
+      "worstRatio": 2.60072194141331,
+      "floor": 60,
+      "apcaPass": false,
+      "wcagTextPass": false,
+      "exempt": true
+    },
+    {
+      "id": "dark/button/error/pending",
+      "tier": "ui",
+      "ink": "rgb(255, 138, 138)",
+      "font": "\"Hanken Grotesk\", ui-sans-serif, system-ui, -apple-system, \"Segoe UI\", sans-serif",
+      "fontSize": "14px",
+      "weight": "500",
+      "fill": "rgb(45, 20, 21)",
+      "image": "none",
+      "disabled": true,
+      "pending": true,
+      "radius": "999px",
+      "pixelColors": 1,
+      "sampling": "all interior pixels, 6px vertical inset; central strip excluding rounded corners and edge paint, glyph paint hidden; conservative full interior gradient minimum",
+      "worst": {
+        "background": [
+          45,
+          20,
+          21
+        ],
+        "lc": 56.169815978554425,
+        "ratio": 7.570245151176037
+      },
+      "worstRatio": 7.570245151176037,
+      "floor": 60,
+      "apcaPass": false,
+      "wcagTextPass": true,
+      "exempt": false
+    },
+    {
+      "id": "dark/button/dashed/rest",
+      "tier": "ui",
+      "ink": "rgb(244, 243, 238)",
+      "font": "\"Hanken Grotesk\", ui-sans-serif, system-ui, -apple-system, \"Segoe UI\", sans-serif",
+      "fontSize": "14px",
+      "weight": "500",
+      "fill": "rgba(0, 0, 0, 0)",
+      "image": "none",
+      "disabled": false,
+      "pending": false,
+      "radius": "999px",
+      "pixelColors": 1,
+      "sampling": "all interior pixels, 6px vertical inset; central strip excluding rounded corners and edge paint, glyph paint hidden; conservative full interior gradient minimum",
+      "worst": {
+        "background": [
+          14,
+          14,
+          12
+        ],
+        "lc": 99.58788416732743,
+        "ratio": 17.391909069196725
+      },
+      "worstRatio": 17.391909069196725,
+      "floor": 60,
+      "apcaPass": true,
+      "wcagTextPass": true,
+      "exempt": false
+    },
+    {
+      "id": "dark/button/dashed/hover",
+      "tier": "ui",
+      "ink": "rgb(244, 243, 238)",
+      "font": "\"Hanken Grotesk\", ui-sans-serif, system-ui, -apple-system, \"Segoe UI\", sans-serif",
+      "fontSize": "14px",
+      "weight": "500",
+      "fill": "rgb(26, 26, 23)",
+      "image": "none",
+      "disabled": false,
+      "pending": false,
+      "radius": "999px",
+      "pixelColors": 1,
+      "sampling": "all interior pixels, 6px vertical inset; central strip excluding rounded corners and edge paint, glyph paint hidden; conservative full interior gradient minimum",
+      "worst": {
+        "background": [
+          26,
+          26,
+          23
+        ],
+        "lc": 98.5860636267369,
+        "ratio": 15.698206165269267
+      },
+      "worstRatio": 15.698206165269267,
+      "floor": 60,
+      "apcaPass": true,
+      "wcagTextPass": true,
+      "exempt": false
+    },
+    {
+      "id": "dark/button/dashed/pressed",
+      "tier": "ui",
+      "ink": "rgb(244, 243, 238)",
+      "font": "\"Hanken Grotesk\", ui-sans-serif, system-ui, -apple-system, \"Segoe UI\", sans-serif",
+      "fontSize": "14px",
+      "weight": "500",
+      "fill": "rgb(26, 26, 23)",
+      "image": "none",
+      "disabled": false,
+      "pending": false,
+      "radius": "999px",
+      "pixelColors": 1,
+      "sampling": "all interior pixels, 6px vertical inset; central strip excluding rounded corners and edge paint, glyph paint hidden; conservative full interior gradient minimum",
+      "worst": {
+        "background": [
+          26,
+          26,
+          23
+        ],
+        "lc": 98.5860636267369,
+        "ratio": 15.698206165269267
+      },
+      "worstRatio": 15.698206165269267,
+      "floor": 60,
+      "apcaPass": true,
+      "wcagTextPass": true,
+      "exempt": false
+    },
+    {
+      "id": "dark/button/dashed/focus",
+      "tier": "ui",
+      "ink": "rgb(244, 243, 238)",
+      "font": "\"Hanken Grotesk\", ui-sans-serif, system-ui, -apple-system, \"Segoe UI\", sans-serif",
+      "fontSize": "14px",
+      "weight": "500",
+      "fill": "rgba(0, 0, 0, 0)",
+      "image": "none",
+      "disabled": false,
+      "pending": false,
+      "radius": "999px",
+      "pixelColors": 1,
+      "sampling": "all interior pixels, 6px vertical inset; central strip excluding rounded corners and edge paint, glyph paint hidden; conservative full interior gradient minimum",
+      "worst": {
+        "background": [
+          14,
+          14,
+          12
+        ],
+        "lc": 99.58788416732743,
+        "ratio": 17.391909069196725
+      },
+      "worstRatio": 17.391909069196725,
+      "floor": 60,
+      "apcaPass": true,
+      "wcagTextPass": true,
+      "exempt": false
+    },
+    {
+      "id": "dark/button/dashed/disabled",
+      "tier": "ui",
+      "ink": "rgb(94, 93, 87)",
+      "font": "\"Hanken Grotesk\", ui-sans-serif, system-ui, -apple-system, \"Segoe UI\", sans-serif",
+      "fontSize": "14px",
+      "weight": "500",
+      "fill": "rgba(0, 0, 0, 0)",
+      "image": "none",
+      "disabled": true,
+      "pending": false,
+      "radius": "999px",
+      "pixelColors": 1,
+      "sampling": "all interior pixels, 6px vertical inset; central strip excluding rounded corners and edge paint, glyph paint hidden; conservative full interior gradient minimum",
+      "worst": {
+        "background": [
+          14,
+          14,
+          12
+        ],
+        "lc": 18.903706475950226,
+        "ratio": 2.9253876406672643
+      },
+      "worstRatio": 2.9253876406672643,
+      "floor": 60,
+      "apcaPass": false,
+      "wcagTextPass": false,
+      "exempt": true
+    },
+    {
+      "id": "dark/button/dashed/pending",
+      "tier": "ui",
+      "ink": "rgb(244, 243, 238)",
+      "font": "\"Hanken Grotesk\", ui-sans-serif, system-ui, -apple-system, \"Segoe UI\", sans-serif",
+      "fontSize": "14px",
+      "weight": "500",
+      "fill": "rgba(0, 0, 0, 0)",
+      "image": "none",
+      "disabled": true,
+      "pending": true,
+      "radius": "999px",
+      "pixelColors": 1,
+      "sampling": "all interior pixels, 6px vertical inset; central strip excluding rounded corners and edge paint, glyph paint hidden; conservative full interior gradient minimum",
+      "worst": {
+        "background": [
+          14,
+          14,
+          12
+        ],
+        "lc": 99.58788416732743,
+        "ratio": 17.391909069196725
+      },
+      "worstRatio": 17.391909069196725,
+      "floor": 60,
+      "apcaPass": true,
+      "wcagTextPass": true,
+      "exempt": false
+    },
+    {
+      "id": "dark/input/bordered/empty",
+      "tier": "incidental",
+      "ink": "rgb(154, 152, 144)",
+      "font": "\"Hanken Grotesk\", ui-sans-serif, system-ui, -apple-system, \"Segoe UI\", sans-serif",
+      "fontSize": "14px",
+      "weight": "400",
+      "fill": "rgb(26, 26, 23)",
+      "image": "none",
+      "disabled": false,
+      "pending": false,
+      "radius": "12px",
+      "pixelColors": 1,
+      "sampling": "all interior pixels, 6px vertical inset; central strip excluding rounded corners and edge paint, glyph paint hidden; conservative full interior gradient minimum",
+      "worst": {
+        "background": [
+          26,
+          26,
+          23
+        ],
+        "lc": 45.293792039882376,
+        "ratio": 6.036300226135973
+      },
+      "worstRatio": 6.036300226135973,
+      "floor": 45,
+      "apcaPass": true,
+      "wcagTextPass": true,
+      "exempt": false
+    },
+    {
+      "id": "dark/input/bordered/hover",
+      "tier": "incidental",
+      "ink": "rgb(154, 152, 144)",
+      "font": "\"Hanken Grotesk\", ui-sans-serif, system-ui, -apple-system, \"Segoe UI\", sans-serif",
+      "fontSize": "14px",
+      "weight": "400",
+      "fill": "rgb(26, 26, 23)",
+      "image": "none",
+      "disabled": false,
+      "pending": false,
+      "radius": "12px",
+      "pixelColors": 1,
+      "sampling": "all interior pixels, 6px vertical inset; central strip excluding rounded corners and edge paint, glyph paint hidden; conservative full interior gradient minimum",
+      "worst": {
+        "background": [
+          26,
+          26,
+          23
+        ],
+        "lc": 45.293792039882376,
+        "ratio": 6.036300226135973
+      },
+      "worstRatio": 6.036300226135973,
+      "floor": 45,
+      "apcaPass": true,
+      "wcagTextPass": true,
+      "exempt": false
+    },
+    {
+      "id": "dark/input/bordered/focus",
+      "tier": "incidental",
+      "ink": "rgb(154, 152, 144)",
+      "font": "\"Hanken Grotesk\", ui-sans-serif, system-ui, -apple-system, \"Segoe UI\", sans-serif",
+      "fontSize": "14px",
+      "weight": "400",
+      "fill": "rgb(26, 26, 23)",
+      "image": "none",
+      "disabled": false,
+      "pending": false,
+      "radius": "12px",
+      "pixelColors": 1,
+      "sampling": "all interior pixels, 6px vertical inset; central strip excluding rounded corners and edge paint, glyph paint hidden; conservative full interior gradient minimum",
+      "worst": {
+        "background": [
+          26,
+          26,
+          23
+        ],
+        "lc": 45.293792039882376,
+        "ratio": 6.036300226135973
+      },
+      "worstRatio": 6.036300226135973,
+      "floor": 45,
+      "apcaPass": true,
+      "wcagTextPass": true,
+      "exempt": false
+    },
+    {
+      "id": "dark/input/bordered/invalid",
+      "tier": "body",
+      "ink": "rgb(244, 243, 238)",
+      "font": "\"Hanken Grotesk\", ui-sans-serif, system-ui, -apple-system, \"Segoe UI\", sans-serif",
+      "fontSize": "14px",
+      "weight": "400",
+      "fill": "rgb(26, 26, 23)",
+      "image": "none",
+      "disabled": false,
+      "pending": false,
+      "radius": "12px",
+      "pixelColors": 1,
+      "sampling": "all interior pixels, 6px vertical inset; central strip excluding rounded corners and edge paint, glyph paint hidden; conservative full interior gradient minimum",
+      "worst": {
+        "background": [
+          26,
+          26,
+          23
+        ],
+        "lc": 98.5860636267369,
+        "ratio": 15.698206165269267
+      },
+      "worstRatio": 15.698206165269267,
+      "floor": 75,
+      "apcaPass": true,
+      "wcagTextPass": true,
+      "exempt": false
+    },
+    {
+      "id": "dark/input/bordered/invalid-focus",
+      "tier": "body",
+      "ink": "rgb(244, 243, 238)",
+      "font": "\"Hanken Grotesk\", ui-sans-serif, system-ui, -apple-system, \"Segoe UI\", sans-serif",
+      "fontSize": "14px",
+      "weight": "400",
+      "fill": "rgb(26, 26, 23)",
+      "image": "none",
+      "disabled": false,
+      "pending": false,
+      "radius": "12px",
+      "pixelColors": 1,
+      "sampling": "all interior pixels, 6px vertical inset; central strip excluding rounded corners and edge paint, glyph paint hidden; conservative full interior gradient minimum",
+      "worst": {
+        "background": [
+          26,
+          26,
+          23
+        ],
+        "lc": 98.5860636267369,
+        "ratio": 15.698206165269267
+      },
+      "worstRatio": 15.698206165269267,
+      "floor": 75,
+      "apcaPass": true,
+      "wcagTextPass": true,
+      "exempt": false
+    },
+    {
+      "id": "dark/input/bordered/disabled",
+      "tier": "body",
+      "ink": "rgb(94, 93, 87)",
+      "font": "\"Hanken Grotesk\", ui-sans-serif, system-ui, -apple-system, \"Segoe UI\", sans-serif",
+      "fontSize": "14px",
+      "weight": "400",
+      "fill": "rgb(38, 38, 34)",
+      "image": "none",
+      "disabled": true,
+      "pending": false,
+      "radius": "12px",
+      "pixelColors": 1,
+      "sampling": "all interior pixels, 6px vertical inset; central strip excluding rounded corners and edge paint, glyph paint hidden; conservative full interior gradient minimum",
+      "worst": {
+        "background": [
+          38,
+          38,
+          34
+        ],
+        "lc": 16.174950110504927,
+        "ratio": 2.29924656333088
+      },
+      "worstRatio": 2.29924656333088,
+      "floor": 75,
+      "apcaPass": false,
+      "wcagTextPass": false,
+      "exempt": true
+    },
+    {
+      "id": "dark/input/bordered/read-only",
+      "tier": "body",
+      "ink": "rgb(244, 243, 238)",
+      "font": "\"Hanken Grotesk\", ui-sans-serif, system-ui, -apple-system, \"Segoe UI\", sans-serif",
+      "fontSize": "14px",
+      "weight": "400",
+      "fill": "rgb(26, 26, 23)",
+      "image": "none",
+      "disabled": false,
+      "pending": false,
+      "radius": "12px",
+      "pixelColors": 1,
+      "sampling": "all interior pixels, 6px vertical inset; central strip excluding rounded corners and edge paint, glyph paint hidden; conservative full interior gradient minimum",
+      "worst": {
+        "background": [
+          26,
+          26,
+          23
+        ],
+        "lc": 98.5860636267369,
+        "ratio": 15.698206165269267
+      },
+      "worstRatio": 15.698206165269267,
+      "floor": 75,
+      "apcaPass": true,
+      "wcagTextPass": true,
+      "exempt": false
+    },
+    {
+      "id": "dark/input/borderless/empty",
+      "tier": "incidental",
+      "ink": "rgb(154, 152, 144)",
+      "font": "\"Hanken Grotesk\", ui-sans-serif, system-ui, -apple-system, \"Segoe UI\", sans-serif",
+      "fontSize": "14px",
+      "weight": "400",
+      "fill": "rgb(26, 26, 23)",
+      "image": "none",
+      "disabled": false,
+      "pending": false,
+      "radius": "12px",
+      "pixelColors": 1,
+      "sampling": "all interior pixels, 6px vertical inset; central strip excluding rounded corners and edge paint, glyph paint hidden; conservative full interior gradient minimum",
+      "worst": {
+        "background": [
+          26,
+          26,
+          23
+        ],
+        "lc": 45.293792039882376,
+        "ratio": 6.036300226135973
+      },
+      "worstRatio": 6.036300226135973,
+      "floor": 45,
+      "apcaPass": true,
+      "wcagTextPass": true,
+      "exempt": false
+    },
+    {
+      "id": "dark/input/borderless/hover",
+      "tier": "incidental",
+      "ink": "rgb(154, 152, 144)",
+      "font": "\"Hanken Grotesk\", ui-sans-serif, system-ui, -apple-system, \"Segoe UI\", sans-serif",
+      "fontSize": "14px",
+      "weight": "400",
+      "fill": "rgb(26, 26, 23)",
+      "image": "none",
+      "disabled": false,
+      "pending": false,
+      "radius": "12px",
+      "pixelColors": 1,
+      "sampling": "all interior pixels, 6px vertical inset; central strip excluding rounded corners and edge paint, glyph paint hidden; conservative full interior gradient minimum",
+      "worst": {
+        "background": [
+          26,
+          26,
+          23
+        ],
+        "lc": 45.293792039882376,
+        "ratio": 6.036300226135973
+      },
+      "worstRatio": 6.036300226135973,
+      "floor": 45,
+      "apcaPass": true,
+      "wcagTextPass": true,
+      "exempt": false
+    },
+    {
+      "id": "dark/input/borderless/focus",
+      "tier": "incidental",
+      "ink": "rgb(154, 152, 144)",
+      "font": "\"Hanken Grotesk\", ui-sans-serif, system-ui, -apple-system, \"Segoe UI\", sans-serif",
+      "fontSize": "14px",
+      "weight": "400",
+      "fill": "rgb(26, 26, 23)",
+      "image": "none",
+      "disabled": false,
+      "pending": false,
+      "radius": "12px",
+      "pixelColors": 1,
+      "sampling": "all interior pixels, 6px vertical inset; central strip excluding rounded corners and edge paint, glyph paint hidden; conservative full interior gradient minimum",
+      "worst": {
+        "background": [
+          26,
+          26,
+          23
+        ],
+        "lc": 45.293792039882376,
+        "ratio": 6.036300226135973
+      },
+      "worstRatio": 6.036300226135973,
+      "floor": 45,
+      "apcaPass": true,
+      "wcagTextPass": true,
+      "exempt": false
+    },
+    {
+      "id": "dark/input/borderless/invalid",
+      "tier": "body",
+      "ink": "rgb(244, 243, 238)",
+      "font": "\"Hanken Grotesk\", ui-sans-serif, system-ui, -apple-system, \"Segoe UI\", sans-serif",
+      "fontSize": "14px",
+      "weight": "400",
+      "fill": "rgb(26, 26, 23)",
+      "image": "none",
+      "disabled": false,
+      "pending": false,
+      "radius": "12px",
+      "pixelColors": 1,
+      "sampling": "all interior pixels, 6px vertical inset; central strip excluding rounded corners and edge paint, glyph paint hidden; conservative full interior gradient minimum",
+      "worst": {
+        "background": [
+          26,
+          26,
+          23
+        ],
+        "lc": 98.5860636267369,
+        "ratio": 15.698206165269267
+      },
+      "worstRatio": 15.698206165269267,
+      "floor": 75,
+      "apcaPass": true,
+      "wcagTextPass": true,
+      "exempt": false
+    },
+    {
+      "id": "dark/input/borderless/invalid-focus",
+      "tier": "body",
+      "ink": "rgb(244, 243, 238)",
+      "font": "\"Hanken Grotesk\", ui-sans-serif, system-ui, -apple-system, \"Segoe UI\", sans-serif",
+      "fontSize": "14px",
+      "weight": "400",
+      "fill": "rgb(26, 26, 23)",
+      "image": "none",
+      "disabled": false,
+      "pending": false,
+      "radius": "12px",
+      "pixelColors": 1,
+      "sampling": "all interior pixels, 6px vertical inset; central strip excluding rounded corners and edge paint, glyph paint hidden; conservative full interior gradient minimum",
+      "worst": {
+        "background": [
+          26,
+          26,
+          23
+        ],
+        "lc": 98.5860636267369,
+        "ratio": 15.698206165269267
+      },
+      "worstRatio": 15.698206165269267,
+      "floor": 75,
+      "apcaPass": true,
+      "wcagTextPass": true,
+      "exempt": false
+    },
+    {
+      "id": "dark/input/borderless/disabled",
+      "tier": "body",
+      "ink": "rgb(94, 93, 87)",
+      "font": "\"Hanken Grotesk\", ui-sans-serif, system-ui, -apple-system, \"Segoe UI\", sans-serif",
+      "fontSize": "14px",
+      "weight": "400",
+      "fill": "rgb(38, 38, 34)",
+      "image": "none",
+      "disabled": true,
+      "pending": false,
+      "radius": "12px",
+      "pixelColors": 1,
+      "sampling": "all interior pixels, 6px vertical inset; central strip excluding rounded corners and edge paint, glyph paint hidden; conservative full interior gradient minimum",
+      "worst": {
+        "background": [
+          38,
+          38,
+          34
+        ],
+        "lc": 16.174950110504927,
+        "ratio": 2.29924656333088
+      },
+      "worstRatio": 2.29924656333088,
+      "floor": 75,
+      "apcaPass": false,
+      "wcagTextPass": false,
+      "exempt": true
+    },
+    {
+      "id": "dark/input/borderless/read-only",
+      "tier": "body",
+      "ink": "rgb(244, 243, 238)",
+      "font": "\"Hanken Grotesk\", ui-sans-serif, system-ui, -apple-system, \"Segoe UI\", sans-serif",
+      "fontSize": "14px",
+      "weight": "400",
+      "fill": "rgb(26, 26, 23)",
+      "image": "none",
+      "disabled": false,
+      "pending": false,
+      "radius": "12px",
+      "pixelColors": 1,
+      "sampling": "all interior pixels, 6px vertical inset; central strip excluding rounded corners and edge paint, glyph paint hidden; conservative full interior gradient minimum",
+      "worst": {
+        "background": [
+          26,
+          26,
+          23
+        ],
+        "lc": 98.5860636267369,
+        "ratio": 15.698206165269267
+      },
+      "worstRatio": 15.698206165269267,
+      "floor": 75,
+      "apcaPass": true,
+      "wcagTextPass": true,
+      "exempt": false
+    },
+    {
+      "id": "dark/input/ghost/empty",
+      "tier": "incidental",
+      "ink": "rgb(154, 152, 144)",
+      "font": "\"Hanken Grotesk\", ui-sans-serif, system-ui, -apple-system, \"Segoe UI\", sans-serif",
+      "fontSize": "14px",
+      "weight": "400",
+      "fill": "rgba(0, 0, 0, 0)",
+      "image": "none",
+      "disabled": false,
+      "pending": false,
+      "radius": "12px",
+      "pixelColors": 1,
+      "sampling": "all interior pixels, 6px vertical inset; central strip excluding rounded corners and edge paint, glyph paint hidden; conservative full interior gradient minimum",
+      "worst": {
+        "background": [
+          14,
+          14,
+          12
+        ],
+        "lc": 46.29561258047288,
+        "ratio": 6.687565671012305
+      },
+      "worstRatio": 6.687565671012305,
+      "floor": 45,
+      "apcaPass": true,
+      "wcagTextPass": true,
+      "exempt": false
+    },
+    {
+      "id": "dark/input/ghost/hover",
+      "tier": "incidental",
+      "ink": "rgb(154, 152, 144)",
+      "font": "\"Hanken Grotesk\", ui-sans-serif, system-ui, -apple-system, \"Segoe UI\", sans-serif",
+      "fontSize": "14px",
+      "weight": "400",
+      "fill": "rgba(0, 0, 0, 0)",
+      "image": "none",
+      "disabled": false,
+      "pending": false,
+      "radius": "12px",
+      "pixelColors": 1,
+      "sampling": "all interior pixels, 6px vertical inset; central strip excluding rounded corners and edge paint, glyph paint hidden; conservative full interior gradient minimum",
+      "worst": {
+        "background": [
+          14,
+          14,
+          12
+        ],
+        "lc": 46.29561258047288,
+        "ratio": 6.687565671012305
+      },
+      "worstRatio": 6.687565671012305,
+      "floor": 45,
+      "apcaPass": true,
+      "wcagTextPass": true,
+      "exempt": false
+    },
+    {
+      "id": "dark/input/ghost/focus",
+      "tier": "incidental",
+      "ink": "rgb(154, 152, 144)",
+      "font": "\"Hanken Grotesk\", ui-sans-serif, system-ui, -apple-system, \"Segoe UI\", sans-serif",
+      "fontSize": "14px",
+      "weight": "400",
+      "fill": "rgba(0, 0, 0, 0)",
+      "image": "none",
+      "disabled": false,
+      "pending": false,
+      "radius": "12px",
+      "pixelColors": 1,
+      "sampling": "all interior pixels, 6px vertical inset; central strip excluding rounded corners and edge paint, glyph paint hidden; conservative full interior gradient minimum",
+      "worst": {
+        "background": [
+          14,
+          14,
+          12
+        ],
+        "lc": 46.29561258047288,
+        "ratio": 6.687565671012305
+      },
+      "worstRatio": 6.687565671012305,
+      "floor": 45,
+      "apcaPass": true,
+      "wcagTextPass": true,
+      "exempt": false
+    },
+    {
+      "id": "dark/input/ghost/invalid",
+      "tier": "body",
+      "ink": "rgb(244, 243, 238)",
+      "font": "\"Hanken Grotesk\", ui-sans-serif, system-ui, -apple-system, \"Segoe UI\", sans-serif",
+      "fontSize": "14px",
+      "weight": "400",
+      "fill": "rgba(0, 0, 0, 0)",
+      "image": "none",
+      "disabled": false,
+      "pending": false,
+      "radius": "12px",
+      "pixelColors": 1,
+      "sampling": "all interior pixels, 6px vertical inset; central strip excluding rounded corners and edge paint, glyph paint hidden; conservative full interior gradient minimum",
+      "worst": {
+        "background": [
+          14,
+          14,
+          12
+        ],
+        "lc": 99.58788416732743,
+        "ratio": 17.391909069196725
+      },
+      "worstRatio": 17.391909069196725,
+      "floor": 75,
+      "apcaPass": true,
+      "wcagTextPass": true,
+      "exempt": false
+    },
+    {
+      "id": "dark/input/ghost/invalid-focus",
+      "tier": "body",
+      "ink": "rgb(244, 243, 238)",
+      "font": "\"Hanken Grotesk\", ui-sans-serif, system-ui, -apple-system, \"Segoe UI\", sans-serif",
+      "fontSize": "14px",
+      "weight": "400",
+      "fill": "rgba(0, 0, 0, 0)",
+      "image": "none",
+      "disabled": false,
+      "pending": false,
+      "radius": "12px",
+      "pixelColors": 1,
+      "sampling": "all interior pixels, 6px vertical inset; central strip excluding rounded corners and edge paint, glyph paint hidden; conservative full interior gradient minimum",
+      "worst": {
+        "background": [
+          14,
+          14,
+          12
+        ],
+        "lc": 99.58788416732743,
+        "ratio": 17.391909069196725
+      },
+      "worstRatio": 17.391909069196725,
+      "floor": 75,
+      "apcaPass": true,
+      "wcagTextPass": true,
+      "exempt": false
+    },
+    {
+      "id": "dark/input/ghost/disabled",
+      "tier": "body",
+      "ink": "rgb(94, 93, 87)",
+      "font": "\"Hanken Grotesk\", ui-sans-serif, system-ui, -apple-system, \"Segoe UI\", sans-serif",
+      "fontSize": "14px",
+      "weight": "400",
+      "fill": "rgb(38, 38, 34)",
+      "image": "none",
+      "disabled": true,
+      "pending": false,
+      "radius": "12px",
+      "pixelColors": 1,
+      "sampling": "all interior pixels, 6px vertical inset; central strip excluding rounded corners and edge paint, glyph paint hidden; conservative full interior gradient minimum",
+      "worst": {
+        "background": [
+          38,
+          38,
+          34
+        ],
+        "lc": 16.174950110504927,
+        "ratio": 2.29924656333088
+      },
+      "worstRatio": 2.29924656333088,
+      "floor": 75,
+      "apcaPass": false,
+      "wcagTextPass": false,
+      "exempt": true
+    },
+    {
+      "id": "dark/input/ghost/read-only",
+      "tier": "body",
+      "ink": "rgb(244, 243, 238)",
+      "font": "\"Hanken Grotesk\", ui-sans-serif, system-ui, -apple-system, \"Segoe UI\", sans-serif",
+      "fontSize": "14px",
+      "weight": "400",
+      "fill": "rgba(0, 0, 0, 0)",
+      "image": "none",
+      "disabled": false,
+      "pending": false,
+      "radius": "12px",
+      "pixelColors": 1,
+      "sampling": "all interior pixels, 6px vertical inset; central strip excluding rounded corners and edge paint, glyph paint hidden; conservative full interior gradient minimum",
+      "worst": {
+        "background": [
+          14,
+          14,
+          12
+        ],
+        "lc": 99.58788416732743,
+        "ratio": 17.391909069196725
+      },
+      "worstRatio": 17.391909069196725,
+      "floor": 75,
+      "apcaPass": true,
+      "wcagTextPass": true,
+      "exempt": false
+    },
+    {
+      "id": "dark/group/bordered/filled",
+      "tier": "body",
+      "ink": "rgb(244, 243, 238)",
+      "font": "\"Hanken Grotesk\", ui-sans-serif, system-ui, -apple-system, \"Segoe UI\", sans-serif",
+      "fontSize": "14px",
+      "weight": "400",
+      "fill": "rgba(0, 0, 0, 0)",
+      "image": "none",
+      "disabled": false,
+      "pending": false,
+      "radius": "0px",
+      "pixelColors": 1,
+      "sampling": "all interior pixels, 6px vertical inset; central strip excluding rounded corners and edge paint, glyph paint hidden; conservative full interior gradient minimum",
+      "worst": {
+        "background": [
+          26,
+          26,
+          23
+        ],
+        "lc": 98.5860636267369,
+        "ratio": 15.698206165269267
+      },
+      "worstRatio": 15.698206165269267,
+      "floor": 75,
+      "apcaPass": true,
+      "wcagTextPass": true,
+      "exempt": false
+    },
+    {
+      "id": "dark/card/title",
+      "tier": "ui",
+      "ink": "rgb(244, 243, 238)",
+      "font": "\"Hanken Grotesk\", ui-sans-serif, system-ui, -apple-system, \"Segoe UI\", sans-serif",
+      "fontSize": "18px",
+      "weight": "600",
+      "fill": "rgba(0, 0, 0, 0)",
+      "image": "none",
+      "disabled": false,
+      "pending": false,
+      "radius": "0px",
+      "pixelColors": 1,
+      "sampling": "all interior pixels, 6px vertical inset; central strip excluding rounded corners and edge paint, glyph paint hidden; conservative full interior gradient minimum",
+      "worst": {
+        "background": [
+          26,
+          26,
+          23
+        ],
+        "lc": 98.5860636267369,
+        "ratio": 15.698206165269267
+      },
+      "worstRatio": 15.698206165269267,
+      "floor": 60,
+      "apcaPass": true,
+      "wcagTextPass": true,
+      "exempt": false
+    },
+    {
+      "id": "dark/card/description",
+      "tier": "body",
+      "ink": "rgb(201, 199, 190)",
+      "font": "\"Hanken Grotesk\", ui-sans-serif, system-ui, -apple-system, \"Segoe UI\", sans-serif",
+      "fontSize": "14px",
+      "weight": "400",
+      "fill": "rgba(0, 0, 0, 0)",
+      "image": "none",
+      "disabled": false,
+      "pending": false,
+      "radius": "0px",
+      "pixelColors": 1,
+      "sampling": "all interior pixels, 6px vertical inset; central strip excluding rounded corners and edge paint, glyph paint hidden; conservative full interior gradient minimum",
+      "worst": {
+        "background": [
+          26,
+          26,
+          23
+        ],
+        "lc": 71.27593170904989,
+        "ratio": 10.29557381134847
+      },
+      "worstRatio": 10.29557381134847,
+      "floor": 75,
+      "apcaPass": false,
+      "wcagTextPass": true,
+      "exempt": false
+    },
+    {
+      "id": "dark/card/meta",
+      "tier": "incidental",
+      "ink": "rgb(154, 152, 144)",
+      "font": "\"Hanken Grotesk\", ui-sans-serif, system-ui, -apple-system, \"Segoe UI\", sans-serif",
+      "fontSize": "14px",
+      "weight": "400",
+      "fill": "rgba(0, 0, 0, 0)",
+      "image": "none",
+      "disabled": false,
+      "pending": false,
+      "radius": "0px",
+      "pixelColors": 1,
+      "sampling": "all interior pixels, 6px vertical inset; central strip excluding rounded corners and edge paint, glyph paint hidden; conservative full interior gradient minimum",
+      "worst": {
+        "background": [
+          26,
+          26,
+          23
+        ],
+        "lc": 45.293792039882376,
+        "ratio": 6.036300226135973
+      },
+      "worstRatio": 6.036300226135973,
+      "floor": 45,
+      "apcaPass": true,
+      "wcagTextPass": true,
+      "exempt": false
+    },
+    {
+      "id": "dark/dialog/title",
+      "tier": "ui",
+      "ink": "rgb(244, 243, 238)",
+      "font": "\"Hanken Grotesk\", ui-sans-serif, system-ui, -apple-system, \"Segoe UI\", sans-serif",
+      "fontSize": "22px",
+      "weight": "600",
+      "fill": "rgba(0, 0, 0, 0)",
+      "image": "none",
+      "disabled": false,
+      "pending": false,
+      "radius": "0px",
+      "pixelColors": 1,
+      "sampling": "all interior pixels, 6px vertical inset; central strip excluding rounded corners and edge paint, glyph paint hidden; conservative full interior gradient minimum",
+      "worst": {
+        "background": [
+          31,
+          31,
+          28
+        ],
+        "lc": 97.94964819280288,
+        "ratio": 14.871053918697914
+      },
+      "worstRatio": 14.871053918697914,
+      "floor": 60,
+      "apcaPass": true,
+      "wcagTextPass": true,
+      "exempt": false
+    },
+    {
+      "id": "dark/dialog/description",
+      "tier": "body",
+      "ink": "rgb(201, 199, 190)",
+      "font": "\"Hanken Grotesk\", ui-sans-serif, system-ui, -apple-system, \"Segoe UI\", sans-serif",
+      "fontSize": "14px",
+      "weight": "400",
+      "fill": "rgba(0, 0, 0, 0)",
+      "image": "none",
+      "disabled": false,
+      "pending": false,
+      "radius": "0px",
+      "pixelColors": 1,
+      "sampling": "all interior pixels, 6px vertical inset; central strip excluding rounded corners and edge paint, glyph paint hidden; conservative full interior gradient minimum",
+      "worst": {
+        "background": [
+          31,
+          31,
+          28
+        ],
+        "lc": 70.63951627511587,
+        "ratio": 9.753091000373615
+      },
+      "worstRatio": 9.753091000373615,
+      "floor": 75,
+      "apcaPass": false,
+      "wcagTextPass": true,
+      "exempt": false
+    },
+    {
+      "id": "dark/dialog/Close",
+      "tier": "ui",
+      "ink": "rgb(244, 243, 238)",
+      "font": "\"Hanken Grotesk\", ui-sans-serif, system-ui, -apple-system, \"Segoe UI\", sans-serif",
+      "fontSize": "14px",
+      "weight": "500",
+      "fill": "rgba(0, 0, 0, 0)",
+      "image": "none",
+      "disabled": false,
+      "pending": false,
+      "radius": "999px",
+      "pixelColors": 1,
+      "sampling": "all interior pixels, 6px vertical inset; central strip excluding rounded corners and edge paint, glyph paint hidden; conservative full interior gradient minimum",
+      "worst": {
+        "background": [
+          31,
+          31,
+          28
+        ],
+        "lc": 97.94964819280288,
+        "ratio": 14.871053918697914
+      },
+      "worstRatio": 14.871053918697914,
+      "floor": 60,
+      "apcaPass": true,
+      "wcagTextPass": true,
+      "exempt": false
+    },
+    {
+      "id": "dark/dialog/Cancel",
+      "tier": "ui",
+      "ink": "rgb(244, 243, 238)",
+      "font": "\"Hanken Grotesk\", ui-sans-serif, system-ui, -apple-system, \"Segoe UI\", sans-serif",
+      "fontSize": "14px",
+      "weight": "500",
+      "fill": "rgb(38, 38, 34)",
+      "image": "none",
+      "disabled": false,
+      "pending": false,
+      "radius": "999px",
+      "pixelColors": 1,
+      "sampling": "all interior pixels, 6px vertical inset; central strip excluding rounded corners and edge paint, glyph paint hidden; conservative full interior gradient minimum",
+      "worst": {
+        "background": [
+          38,
+          38,
+          34
+        ],
+        "lc": 96.85912780188212,
+        "ratio": 13.669397723985952
+      },
+      "worstRatio": 13.669397723985952,
+      "floor": 60,
+      "apcaPass": true,
+      "wcagTextPass": true,
+      "exempt": false
+    },
+    {
+      "id": "dark/dialog/Save",
+      "tier": "ui",
+      "ink": "rgb(15, 15, 13)",
+      "font": "\"Hanken Grotesk\", ui-sans-serif, system-ui, -apple-system, \"Segoe UI\", sans-serif",
+      "fontSize": "14px",
+      "weight": "500",
+      "fill": "rgb(202, 214, 73)",
+      "image": "linear-gradient(rgba(255, 255, 255, 0.075), rgba(255, 255, 255, 0) 45%), radial-gradient(110% 90% at 22% 0%, rgba(255, 255, 255, 0.06), rgba(255, 255, 255, 0) 60%), radial-gradient(70% 60% at 50% 115%, rgba(255, 255, 255, 0.08), rgba(255, 255, 255, 0) 70%), linear-gradient(0deg, rgba(0, 0, 0, 0.05), rgba(0, 0, 0, 0) 18%), linear-gradient(rgb(194, 205, 63) 0%, rgb(209, 227, 118) 100%)",
+      "disabled": false,
+      "pending": false,
+      "radius": "999px",
+      "pixelColors": 71,
+      "sampling": "all interior pixels, 6px vertical inset; central strip excluding rounded corners and edge paint, glyph paint hidden; conservative full interior gradient minimum",
+      "worst": {
+        "background": [
+          199,
+          211,
+          83
+        ],
+        "lc": 75.25506380466568,
+        "ratio": 11.76024695390986
+      },
+      "worstRatio": 11.76024695390986,
+      "floor": 60,
+      "apcaPass": true,
+      "wcagTextPass": true,
+      "exempt": false
+    }
+  ],
+  "activePairs": 134,
+  "apcaFailures": [
+    "dark/button/destructive/rest",
+    "dark/button/destructive/hover",
+    "dark/button/destructive/pressed",
+    "dark/button/destructive/focus",
+    "dark/button/destructive/pending",
+    "dark/button/error/rest",
+    "dark/button/error/hover",
+    "dark/button/error/pressed",
+    "dark/button/error/focus",
+    "dark/button/error/pending",
+    "dark/card/description",
+    "dark/dialog/description"
+  ],
+  "wcagTextFailures": [
+    "light/button/destructive/hover"
+  ],
+  "limits": [
+    "Fixed 1280px production geometry and default sizes. Gradients sampled conservatively over full interiors, not only exact glyph footprints.",
+    "No assertion of all-content, cross-browser, all-screen or screen-reader conformance.",
+    "Control-edge/focus non-text contrast requires separate evaluation.",
+    "Pending values evaluate nominal indicator ink, not antialiased arc pixels."
+  ]
+}

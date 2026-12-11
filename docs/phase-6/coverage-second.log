@@ -1,0 +1,18 @@
+│ ┌────────────────────────────────────────────────────────────────────────────┐
+│ │  Info: Found a setup file with "setProjectAnnotations".                    │
+│ │  Skipping automatic provisioning of preview annotations to avoid           │
+│ │  conflicts. Since Storybook 10.3, "@storybook/addon-vitest" applies these  │
+│ │   automatically.                                                           │
+│ │  You can safely remove the "setProjectAnnotations" call from your setup    │
+│ │  file, or remove the file entirely if you don't have custom code there.    │
+│ └────────────────────────────────────────────────────────────────────────────┘
+
+ RUN  v4.0.18 /Users/temp/code/nexus-next
+
+ ✓ |unit| packages/react/src/looks/lime-coverage.test.ts (1 test) 62ms
+
+ Test Files  1 passed (1)
+      Tests  1 passed (1)
+   Start at  15:03:24
+   Duration  621ms (transform 31ms, setup 0ms, import 106ms, tests 62ms, environment 373ms)
+

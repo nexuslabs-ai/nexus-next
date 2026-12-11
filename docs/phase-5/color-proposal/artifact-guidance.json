@@ -1,0 +1,17 @@
+{
+  "date": "2026-12-11",
+  "source": "docs/phase-5/COLOR-PROPOSAL.md and current/candidate contrast JSON plus captured PNGs",
+  "guidance": {
+    "query": "responsive comparison report accessible images tables",
+    "cliResult": "ENOTCACHED (offline)",
+    "bundled": [
+      ".agents/skills/modern-web-guidance/guides/css/css-layout.md",
+      ".agents/skills/modern-web-guidance/guides/accessibility/accessibility.md"
+    ],
+    "decision": "Static self-contained report; native select and aria-pressed view buttons, semantic figure/table/disclosure, responsive Grid/Flex, no environment branching or motion. Reuses existing Sodium visual direction and actual captures.",
+    "verification": "1280/390 browser checks, all 4 examples x 3 views, keyboard activation, image loading, no horizontal document overflow, no remote requests."
+  },
+  "runtimeAppChanged": false,
+  "artifactSha256": "dd864a88cb61dae036644e04b0314d596adc55804f243c372b8152078862ebc4",
+  "fontLicenses": "Both OFL notices embedded in an inert template"
+}

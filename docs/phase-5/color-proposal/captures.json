@@ -1,0 +1,15 @@
+{
+  "testedAt": "2026-12-11T08:16:20.241Z",
+  "browser": "156.0.8078.4",
+  "appliedToApp": false,
+  "captures": [
+    "source-dark-destructive.png",
+    "source-dark-error.png",
+    "source-light-editor.png",
+    "source-dark-editor.png",
+    "candidate-dark-destructive.png",
+    "candidate-dark-error.png",
+    "candidate-light-editor.png",
+    "candidate-dark-editor.png"
+  ]
+}

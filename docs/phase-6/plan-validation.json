@@ -1,0 +1,28 @@
+{
+  "path": "/Users/temp/.codex/visualizations/2026/12/09/01a25ac7-8d2a-75e0-b687-a6deceb31b6f/sodium-implementation-plan.html",
+  "checks": [
+    {
+      "width": 1280,
+      "phase6Visible": true,
+      "sodiumAcceptanceOpen": true,
+      "disclosures": true,
+      "tabs": true,
+      "noOverflow": true,
+      "errors": []
+    },
+    {
+      "width": 390,
+      "phase6Visible": true,
+      "sodiumAcceptanceOpen": true,
+      "disclosures": true,
+      "tabs": true,
+      "noOverflow": true,
+      "errors": []
+    },
+    {
+      "retainedSodiumPreview4311": true,
+      "limePreview4313": true
+    }
+  ],
+  "passed": true
+}

@@ -1,0 +1,105 @@
+ M .claude/rules/pilot-scope.md
+ M AGENTS.md
+ M CONTRIBUTING.md
+ M README.md
+ M apps/identity-lab/src/app.tsx
+ M apps/identity-lab/src/styles.css
+ M apps/identity-lab/tsconfig.json
+ M apps/identity-lab/vite.config.ts
+ M docs/plans/SODIUM-IMPLEMENTATION-PLAN.md
+ M package.json
+ M packages/core/package.json
+ M packages/core/src/lib/appearance-model.ts
+ M packages/core/src/lib/token-catalogue.test.ts
+ M packages/core/tsup.config.ts
+ M packages/react/.storybook/main.ts
+ M packages/react/.storybook/preview.css
+ M packages/react/.storybook/preview.tsx
+ M packages/react/package.json
+ M packages/react/src/components/button/Button.stories.tsx
+ M packages/react/src/components/button/button.tsx
+ M packages/react/src/components/dialog/dialog.tsx
+ M packages/react/src/index.css
+ M packages/react/vite.config.ts
+ M packages/tailwind/package.json
+ M vitest.config.ts
+?? apps/identity-lab/public/fonts/sodium/CommitMono-OFL.txt
+?? apps/identity-lab/public/fonts/sodium/CommitMono-Regular.woff2
+?? apps/identity-lab/public/fonts/sodium/InterDisplay-OFL.txt
+?? apps/identity-lab/public/fonts/sodium/InterDisplay-Regular.woff2
+?? apps/identity-lab/public/phase-2-design-review.md
+?? apps/identity-lab/src/button-proof.tsx
+?? docs/phase-1/COVERAGE.md
+?? docs/phase-1/PHASE-2-HANDOFF.md
+?? docs/phase-1/README.md
+?? docs/phase-1/browser-results.json
+?? docs/phase-1/changed-files.txt
+?? docs/phase-1/dependency-and-original-audit.json
+?? docs/phase-1/dialog-1280.png
+?? docs/phase-1/dialog-390.png
+?? docs/phase-1/lab-1280.png
+?? docs/phase-1/lab-390.png
+?? docs/phase-1/large-text-dialog-1280.png
+?? docs/phase-1/large-text-dialog-390.png
+?? docs/phase-1/validation.json
+?? docs/phase-2/COVERAGE.md
+?? docs/phase-2/DESIGN-REVIEW.md
+?? docs/phase-2/PHASE-3-HANDOFF.md
+?? docs/phase-2/README.md
+?? docs/phase-2/browser-failure.json
+?? docs/phase-2/browser-results.json
+?? docs/phase-2/browser.log
+?? docs/phase-2/build.log
+?? docs/phase-2/button-stories.log
+?? docs/phase-2/buttons-dark-1280.png
+?? docs/phase-2/buttons-dark-390.png
+?? docs/phase-2/buttons-large-text-1280.png
+?? docs/phase-2/buttons-large-text-390.png
+?? docs/phase-2/buttons-light-1280.png
+?? docs/phase-2/buttons-light-390.png
+?? docs/phase-2/changed-files.txt
+?? docs/phase-2/coverage.log
+?? docs/phase-2/dependency-and-original-audit.json
+?? docs/phase-2/link-review.png
+?? docs/phase-2/lint.log
+?? docs/phase-2/package-build.log
+?? docs/phase-2/package-typecheck.log
+?? docs/phase-2/phase-2-files.txt
+?? docs/phase-2/plan-1280.png
+?? docs/phase-2/plan-390.png
+?? docs/phase-2/plan-browser-results.json
+?? docs/phase-2/start-status.txt
+?? docs/phase-2/target-lint.log
+?? docs/phase-2/test.log
+?? docs/phase-2/typecheck.log
+?? docs/phase-2/validation.json
+?? packages/core/scripts/generate-sodium.mjs
+?? packages/core/src/looks/sodium/bindings.ts
+?? packages/core/src/looks/sodium/foundations.ts
+?? packages/core/src/looks/sodium/ledger.test.ts
+?? packages/core/src/looks/sodium/spec-hash.ts
+?? packages/core/src/preferences.ts
+?? packages/react/src/components/button/ButtonBare.stories.tsx
+?? packages/react/src/components/button/button-visual-context.ts
+?? packages/react/src/components/button/button.recipe.ts
+?? packages/react/src/components/button/looks/sodium.css
+?? packages/react/src/components/button/looks/sodium.recipe.ts
+?? packages/react/src/components/card/card.recipe.ts
+?? packages/react/src/components/dialog/dialog.recipe.ts
+?? packages/react/src/components/input/input.recipe.ts
+?? packages/react/src/looks/LookScope.stories.tsx
+?? packages/react/src/looks/active-look.ts
+?? packages/react/src/looks/bare.ts
+?? packages/react/src/looks/coverage.test.ts
+?? packages/react/src/looks/foundation-classes.ts
+?? packages/react/src/looks/foundation-proof.tsx
+?? packages/react/src/looks/index.ts
+?? packages/react/src/looks/look-scope.tsx
+?? packages/react/src/looks/portal-context.ts
+?? packages/react/src/preferences/look-preferences.ts
+?? packages/react/src/preferences/preferences.css
+?? packages/tailwind/looks/sodium.css
+?? scripts/phase-1-audit.mjs
+?? scripts/phase-1-browser.mjs
+?? scripts/phase-2-audit.mjs
+?? scripts/phase-2-browser.mjs

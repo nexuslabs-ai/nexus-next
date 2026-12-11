@@ -1,0 +1,8 @@
+
+> nexus-next@0.0.0 typecheck /Users/temp/code/nexus-next
+> pnpm --filter @nexus-next/identity-lab typecheck
+
+
+> @nexus-next/identity-lab@0.0.0 typecheck /Users/temp/code/nexus-next/apps/identity-lab
+> tsc --noEmit
+

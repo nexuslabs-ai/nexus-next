@@ -1,0 +1,20 @@
+ESLint: 156 errors, 0 warnings in 6 files
+═══════════════════════════════════════
+Top rules:
+  no-undef (155x)
+  no-cond-assign (1x)
+
+Top files:
+  phase-3-browser.mjs (41 issues)
+    no-undef (41)
+  phase-2-browser.mjs (36 issues)
+    no-undef (36)
+  phase-3-button-regression.mjs (36 issues)
+    no-undef (36)
+  phase-1-browser.mjs (30 issues)
+    no-undef (30)
+  phase-3-overflow.mjs (11 issues)
+    no-undef (10)
+    no-cond-assign (1)
+  phase-3-probe.mjs (2 issues)
+    no-undef (2)

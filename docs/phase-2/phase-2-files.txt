@@ -1,0 +1,26 @@
+AGENTS.md
+.claude/rules/pilot-scope.md
+README.md
+CONTRIBUTING.md
+docs/plans/SODIUM-IMPLEMENTATION-PLAN.md
+package.json
+apps/identity-lab/src/app.tsx
+apps/identity-lab/src/button-proof.tsx
+apps/identity-lab/public/phase-2-design-review.md
+packages/react/src/components/button/button.tsx
+packages/react/src/components/button/Button.stories.tsx
+packages/react/src/components/button/ButtonBare.stories.tsx
+packages/react/src/components/button/button-visual-context.ts
+packages/react/src/components/button/looks/sodium.recipe.ts
+packages/react/src/components/button/looks/sodium.css
+packages/react/src/looks/active-look.ts
+packages/react/src/looks/coverage.test.ts
+packages/react/src/preferences/look-preferences.ts
+packages/react/src/index.css
+scripts/phase-2-browser.mjs
+scripts/phase-2-audit.mjs
+docs/phase-2/
+
+Authorized external plan updates:
+/Users/temp/.codex/visualizations/2026/12/09/01a25ac7-8d2a-75e0-b687-a6deceb31b6f/SODIUM-IMPLEMENTATION-PLAN.md
+/Users/temp/.codex/visualizations/2026/12/09/01a25ac7-8d2a-75e0-b687-a6deceb31b6f/sodium-implementation-plan.html

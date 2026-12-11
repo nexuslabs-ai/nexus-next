@@ -1,0 +1,68 @@
+{
+  "verifiedAt": "2026-12-10T21:00:39.512391+00:00",
+  "date": "11 December 2026 (Asia/Kolkata)",
+  "checkout": "/Users/temp/code/nexus-next",
+  "branch": "main",
+  "head": "4fe441a772c3b865b3e820fc49dd24efa28e0030",
+  "localUncommitted": true,
+  "checks": {
+    "pnpm build": "pass",
+    "pnpm typecheck": "pass",
+    "pnpm lint": "pass",
+    "pnpm test": {
+      "unit": 764,
+      "stories": 91,
+      "bareButtonStories": 14
+    },
+    "pnpm build:packages": "pass",
+    "pnpm typecheck:packages": "pass",
+    "productionBrowser": {
+      "pass": true,
+      "cases": 1152,
+      "widths": [
+        1280,
+        390
+      ],
+      "largeTextScale": 2,
+      "forcedColorButtonFocus": true,
+      "htmlWrites": 0
+    },
+    "originalAudit": {
+      "files": 2543,
+      "changed": [],
+      "logicalState": {
+        "head": true,
+        "branch": true,
+        "status": true,
+        "refs": true
+      },
+      "index": "Binary index comparison intentionally omitted; Phase 0 recorded metadata drift. No original writes performed."
+    },
+    "standalonePlan": {
+      "results": [
+        {
+          "width": 1280,
+          "overflow": false,
+          "buttonPhase": "COMPLETE",
+          "controls": true,
+          "errors": []
+        },
+        {
+          "width": 390,
+          "overflow": false,
+          "buttonPhase": "COMPLETE",
+          "controls": true,
+          "errors": []
+        }
+      ],
+      "passed": true
+    }
+  },
+  "limits": [
+    "Native disabled pending moves focus to body; Phase 5 failed-save recovery remains",
+    "No actual composited Sodium APCA audit or real-phone/screen-reader certification",
+    "Input/Card, complete Dialog and integration/packaging not implemented",
+    "Docs MCP unavailable; offline guidance ENOTCACHED; no dependency upgrades"
+  ],
+  "phase3": "not started; separate authorization and chat required"
+}

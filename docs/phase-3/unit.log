@@ -1,0 +1,53 @@
+
+> nexus-next@0.0.0 test:unit /Users/temp/code/nexus-next
+> pnpm sodium:check && vitest run --project=unit
+
+
+> nexus-next@0.0.0 sodium:check /Users/temp/code/nexus-next
+> node packages/core/scripts/generate-sodium.mjs --check
+
+Sodium: 164 exact tokens in both modes; 30 semantic mappings. /Users/temp/code/nexus-next/
+│ ┌────────────────────────────────────────────────────────────────────────────┐
+│ │  Info: Found a setup file with "setProjectAnnotations".                    │
+│ │  Skipping automatic provisioning of preview annotations to avoid           │
+│ │  conflicts. Since Storybook 10.3, "@storybook/addon-vitest" applies these  │
+│ │   automatically.                                                           │
+│ │  You can safely remove the "setProjectAnnotations" call from your setup    │
+│ │  file, or remove the file entirely if you don't have custom code there.    │
+│ └────────────────────────────────────────────────────────────────────────────┘
+
+ RUN  v4.0.18 /Users/temp/code/nexus-next
+
+ ✓ |unit| packages/react/src/looks/coverage.test.ts (3 tests) 233ms
+ ✓ |unit| packages/core/src/lib/generated-css-scope.test.ts (4 tests) 321ms
+ ✓ |unit| packages/eslint-plugin/__tests__/canonical-spacing-steps.test.js (31 tests) 335ms
+ ✓ |unit| packages/eslint-plugin/__tests__/nx-class-conventions.test.js (79 tests) 337ms
+ ✓ |unit| packages/core/src/lib/token-catalogue.test.ts (16 tests) 88ms
+ ✓ |unit| packages/core/src/lib/appearance-snapshot.test.ts (31 tests) 513ms
+ ✓ |unit| packages/core/src/lib/theme-contrast.test.ts (28 tests) 225ms
+ ✓ |unit| packages/eslint-plugin/__tests__/no-jsdoc-data-tags.test.js (11 tests) 182ms
+ ✓ |unit| packages/react/src/lib/utils.test.ts (76 tests) 29ms
+ ✓ |unit| packages/core/src/lib/appearance-shuffle.test.ts (51 tests) 1357ms
+ ✓ |unit| packages/core/src/lib/appearance-model.test.ts (49 tests) 242ms
+ ✓ |unit| packages/core/src/lib/token-registry.test.ts (2 tests) 52ms
+ ✓ |unit| packages/core/src/lib/primitive-palette.test.ts (25 tests) 75ms
+ ✓ |unit| packages/core/src/lib/perceptual-ramp.test.ts (6 tests) 14ms
+ ✓ |unit| packages/core/src/lib/adjust-contrast.test.ts (24 tests) 64ms
+ ✓ |unit| packages/core/src/lib/brand-presets.test.ts (7 tests) 7ms
+ ✓ |unit| packages/eslint-plugin/__tests__/no-multi-statement-jsx-handler.test.js (8 tests) 126ms
+ ✓ |unit| packages/eslint-plugin/__tests__/no-react-19-only.test.js (30 tests) 285ms
+ ✓ |unit| packages/core/src/lib/token-files.test.ts (2 tests) 10ms
+ ✓ |unit| packages/core/src/looks/sodium/ledger.test.ts (4 tests) 9ms
+ ✓ |unit| packages/eslint-plugin/__tests__/no-render-prop-types.test.js (12 tests) 52ms
+ ✓ |unit| packages/core/src/lib/theme-fields.test.ts (12 tests) 4ms
+ ✓ |unit| packages/core/src/lib/apca.test.ts (7 tests) 3ms
+ ✓ |unit| packages/core/src/lib/derive-theme.test.ts (231 tests) 3316ms
+ ✓ |unit| packages/core/src/lib/contrast.test.ts (15 tests) 32594ms
+     ✓ legibility invariant across the full slider range in light mode  17480ms
+     ✓ legibility invariant across the full slider range in dark mode  14990ms
+
+ Test Files  25 passed (25)
+      Tests  764 passed (764)
+   Start at  02:40:47
+   Duration  33.98s (transform 2.28s, setup 0ms, import 10.35s, tests 40.47s, environment 18.42s)
+

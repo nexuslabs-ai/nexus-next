@@ -1,0 +1,42 @@
+
+> nexus-next@0.0.0 test:components /Users/temp/code/nexus-next
+> vitest run --project=storybook src/components/button/Button.stories.tsx src/components/input/Input.stories.tsx src/components/card/Card.stories.tsx src/components/dialog/Dialog.stories.tsx src/looks/LookScope.stories.tsx src/components/button/ButtonBare.stories.tsx src/components/input/InputBare.stories.tsx src/components/input-group/InputGroup.stories.tsx src/components/input-group/InputGroupBare.stories.tsx
+
+│ ┌────────────────────────────────────────────────────────────────────────────┐
+│ │  Info: Found a setup file with "setProjectAnnotations".                    │
+│ │  Skipping automatic provisioning of preview annotations to avoid           │
+│ │  conflicts. Since Storybook 10.3, "@storybook/addon-vitest" applies these  │
+│ │   automatically.                                                           │
+│ │  You can safely remove the "setProjectAnnotations" call from your setup    │
+│ │  file, or remove the file entirely if you don't have custom code there.    │
+│ └────────────────────────────────────────────────────────────────────────────┘
+
+ RUN  v4.0.18 /Users/temp/code/nexus-next
+
+ ✓ |storybook (chromium)| src/components/card/Card.stories.tsx (14 tests) 1218ms
+   ✓ Default  884ms
+ ✓ |storybook (chromium)| src/components/input/InputBare.stories.tsx (9 tests) 1330ms
+   ✓ Disabled  988ms
+ ✓ |storybook (chromium)| src/components/input/Input.stories.tsx (17 tests) 1528ms
+   ✓ Type Email  919ms
+ ✓ |storybook (chromium)| src/components/button/ButtonBare.stories.tsx (14 tests) 915ms
+   ✓ Disabled  513ms
+ ✓ |storybook (chromium)| src/components/input-group/InputGroupBare.stories.tsx (6 tests) 789ms
+   ✓ Click Interaction  543ms
+ ✓ |storybook (chromium)| src/looks/LookScope.stories.tsx (8 tests) 941ms
+   ✓ Isolation And Portal  580ms
+ ✓ |storybook (chromium)| src/components/button/Button.stories.tsx (26 tests) 1240ms
+   ✓ Default  470ms
+ ✓ |storybook (chromium)| src/components/input-group/InputGroup.stories.tsx (16 tests) 1352ms
+   ✓ Default  382ms
+   ✓ Button Sizes  490ms
+ ✓ |storybook (chromium)| src/components/dialog/Dialog.stories.tsx (13 tests) 2778ms
+   ✓ Default  390ms
+   ✓ Open Close Interaction  482ms
+   ✓ Nested Overlay Stacking  482ms
+
+ Test Files  9 passed (9)
+      Tests  123 passed (123)
+   Start at  02:42:35
+   Duration  9.34s (transform 0ms, setup 17.28s, import 13.16s, tests 12.09s, environment 0ms)
+

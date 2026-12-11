@@ -1,0 +1,17 @@
+node:internal/modules/run_main:107
+    triggerUncaughtException(
+    ^
+
+locator.scrollIntoViewIfNeeded: Timeout 30000ms exceeded.
+Call log:
+[2m  - waiting for locator('[data-pipeline-mode=light]').locator('[data-slot=card-title]')[22m
+
+    at sample (/Users/temp/code/nexus-next/scripts/phase-5-contrast.mjs:17:17)
+    at /Users/temp/code/nexus-next/scripts/phase-5-contrast.mjs:66:99 {
+  log: [
+    "  - waiting for locator('[data-pipeline-mode=light]').locator('[data-slot=card-title]')"
+  ],
+  name: 'TimeoutError'
+}
+
+Node.js v24.12.0

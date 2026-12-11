@@ -1,0 +1,25 @@
+{
+  "artifact": "/Users/temp/code/nexus-next/docs/phase-5/color-proposal.html",
+  "checks": [
+    {
+      "width": 1280,
+      "examples": 4,
+      "viewStates": 3,
+      "keyboard": true,
+      "imagesLoaded": true,
+      "noOverflow": true,
+      "offline": true,
+      "errors": []
+    },
+    {
+      "width": 390,
+      "examples": 4,
+      "viewStates": 3,
+      "keyboard": true,
+      "imagesLoaded": true,
+      "noOverflow": true,
+      "offline": true,
+      "errors": []
+    }
+  ]
+}

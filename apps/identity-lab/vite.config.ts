@@ -5,8 +5,15 @@ import { defineConfig } from 'vite';
 
 export default defineConfig({
   plugins: [react(), tailwindcss()],
+  build: { outDir: 'dist/lime' },
   resolve: {
     alias: [
+      {
+        find: '@nxds/core/preferences',
+        replacement: fileURLToPath(
+          new URL('../../packages/core/src/preferences.ts', import.meta.url)
+        ),
+      },
       {
         find: /^@nxds\/core$/,
         replacement: fileURLToPath(

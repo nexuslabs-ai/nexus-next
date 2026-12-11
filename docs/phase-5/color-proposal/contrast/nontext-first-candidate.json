@@ -1,0 +1,304 @@
+{
+  "testedAt": "2026-12-11T08:14:25.743Z",
+  "browser": "156.0.8078.4",
+  "method": "Actual field border, fill, halo and adjacent panel pixels at the top midpoint; screenshot at CSS/device scale 1. Empty editable field avoids text as an alternative boundary cue.",
+  "standard": "WCAG 2.2 SC 1.4.11 3:1 against adjacent background for required field boundary/focus information. Not a full conformance audit.",
+  "rows": [
+    {
+      "mode": "light",
+      "state": "rest",
+      "actual": {
+        "edge": "rgb(138, 132, 120)",
+        "fill": "rgb(248, 247, 243)",
+        "shadow": "rgba(0, 0, 0, 0) 0px 0px 0px 1px"
+      },
+      "edgeRow": 7,
+      "pixels": {
+        "outside": [
+          250,
+          250,
+          247
+        ],
+        "border": [
+          138,
+          132,
+          120
+        ],
+        "inside": [
+          248,
+          247,
+          243
+        ],
+        "halo": [
+          250,
+          250,
+          247
+        ]
+      },
+      "edgeOutsideRatio": 3.552865257249997,
+      "edgeInsideRatio": 3.4657671141826234,
+      "haloOutsideRatio": 1,
+      "threshold": 3,
+      "edgeOutsidePass": true
+    },
+    {
+      "mode": "light",
+      "state": "focus",
+      "actual": {
+        "edge": "rgb(168, 140, 0)",
+        "fill": "rgb(255, 255, 255)",
+        "shadow": "rgb(255, 241, 184) 0px 0px 0px 1px"
+      },
+      "edgeRow": 7,
+      "pixels": {
+        "outside": [
+          250,
+          250,
+          247
+        ],
+        "border": [
+          168,
+          140,
+          0
+        ],
+        "inside": [
+          255,
+          255,
+          255
+        ],
+        "halo": [
+          255,
+          241,
+          184
+        ]
+      },
+      "edgeOutsideRatio": 3.129909126082325,
+      "edgeInsideRatio": 3.2729655204584613,
+      "haloOutsideRatio": 1.0839815891419582,
+      "threshold": 3,
+      "edgeOutsidePass": true
+    },
+    {
+      "mode": "light",
+      "state": "invalid",
+      "actual": {
+        "edge": "rgb(179, 38, 30)",
+        "fill": "rgb(248, 247, 243)",
+        "shadow": "rgb(251, 220, 216) 0px 0px 0px 1px"
+      },
+      "edgeRow": 7,
+      "pixels": {
+        "outside": [
+          250,
+          250,
+          247
+        ],
+        "border": [
+          179,
+          38,
+          30
+        ],
+        "inside": [
+          248,
+          247,
+          243
+        ],
+        "halo": [
+          251,
+          220,
+          216
+        ]
+      },
+      "edgeOutsideRatio": 6.250788894154469,
+      "edgeInsideRatio": 6.097551417929879,
+      "haloOutsideRatio": 1.2297159597329614,
+      "threshold": 3,
+      "edgeOutsidePass": true
+    },
+    {
+      "mode": "light",
+      "state": "invalid-focus",
+      "actual": {
+        "edge": "rgb(179, 38, 30)",
+        "fill": "rgb(255, 255, 255)",
+        "shadow": "rgb(179, 38, 30) 0px 0px 0px 1px inset, rgb(251, 220, 216) 0px 0px 0px 1px"
+      },
+      "edgeRow": 7,
+      "pixels": {
+        "outside": [
+          250,
+          250,
+          247
+        ],
+        "border": [
+          179,
+          38,
+          30
+        ],
+        "inside": [
+          255,
+          255,
+          255
+        ],
+        "halo": [
+          251,
+          220,
+          216
+        ]
+      },
+      "edgeOutsideRatio": 6.250788894154469,
+      "edgeInsideRatio": 6.536488984854359,
+      "haloOutsideRatio": 1.2297159597329614,
+      "threshold": 3,
+      "edgeOutsidePass": true
+    },
+    {
+      "mode": "dark",
+      "state": "rest",
+      "actual": {
+        "edge": "rgb(44, 42, 37)",
+        "fill": "rgb(24, 23, 21)",
+        "shadow": "rgba(0, 0, 0, 0) 0px 0px 0px 1px"
+      },
+      "edgeRow": 7,
+      "pixels": {
+        "outside": [
+          28,
+          27,
+          25
+        ],
+        "border": [
+          44,
+          42,
+          37
+        ],
+        "inside": [
+          24,
+          23,
+          21
+        ],
+        "halo": [
+          28,
+          27,
+          25
+        ]
+      },
+      "edgeOutsideRatio": 1.200632303683706,
+      "edgeInsideRatio": 1.249755366028629,
+      "haloOutsideRatio": 1,
+      "threshold": 3,
+      "edgeOutsidePass": false
+    },
+    {
+      "mode": "dark",
+      "state": "focus",
+      "actual": {
+        "edge": "rgb(201, 167, 0)",
+        "fill": "rgb(20, 20, 18)",
+        "shadow": "rgba(255, 212, 0, 0.16) 0px 0px 0px 1px"
+      },
+      "edgeRow": 7,
+      "pixels": {
+        "outside": [
+          28,
+          27,
+          25
+        ],
+        "border": [
+          201,
+          167,
+          0
+        ],
+        "inside": [
+          20,
+          20,
+          18
+        ],
+        "halo": [
+          64,
+          57,
+          21
+        ]
+      },
+      "edgeOutsideRatio": 7.384930554532099,
+      "edgeInsideRatio": 7.914502255793626,
+      "haloOutsideRatio": 1.486722090634672,
+      "threshold": 3,
+      "edgeOutsidePass": true
+    },
+    {
+      "mode": "dark",
+      "state": "invalid",
+      "actual": {
+        "edge": "rgb(255, 107, 87)",
+        "fill": "rgb(24, 23, 21)",
+        "shadow": "rgba(255, 107, 87, 0.18) 0px 0px 0px 1px"
+      },
+      "edgeRow": 7,
+      "pixels": {
+        "outside": [
+          28,
+          27,
+          25
+        ],
+        "border": [
+          255,
+          107,
+          87
+        ],
+        "inside": [
+          24,
+          23,
+          21
+        ],
+        "halo": [
+          69,
+          41,
+          36
+        ]
+      },
+      "edgeOutsideRatio": 6.140623383244204,
+      "edgeInsideRatio": 6.391862854617999,
+      "haloOutsideRatio": 1.3077450161009119,
+      "threshold": 3,
+      "edgeOutsidePass": true
+    },
+    {
+      "mode": "dark",
+      "state": "invalid-focus",
+      "actual": {
+        "edge": "rgb(255, 107, 87)",
+        "fill": "rgb(20, 20, 18)",
+        "shadow": "rgb(255, 107, 87) 0px 0px 0px 1px inset, rgba(255, 107, 87, 0.18) 0px 0px 0px 1px"
+      },
+      "edgeRow": 7,
+      "pixels": {
+        "outside": [
+          28,
+          27,
+          25
+        ],
+        "border": [
+          255,
+          107,
+          87
+        ],
+        "inside": [
+          20,
+          20,
+          18
+        ],
+        "halo": [
+          69,
+          41,
+          36
+        ]
+      },
+      "edgeOutsideRatio": 6.140623383244204,
+      "edgeInsideRatio": 6.580966098434027,
+      "haloOutsideRatio": 1.3077450161009119,
+      "threshold": 3,
+      "edgeOutsidePass": true
+    }
+  ]
+}

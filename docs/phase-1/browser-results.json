@@ -1,0 +1,76 @@
+{
+  "testedAt": "2026-12-10T20:35:45.592Z",
+  "target": "production preview :4311",
+  "results": [
+    {
+      "width": 1280,
+      "values": {
+        "page": "#141412",
+        "panel": "#1c1b19",
+        "field": "#181715",
+        "well": "#22211e"
+      },
+      "heights": [
+        26,
+        32,
+        36
+      ],
+      "dialogBounds": {
+        "x": 400,
+        "y": 320,
+        "width": 480,
+        "height": 260
+      },
+      "observations": {
+        "htmlMutations": [],
+        "dialogs": [
+          {
+            "scoped": true,
+            "panel": "#1c1b19"
+          },
+          {
+            "scoped": true,
+            "panel": "#fafaf7"
+          }
+        ]
+      },
+      "errors": [],
+      "passed": true
+    },
+    {
+      "width": 390,
+      "values": {
+        "page": "#141412",
+        "panel": "#1c1b19",
+        "field": "#181715",
+        "well": "#22211e"
+      },
+      "heights": [
+        26,
+        32,
+        36
+      ],
+      "dialogBounds": {
+        "x": 16,
+        "y": 320,
+        "width": 358,
+        "height": 260
+      },
+      "observations": {
+        "htmlMutations": [],
+        "dialogs": [
+          {
+            "scoped": true,
+            "panel": "#1c1b19"
+          },
+          {
+            "scoped": true,
+            "panel": "#fafaf7"
+          }
+        ]
+      },
+      "errors": [],
+      "passed": true
+    }
+  ]
+}

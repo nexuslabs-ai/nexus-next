@@ -7,6 +7,13 @@ export default defineConfig({
   resolve: {
     alias: [
       {
+        find: '@nxds/core/preferences',
+        replacement: path.resolve(
+          __dirname,
+          './packages/core/src/preferences.ts'
+        ),
+      },
+      {
         find: /^@nxds\/core$/,
         replacement: path.resolve(__dirname, './packages/core/src/index.ts'),
       },
@@ -36,6 +43,8 @@ export default defineConfig({
           environment: 'jsdom',
           include: [
             'packages/core/src/lib/*.test.ts',
+            'packages/core/src/looks/**/*.test.ts',
+            'packages/react/src/looks/*.test.ts',
             'packages/react/src/lib/utils.test.ts',
             'packages/eslint-plugin/__tests__/*.test.js',
           ],

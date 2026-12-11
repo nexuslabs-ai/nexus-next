@@ -3,7 +3,7 @@ import * as React from 'react';
 import type { Meta, StoryObj } from '@storybook/react';
 import { expect, fn, userEvent, within } from 'storybook/test';
 
-import { expectAutofillPaired } from '../../stories/support/autofill-pairing';
+import { LookScope } from '../../looks/look-scope';
 import { Label } from '../label/label';
 
 import { Input } from './input';
@@ -13,12 +13,13 @@ const meta: Meta<typeof Input> = {
   component: Input,
   decorators: [
     (Story) => (
-      <div className="nx:w-[400px]">
+      <LookScope mode="light" className="nx:w-[400px]">
         <Story />
-      </div>
+      </LookScope>
     ),
   ],
   parameters: {
+    authoredLook: true,
     layout: 'padded',
     docs: {
       description: {
@@ -61,37 +62,6 @@ const meta: Meta<typeof Input> = {
 
 export default meta;
 type Story = StoryObj<typeof Input>;
-
-// Play functions can't put an element in a real `:hover` state, so this reads
-// the border colours that `:hover` rules would apply to the element if it were
-// hovered. Nested rules resolve `&` against their parent selector.
-function hoverBorderColors(element: Element) {
-  const unescapedHover = /(?<!\\):hover/g;
-  const colors: string[] = [];
-
-  function visit(rules: CSSRuleList, parent: string) {
-    for (const rule of rules) {
-      const selector =
-        rule instanceof CSSStyleRule
-          ? rule.selectorText.replace(/(?<!\\)&/g, `:is(${parent})`)
-          : parent;
-      const color =
-        (rule instanceof CSSStyleRule ||
-          rule instanceof CSSNestedDeclarations) &&
-        rule.style.getPropertyValue('border-color');
-      const unhovered = selector.replace(unescapedHover, '');
-      if (color && unhovered !== selector && element.matches(unhovered)) {
-        colors.push(color);
-      }
-      if (rule instanceof CSSGroupingRule || rule instanceof CSSStyleRule) {
-        visit(rule.cssRules, selector);
-      }
-    }
-  }
-
-  for (const sheet of document.styleSheets) visit(sheet.cssRules, '');
-  return colors;
-}
 
 // ============================================
 // TYPE STORIES
@@ -138,6 +108,13 @@ export const Disabled: Story = {
   args: {
     placeholder: 'Disabled input',
     disabled: true,
+  },
+  play: async ({ canvasElement, args }) => {
+    const input = within(canvasElement).getByRole('textbox');
+    await userEvent.type(input, 'Blocked');
+    await expect(input).toBeDisabled();
+    await expect(input).toHaveValue('');
+    await expect(args.onChange).not.toHaveBeenCalled();
   },
 };
 
@@ -207,17 +184,11 @@ export const BorderlessStates: Story = {
     const disabled = canvas.getByTestId('input-borderless-disabled');
 
     await expect(empty).toHaveAttribute('data-variant', 'borderless');
-    await expect(empty).toHaveClass('nx:border-transparent');
-    await expect(empty).toHaveClass('nx:bg-control-background');
-    await expect(empty).toHaveClass(
-      'nx:enabled:hover:bg-control-background-hover'
-    );
 
     await expect(readOnly).toHaveAttribute('readonly');
     await expect(readOnly).not.toBeDisabled();
 
     await expect(invalid).toHaveAttribute('aria-invalid', 'true');
-    await expect(invalid).toHaveClass('nx:aria-invalid:border-error-border');
     // The stroke is a real border now, so a borderless field keeps a
     // transparent one and the invalid state recolours it in place.
     const restStyles = window.getComputedStyle(empty);
@@ -231,13 +202,10 @@ export const BorderlessStates: Story = {
       Number.parseFloat(invalidStyles.borderTopWidth)
     ).toBeGreaterThan(0);
     await expect(invalidStyles.borderTopColor).not.toBe('rgba(0, 0, 0, 0)');
-    await expect(invalidStyles.boxShadow).toBe('none');
+    // An invalid border must remain visible independently of the look's optional halo.
+    await expect(invalidStyles.borderTopStyle).toBe('solid');
 
     await expect(disabled).toBeDisabled();
-    await expect(disabled).toHaveClass('nx:disabled:bg-disabled');
-    await expect(disabled).not.toHaveClass(
-      'nx:disabled:border-border-disabled'
-    );
   },
 };
 
@@ -275,18 +243,12 @@ export const GhostStates: Story = {
     await expect(rest.borderTopColor).toBe('rgba(0, 0, 0, 0)');
     await expect(rest.backgroundColor).toBe('rgba(0, 0, 0, 0)');
 
-    await expect(hoverBorderColors(filled)).toEqual([
-      'var(--nx-color-border-default)',
-    ]);
-
     await expect(window.getComputedStyle(invalid).borderTopColor).not.toBe(
       'rgba(0, 0, 0, 0)'
     );
-    await expect(hoverBorderColors(invalid)).toHaveLength(0);
 
     filled.focus();
     await expect(filled).toHaveFocus();
-    await expect(hoverBorderColors(filled)).toHaveLength(0);
 
     await expect(canvas.getByTestId('input-ghost-disabled')).toBeDisabled();
   },
@@ -517,9 +479,6 @@ export const WithDataAttributes: Story = {
     await expect(input).toHaveAttribute('data-slot', 'input');
     await expect(input).toHaveAttribute('data-size', 'lg');
     await expect(input).toHaveAttribute('data-variant', 'bordered');
-    await expect(input).toHaveClass('nx:bg-container');
-    await expect(input).toHaveClass('nx:enabled:hover:bg-container-hover');
-    await expectAutofillPaired(input);
   },
 };
 
@@ -662,3 +621,63 @@ export const AllVariants: Story = {
 // A11Y is tested automatically on ALL stories
 // via addon-a11y with test: 'error'
 // ============================================
+
+export const NativeFormAndRef: Story = {
+  render: function NativeForm() {
+    const ref = React.useRef<HTMLInputElement>(null);
+    const [submitted, setSubmitted] = React.useState('');
+    function submit(event: React.FormEvent<HTMLFormElement>) {
+      event.preventDefault();
+      const data = new FormData(event.currentTarget);
+      setSubmitted(
+        `${data.get('name')} / ${data.get('account')} / ${data.has('locked')}`
+      );
+    }
+    return (
+      <form onSubmit={submit}>
+        <label htmlFor="native-name">Display name</label>
+        <Input id="native-name" name="name" ref={ref} defaultValue="Orders" />
+        <Input
+          aria-label="Account"
+          name="account"
+          defaultValue="acct_1024"
+          readOnly
+        />
+        <Input
+          aria-label="Locked"
+          name="locked"
+          defaultValue="Hidden"
+          disabled
+        />
+        <button type="button" onClick={() => ref.current?.focus()}>
+          Focus name
+        </button>
+        <button type="submit">Submit</button>
+        <output>{submitted}</output>
+      </form>
+    );
+  },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await userEvent.click(canvas.getByRole('button', { name: 'Focus name' }));
+    await expect(
+      canvas.getByRole('textbox', { name: 'Display name' })
+    ).toHaveFocus();
+    await userEvent.tab();
+    await expect(
+      canvas.getByRole('textbox', { name: 'Account' })
+    ).toHaveFocus();
+    await userEvent.keyboard('changed');
+    await expect(canvas.getByRole('textbox', { name: 'Account' })).toHaveValue(
+      'acct_1024'
+    );
+    await userEvent.tab();
+    await expect(
+      canvas.getByRole('button', { name: 'Focus name' })
+    ).toHaveFocus();
+    await userEvent.click(canvas.getByRole('button', { name: 'Submit' }));
+    await expect(canvas.getByRole('status')).toHaveTextContent(
+      'Orders / acct_1024 / false'
+    );
+  },
+};

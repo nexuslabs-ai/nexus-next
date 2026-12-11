@@ -1,8 +1,8 @@
 # New Nexus project — Sodium implementation plan
 
-Status: **Phase 0 complete; Phases 1–5 not started.** Updated 11 December 2026. The independent project is `/Users/temp/code/nexus-next`; the user selected **local only, with no remote**. Full history, a recorded import, React-only rules and a working baseline lab are in place. The four component implementations still use inherited Nexus styling. Review corrections remain part of the plan.
+Status: **Phases 0–4 complete; Phase 5 implementation validated with Sodium acceptance open; Phase 6 Lime reference proof implemented.** Updated 11 December 2026. The user separately authorized Lime in a fresh chat while deferring the real-iPhone check and setting aside the Sodium color proposal. This sequencing exception does not close the phone or contrast gates. The independent project remains local and uncommitted with no remote, publication or deployment. Lime is selected in source; exact Sodium recipes and historical evidence remain preserved. Synthetic and rollout phases are not authorized.
 
-Phase 0 evidence: [setup and validation report](/Users/temp/code/nexus-next/docs/phase-0/README.md). Local preview: http://127.0.0.1:4310/.
+Evidence: [Phase 0 setup](../phase-0/README.md), [Phase 1 foundations](../phase-1/README.md), [Phase 2 Button implementation](../phase-2/README.md), [derived design review](../phase-2/DESIGN-REVIEW.md), [Phase 3 implementation](../phase-3/README.md), [Input/Card design review](../phase-3/DESIGN-REVIEW.md), [Phase 4 completion](../phase-4/README.md), and [Phase 5 integration evidence](../phase-5/README.md). Lime evidence: [Phase 6](../phase-6/README.md). Current Lime production preview: http://127.0.0.1:4313/. Prior Sodium production output is retained separately for the deferred phone check.
 
 ## Outcome
 
@@ -97,7 +97,7 @@ Future requests do not automatically enlarge the shared API. Review whether each
 
 ## Proposed file layout
 
-All paths below are **inside the new copy**. The project exists at `/Users/temp/code/nexus-next`. Phase 0 created the lab and rules; the look/recipe implementation paths below are still proposed and do not exist yet.
+All paths below are **inside the new copy**. The project exists at `/Users/temp/code/nexus-next`. Phases 0–1 created the lab, rules, generated foundations, bindings, contracts, bare visuals, scope and preference separation. Button/Input/InputGroup/Card/Dialog recipes are now complete; AUTHORING.md and the final integration proof below remain Phase 5 work. Actual Phase 1 files and the few layout refinements are recorded in docs/phase-1/PHASE-2-HANDOFF.md.
 
 ```text
 nexus-next/
@@ -106,8 +106,8 @@ nexus-next/
 │   ├── sources/sodium/               # reference snapshots, hashes and license
 │   └── AUTHORING.md                  # how an agent (Codex today) creates and validates a look
 ├── packages/core/src/looks/sodium/
-│   ├── foundations.ts                # role mappings of the Appendix A values
-│   ├── bindings.ts                   # additional look-specific roles
+│   ├── foundations.ts                # generated exact Appendix A values
+│   ├── bindings.ts                   # explicit semantic and type role mappings
 │   ├── spec-hash.ts                  # SHA-256 of the SODIUM.md the code was last checked against
 │   └── ledger.test.ts                # foundations match Appendix A; SODIUM.md hash matches spec-hash.ts
 ├── packages/tailwind/looks/
@@ -117,7 +117,8 @@ nexus-next/
 │   ├── look-scope.tsx                # .dark mode on the scope element and matching portal container
 │   ├── bare.ts                       # test-only look: structure lists only, empty visual lists
 │   └── coverage.test.ts              # every --nx-* variable the recipes read has a Sodium value in both modes
-├── packages/react/src/preferences/   # text size, reduced motion, pointer cursors, font smoothing
+├── packages/core/src/preferences.ts # standalone types, defaults and validation
+├── packages/react/src/preferences/   # scoped application of user preferences
 ├── packages/react/src/components/
 │   ├── button/
 │   │   ├── button.tsx                # behavior and visual-part wiring
@@ -223,6 +224,28 @@ See `/Users/temp/code/nexus-next/docs/phase-0/README.md`, `validation.json`, `im
 - The full 164-token source ledger remains available, but unused component families are not forced into the initial implementation.
 - No uncontrolled dependency cycle or unscanned dynamic styling is introduced.
 
+### Phase 1 completion record — 11 December 2026
+
+All foundation-boundary acceptance checks pass. The implementation emits all 164
+source values in both modes plus 30 explicit semantic mappings, complete type
+roles and fixed shared geometry. The scoped path imports `@nxds/core/preferences`
+without the appearance engine. Dialog hosts remain stable across mode changes,
+wait for themed destinations before opening, and clean up on unmount.
+
+`pnpm build`, `pnpm typecheck`, `pnpm lint`, package build/typecheck, 764 unit tests
+and 74 component stories pass. Production-browser proof passes at 1280px and
+390px. All 2,543 original files/symlinks and logical Git state still match baseline.
+See [the evidence report](../phase-1/README.md) for limits, source mapping, guidance,
+fixes discovered during validation and the retained Phase 0 index caveat.
+
+Coverage compiles the actual authored scope/sample classes and scans the four
+future component-recipe directories. It intentionally does not count inherited
+component CSS as Sodium coverage. Required contracts and empty bare visual lists
+exist; full recipe consumption and bare behavior checks begin with Phase 2.
+No full Sodium component, derived style acceptance, or Phase 5 fidelity claim is made.
+
+**Historical boundary:** Phase 2 was subsequently authorized in its own chat and completed below.
+
 ## Phase 2 — Button as the first complete recipe
 
 **Files:** Button behavior/recipe/looks/stories; only required shared look contracts and utilities.
@@ -253,6 +276,33 @@ Native `disabled` has a known cost: Button sets `disabled={disabled || loading}`
 - Focus remains visible and label/aria-busy behavior is verified, not assumed from source comments.
 - Applicable Button behavior play functions pass under the Sodium look and under the bare look; styled accessibility and visual checks remain separate gates.
 - A foundation/recipe edit changes all Button instances, including those inside a Dialog, without editing call sites.
+
+### Phase 2 completion — 11 December 2026
+
+Button now consumes one source-selected, component-owned Sodium recipe for all
+presentation, including layout. The four source materials and four derived
+variants cover all six text/icon sizes and six states in both modes. The derived
+variants have visible comparisons and [recorded implementation review](../phase-2/DESIGN-REVIEW.md).
+No fixed presentation classes remain in Button behavior. Its accessible label,
+icon semantics, native loading, form behavior and composition remain explicit.
+Disabled slotted anchors now have behavior guards that also work without visuals.
+
+Production checks cover 1,152 state/size/mode cases at 1280/390, exact effects and
+typography, all sizes at 200% text, reduced motion, keyboard/forced-color focus,
+long labels, stable pending geometry and the shared recipe inside Dialog. The
+required build/type/lint/test checks, 764 unit tests, 91 stories (14 bare Button
+stories) and core/React package build/typechecks pass. No engine dependency enters
+the authored scope/Button graph; all 2,543 original files and logical Git state
+still match baseline, retaining the binary-index caveat.
+
+Native-disabled pending is retained. After two animation frames, the production
+probe measures focus on body; the Phase 5 failed-save recovery obligation remains.
+Source-exact visuals do not imply source-exact pending behavior or an actual
+composited APCA audit. Input/Card, finished Dialog and integration/packaging were
+not implemented. Work remains local and uncommitted alongside Phase 1.
+
+See [Phase 2 evidence and limits](../phase-2/README.md).
+**Historical boundary:** Phase 3 was explicitly authorized in its own chat and completed below.
 
 ## Phase 3 — Input and Frame-style Card
 
@@ -290,6 +340,30 @@ Native `disabled` has a known cost: Button sets `disabled={disabled || loading}`
 
 **Done when:** the same parts render a data region and a form region, with long titles, metadata, flush rows, wrapping actions and visible child focus indicators. Only content/composition differs between instances.
 
+### Phase 3 completion — 11 December 2026
+
+Input/InputGroup now consume shared source-selected field states and typography;
+all supported variants/sizes remain, with reviewed borderless/ghost treatments.
+Component recipes own presentation, including layout, autofill and optical slots.
+Frame-style Card supplies frame/panel, explicit section opt-in, metadata, flush
+rows, divided bodies and wrapping actions. No component appearance repairs are
+required at the call sites. See [contract review](../phase-3/CONTRACT-REVIEW.md).
+
+Required build/type/lint/test checks pass: 764 unit tests and 126 stories, including
+9 bare Input and 7 bare InputGroup stories. Core/React package builds/typechecks
+pass. Production proof checks 1,032 field cases in both modes at 1280/390, source
+values, typography/geometry, 200% text growth, real autofill, forced-color outlines,
+Card composition, nested isolation and portal reuse. All 1,152 Button regression
+cases also pass. The 2,543 original files and logical Git state still match,
+retaining the Phase 0 binary-index caveat. Work is local and uncommitted.
+
+Read [Phase 3 evidence](../phase-3/README.md), [coverage limits](../phase-3/COVERAGE.md)
+and [derived design review](../phase-3/DESIGN-REVIEW.md). At that checkpoint Dialog remained inherited;
+composited contrast, real-phone focus/zoom and failed-save focus recovery remain
+later proof. No Phase 4 or Phase 5 implementation was started.
+
+Phase 4 was subsequently authorized in a separate chat and is complete below.
+
 ## Phase 4 — Dialog and overlay scope
 
 **Files:** Dialog parts/recipes/stories, look scope and the relevant overlay-layout helpers.
@@ -316,6 +390,33 @@ Native `disabled` has a known cost: Button sets `disabled={disabled || loading}`
 - Trigger and overlay render the same identity in narrow/wide layouts and reduced-motion mode.
 - Content unmount waits for the intended exit; opening/closing repeatedly does not leave stale overlays or scroll locks.
 - Applicable Dialog behavior play functions pass under the bare look; styled accessibility and visual checks remain separate gates.
+
+### Phase 4 completion — 11 December 2026
+
+Dialog now consumes the complete component-owned Sodium recipe selected in source.
+It has 400/480/640px maxima, 16px side clearance, the stable svh-minus-64px cap,
+source panel/scrim/type/insets, a 26px shared ghost Button inside the header,
+optional metadata, a scrolling body and a wrapping footer. Generated and composed
+content APIs remain. All presentation is recipe-owned; the portal host is unchanged.
+See [contract review](../phase-4/CONTRACT-REVIEW.md) and
+[design review](../phase-4/DESIGN-REVIEW.md).
+
+Required build/type/lint/test and core/React build/typecheck pass: **764 unit tests,
+144 stories**, including **21 styled and 10 bare Dialog cases**. Styled axe checks
+include open light/dark portals. Production proof covers 12 size/mode/viewport
+combinations and 34 additional checks at 1280/390, including 200% text, keyboard
+trap/return, focused-field clearance, exact 160/120ms fades, interrupted exits,
+reduced motion, nested preferences, cleanup and no html writes. The 1,032 field
+and 1,152 Button regression cases pass again. Original audit matches 2,543 files
+and logical Git state, retaining the Phase 0 binary-index caveat.
+
+[Phase 4 evidence](../phase-4/README.md) keeps failed and final proof separately
+from prior phases. The state gallery supplies explicit fixtures; no async save
+flow, dismissal controller or destructive policy was added. Real-phone checks,
+composited contrast, failed-save focus recovery, authoring/package guidance and
+the screen-override lint gate remain Phase 5. Work remains local and uncommitted.
+
+**Phase 4 handoff boundary:** Phase 5 was subsequently authorized in a separate chat; its implementation and acceptance status are recorded below.
 
 ## Phase 5 — integration, agent handoff and validation
 
@@ -369,11 +470,48 @@ Use the existing story/play-function approach for components, not new app compon
 
 The existing `audit:contrast` targets the derived-theme engine. Passing it alone would not validate an authored Sodium identity. Select or extend coverage for the actual authored/composited pairs and report which standard/threshold was checked. Do not silently change an exact source value to pass a gate; show the conflict and record the design decision.
 
+### Phase 5 implementation — 11 December 2026
+
+The Pipeline settings composition now combines a Frame-style Card summary, shared
+Inputs and Buttons, and a scoped Dialog with local validation, pending, one-shot
+failure, retry and success. Failure focuses the alert after commit; successful
+retry preserves edits, updates the summary and returns focus. Ordinary dismissal
+remains available, and late results cannot overwrite a dismissed/reopened editor.
+No shared recipe or behavior contract was broadened.
+
+The identity-lab appearance rule is implemented, with 28 rule tests; it also
+covers the shared example composition. [AUTHORING.md](../../AUTHORING.md) explains
+source-to-recipe work, evidence-before-hash acknowledgement, local packaging and
+the separate Lime/synthetic boundaries. [Final coverage](../phase-5/COVERAGE.md)
+links the source/derived reviews and every acceptance gate.
+
+Required checks pass: **792 unit tests and 152 stories**, including eight new
+integration stories and the inherited bare-behavior checks. Lab and core/React
+builds/types pass. Fresh production proof covers light/dark at 1280/390, 200% text,
+validation/pending/failure/retry/success, keyboard/focus, forced-color outlines,
+late-result safety, shared-role propagation, scope isolation and cleanup.
+
+Actual rasterized contrast covers 198 foreground/surface cases (172 active),
+including Button gradients and transparent surfaces. All measured active text
+ratios exceed 4.5:1; 12 cases miss the project's APCA role floors. Field-boundary
+contrast is recorded separately. Exact source colors remain unchanged; see
+[contrast evidence and decision](../phase-5/CONTRAST.md). This is not an unqualified
+contrast pass. The user-assisted [real-iPhone report](../phase-5/PHONE.md) is still
+pending. Phase 5 acceptance remains open until those items are resolved; do not
+call Sodium acceptance complete from automated checks alone. The later explicit
+Lime authorization below supersedes the original sequencing gate, not acceptance.
+
+Work is local and uncommitted. Original Nexus remains untouched; the read-only
+2,543-file/logical-Git audit retains the Phase 0 binary-index caveat. No remote,
+publication, deployment, commit or worktree was created.
+
 ### Definition of done
 
 A developer can compose the covered screen from Nexus components without knowing Sodium's individual color/edge/typography values. Those values and state decisions live in the selected look. The result is consistent in both modes, including the Dialog, and its measured limitations are explicit.
 
-Only after this gate should we apply Lime to the same component behavior. Until that second proof passes, call the result **a completed Sodium pilot**, not proof that arbitrary identities or all Nexus components are supported.
+The original plan waited for Sodium acceptance before applying Lime. The user
+explicitly changed that sequence on 11 December 2026 as recorded below. Neither
+proof establishes arbitrary-identity or all-component support.
 
 ### Lime reference proof and separate synthetic stress cases
 
@@ -413,18 +551,55 @@ A candidate new variant or part first goes through contract review. Adding a sty
 
 **Decided 11 December 2026:** nexus-next co-exists with Nexus and this work changes only the new project; existing supported variants stay, derived styles require review and new shared contracts grow deliberately; the new-project rules in Phase 0 step 6 (`svh` Dialog height, no environment queries with Tailwind's `outline-hidden` for High Contrast focus, `@property` allowed).
 
-Phase 0 is complete. Phase 1 is next and has not started. Adding a remote, publishing or deploying is outside the current local-only scope.
+Phases 0–4 are complete. Phase 5 implementation and automated validation are complete; real-iPhone acceptance and the source-color contrast decision remain open. Adding a remote, publishing or deploying is outside the current local-only scope.
 
 ## Technology evidence and guidance
 
 - Current installed versions inspected: Radix Dialog **1.1.15**, Radix Portal **1.1.9**, Tailwind **4.3.0**; React package targets React 19. No dependency upgrade is part of this plan.
-- The local docs MCP connector was not exposed, so official sources were used as fallback. [Radix Dialog's custom portal container](https://www.radix-ui.com/primitives/docs/components/dialog#custom-portal-container) supports the scoping direction. Its current page labels a newer Dialog version; the installed 1.1.15 declarations were separately checked and expose `DialogPortalProps.container`. Verify mounted behavior in Phase 4.
+- The local docs MCP connector was not exposed, so official sources were used as fallback. [Radix Dialog's custom portal container](https://www.radix-ui.com/primitives/docs/components/dialog#custom-portal-container) supports the scoping direction. Its current page labels a newer Dialog version; the installed 1.1.15 declarations were separately checked and expose `DialogPortalProps.container`. Mounted behavior and exit presence are verified in Phase 4.
 - [Tailwind source detection](https://tailwindcss.com/docs/detecting-classes-in-source-files) requires complete discoverable class names and documents explicit source registration. Use static recipe maps, include their files in compilation and verify a production build.
 - Existing repository guidance reviewed: component-owned styling, simple explicit composition, testing through stories, effects only for external synchronization and documented React18/Vue parity boundaries. The new project's rules must state the React-first pilot scope explicitly rather than accidentally presenting all inherited release checks as satisfied.
-- This is an architecture/documentation turn, not a rendered UI implementation. Retrieve applicable modern-web guidance before introducing the new scope/portal/gallery implementation; record source, decision and verification then.
+- Phase 4 guidance, installed-source verification, fallback lookup limits and browser verification are recorded in [GUIDANCE.md](../phase-4/GUIDANCE.md).
 
 ## Current delivery state
 
 Phase 0 is complete in `/Users/temp/code/nexus-next`. The independent clone has full history, an import commit, React-only pilot instructions and a working local baseline lab. Validation is recorded above and in the new project's Phase 0 report. Original Nexus source and logical Git state are unchanged.
 
-Phases 1–5 remain planned. Sodium foundations, recipe contracts, the appearance/preferences split, authored look scope and the final settings flow have not been implemented. The companion HTML artifact reflects this status.
+Phases 1–4 subsequently completed the foundations, preferences/scope split and Button/Input/InputGroup/Card/Dialog recipes. Phase 5 implements the final settings flow, lint gate and authoring/packaging guidance, with passing automated checks. Actual contrast conflicts and the awaited real-iPhone report are recorded in docs/phase-5. Sodium acceptance remains open. Phase 6 Lime was subsequently authorized and
+implemented as recorded below; synthetic work has not started. The companion
+HTML/Markdown artifacts reflect this sequencing decision. The user explicitly approved updating those two external plan documents after automatic review flagged the checkout-only boundary.
+
+
+## Phase 6 — Lime reference proof
+
+Authorized 11 December 2026 in this separate chat. The user said “cool go ahead”
+after the proposed fresh-session Lime phase; the iPhone check remains deferred,
+and “ignore the proposal” sets aside the Sodium color proposal. This is an
+explicit sequencing exception, not a phone, contrast or overall Sodium pass.
+
+Lime's actual Markdown and relevant authoritative registry responses are pinned
+with SHA-256 provenance, extracted declarations, MIT license and local licensed
+Hanken Grotesk. `recipes/LIME.md` has 128 source values per effective mode and
+explicit mappings. The author used Lime's own specification, the shared contracts
+and AUTHORING.md; Sodium implementation was not the design specification.
+
+Five complete component-owned recipes now select Lime in source. The original
+Pipeline composition and behavior are unchanged. Source materials, 32/40/48px
+controls, 12/16/24px field/Card/Dialog radii, pill actions, glow and press scale
+come from Lime. Error/dashed buttons, borderless/ghost/mono fields, InputGroup,
+Card extension parts and centered pending have a visible derived review. No
+contract keys or renderer anatomy were added. Unsupported solid Button and
+raised/glow/interactive Card remain explicit. No screen appearance repairs.
+
+See [coverage](../phase-6/COVERAGE.md), [contract review](../phase-6/CONTRACT-REVIEW.md),
+[derived review](../phase-6/DESIGN-REVIEW.md), [contrast](../phase-6/CONTRAST.md) and
+[validation](../phase-6/validation.json). Current browser proof includes both
+modes at 1280/390, the working save flow, source/derived states, keyboard and
+focus, 200% text, explicit reduced motion, portals, reuse and isolation. Exact
+source colors remain unchanged; contrast conflicts are limitations, not passes.
+No real-iPhone result is claimed for Lime or Sodium.
+
+Lime builds to `apps/identity-lab/dist/lime`; the existing Sodium production files
+remain for the deferred phone check. No worktree, commit, remote, publication or
+deployment is created. Original Nexus remains untouched. Stop at this reference
+proof; no synthetic challenges, rollout or new identity is started.

@@ -1,0 +1,129 @@
+
+> nexus-next@0.0.0 test /Users/temp/code/nexus-next
+> pnpm test:unit && pnpm test:components
+
+
+> nexus-next@0.0.0 test:unit /Users/temp/code/nexus-next
+> pnpm sodium:check && vitest run --project=unit
+
+
+> nexus-next@0.0.0 sodium:check /Users/temp/code/nexus-next
+> node packages/core/scripts/generate-sodium.mjs --check
+
+Sodium: 164 exact tokens in both modes; 30 semantic mappings. /Users/temp/code/nexus-next/
+│ ┌────────────────────────────────────────────────────────────────────────────┐
+│ │  Info: Found a setup file with "setProjectAnnotations".                    │
+│ │  Skipping automatic provisioning of preview annotations to avoid           │
+│ │  conflicts. Since Storybook 10.3, "@storybook/addon-vitest" applies these  │
+│ │   automatically.                                                           │
+│ │  You can safely remove the "setProjectAnnotations" call from your setup    │
+│ │  file, or remove the file entirely if you don't have custom code there.    │
+│ └────────────────────────────────────────────────────────────────────────────┘
+
+ RUN  v4.0.18 /Users/temp/code/nexus-next
+
+ ✓ |unit| packages/eslint-plugin/__tests__/canonical-spacing-steps.test.js (31 tests) 237ms
+ ✓ |unit| packages/eslint-plugin/__tests__/nx-class-conventions.test.js (79 tests) 292ms
+ ✓ |unit| packages/react/src/looks/coverage.test.ts (3 tests) 264ms
+ ✓ |unit| packages/core/src/lib/generated-css-scope.test.ts (4 tests) 524ms
+ ✓ |unit| packages/core/src/lib/appearance-model.test.ts (49 tests) 297ms
+ ✓ |unit| packages/core/src/lib/appearance-snapshot.test.ts (31 tests) 610ms
+ ✓ |unit| packages/core/src/lib/theme-contrast.test.ts (28 tests) 368ms
+ ✓ |unit| packages/eslint-plugin/__tests__/no-react-19-only.test.js (30 tests) 206ms
+ ✓ |unit| packages/core/src/lib/appearance-shuffle.test.ts (51 tests) 1324ms
+ ✓ |unit| packages/core/src/lib/primitive-palette.test.ts (25 tests) 16ms
+ ✓ |unit| packages/core/src/lib/adjust-contrast.test.ts (24 tests) 25ms
+ ✓ |unit| packages/core/src/lib/token-registry.test.ts (2 tests) 195ms
+ ✓ |unit| packages/core/src/lib/token-catalogue.test.ts (16 tests) 258ms
+ ✓ |unit| packages/react/src/lib/utils.test.ts (76 tests) 54ms
+ ✓ |unit| packages/core/src/looks/sodium/ledger.test.ts (4 tests) 39ms
+ ✓ |unit| packages/core/src/lib/perceptual-ramp.test.ts (6 tests) 16ms
+ ✓ |unit| packages/core/src/lib/token-files.test.ts (2 tests) 20ms
+ ✓ |unit| packages/eslint-plugin/__tests__/no-jsdoc-data-tags.test.js (11 tests) 121ms
+ ✓ |unit| packages/eslint-plugin/__tests__/no-multi-statement-jsx-handler.test.js (8 tests) 60ms
+ ✓ |unit| packages/core/src/lib/brand-presets.test.ts (7 tests) 6ms
+ ✓ |unit| packages/core/src/lib/apca.test.ts (7 tests) 5ms
+ ✓ |unit| packages/core/src/lib/theme-fields.test.ts (12 tests) 7ms
+ ✓ |unit| packages/eslint-plugin/__tests__/no-render-prop-types.test.js (12 tests) 71ms
+ ✓ |unit| packages/core/src/lib/derive-theme.test.ts (231 tests) 4172ms
+ ✓ |unit| packages/core/src/lib/contrast.test.ts (15 tests) 34869ms
+     ✓ legibility invariant across the full slider range in light mode  20167ms
+     ✓ legibility invariant across the full slider range in dark mode  14580ms
+
+ Test Files  25 passed (25)
+      Tests  764 passed (764)
+   Start at  02:51:20
+   Duration  37.48s (transform 7.27s, setup 0ms, import 21.58s, tests 44.06s, environment 24.61s)
+
+
+> nexus-next@0.0.0 test:components /Users/temp/code/nexus-next
+> vitest run --project=storybook src/components/button/Button.stories.tsx src/components/input/Input.stories.tsx src/components/card/Card.stories.tsx src/components/dialog/Dialog.stories.tsx src/looks/LookScope.stories.tsx src/components/button/ButtonBare.stories.tsx src/components/input/InputBare.stories.tsx src/components/input-group/InputGroup.stories.tsx src/components/input-group/InputGroupBare.stories.tsx
+
+│ ┌────────────────────────────────────────────────────────────────────────────┐
+│ │  Info: Found a setup file with "setProjectAnnotations".                    │
+│ │  Skipping automatic provisioning of preview annotations to avoid           │
+│ │  conflicts. Since Storybook 10.3, "@storybook/addon-vitest" applies these  │
+│ │   automatically.                                                           │
+│ │  You can safely remove the "setProjectAnnotations" call from your setup    │
+│ │  file, or remove the file entirely if you don't have custom code there.    │
+│ └────────────────────────────────────────────────────────────────────────────┘
+
+ RUN  v4.0.18 /Users/temp/code/nexus-next
+
+ ✓ |storybook (chromium)| src/components/input/InputBare.stories.tsx (9 tests) 873ms
+   ✓ Disabled  429ms
+ ❯ |storybook (chromium)| src/components/card/Card.stories.tsx (16 tests | 1 failed) 938ms
+   ✓ Default  469ms
+   ✓ Title As Heading 32ms
+   ✓ With Action 35ms
+   ✓ With Footer 19ms
+   ✓ Content Only 22ms
+   ✓ Header Only 64ms
+   ✓ Long Content 34ms
+   ✓ Media Card 31ms
+   ✓ Login Card 37ms
+   ✓ Bordered Footer 30ms
+   ✓ Stats Card 17ms
+   × Long Title With Action 14ms
+   ✓ With Data Attributes 27ms
+   ✓ All Variants 39ms
+   ✓ Named Region 25ms
+   ✓ Default Semantics 38ms
+ ✓ |storybook (chromium)| src/components/input/Input.stories.tsx (17 tests) 1091ms
+   ✓ Type Email  441ms
+ ✓ |storybook (chromium)| src/components/input-group/InputGroupBare.stories.tsx (6 tests) 475ms
+ ✓ |storybook (chromium)| src/components/button/ButtonBare.stories.tsx (14 tests) 658ms
+ ✓ |storybook (chromium)| src/components/input-group/InputGroup.stories.tsx (16 tests) 781ms
+ ✓ |storybook (chromium)| src/looks/LookScope.stories.tsx (8 tests) 830ms
+   ✓ Isolation And Portal  462ms
+ ✓ |storybook (chromium)| src/components/button/Button.stories.tsx (26 tests) 921ms
+ ✓ |storybook (chromium)| src/components/dialog/Dialog.stories.tsx (13 tests) 2642ms
+   ✓ Open Close Interaction  500ms
+   ✓ Nested Overlay Stacking  473ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  |storybook (chromium)| src/components/card/Card.stories.tsx > Long Title With Action
+AssertionError: 
+[34mClick to debug the error directly in Storybook: http://localhost:6006/?path=/story/components-card--long-title-with-action&addonPanel=storybook/interactions/panel[39m
+
+expected 307 to be less than or equal to 258.8125
+ ❯ toBeLessThanOrEqual src/components/card/Card.stories.tsx:378:34
+    376|     const actionRect = action.getBoundingClientRect();
+    377| 
+    378|     await expect(titleRect.right).toBeLessThanOrEqual(actionRect.left …
+       |                                  ^
+    379|   },
+    380| };
+ ❯ ../../node_modules/.cache/storybook/10.4.2/afd335b70b5df58228c9308f25a64990ca8d739603459725bb69b9b8798dcd14/sb-vitest/deps/@storybook_addon-vitest_internal_test-utils.js?v=43ebaeb3:165:184
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed | 8 passed (9)
+      Tests  1 failed | 124 passed (125)
+   Start at  02:52:00
+   Duration  7.41s (transform 0ms, setup 10.36s, import 10.96s, tests 9.21s, environment 0ms)
+
+ ELIFECYCLE  Command failed with exit code 1.
+ ELIFECYCLE  Test failed. See above for more details.

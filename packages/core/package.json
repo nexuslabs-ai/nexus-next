@@ -61,6 +61,16 @@
           "types": "./dist/runtime/catalogue.d.cts",
           "default": "./dist/runtime/catalogue.cjs"
         }
+      },
+      "./preferences": {
+        "import": {
+          "types": "./dist/runtime/preferences.d.ts",
+          "default": "./dist/runtime/preferences.js"
+        },
+        "require": {
+          "types": "./dist/runtime/preferences.d.cts",
+          "default": "./dist/runtime/preferences.cjs"
+        }
       }
     }
   },
@@ -98,7 +108,17 @@
         "default": "./dist/runtime/catalogue.cjs"
       }
     },
-    "./source/*": "./src/*"
+    "./source/*": "./src/*",
+    "./preferences": {
+      "import": {
+        "types": "./dist/runtime/preferences.d.ts",
+        "default": "./dist/runtime/preferences.js"
+      },
+      "require": {
+        "types": "./dist/runtime/preferences.d.cts",
+        "default": "./dist/runtime/preferences.cjs"
+      }
+    }
   },
   "scripts": {
     "build": "tsup",

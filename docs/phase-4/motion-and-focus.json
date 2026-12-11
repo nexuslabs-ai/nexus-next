@@ -1,0 +1,86 @@
+{
+  "body": {
+    "focus": true,
+    "width": "2px",
+    "offset": "-2px"
+  },
+  "close": {
+    "focus": true,
+    "width": "2px",
+    "offset": "2px"
+  },
+  "events": [
+    {
+      "event": "transitionrun",
+      "slot": "dialog-overlay",
+      "property": "opacity",
+      "elapsed": 0
+    },
+    {
+      "event": "transitionrun",
+      "slot": "dialog-content",
+      "property": "opacity",
+      "elapsed": 0
+    },
+    {
+      "event": "transitionend",
+      "slot": "dialog-overlay",
+      "property": "opacity",
+      "elapsed": 0.16
+    },
+    {
+      "event": "transitionend",
+      "slot": "dialog-content",
+      "property": "opacity",
+      "elapsed": 0.16
+    },
+    {
+      "event": "transitionrun",
+      "slot": "dialog-content",
+      "property": "opacity",
+      "elapsed": 0
+    },
+    {
+      "event": "transitionrun",
+      "slot": "dialog-overlay",
+      "property": "opacity",
+      "elapsed": 0
+    },
+    {
+      "event": "animationstart",
+      "slot": "dialog-overlay",
+      "animation": "nx-sodium-dialog-presence",
+      "elapsed": 0
+    },
+    {
+      "event": "animationstart",
+      "slot": "dialog-content",
+      "animation": "nx-sodium-dialog-presence",
+      "elapsed": 0
+    },
+    {
+      "event": "transitionend",
+      "slot": "dialog-overlay",
+      "property": "opacity",
+      "elapsed": 0.12
+    },
+    {
+      "event": "transitionend",
+      "slot": "dialog-content",
+      "property": "opacity",
+      "elapsed": 0.12
+    },
+    {
+      "event": "animationend",
+      "slot": "dialog-overlay",
+      "animation": "nx-sodium-dialog-presence",
+      "elapsed": 0.12
+    },
+    {
+      "event": "animationend",
+      "slot": "dialog-content",
+      "animation": "nx-sodium-dialog-presence",
+      "elapsed": 0.12
+    }
+  ]
+}

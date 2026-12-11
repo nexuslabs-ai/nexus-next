@@ -1,0 +1,41 @@
+{
+  "testedAt": "2026-12-10T20:59:33.035Z",
+  "authoredImportInputs": [
+    "packages/core/dist/runtime/preferences.js",
+    "packages/react/src/preferences/look-preferences.ts",
+    "packages/react/src/looks/foundation-classes.ts",
+    "packages/react/src/components/button/looks/sodium.recipe.ts",
+    "packages/react/src/looks/active-look.ts",
+    "packages/react/src/looks/portal-context.ts",
+    "packages/react/src/looks/look-scope.tsx",
+    "packages/react/src/looks/index.ts",
+    "node_modules/@radix-ui/react-compose-refs/dist/index.mjs",
+    "packages/react/node_modules/@radix-ui/react-slot/dist/index.mjs",
+    "node_modules/clsx/dist/clsx.mjs",
+    "node_modules/class-variance-authority/dist/index.mjs",
+    "node_modules/tailwind-merge/dist/bundle-mjs.mjs",
+    "packages/react/src/lib/utils.ts",
+    "packages/react/src/components/button-group/button-group-context.ts",
+    "packages/react/src/components/button/button-visual-context.ts",
+    "packages/react/src/components/button/button.tsx"
+  ],
+  "appearanceEngineExcluded": true,
+  "original": {
+    "checkedFiles": 2543,
+    "changed": [],
+    "logicalState": {
+      "head": true,
+      "branch": true,
+      "status": true,
+      "refs": true
+    },
+    "metadata": {
+      "HEAD": true,
+      "config": true,
+      "packed-refs": true,
+      "logs/HEAD": true
+    },
+    "index": "Binary index comparison intentionally omitted; Phase 0 recorded metadata drift. No original writes performed."
+  },
+  "remotes": ""
+}

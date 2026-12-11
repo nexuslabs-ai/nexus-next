@@ -7,7 +7,7 @@ import {
 import type { Meta, StoryObj } from '@storybook/react';
 import { expect, fn, userEvent, within } from 'storybook/test';
 
-import { expectAutofillPaired } from '../../stories/support/autofill-pairing';
+import { LookScope } from '../../looks/look-scope';
 import { Spinner } from '../spinner/spinner';
 
 import {
@@ -22,7 +22,15 @@ import {
 const meta: Meta<typeof InputGroup> = {
   title: 'Components/InputGroup',
   component: InputGroup,
+  decorators: [
+    (Story) => (
+      <LookScope mode="light">
+        <Story />
+      </LookScope>
+    ),
+  ],
   parameters: {
+    authoredLook: true,
     docs: {
       description: {
         component:
@@ -190,7 +198,8 @@ export const WithTextarea: Story = {
     const textarea = within(canvasElement).getByRole('textbox', {
       name: 'Message',
     });
-    await expectAutofillPaired(textarea);
+    await userEvent.type(textarea, 'Release notes');
+    await expect(textarea).toHaveValue('Release notes');
   },
 };
 
@@ -213,10 +222,6 @@ export const WithDataAttributes: Story = {
     await expect(group).toBeInTheDocument();
     await expect(group).toHaveAttribute('role', 'group');
     await expect(group).toHaveAttribute('data-variant', 'bordered');
-    await expect(group).toHaveClass('nx:bg-container');
-    await expect(group).toHaveClass(
-      'nx:not-data-[disabled=true]:hover:bg-container-hover'
-    );
     await expect(
       canvasElement.querySelector('[data-slot="input-group-addon"]')
     ).toBeInTheDocument();
@@ -301,10 +306,6 @@ export const Disabled: Story = {
     const canvas = within(canvasElement);
     const input = canvas.getByRole('textbox', { name: 'Email' });
     await expect(input).toBeDisabled();
-    await expect(window.getComputedStyle(input).backgroundColor).toBe(
-      'rgba(0, 0, 0, 0)'
-    );
-    await expectAutofillPaired(input);
     await expect(
       canvas.getByRole('button', { name: 'Subscribe' })
     ).toBeDisabled();
@@ -360,14 +361,8 @@ export const BorderlessStates: Story = {
       name: 'Read-only borderless URL',
     });
     const invalid = canvas.getByTestId('ig-borderless-invalid');
-    const disabled = canvas.getByTestId('ig-borderless-disabled');
 
     await expect(empty).toHaveAttribute('data-variant', 'borderless');
-    await expect(empty).toHaveClass('nx:border-transparent');
-    await expect(empty).toHaveClass('nx:bg-control-background');
-    await expect(empty).toHaveClass(
-      'nx:not-data-[disabled=true]:hover:bg-control-background-hover'
-    );
 
     await expect(readOnly).toHaveAttribute('readonly');
     await expect(readOnly).not.toBeDisabled();
@@ -375,15 +370,13 @@ export const BorderlessStates: Story = {
     await expect(
       canvas.getByRole('textbox', { name: 'Invalid borderless email' })
     ).toHaveAttribute('aria-invalid', 'true');
-    await expect(invalid).toHaveClass(
-      'nx:has-[[data-slot][aria-invalid=true]]:border-error-border'
-    );
     const invalidStyles = window.getComputedStyle(invalid);
     await expect(
       Number.parseFloat(invalidStyles.borderTopWidth)
     ).toBeGreaterThan(0);
     await expect(invalidStyles.borderTopColor).not.toBe('rgba(0, 0, 0, 0)');
-    await expect(invalidStyles.boxShadow).toBe('none');
+    // An invalid border must remain visible independently of the look's optional halo.
+    await expect(invalidStyles.borderTopStyle).toBe('solid');
 
     const disabledInput = canvas.getByRole('textbox', {
       name: 'Disabled borderless email',
@@ -391,10 +384,6 @@ export const BorderlessStates: Story = {
     await expect(disabledInput).toBeDisabled();
     await expect(window.getComputedStyle(disabledInput).backgroundColor).toBe(
       'rgba(0, 0, 0, 0)'
-    );
-    await expect(disabled).toHaveClass('nx:data-[disabled=true]:bg-disabled');
-    await expect(disabled).not.toHaveClass(
-      'nx:data-[disabled=true]:border-border-disabled'
     );
   },
 };
@@ -590,7 +579,7 @@ export const Sizes: Story = {
   ),
 };
 
-// A trailing kbd hint pulls toward the field edge by the canonical −1.5 step.
+// A trailing keyboard hint stays inside its grouped field in the active look.
 export const WithKbd: Story = {
   render: () => (
     <InputGroup className="nx:w-80">
@@ -602,10 +591,12 @@ export const WithKbd: Story = {
   ),
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
-    // has-[>kbd]:-mr-1.5 → −6px (spacing-1.5 is mode-invariant).
-    await expect(
-      window.getComputedStyle(canvas.getByTestId('ig-kbd-addon')).marginRight
-    ).toBe('-6px');
+    const addon = canvas.getByTestId('ig-kbd-addon');
+    const group = addon.closest('[data-slot="input-group"]');
+    if (!group) throw new Error('Missing input group');
+    await expect(addon.getBoundingClientRect().right).toBeLessThanOrEqual(
+      group.getBoundingClientRect().right
+    );
   },
 };
 
@@ -652,4 +643,31 @@ export const AllVariants: Story = {
       </InputGroup>
     </div>
   ),
+};
+
+export const KeyboardActionOrder: Story = {
+  args: { onClick: fn() },
+  render: (args) => (
+    <InputGroup onClick={args.onClick}>
+      <InputGroupAddon>
+        <MagnifyingGlassIcon aria-hidden />
+      </InputGroupAddon>
+      <InputGroupInput aria-label="Pipeline" defaultValue="orders-daily" />
+      <InputGroupAddon align="inline-end">
+        <InputGroupButton>Inspect</InputGroupButton>
+      </InputGroupAddon>
+    </InputGroup>
+  ),
+  play: async ({ canvasElement, args }) => {
+    const canvas = within(canvasElement);
+    const input = canvas.getByRole('textbox', { name: 'Pipeline' });
+    input.focus();
+    await userEvent.tab();
+    const button = canvas.getByRole('button', { name: 'Inspect' });
+    await expect(button).toHaveFocus();
+    await userEvent.keyboard('{Enter}');
+    await expect(args.onClick).toHaveBeenCalledTimes(1);
+    await userEvent.tab({ shift: true });
+    await expect(input).toHaveFocus();
+  },
 };

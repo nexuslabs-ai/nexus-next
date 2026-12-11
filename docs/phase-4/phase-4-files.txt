@@ -1,0 +1,32 @@
+AGENTS.md
+.claude/rules/pilot-scope.md
+README.md
+CONTRIBUTING.md
+package.json
+docs/plans/SODIUM-IMPLEMENTATION-PLAN.md
+apps/identity-lab/src/app.tsx
+apps/identity-lab/src/dialog-proof.tsx
+packages/react/src/components/dialog/dialog.tsx
+packages/react/src/components/dialog/dialog.recipe.ts
+packages/react/src/components/dialog/dialog-visual-context.ts
+packages/react/src/components/dialog/looks/sodium.recipe.ts
+packages/react/src/components/dialog/looks/sodium.css
+packages/react/src/components/dialog/Dialog.stories.tsx
+packages/react/src/components/dialog/DialogBare.stories.tsx
+packages/react/src/index.css
+packages/react/src/looks/active-look.ts
+packages/react/src/looks/bare.ts
+packages/react/src/looks/coverage.test.ts
+scripts/phase-4-browser.mjs
+scripts/phase-4-field-regression.mjs
+scripts/phase-4-button-regression.mjs
+scripts/phase-4-audit.mjs
+docs/phase-4/README.md
+docs/phase-4/COVERAGE.md
+docs/phase-4/DESIGN-REVIEW.md
+docs/phase-4/CONTRACT-REVIEW.md
+docs/phase-4/GUIDANCE.md
+docs/phase-4/PHASE-5-HANDOFF.md
+
+All new evidence files under docs/phase-4/ belong to this phase.
+External artifact updates: /Users/temp/.codex/visualizations/2026/12/09/01a25ac7-8d2a-75e0-b687-a6deceb31b6f/{SODIUM-IMPLEMENTATION-PLAN.md,sodium-implementation-plan.html}

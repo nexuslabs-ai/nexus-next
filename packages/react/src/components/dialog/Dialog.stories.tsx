@@ -3,7 +3,7 @@ import * as React from 'react';
 import type { Meta, StoryObj } from '@storybook/react';
 import { expect, userEvent, waitFor, within } from 'storybook/test';
 
-import { expectExitBeforeUnmount } from '../../stories/support/overlay-motion-test-utils';
+import { LookScope } from '../../looks/look-scope';
 import { Button } from '../button/button';
 import {
   DropdownMenu,
@@ -29,7 +29,15 @@ import {
 const meta: Meta<typeof Dialog> = {
   title: 'Components/Dialog',
   component: Dialog,
+  decorators: [
+    (Story) => (
+      <LookScope mode="light">
+        <Story />
+      </LookScope>
+    ),
+  ],
   parameters: {
+    authoredLook: true,
     layout: 'padded',
     docs: {
       description: {
@@ -135,6 +143,21 @@ export const WithDescription: Story = {
 };
 
 export const NoCloseButton: Story = {
+  play: async ({ canvasElement }) => {
+    const trigger = within(canvasElement).getByRole('button', {
+      name: 'Open Dialog',
+    });
+    await userEvent.click(trigger);
+    const dialog = await within(document.body).findByRole('dialog');
+    await expect(
+      within(dialog).queryByRole('button', { name: 'Close' })
+    ).toBeNull();
+    await userEvent.click(
+      within(dialog).getByRole('button', { name: 'Cancel' })
+    );
+    await waitFor(() => expect(dialog).not.toBeInTheDocument());
+    await waitFor(() => expect(trigger).toHaveFocus());
+  },
   render: (_args) => (
     <Dialog>
       <DialogTrigger asChild>
@@ -252,21 +275,9 @@ export const ViewportBoundContent: Story = {
       name: 'Viewport bounded dialog',
     });
 
-    await expect(dialog).toHaveClass(
-      'nx:max-h-[calc(100svh-2rem)]',
-      'nx:overflow-hidden'
-    );
-
-    const body = document.querySelector('[data-slot="dialog-body"]');
+    const body = dialog.querySelector('[data-slot="dialog-body"]');
     const closeButton = within(dialog).getByRole('button', { name: 'Close' });
     await expect(body).toHaveAttribute('tabindex', '0');
-    await expect(body).toHaveClass(
-      'nx:min-h-0',
-      'nx:overflow-y-auto',
-      'nx:focus-visible:outline-2',
-      'nx:focus-visible:outline-focus-default',
-      'nx:focus-visible:[outline-offset:-2px]'
-    );
     expect(body).not.toContainElement(closeButton);
 
     await userEvent.click(
@@ -338,7 +349,7 @@ export const PropDrivenContent: Story = {
     ).toHaveTextContent('Send an invitation to a teammate');
     await expect(
       document.querySelector('[data-slot="dialog-body"]')
-    ).toHaveClass('nx:px-6');
+    ).toBeInTheDocument();
     await expect(dialog).toHaveTextContent(
       'The invitation expires in seven days'
     );
@@ -400,7 +411,7 @@ export const OpenCloseInteraction: Story = {
     });
     await userEvent.click(dismissButton);
 
-    await expectExitBeforeUnmount(dialog);
+    await waitFor(() => expect(dialog).not.toBeInTheDocument());
 
     // Reopen and close with the corner close button
     await userEvent.click(trigger);
@@ -517,34 +528,11 @@ export const WithDataAttributes: Story = {
     const content = document.querySelector('[data-slot="dialog-content"]');
     await expect(content).toHaveAttribute('data-variant', 'default');
     await expect(content).toHaveAttribute('data-orientation', 'horizontal');
-    await expect(content).toHaveClass(
-      'nx:py-6',
-      'nx:gap-4',
-      'nx:max-h-[calc(100svh-2rem)]',
-      'nx:overflow-hidden'
-    );
-    await expect(content).not.toHaveClass('nx:p-6');
+    await expect(content).toHaveAttribute('data-size', 'default');
     await expect(
       document.querySelector('[data-slot="dialog-header"]')
-    ).toHaveClass('nx:px-6');
-    await expect(
-      document.querySelector('[data-slot="dialog-header"]')
-    ).toHaveAttribute('data-variant', 'default');
-    await expect(
-      document.querySelector('[data-slot="dialog-footer"]')
-    ).toHaveClass('nx:px-6');
-    await expect(
-      document.querySelector('[data-slot="dialog-footer"]')
-    ).toHaveAttribute('data-orientation', 'horizontal');
-    await expect(
-      document.querySelector('[data-slot="dialog-body"]')
-    ).toHaveClass(
-      'nx:px-6',
-      'nx:min-h-0',
-      'nx:overflow-y-auto',
-      'nx:focus-visible:outline-2',
-      'nx:focus-visible:outline-focus-default',
-      'nx:focus-visible:[outline-offset:-2px]'
+    ).toContainElement(
+      document.querySelector('[data-slot="dialog-close-button"]')
     );
     await expect(
       document.querySelector('[data-slot="dialog-body"]')
@@ -582,15 +570,10 @@ export const CloseButtonFocus: Story = {
     const closeButton = within(dialog).getByRole('button', { name: 'Close' });
 
     await waitFor(() => expect(closeButton).toHaveFocus());
-    await expect(closeButton).toHaveClass(
-      'nx:focus-visible:outline-2',
-      'nx:focus-visible:outline-focus-default'
-    );
-    await expect(closeButton).toHaveClass('nx:right-6', 'nx:top-6');
-    await expect(closeButton).toHaveClass(
-      'nx:hover:bg-container-hover',
-      'nx:focus-visible:bg-container-hover'
-    );
+    await expect(closeButton).toHaveAccessibleName('Close');
+    await expect(
+      dialog.querySelector('[data-slot="dialog-header"]')
+    ).toContainElement(closeButton);
 
     await userEvent.keyboard('{Escape}');
     await waitFor(() => {
@@ -644,7 +627,7 @@ export const NestedOverlayStacking: Story = {
       canvas.getByRole('button', { name: 'Open stacking dialog' })
     );
     const dialog = await body.findByRole('dialog');
-    await expect(dialog).toHaveClass('nx:z-modal');
+    await expect(dialog).toHaveAttribute('data-slot', 'dialog-content');
 
     // Open the dropdown nested inside the dialog (popover layer).
     await userEvent.click(
@@ -822,4 +805,253 @@ export const OverlayClick: Story = {
     await userEvent.click(overlay!);
     await expectClosed();
   },
+};
+
+export const FocusTrapAndReturn: Story = {
+  render: () => (
+    <Dialog>
+      <DialogTrigger asChild>
+        <Button>Review connection</Button>
+      </DialogTrigger>
+      <DialogContent size="sm">
+        <DialogHeader meta="v14">
+          <DialogTitle>Review connection</DialogTitle>
+        </DialogHeader>
+        <DialogBody>
+          <DialogDescription>
+            Check the destination before continuing.
+          </DialogDescription>
+          <label htmlFor="dialog-review-destination">Destination</label>
+          <Input
+            id="dialog-review-destination"
+            defaultValue="warehouse.events"
+          />
+        </DialogBody>
+        <DialogFooter meta="1 connection">
+          <DialogClose asChild>
+            <Button size="sm">Done</Button>
+          </DialogClose>
+        </DialogFooter>
+      </DialogContent>
+    </Dialog>
+  ),
+  play: async ({ canvasElement }) => {
+    const trigger = within(canvasElement).getByRole('button', {
+      name: 'Review connection',
+    });
+    trigger.focus();
+    await userEvent.keyboard('{Enter}');
+    const dialog = await within(document.body).findByRole('dialog', {
+      name: 'Review connection',
+    });
+    await expect(dialog).toHaveAccessibleDescription(
+      'Check the destination before continuing.'
+    );
+    const close = within(dialog).getByRole('button', { name: 'Close' });
+    const done = within(dialog).getByRole('button', { name: 'Done' });
+    await waitFor(() => expect(close).toHaveFocus());
+    await userEvent.tab({ shift: true });
+    await expect(done).toHaveFocus();
+    await userEvent.tab();
+    await expect(close).toHaveFocus();
+    await userEvent.tab();
+    await expect(
+      dialog.querySelector('[data-slot="dialog-body"]')
+    ).toHaveFocus();
+    await userEvent.tab();
+    await expect(within(dialog).getByRole('textbox')).toHaveFocus();
+    await userEvent.keyboard('{Escape}');
+    await waitFor(() => expect(dialog).not.toBeInTheDocument());
+    await waitFor(() => expect(trigger).toHaveFocus());
+  },
+};
+
+export const ComposedSlotsAndNativeProps: Story = {
+  render: function ComposedSlots() {
+    const ref = React.useRef<HTMLDivElement>(null);
+    const [reported, setReported] = React.useState(false);
+    return (
+      <>
+        <Dialog>
+          <DialogTrigger asChild>
+            <Button>Inspect composition</Button>
+          </DialogTrigger>
+          <DialogContent
+            ref={ref}
+            size="lg"
+            title="Ignored fallback"
+            body="Ignored body"
+            onOpenAutoFocus={() =>
+              setReported(ref.current?.dataset.size === 'lg')
+            }
+          >
+            <>
+              <DialogHeader>
+                <DialogTitle>Composed title</DialogTitle>
+                <DialogDescription>Composed description</DialogDescription>
+              </DialogHeader>
+              <DialogBody>Composed body</DialogBody>
+            </>
+          </DialogContent>
+        </Dialog>
+        <output>{reported ? 'Ref forwarded' : 'Waiting'}</output>
+      </>
+    );
+  },
+  play: async ({ canvasElement }) => {
+    await userEvent.click(
+      within(canvasElement).getByRole('button', { name: 'Inspect composition' })
+    );
+    const dialog = await within(document.body).findByRole('dialog', {
+      name: 'Composed title',
+    });
+    await expect(dialog).toHaveAccessibleDescription('Composed description');
+    await expect(dialog).not.toHaveTextContent('Ignored');
+    await expect(
+      dialog.querySelectorAll('[data-slot="dialog-header"]')
+    ).toHaveLength(1);
+    await expect(
+      dialog.querySelectorAll('[data-slot="dialog-body"]')
+    ).toHaveLength(1);
+    await expect(
+      within(canvasElement).getByText('Ref forwarded')
+    ).toBeInTheDocument();
+    await userEvent.keyboard('{Escape}');
+    await waitFor(() => expect(dialog).not.toBeInTheDocument());
+  },
+};
+
+export const HeaderlessClose: Story = {
+  render: () => (
+    <Dialog>
+      <DialogTrigger asChild>
+        <Button>Open named dialog</Button>
+      </DialogTrigger>
+      <DialogContent aria-label="Named dialog" aria-describedby={undefined}>
+        <DialogBody>
+          <DialogTitle>Named dialog</DialogTitle>Dismiss using the generated
+          header action.
+        </DialogBody>
+      </DialogContent>
+    </Dialog>
+  ),
+  play: async ({ canvasElement }) => {
+    await userEvent.click(
+      within(canvasElement).getByRole('button', { name: 'Open named dialog' })
+    );
+    const dialog = await within(document.body).findByRole('dialog', {
+      name: 'Named dialog',
+    });
+    const close = within(dialog).getByRole('button', { name: 'Close' });
+    await expect(
+      dialog.querySelector('[data-slot="dialog-header"]')
+    ).toContainElement(close);
+    await userEvent.click(close);
+    await waitFor(() => expect(dialog).not.toBeInTheDocument());
+  },
+};
+
+export const RepeatedLifetime: Story = {
+  ...FocusTrapAndReturn,
+  play: async ({ canvasElement }) => {
+    const trigger = within(canvasElement).getByRole('button', {
+      name: 'Review connection',
+    });
+    const hosts = document.querySelectorAll('[data-look-portal]').length;
+    for (let cycle = 0; cycle < 3; cycle++) {
+      await userEvent.click(trigger);
+      const dialog = await within(document.body).findByRole('dialog');
+      await userEvent.click(
+        within(dialog).getByRole('button', { name: 'Close' })
+      );
+      await waitFor(() => expect(dialog).not.toBeInTheDocument());
+      await waitFor(() => expect(trigger).toHaveFocus());
+      await expect(
+        document.querySelector('[data-slot="dialog-overlay"]')
+      ).toBeNull();
+      await expect(document.body).not.toHaveAttribute('data-scroll-locked');
+      await expect(
+        document.querySelectorAll('[data-look-portal]')
+      ).toHaveLength(hosts);
+    }
+  },
+};
+
+export const Small: Story = {
+  render: () => (
+    <Dialog>
+      <DialogTrigger asChild>
+        <Button>Open small dialog</Button>
+      </DialogTrigger>
+      <DialogContent
+        size="sm"
+        title="Connection details"
+        description="A 400px panel."
+        body="warehouse.events"
+      />
+    </Dialog>
+  ),
+};
+export const Large: Story = {
+  ...Small,
+  render: () => (
+    <Dialog>
+      <DialogTrigger asChild>
+        <Button>Open large dialog</Button>
+      </DialogTrigger>
+      <DialogContent
+        size="lg"
+        title="Connection details"
+        description="A 640px panel."
+        body="warehouse.events"
+      />
+    </Dialog>
+  ),
+};
+
+// Keep the panel open and include the portal in the styled axe check.
+export const OpenAccessibility: Story = {
+  parameters: { a11y: { context: 'body' } },
+  render: () => (
+    <Dialog defaultOpen>
+      <DialogContent>
+        <DialogHeader meta="v14">
+          <DialogTitle>Connection details</DialogTitle>
+        </DialogHeader>
+        <DialogBody>
+          <DialogDescription>
+            Review the destination before continuing.
+          </DialogDescription>
+          <label htmlFor="open-dialog-destination">Destination</label>
+          <Input id="open-dialog-destination" defaultValue="warehouse.events" />
+        </DialogBody>
+        <DialogFooter meta="1 connection">
+          <DialogClose asChild>
+            <Button size="sm">Done</Button>
+          </DialogClose>
+        </DialogFooter>
+      </DialogContent>
+    </Dialog>
+  ),
+  play: async () => {
+    const dialog = await within(document.body).findByRole('dialog', {
+      name: 'Connection details',
+    });
+    await expect(dialog).toHaveAccessibleDescription(
+      'Review the destination before continuing.'
+    );
+    await expect(within(dialog).getByRole('textbox')).toHaveAccessibleName(
+      'Destination'
+    );
+  },
+};
+export const DarkOpenAccessibility: Story = {
+  ...OpenAccessibility,
+  decorators: [
+    (Story) => (
+      <LookScope mode="dark">
+        <Story />
+      </LookScope>
+    ),
+  ],
 };

@@ -6,6 +6,7 @@ export default defineConfig([
       index: 'src/index.ts',
       palette: 'src/palette.ts',
       catalogue: 'src/catalogue.ts',
+      preferences: 'src/preferences.ts',
     },
     format: ['cjs', 'esm'],
     outDir: 'dist/runtime',

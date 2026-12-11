@@ -1,0 +1,166 @@
+{
+  "retrievedAtUtc": "2026-12-11T09:23:57.721557+00:00",
+  "sources": [
+    {
+      "snapshot": "index.md",
+      "url": "https://design.how/systems/lime.md",
+      "sha256": "2f97edde10c8cccefe6e3e63ad7145d6eee365b6cabc0453fa7cc58240e9f1e1"
+    },
+    {
+      "snapshot": "theme.json",
+      "url": "https://design.how/r/lime/theme.json",
+      "sha256": "8c39458d830eb2f2ab1683df1c74e9137cf21d352c853f89905214fb446d5917"
+    },
+    {
+      "snapshot": "button.json",
+      "url": "https://design.how/r/lime/button.json",
+      "sha256": "6cd4f9776830b687b5f62d315ecfbc6c4e4ecf5eee92b481c1b4cc9e9ffb4f75"
+    },
+    {
+      "snapshot": "input.json",
+      "url": "https://design.how/r/lime/input.json",
+      "sha256": "840da7b3f820b4f0ed20a82e4c7946aa9faed291a89b28c831b5011d83876e67"
+    },
+    {
+      "snapshot": "card.json",
+      "url": "https://design.how/r/lime/card.json",
+      "sha256": "fefc1cbe31622b46af29115dbd213022251dd5acb92030bba5c6056a4a410c83"
+    },
+    {
+      "snapshot": "dialog.json",
+      "url": "https://design.how/r/lime/dialog.json",
+      "sha256": "a47c563c9223a905821088faee03b52cc020fc2664ecbb6d9a905754f20c05c4"
+    },
+    {
+      "snapshot": "utils.json",
+      "url": "https://design.how/r/lime/utils.json",
+      "sha256": "cd35b175e778479db16615f8997e7a2aae5669def220882ffa8357841aab9a9f"
+    },
+    {
+      "snapshot": "portal.json",
+      "url": "https://design.how/r/lime/portal.json",
+      "sha256": "001ab2fde6f2d1b8c9d82e4dbb795d5fc193fbb81cc99e11816b7d67ee613dd5"
+    },
+    {
+      "snapshot": "foundations-color.md",
+      "url": "https://design.how/systems/lime/foundations/color.md",
+      "sha256": "755ebadc0ecc679f60ebf574943b112c2ca876aa962cd3e530e781cf9785dc08"
+    },
+    {
+      "snapshot": "foundations-typography.md",
+      "url": "https://design.how/systems/lime/foundations/typography.md",
+      "sha256": "6072f05a20c83d3b8a51cdc50956166d4020279de38fd7c7af8bc852250534f3"
+    },
+    {
+      "snapshot": "foundations-spacing.md",
+      "url": "https://design.how/systems/lime/foundations/spacing.md",
+      "sha256": "9626c1b148ec935a6ac1639ab79c87c709633f7f5610d9d03f0038c6afb241af"
+    },
+    {
+      "snapshot": "foundations-radius.md",
+      "url": "https://design.how/systems/lime/foundations/radius.md",
+      "sha256": "6b7e79b3b3e784842fa02b85d8deafe952df621ee3d882871cd2840163de10f1"
+    },
+    {
+      "snapshot": "foundations-elevation.md",
+      "url": "https://design.how/systems/lime/foundations/elevation.md",
+      "sha256": "3644bc3c4185fbe20d7fb9fe9cb5c1aeacbadf118d33b6257510153661a5b611"
+    },
+    {
+      "snapshot": "foundations-motion.md",
+      "url": "https://design.how/systems/lime/foundations/motion.md",
+      "sha256": "cdd41ed99e6fc00e3a88fbd0b14d496f51cf41bc2330be77dcd197d71aa39122"
+    },
+    {
+      "snapshot": "foundations-iconography.md",
+      "url": "https://design.how/systems/lime/foundations/iconography.md",
+      "sha256": "cf1855184bd0458f26b98c67ded7516d7c1b6674464fb79c8ac879a5c4f7d59c"
+    },
+    {
+      "snapshot": "foundations-anti-slop.md",
+      "url": "https://design.how/systems/lime/foundations/anti-slop.md",
+      "sha256": "7e5a950aaa95cb2eaf541e233f7ab9d75d077446791f7db0642bde50ba2b0f86"
+    },
+    {
+      "snapshot": "component-button.md",
+      "url": "https://design.how/systems/lime/components/button.md",
+      "sha256": "2aad19e30b9c8078cd86fd639a0722edd4cb5b1435c93a69345458b0eb595621"
+    },
+    {
+      "snapshot": "component-input.md",
+      "url": "https://design.how/systems/lime/components/input.md",
+      "sha256": "2ae5cd39c29f96fff65b840ee87b8a232719472cf201bbc92533caeb69fe857c"
+    },
+    {
+      "snapshot": "component-card.md",
+      "url": "https://design.how/systems/lime/components/card.md",
+      "sha256": "aa42630d42b46f6fc081286d7957514b7e77515b2b43b9b19586855c2f07c2d4"
+    },
+    {
+      "snapshot": "component-dialog.md",
+      "url": "https://design.how/systems/lime/components/dialog.md",
+      "sha256": "2bac6149590f5ed283ed2b3d83fb62c71b306310de162beba2eeb958a2cb953e"
+    },
+    {
+      "snapshot": "component-field.md",
+      "url": "https://design.how/systems/lime/components/field.md",
+      "sha256": "205fc6f5392ca827084df722d57e8afbf0b250335a728ad571a0e5f63e9f363b"
+    },
+    {
+      "snapshot": "LICENSE",
+      "url": "https://github.com/arla6ka/design.how/blob/1ce5304466db2ba47a7a7524603e86df77c702bd/LICENSE",
+      "sha256": "82c0ced1b0886e6727c7d3a6e1228b60bf705f73008460d99292c894f271599b",
+      "gitBlobSha": null
+    },
+    {
+      "snapshot": "upstream-SKILL.md",
+      "url": "https://github.com/arla6ka/design.how/blob/1ce5304466db2ba47a7a7524603e86df77c702bd/systems/lime/SKILL.md",
+      "sha256": "d8c84f4cee2558e72d2c7f9b83341cbc8091274709107d8ae05eabacbb7f5a98",
+      "gitBlobSha": "ae9e8b977175a48f60dd054625fc439b862a78c3"
+    }
+  ],
+  "repository": {
+    "url": "https://github.com/arla6ka/design.how",
+    "commit": "1ce5304466db2ba47a7a7524603e86df77c702bd",
+    "note": "License and upstream SKILL are pinned to this commit. Live registry responses are independently hashed; no build-to-commit equivalence is asserted."
+  },
+  "extractedFiles": [
+    {
+      "path": "extracted/registry/lime/base.css",
+      "sha256": "cb3a2c87c9dd07cd81f73b815334675ca830e41df8d9d3f48702b44f12bbc16c"
+    },
+    {
+      "path": "extracted/registry/lime/lib/portal.tsx",
+      "sha256": "1c964c85922b9b67412308e0031e3a16874fbde0114273fbcdb9188e0a40acf3"
+    },
+    {
+      "path": "extracted/registry/lime/lib/utils.ts",
+      "sha256": "57edbd2d30fbc7e186dd157a5f64e9eb5d855557e8caca70bc9ec905d7fb196a"
+    },
+    {
+      "path": "extracted/registry/lime/styles.css",
+      "sha256": "ba738bf80b1c9b66675d0b79f4bad75bb0dba45aa384e043ef46e9e3fed31fb9"
+    },
+    {
+      "path": "extracted/registry/lime/tokens.css",
+      "sha256": "abc23258c4bfe521621cd2f18e7bfebafebc4883c0a865385cd87c6c1744a500"
+    },
+    {
+      "path": "extracted/registry/lime/ui/button.tsx",
+      "sha256": "f75160a6751573f1ddb64a35ee21d4c43c4d7c520cadaf30c69e3866f07a5c79"
+    },
+    {
+      "path": "extracted/registry/lime/ui/card.tsx",
+      "sha256": "466c0e85c4de4706b9ec62f4d2368109a8ef9c0df1958ef3271b213211627959"
+    },
+    {
+      "path": "extracted/registry/lime/ui/dialog.tsx",
+      "sha256": "51c079baba1b3d44f4ae73010fa44aff807e42270a434e57c63104d1220270ed"
+    },
+    {
+      "path": "extracted/registry/lime/ui/input.tsx",
+      "sha256": "f16f025e4c384c8db63395d12146d817bda937b55f425c6a3aeed1d4f624bbf2"
+    }
+  ],
+  "fontManifest": "../../../apps/identity-lab/public/fonts/lime/manifest.json"
+}

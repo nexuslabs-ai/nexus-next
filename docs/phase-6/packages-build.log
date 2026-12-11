@@ -1,0 +1,98 @@
+
+> nexus-next@0.0.0 build:packages /Users/temp/code/nexus-next
+> pnpm --filter @nxds/core build && pnpm --filter @nxds/react build
+
+
+> @nxds/core@0.12.0 build /Users/temp/code/nexus-next/packages/core
+> tsup
+
+CLI Building entry: {"index":"src/index.ts","palette":"src/palette.ts","catalogue":"src/catalogue.ts","preferences":"src/preferences.ts"}
+CLI Using tsconfig: tsconfig.json
+CLI Building entry: {"palette":"src/scripts/palette.ts"}
+CLI Using tsconfig: tsconfig.json
+CLI tsup v8.5.1
+CLI Using tsup config: /Users/temp/code/nexus-next/packages/core/tsup.config.ts
+CLI tsup v8.5.1
+CLI Using tsup config: /Users/temp/code/nexus-next/packages/core/tsup.config.ts
+CLI Target: es2020
+ESM Build start
+CLI Target: es2020
+CJS Build start
+ESM Build start
+ESM dist/scripts/palette.js 7.14 KB
+ESM ⚡️ Build success in 23ms
+CJS dist/runtime/preferences.cjs     2.83 KB
+CJS dist/runtime/palette.cjs         30.63 KB
+CJS dist/runtime/catalogue.cjs       223.63 KB
+CJS dist/runtime/index.cjs           123.30 KB
+CJS dist/runtime/preferences.cjs.map 3.44 KB
+CJS dist/runtime/index.cjs.map       262.03 KB
+CJS dist/runtime/palette.cjs.map     66.13 KB
+CJS dist/runtime/catalogue.cjs.map   477.77 KB
+CJS ⚡️ Build success in 67ms
+ESM dist/runtime/palette.js         29.43 KB
+ESM dist/runtime/index.js           118.85 KB
+ESM dist/runtime/catalogue.js       222.17 KB
+ESM dist/runtime/preferences.js     1.61 KB
+ESM dist/runtime/palette.js.map     65.82 KB
+ESM dist/runtime/index.js.map       260.73 KB
+ESM dist/runtime/preferences.js.map 3.38 KB
+ESM dist/runtime/catalogue.js.map   477.49 KB
+ESM ⚡️ Build success in 68ms
+DTS Build start
+DTS ⚡️ Build success in 1607ms
+DTS dist/runtime/catalogue.d.cts                       5.01 KB
+DTS dist/runtime/index.d.cts                           21.18 KB
+DTS dist/runtime/palette.d.cts                         612.00 B
+DTS dist/runtime/preferences.d.cts                     895.00 B
+DTS dist/runtime/surface-ladder-lp5OVJPJ.d.cts         8.11 KB
+DTS dist/runtime/token-scales.generated-CCNkHJ3I.d.cts 807.00 B
+DTS dist/runtime/palette-BKTIQ0WC.d.cts                790.00 B
+DTS dist/runtime/catalogue.d.ts                        5.00 KB
+DTS dist/runtime/index.d.ts                            21.18 KB
+DTS dist/runtime/palette.d.ts                          608.00 B
+DTS dist/runtime/preferences.d.ts                      895.00 B
+DTS dist/runtime/surface-ladder-BA3LwT75.d.ts          8.11 KB
+DTS dist/runtime/token-scales.generated-CCNkHJ3I.d.ts  807.00 B
+DTS dist/runtime/palette-BKTIQ0WC.d.ts                 790.00 B
+
+> @nxds/react@0.12.0 build /Users/temp/code/nexus-next/packages/react
+> vite build
+
+vite v7.3.5 building client environment for production...
+transforming...
+✓ 3261 modules transformed.
+rendering chunks...
+
+[unplugin:dts] Start generate declaration files...
+computing gzip size...
+dist/react.css                                   224.63 kB │ gzip:  30.29 kB
+dist/lib/utils.mjs                                 0.21 kB │ gzip:   0.18 kB │ map:     0.09 kB
+dist/components/appearance/provider/index.mjs      0.70 kB │ gzip:   0.35 kB │ map:     1.90 kB
+dist/components/appearance/provider/server.mjs     0.95 kB │ gzip:   0.44 kB │ map:     2.66 kB
+dist/components/code-block/code-block-theme.mjs    1.24 kB │ gzip:   0.56 kB │ map:     2.49 kB
+dist/looks/index.mjs                               2.02 kB │ gzip:   0.91 kB │ map:     4.80 kB
+dist/provider-C_oB6E7o.js                          2.04 kB │ gzip:   0.99 kB │ map:     7.84 kB
+dist/portal-context-DiLX9hwc.js                   11.59 kB │ gzip:   2.12 kB │ map:    15.71 kB
+dist/utils-CdLMXoCU.js                            87.97 kB │ gzip:  15.90 kB │ map:   176.72 kB
+dist/index.mjs                                   690.21 kB │ gzip: 154.88 kB │ map: 1,900.09 kB
+[unplugin:dts] Start bundling declaration files...
+Analysis will use the bundled TypeScript version 5.9.3
+Analysis will use the bundled TypeScript version 5.9.3
+Analysis will use the bundled TypeScript version 5.9.3
+Analysis will use the bundled TypeScript version 5.9.3
+Analysis will use the bundled TypeScript version 5.9.3
+Analysis will use the bundled TypeScript version 5.9.3
+[unplugin:dts] Declaration files built in 10358ms.
+
+dist/react.css                                   224.63 kB │ gzip:  30.29 kB
+dist/lib/utils.cjs                                 0.32 kB │ gzip:   0.23 kB │ map:     0.09 kB
+dist/components/appearance/provider/index.cjs      0.60 kB │ gzip:   0.33 kB │ map:     1.80 kB
+dist/components/appearance/provider/server.cjs     0.73 kB │ gzip:   0.39 kB │ map:     2.54 kB
+dist/components/code-block/code-block-theme.cjs    0.99 kB │ gzip:   0.50 kB │ map:     2.30 kB
+dist/provider-CeOPS-wx.cjs                         1.52 kB │ gzip:   0.80 kB │ map:     7.71 kB
+dist/looks/index.cjs                               1.69 kB │ gzip:   0.83 kB │ map:     4.65 kB
+dist/portal-context-DNzYrzfT.cjs                  10.99 kB │ gzip:   2.09 kB │ map:    15.21 kB
+dist/utils-CGNPvjJx.cjs                           33.04 kB │ gzip:  10.12 kB │ map:   161.31 kB
+dist/index.cjs                                   490.18 kB │ gzip: 128.87 kB │ map: 1,822.95 kB
+✓ built in 12.54s

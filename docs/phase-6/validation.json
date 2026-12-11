@@ -1,0 +1,126 @@
+{
+  "completedAt": "2026-12-11T09:47:40.972235+00:00",
+  "status": "Lime reference implementation and measured proof complete; contrast and real-phone acceptance unresolved",
+  "scope": "Phase 6 only; local, uncommitted; no remote, deployment or synthetic look",
+  "productionPreview": "http://127.0.0.1:4313/",
+  "checks": [
+    {
+      "check": "production-build",
+      "status": "passed",
+      "evidence": "build-final.log"
+    },
+    {
+      "check": "lab-typecheck",
+      "status": "passed",
+      "evidence": "typecheck-final.log"
+    },
+    {
+      "check": "pilot-lint",
+      "status": "passed",
+      "evidence": "lint-final.log"
+    },
+    {
+      "check": "new-ledger-lint",
+      "status": "passed",
+      "evidence": "ledger.test.ts separately checked with eslint --fix"
+    },
+    {
+      "check": "package-build",
+      "status": "passed",
+      "evidence": "packages-build-final.log"
+    },
+    {
+      "check": "package-typecheck",
+      "status": "passed",
+      "evidence": "packages-typecheck-final.log"
+    },
+    {
+      "check": "unit-tests-796-in-28-files",
+      "status": "passed",
+      "evidence": "unit-final.log"
+    },
+    {
+      "check": "component-stories-149-in-11-files",
+      "status": "passed",
+      "evidence": "test-final.log"
+    },
+    {
+      "check": "acknowledged-spec-ledger-3-tests",
+      "status": "passed",
+      "evidence": "ledger-final.log"
+    },
+    {
+      "check": "production-browser-4-flow-cases-2-reuse-cases",
+      "status": "passed",
+      "evidence": "browser-results.json"
+    },
+    {
+      "check": "gallery-192-states-4-geometry-cases",
+      "status": "passed",
+      "evidence": "gallery-results.json"
+    },
+    {
+      "check": "companion-plan-browser-and-preserved-preview",
+      "status": "passed",
+      "evidence": "plan-validation.json"
+    },
+    {
+      "check": "appearance-engine-exclusion-original-project",
+      "status": "passed",
+      "evidence": "dependency-and-original-audit.json"
+    },
+    {
+      "check": "starting-files-preservation",
+      "status": "passed",
+      "evidence": "preservation.json"
+    },
+    {
+      "check": "text-contrast",
+      "status": "findings-open",
+      "evidence": "contrast/results.json"
+    },
+    {
+      "check": "nontext-contrast",
+      "status": "findings-open",
+      "evidence": "contrast/nontext.json"
+    },
+    {
+      "check": "real-iphone",
+      "status": "deferred",
+      "evidence": "No hardware evidence claimed"
+    }
+  ],
+  "contrast": {
+    "measuredTextPairs": 156,
+    "activePairs": 134,
+    "apcaFloorFailures": 12,
+    "wcagTextFailures": 1,
+    "restingFieldBoundaryFailures": 2,
+    "sourceColorsPreserved": true
+  },
+  "sodium": {
+    "acceptance": "still open",
+    "proposal": "set aside, unchanged",
+    "historicalProtectedFiles": 379,
+    "separateProductionPreview": "http://127.0.0.1:4311/"
+  },
+  "acknowledgement": {
+    "sha256": "33beaa3f581ab6b7a2b5ff5560f86a791c09a881133abc3e70734607f76e8655",
+    "review": "CONTRACT-REVIEW.md, DESIGN-REVIEW.md, COVERAGE.md and CONTRAST.md",
+    "limit": "Hash detects specification drift; it does not establish visual fidelity or accessibility acceptance."
+  },
+  "retainedFailures": [
+    "browser-failure-1796981673513.json",
+    "large-text-failure.png",
+    "test-initial.log",
+    "contrast/initial-rounded-edge-contamination.json",
+    "contrast/before-pressed-layer-fix.json",
+    "plan-browser.log"
+  ],
+  "notes": [
+    "The final full suite precedes only the added hash test and a reading-order wording correction; the final 796-test unit run includes the new hash test, with a focused 3-test ledger rerun after the wording correction.",
+    "Final pilot lint passed before adding the ledger file to its command; that newly included ledger file also passed a direct ESLint run.",
+    "Chromium requires unsandboxed launch on this host; initial sandbox launch failed, then the authorized browser run passed.",
+    "The pre-existing Phase 1-5 dirty and untracked work was preserved; phase-specific inventory is relative to the starting file hashes, not Git HEAD."
+  ]
+}

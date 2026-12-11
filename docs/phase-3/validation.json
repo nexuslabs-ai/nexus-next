@@ -1,0 +1,77 @@
+{
+  "completed": "2026-12-11",
+  "checkout": "/Users/temp/code/nexus-next",
+  "branch": "main",
+  "head": "4fe441a772c3b865b3e820fc49dd24efa28e0030",
+  "localUncommitted": true,
+  "commands": {
+    "command pnpm build": "passed",
+    "command pnpm typecheck": "passed",
+    "command pnpm run lint": "passed",
+    "pnpm test": {
+      "unit": 764,
+      "stories": 126
+    },
+    "command pnpm build:packages": "passed",
+    "command pnpm typecheck:packages": "passed",
+    "node scripts/phase-3-browser.mjs": {
+      "passed": true,
+      "matrixCases": 1032,
+      "browser": "Chrome 158.0.8127.108 isolated temporary profile"
+    },
+    "node scripts/phase-3-button-regression.mjs": {
+      "passed": true,
+      "matrixCases": 1152
+    },
+    "node scripts/phase-3-audit.mjs": {
+      "passed": true,
+      "originalFiles": 2543
+    }
+  },
+  "bareStories": {
+    "button": 14,
+    "input": 9,
+    "inputGroup": 7
+  },
+  "evidenceLimits": [
+    "Real-phone zoom/focus and actual composited contrast remain Phase 5",
+    "Dialog visuals remain Phase 4",
+    "Original binary-index comparison omitted per Phase 0 caveat"
+  ],
+  "fileSha256": {
+    "AGENTS.md": "2f23ecca071f4caf8894dbb7ce4cb49d76ad2e247df1b57748bfde6fb5fc917e",
+    ".claude/rules/pilot-scope.md": "2a299933e704dbf9570acc7910e62fd9c30f6943cc5df096f42f9882fc195839",
+    "README.md": "33c05773cd1a530b9c0ff8d9c47bda65ac695d0d4e6dd6b453590398a2b73133",
+    "CONTRIBUTING.md": "b7f8cccd580dfa0eacc3dc0c2c9c20d3fbbaae9ed896702bda4f54c5848524be",
+    "package.json": "7b4ce5a01b2a13bde568039cf0b9947226a6fcda8340f8a0c74ff5775c9866c2",
+    "docs/plans/SODIUM-IMPLEMENTATION-PLAN.md": "d86031dc6b61bb71c798f230921f8be5497eccb7fb2a735c28cb91b598d4650c",
+    "apps/identity-lab/src/app.tsx": "16e116d90733cc27aa6703159564f7b5205b3b509120f6e28f31c149764fe136",
+    "apps/identity-lab/src/field-card-proof.tsx": "8c5529df6193b240e252282c1feb344602bf9977d87b8d66499bc04e65469bb4",
+    "apps/identity-lab/public/phase-3-design-review.md": "4f0ad4b43c1c47a3e5dc1d093d71d144536768980b1c22de421a65bcad42cbe7",
+    "packages/react/src/components/input/input.tsx": "b52fd1ff7110457fb3ead882262e9a6b36c802d2c9986edfc1936ce016842b38",
+    "packages/react/src/components/input/input.recipe.ts": "177a3904b57f8d79937b44463eb47bbef669326e2e49b95eac409bc5ec41c5ef",
+    "packages/react/src/components/input/input-visual-context.ts": "a2d136b4e2ea85000acc9ea41ab8992623a752558cd69689a61ad83333b61dc7",
+    "packages/react/src/components/input/looks/sodium.recipe.ts": "0aed39c99ace6840d97a6f738af93083d7dfc4f2d65a4f2333f5c8c0e6212e56",
+    "packages/react/src/components/input/Input.stories.tsx": "c1e1a3cd71cfde4d38fcc3c4cccffdbfcca6943f0b04eee9d0792d9084d5160c",
+    "packages/react/src/components/input/InputBare.stories.tsx": "a9507159d574d5c6d200d901048cc93ba8feb0f11b222fee6687f82e40c438fa",
+    "packages/react/src/components/input-group/input-group.tsx": "4fe09162bef10b51336bf757a351ee11a147723db2fd8b6c695b7d49dc76f1e7",
+    "packages/react/src/components/input-group/input-group.recipe.ts": "5438487fdc56ae150451478aa113187a1be91e1ba17fd6cafb026390deac9dc1",
+    "packages/react/src/components/input-group/input-group-visual-context.ts": "4b039201f060e4e98e35a4ccf718332515eefacdcb573dded7e0b5ac25653f6f",
+    "packages/react/src/components/input-group/looks/sodium.recipe.ts": "f886ef851675a99972a36b4d03499884bb9fd9d48b54744088182158aad1ddd8",
+    "packages/react/src/components/input-group/InputGroup.stories.tsx": "2c1fe5530cd80332460df6f7f4887c35c1d494f41ed489927eda3590a79c71c8",
+    "packages/react/src/components/input-group/InputGroupBare.stories.tsx": "20ac679a3f4fcaccabbe3e020cbf0ba423a994c5d4938b04dae8aa3b2e7a2511",
+    "packages/react/src/components/card/card.tsx": "aab990ec7643d538b26ebab9c397f7540cfafbb43737fb80d25f939bc93669ca",
+    "packages/react/src/components/card/card.recipe.ts": "4f5db19bdf79cfdb900c7e4e7ce3959fa378767af492897618353828be2ac13f",
+    "packages/react/src/components/card/card-visual-context.ts": "4062c42fc306919ef01607d70942b90b771f4f9e152d9eb125d4d2d611178c8a",
+    "packages/react/src/components/card/looks/sodium.recipe.ts": "b306617ffba791ee06b4fc72274ddc93036ffc9b7e7c39d7a64571d93532e8dc",
+    "packages/react/src/components/card/Card.stories.tsx": "21de808ead239e1b6e8a4f817a0e6c3a80a47160b52a880edd87b9bcc895fb96",
+    "packages/react/src/looks/active-look.ts": "f64a9f1aa3e5b520ccdac4bf023c5680059f32a9b66abfa13ddd6bf937308c31",
+    "packages/react/src/looks/bare.ts": "0f1d66c791f149960eb24096997f8541842c0e727937577e85318f1464eaeef1",
+    "packages/react/src/looks/coverage.test.ts": "8416a2338daf76542825ee1e9e58a5f8489c85f1fd7beacfe9f332235e4db740",
+    "scripts/phase-3-browser.mjs": "a21a2713e6913cf0c5aa88db3d0f0fe96cafcd19c26421e2fad1e5d2876a6864",
+    "scripts/phase-3-button-regression.mjs": "5342875b9bb3a21fd89101b6558d71b6fc9610ff4ba9e93939ad238164022940",
+    "scripts/phase-3-audit.mjs": "2f063deca3f431322eb13342647c9fca80847eae56b7123adf6098ce91331ba4",
+    "/Users/temp/.codex/visualizations/2026/12/09/01a25ac7-8d2a-75e0-b687-a6deceb31b6f/SODIUM-IMPLEMENTATION-PLAN.md": "d86031dc6b61bb71c798f230921f8be5497eccb7fb2a735c28cb91b598d4650c",
+    "/Users/temp/.codex/visualizations/2026/12/09/01a25ac7-8d2a-75e0-b687-a6deceb31b6f/sodium-implementation-plan.html": "6cc38110917c212e4c23c0d472825f56e1a951c70f676b30793f772f752f7df2"
+  }
+}

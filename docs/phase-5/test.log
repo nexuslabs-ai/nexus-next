@@ -1,0 +1,102 @@
+
+> nexus-next@0.0.0 test /Users/temp/code/nexus-next
+> pnpm test:unit && pnpm test:components
+
+
+> nexus-next@0.0.0 test:unit /Users/temp/code/nexus-next
+> pnpm sodium:check && vitest run --project=unit
+
+
+> nexus-next@0.0.0 sodium:check /Users/temp/code/nexus-next
+> node packages/core/scripts/generate-sodium.mjs --check
+
+Sodium: 164 exact tokens in both modes; 30 semantic mappings. /Users/temp/code/nexus-next/
+│ ┌────────────────────────────────────────────────────────────────────────────┐
+│ │  Info: Found a setup file with "setProjectAnnotations".                    │
+│ │  Skipping automatic provisioning of preview annotations to avoid           │
+│ │  conflicts. Since Storybook 10.3, "@storybook/addon-vitest" applies these  │
+│ │   automatically.                                                           │
+│ │  You can safely remove the "setProjectAnnotations" call from your setup    │
+│ │  file, or remove the file entirely if you don't have custom code there.    │
+│ └────────────────────────────────────────────────────────────────────────────┘
+
+ RUN  v4.0.18 /Users/temp/code/nexus-next
+
+ ✓ |unit| packages/eslint-plugin/__tests__/canonical-spacing-steps.test.js (31 tests) 139ms
+ ✓ |unit| packages/eslint-plugin/__tests__/nx-class-conventions.test.js (79 tests) 304ms
+ ✓ |unit| packages/core/src/lib/appearance-model.test.ts (49 tests) 175ms
+ ✓ |unit| packages/core/src/lib/generated-css-scope.test.ts (4 tests) 421ms
+ ✓ |unit| packages/core/src/lib/appearance-snapshot.test.ts (31 tests) 375ms
+ ✓ |unit| packages/core/src/lib/theme-contrast.test.ts (28 tests) 314ms
+ ✓ |unit| packages/core/src/lib/appearance-shuffle.test.ts (51 tests) 699ms
+ ✓ |unit| packages/core/src/lib/token-registry.test.ts (2 tests) 64ms
+ ✓ |unit| packages/eslint-plugin/__tests__/no-jsdoc-data-tags.test.js (11 tests) 195ms
+ ✓ |unit| packages/eslint-plugin/__tests__/no-react-19-only.test.js (30 tests) 263ms
+ ✓ |unit| packages/react/src/looks/coverage.test.ts (3 tests) 340ms
+     ✓ compiles actual static samples for all four families and resolves every emitted nx variable locally  315ms
+ ✓ |unit| packages/core/src/lib/token-catalogue.test.ts (16 tests) 107ms
+ ✓ |unit| packages/react/src/lib/utils.test.ts (76 tests) 37ms
+ ✓ |unit| packages/core/src/lib/primitive-palette.test.ts (25 tests) 11ms
+ ✓ |unit| packages/eslint-plugin/__tests__/no-render-prop-types.test.js (12 tests) 75ms
+ ✓ |unit| packages/core/src/looks/sodium/ledger.test.ts (4 tests) 8ms
+ ✓ |unit| packages/core/src/lib/token-files.test.ts (2 tests) 11ms
+ ✓ |unit| packages/core/src/lib/adjust-contrast.test.ts (24 tests) 20ms
+ ✓ |unit| packages/eslint-plugin/__tests__/no-component-appearance-overrides.test.js (28 tests) 146ms
+ ✓ |unit| packages/core/src/lib/perceptual-ramp.test.ts (6 tests) 7ms
+ ✓ |unit| packages/core/src/lib/theme-fields.test.ts (12 tests) 9ms
+ ✓ |unit| packages/core/src/lib/brand-presets.test.ts (7 tests) 4ms
+ ✓ |unit| packages/eslint-plugin/__tests__/no-multi-statement-jsx-handler.test.js (8 tests) 80ms
+ ✓ |unit| packages/core/src/lib/apca.test.ts (7 tests) 5ms
+ ✓ |unit| packages/core/src/lib/derive-theme.test.ts (231 tests) 2912ms
+ ✓ |unit| packages/core/src/lib/contrast.test.ts (15 tests) 32911ms
+     ✓ legibility invariant across the full slider range in light mode  17513ms
+     ✓ legibility invariant across the full slider range in dark mode  15276ms
+
+ Test Files  26 passed (26)
+      Tests  792 passed (792)
+   Start at  13:35:59
+   Duration  34.73s (transform 4.40s, setup 0ms, import 14.74s, tests 39.63s, environment 17.33s)
+
+
+> nexus-next@0.0.0 test:components /Users/temp/code/nexus-next
+> vitest run --project=storybook src/components/button/Button.stories.tsx src/components/input/Input.stories.tsx src/components/card/Card.stories.tsx src/components/dialog/Dialog.stories.tsx src/looks/LookScope.stories.tsx src/components/button/ButtonBare.stories.tsx src/components/input/InputBare.stories.tsx src/components/input-group/InputGroup.stories.tsx src/components/input-group/InputGroupBare.stories.tsx src/components/dialog/DialogBare.stories.tsx src/patterns/pipeline-settings/PipelineSettings.stories.tsx
+
+│ ┌────────────────────────────────────────────────────────────────────────────┐
+│ │  Info: Found a setup file with "setProjectAnnotations".                    │
+│ │  Skipping automatic provisioning of preview annotations to avoid           │
+│ │  conflicts. Since Storybook 10.3, "@storybook/addon-vitest" applies these  │
+│ │   automatically.                                                           │
+│ │  You can safely remove the "setProjectAnnotations" call from your setup    │
+│ │  file, or remove the file entirely if you don't have custom code there.    │
+│ └────────────────────────────────────────────────────────────────────────────┘
+
+ RUN  v4.0.18 /Users/temp/code/nexus-next
+
+ ✓ |storybook (chromium)| src/components/input/InputBare.stories.tsx (9 tests) 947ms
+   ✓ Disabled  549ms
+ ✓ |storybook (chromium)| src/components/card/Card.stories.tsx (16 tests) 993ms
+   ✓ Default  531ms
+ ✓ |storybook (chromium)| src/components/input/Input.stories.tsx (17 tests) 1192ms
+   ✓ Type Email  629ms
+ ✓ |storybook (chromium)| src/components/input-group/InputGroupBare.stories.tsx (7 tests) 481ms
+ ✓ |storybook (chromium)| src/components/button/ButtonBare.stories.tsx (14 tests) 661ms
+ ✓ |storybook (chromium)| src/looks/LookScope.stories.tsx (8 tests) 840ms
+   ✓ Isolation And Portal  489ms
+ ✓ |storybook (chromium)| src/components/input-group/InputGroup.stories.tsx (16 tests) 847ms
+ ✓ |storybook (chromium)| src/components/dialog/DialogBare.stories.tsx (10 tests) 848ms
+ ✓ |storybook (chromium)| src/components/button/Button.stories.tsx (26 tests) 989ms
+ ✓ |storybook (chromium)| src/patterns/pipeline-settings/PipelineSettings.stories.tsx (8 tests) 2236ms
+   ✓ Save And Reopen  841ms
+   ✓ Failed Save And Retry  389ms
+   ✓ Pending Dismissal And Late Result  358ms
+   ✓ Cancel Discards Edits  301ms
+ ✓ |storybook (chromium)| src/components/dialog/Dialog.stories.tsx (21 tests) 3363ms
+   ✓ Open Close Interaction  345ms
+   ✓ Nested Overlay Stacking  388ms
+   ✓ Repeated Lifetime  510ms
+
+ Test Files  11 passed (11)
+      Tests  152 passed (152)
+   Start at  13:36:36
+   Duration  8.08s (transform 0ms, setup 13.74s, import 15.65s, tests 13.40s, environment 0ms)
+

@@ -1,7 +1,15 @@
 # Independent React identity pilot
 
-This file overrides conflicting inherited rules for Nexus Next. The current
-milestone is Phase 0: independent setup and a runnable baseline, not Sodium styling.
+This file overrides conflicting inherited rules for Nexus Next. Phases 0–4 are complete: independent setup, authored Sodium foundations,
+independent preferences, scoped Dialog portals and complete Button, Input,
+InputGroup, Frame-style Card and Dialog recipes. Phase 5 was separately authorized
+and its integration, lint and authoring work is implemented and validated.
+Acceptance remains open for real-iPhone evidence and the source-color contrast
+decision in docs/phase-5. Phase 6 Lime was separately authorized on 11 December 2026 in a new chat,
+explicitly while Sodium phone/contrast acceptance remains open. That sequencing
+decision does not close either gate. The ignored Sodium color proposal stays set
+aside and its exact colors stay unchanged. See docs/phase-6 for current proof.
+Synthetic or rollout work still requires separate authorization and a new chat.
 
 ## Scope
 
@@ -26,8 +34,8 @@ Existing supported variants remain. Derived styles need visible comparison and a
 recorded design review; labels alone do not establish acceptance. New shared keys
 require deliberate contract review. Lime fidelity and synthetic tests stay separate.
 
-Keep the appearance engine source for now. Phase 1 separates authored look values
-from user preferences and proves the authored path without the provider. Do not
+Keep the appearance engine source for now. Phase 1 separated authored look values
+from user preferences and proved the authored path without the provider. Do not
 remove useful text-size/reduced-motion controls when removing derivation.
 
 Component-owned recipe files are allowed alongside component behavior. Foundation
@@ -49,7 +57,8 @@ supersedes the inherited instruction that every appearance rule lives in one fil
   interpolation may make the light change immediately; do not add feature detection.
 
 These are new-project policy decisions, not a claim of exact source environment
-behavior. Record differences in coverage. Phase 0 does not implement these recipes.
+behavior. Record differences in coverage. Phase 1 supplies foundations and scope proof; Phase 2 supplies Button; Phase 3
+supplies Input, composed fields and Frame-style Card.
 
 ## Evidence limits
 
@@ -57,4 +66,8 @@ Hash checks detect spec changes; ledgers compare mapped values; coverage checks
 supplied values. None proves correct prose interpretation or role selection.
 Bare-look checks exercise selected interactions, not complete accessibility.
 Rendered states, keyboard checks, derived-style review and an integration flow
-remain required. Phase 0 checks only the inherited baseline and setup.
+remain required. Phase 0 checks only the inherited baseline and setup. Phase 1 evidence is in
+`docs/phase-1`; Button evidence and derived review are in `docs/phase-2`.
+Input/Card evidence and derived review are in `docs/phase-3`.
+Dialog evidence is in `docs/phase-4`. Integration/packaging proof is in
+`docs/phase-5`; keep its open phone/contrast acceptance explicit.

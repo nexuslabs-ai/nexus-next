@@ -1,0 +1,32 @@
+
+> nexus-next@0.0.0 build /Users/temp/code/nexus-next
+> pnpm sodium:check && pnpm lime:check && pnpm --filter @nexus-next/identity-lab build
+
+
+> nexus-next@0.0.0 sodium:check /Users/temp/code/nexus-next
+> node packages/core/scripts/generate-sodium.mjs --check
+
+Sodium: 164 exact tokens in both modes; 30 semantic mappings. /Users/temp/code/nexus-next/
+
+> nexus-next@0.0.0 lime:check /Users/temp/code/nexus-next
+> node packages/core/scripts/generate-lime.mjs --check
+
+Lime: 128 exact source values in both modes
+
+> @nexus-next/identity-lab@0.0.0 build /Users/temp/code/nexus-next/apps/identity-lab
+> tsc --noEmit && vite build
+
+../../packages/react/src/looks/LimeScope.stories.tsx(29,3): error TS2322: Type '{ mode: "light"; }' is not assignable to type 'Partial<{ mode: LookMode; preferences?: Partial<NxdsAppearancePrefs> | undefined; children: ReactNode; className?: string | undefined; }> & { ...; }'.
+  Property 'children' is missing in type '{ mode: "light"; }' but required in type '{ mode: LookMode; preferences?: Partial<NxdsAppearancePrefs> | undefined; children: ReactNode; className?: string | undefined; }'.
+../../packages/react/src/looks/LimeScope.stories.tsx(50,3): error TS2322: Type '{ mode: "light"; }' is not assignable to type 'Partial<{ mode: LookMode; preferences?: Partial<NxdsAppearancePrefs> | undefined; children: ReactNode; className?: string | undefined; }> & { ...; }'.
+  Property 'children' is missing in type '{ mode: "light"; }' but required in type '{ mode: LookMode; preferences?: Partial<NxdsAppearancePrefs> | undefined; children: ReactNode; className?: string | undefined; }'.
+../../packages/react/src/looks/LimeScope.stories.tsx(64,3): error TS2322: Type '{ mode: "light"; }' is not assignable to type 'Partial<{ mode: LookMode; preferences?: Partial<NxdsAppearancePrefs> | undefined; children: ReactNode; className?: string | undefined; }> & { ...; }'.
+  Property 'children' is missing in type '{ mode: "light"; }' but required in type '{ mode: LookMode; preferences?: Partial<NxdsAppearancePrefs> | undefined; children: ReactNode; className?: string | undefined; }'.
+../../packages/react/src/looks/LimeScope.stories.tsx(72,3): error TS2322: Type '{ mode: "light"; }' is not assignable to type 'Partial<{ mode: LookMode; preferences?: Partial<NxdsAppearancePrefs> | undefined; children: ReactNode; className?: string | undefined; }> & { ...; }'.
+  Property 'children' is missing in type '{ mode: "light"; }' but required in type '{ mode: LookMode; preferences?: Partial<NxdsAppearancePrefs> | undefined; children: ReactNode; className?: string | undefined; }'.
+../../packages/react/src/looks/LimeScope.stories.tsx(87,3): error TS2322: Type '{ mode: "light"; }' is not assignable to type 'Partial<{ mode: LookMode; preferences?: Partial<NxdsAppearancePrefs> | undefined; children: ReactNode; className?: string | undefined; }> & { ...; }'.
+  Property 'children' is missing in type '{ mode: "light"; }' but required in type '{ mode: LookMode; preferences?: Partial<NxdsAppearancePrefs> | undefined; children: ReactNode; className?: string | undefined; }'.
+/Users/temp/code/nexus-next/apps/identity-lab:
+ ERR_PNPM_RECURSIVE_RUN_FIRST_FAIL  @nexus-next/identity-lab@0.0.0 build: `tsc --noEmit && vite build`
+Exit status 2
+ ELIFECYCLE  Command failed with exit code 2.

@@ -1,0 +1,54 @@
+@utility lime-dialog-presence {
+  &[data-state='open'] {
+    animation: nx-lime-panel-in var(--nx-lime-dur-slow) var(--nx-lime-ease-out);
+  }
+  &[data-state='closed'] {
+    animation: nx-lime-panel-out var(--nx-lime-dur-fast) var(--nx-lime-ease-in)
+      forwards;
+  }
+}
+@utility lime-scrim-presence {
+  &[data-state='open'] {
+    animation: nx-lime-fade-in var(--nx-lime-dur-base) var(--nx-lime-ease-out);
+  }
+  &[data-state='closed'] {
+    animation: nx-lime-fade-out var(--nx-lime-dur-fast) var(--nx-lime-ease-in)
+      forwards;
+  }
+}
+@keyframes nx-lime-panel-in {
+  from {
+    opacity: 0;
+    scale: var(--nx-lime-scale-enter);
+  }
+  to {
+    opacity: 1;
+    scale: 1;
+  }
+}
+@keyframes nx-lime-panel-out {
+  from {
+    opacity: 1;
+    scale: 1;
+  }
+  to {
+    opacity: 0;
+    scale: var(--nx-lime-scale-enter);
+  }
+}
+@keyframes nx-lime-fade-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+@keyframes nx-lime-fade-out {
+  from {
+    opacity: 1;
+  }
+  to {
+    opacity: 0;
+  }
+}

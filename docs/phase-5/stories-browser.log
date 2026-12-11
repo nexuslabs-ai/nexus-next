@@ -1,0 +1,185 @@
+│ ┌────────────────────────────────────────────────────────────────────────────┐
+│ │  Info: Found a setup file with "setProjectAnnotations".                    │
+│ │  Skipping automatic provisioning of preview annotations to avoid           │
+│ │  conflicts. Since Storybook 10.3, "@storybook/addon-vitest" applies these  │
+│ │   automatically.                                                           │
+│ │  You can safely remove the "setProjectAnnotations" call from your setup    │
+│ │  file, or remove the file entirely if you don't have custom code there.    │
+│ └────────────────────────────────────────────────────────────────────────────┘
+
+ RUN  v4.0.18 /Users/temp/code/nexus-next
+
+ ❯ |storybook (chromium)| src/patterns/pipeline-settings/PipelineSettings.stories.tsx (8 tests | 1 failed) 2867ms
+   ✓ Save And Reopen  568ms
+   ✓ Validation 214ms
+   × Failed Save And Retry 1191ms
+   ✓ Pending Dismissal And Late Result  369ms
+   ✓ Cancel Discards Edits  338ms
+   ✓ Open Light 59ms
+   ✓ Open Dark 51ms
+   ✓ Unmount During Save 75ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  |storybook (chromium)| src/patterns/pipeline-settings/PipelineSettings.stories.tsx > Failed Save And Retry
+TestingLibraryElementError: 
+[34mClick to debug the error directly in Storybook: http://localhost:6006/?path=/story/patterns-pipelinesettings--failed-save-and-retry&addonPanel=storybook/interactions/panel[39m
+
+Unable to find role="alert"
+
+Ignored nodes: comments, script, style
+<div
+  aria-describedby="radix-_r_e_"
+  aria-labelledby="radix-_r_d_"
+  class="nx:[opacity:1] nx:[transition-property:opacity] nx:[transition-duration:var(--nx-sodium-dur-overlay)] nx:starting:[opacity:0] nx:data-[state=closed]:[opacity:0] nx:data-[state=closed]:[transition-duration:var(--nx-sodium-dur-state)] nx:data-[state=closed]:[animation:nx-sodium-dialog-presence_var(--nx-sodium-dur-state)_linear] nx:[font:var(--nx-sodium-font-body-sm)] nx:[letter-spacing:var(--nx-sodium-tracking-body-sm-role)] nx:[text-transform:var(--nx-sodium-case-body-sm)] nx:fixed nx:[inset:0] nx:[margin:auto] nx:[z-index:var(--nx-sodium-z-overlay)] nx:flex nx:flex-col nx:box-border nx:[height:fit-content] nx:[min-height:0] nx:[min-width:0] nx:[width:calc(100%-var(--nx-sodium-space-4)*2)] nx:[max-height:calc(100svh-64px)] nx:[padding:0] nx:[background:var(--nx-sodium-panel)] nx:[color:var(--nx-sodium-text-1)] nx:[border:var(--nx-sodium-line-width)_solid_var(--nx-sodium-line)] nx:[border-radius:var(--nx-sodium-radius)] nx:[box-shadow:none] nx:[outline:none] nx:[transition-timing-function:var(--nx-sodium-ease-out)] nx:data-[state=closed]:[transition-timing-function:var(--nx-sodium-ease-in)] nx:[max-width:var(--nx-sodium-overlay)]"
+  data-orientation="horizontal"
+  data-pipeline-editor=""
+  data-size="default"
+  data-slot="dialog-content"
+  data-state="closed"
+  data-variant="default"
+  id="radix-_r_c_"
+  role="dialog"
+  style="pointer-events: auto; animation-fill-mode: forwards;"
+  tabindex="-1"
+>
+  <div
+    class="nx:[font:var(--nx-sodium-font-header)] nx:[letter-spacing:var(--nx-sodium-tracking-header-role)] nx:[text-transform:var(--nx-sodium-case-header)] nx:tabular-nums nx:grid nx:[grid-template-columns:minmax(0,1fr)] nx:has-[[data-slot=dialog-header-meta],[data-slot=dialog-close-button]]:[grid-template-columns:minmax(0,1fr)_auto] nx:has-[[data-slot=dialog-header-meta]]:has-[[data-slot=dialog-close-button]]:[grid-template-columns:minmax(0,1fr)_auto_auto] nx:items-center nx:shrink-0 nx:box-border nx:[min-width:0] nx:[min-height:var(--nx-sodium-head)] nx:[column-gap:var(--nx-sodium-space-3)] nx:[padding-inline:var(--nx-sodium-inset)] nx:[background:var(--nx-sodium-panel)] nx:[border-block-end:var(--nx-sodium-line-width)_solid_var(--nx-sodium-line)]"
+    data-slot="dialog-header"
+    data-variant="default"
+  >
+    <h2
+      class="nx:[font:var(--nx-sodium-font-header)] nx:[letter-spacing:var(--nx-sodium-tracking-header-role)] nx:[text-transform:var(--nx-sodium-case-header)] nx:tabular-nums nx:[margin:0] nx:[min-width:0] nx:[grid-column:1] nx:[grid-row:1] nx:truncate nx:[color:var(--nx-sodium-text-1)]"
+      data-slot="dialog-title"
+      id="radix-_r_d_"
+    >
+      Edit pipeline settings
+    </h2>
+    <button
+      aria-label="Close"
+      class="nx:relative nx:inline-flex nx:box-border nx:max-w-full nx:shrink-0 nx:items-center nx:justify-center nx:whitespace-nowrap nx:select-none nx:[margin:0] nx:[padding-block:0] nx:[border-radius:0] nx:[gap:6px] nx:no-underline nx:[-webkit-tap-highlight-color:transparent] nx:[&_svg]:pointer-events-none nx:[&_svg]:size-[16px] nx:[&_svg]:shrink-0 nx:disabled:cursor-not-allowed nx:aria-disabled:cursor-not-allowed nx:aria-busy:cursor-progress nx:focus-visible:[outline:var(--nx-sodium-focus-width)_solid_var(--nx-sodium-focus)] nx:focus-visible:[outline-offset:var(--nx-sodium-focus-offset)] nx:data-[force-focus]:[outline:var(--nx-sodium-focus-width)_solid_var(--nx-sodium-focus)] nx:data-[force-focus]:[outline-offset:var(--nx-sodium-focus-offset)] nx:group/button nx:[color:var(--nx-sodium-text-2)] nx:[background-color:transparent] nx:[background-image:none] nx:[border:var(--nx-sodium-line-width)_solid_transparent] nx:[box-shadow:none] nx:[transition-property:background-color,color,border-color] nx:[transition-duration:var(--nx-sodium-dur-press)] nx:[transition-timing-function:var(--nx-sodium-ease-out)] nx:hover:[&:not(:disabled,[aria-disabled=true],[aria-busy=true])]:[background-color:var(--nx-sodium-hover)] nx:hover:[&:not(:disabled,[aria-disabled=true],[aria-busy=true])]:[color:var(--nx-sodium-text-1)] nx:data-[force-hover]:[&:not(:disabled,[aria-disabled=true],[aria-busy=true])]:[background-color:var(--nx-sodium-hover)] nx:data-[force-hover]:[&:not(:disabled,[aria-disabled=true],[aria-busy=true])]:[color:var(--nx-sodium-text-1)] nx:active:[&:not(:disabled,[aria-disabled=true],[aria-busy=true])]:[background-color:var(--nx-sodium-pressed)] nx:active:[&:not(:disabled,[aria-disabled=true],[aria-busy=true])]:[color:var(--nx-sodium-text-1)] nx:data-[force-active]:[&:not(:disabled,[aria-disabled=true],[aria-busy=true])]:[background-color:var(--nx-sodium-pressed)] nx:data-[force-active]:[&:not(:disabled,[aria-disabled=true],[aria-busy=true])]:[color:var(--nx-sodium-text-1)] nx:[&:is(:disabled,[aria-disabled=true]):not([aria-busy=true])]:[color:var(--nx-sodium-text-disabled)] nx:[width:var(--nx-sodium-control-sm)] nx:[height:var(--nx-sodium-control-sm)] nx:[padding:0] nx:[min-width:var(--nx-sodium-control-sm)] nx:[grid-column:-2/-1] nx:[grid-row:1] nx:[margin-inline-start:auto] nx:[margin-inline-end:calc((var(--nx-sodium-control-sm)-var(--nx-sodium-icon))/-2)]"
+      data-icon-only="true"
+      data-size="icon-sm"
+      data-slot="dialog-close-button"
+      data-variant="ghost"
+      type="button"
+    >
+      <span
+        class="nx:grid nx:[min-width:0] nx:max-w-full nx:place-items-center"
+        data-slot="button-loading-content"
+      >
+        <span
+          class="nx:inline-flex nx:[min-width:0] nx:max-w-full nx:items-center nx:[gap:6px] nx:[grid-area:1/1] nx:group-data-[loading=true]/button:opacity-0"
+          data-slot="button-loading-label"
+        >
+          <svg
+            aria-hidden="true"
+            class="nx:[width:var(--nx-sodium-icon)] nx:[height:var(--nx-sodium-icon)] nx:shrink-0"
+            fill="currentColor"
+            height="1em"
+            viewBox="0 0 256 256"
+            width="1em"
+            xmlns="http://www.w3.org/2000/svg"
+          >
+            <path
+              d="M205.66,194.34a8,8,0,0,1-11.32,11.32L128,139.31,61.66,205.66a8,8,0,0,1-11.32-11.32L116.69,128,50.34,61.66A8,8,0,0,1,61.66,50.34L128,116.69l66.34-66.35a8,8,0,0,1,11.32,11.32L139.31,128Z"
+            />
+          </svg>
+        </span>
+      </span>
+    </button>
+  </div>
+  <div
+    class="nx:[font:var(--nx-sodium-font-body-sm)] nx:[letter-spacing:var(--nx-sodium-tracking-body-sm-role)] nx:[text-transform:var(--nx-sodium-case-body-sm)] nx:flex nx:flex-1 nx:flex-col nx:[min-height:0] nx:[min-width:0] nx:[gap:var(--nx-sodium-space-3)] nx:overflow-y-auto nx:overscroll-contain nx:[padding:var(--nx-sodium-inset)] nx:[scroll-padding:var(--nx-sodium-inset)] nx:[color:var(--nx-sodium-text-1)] nx:focus-visible:[outline:var(--nx-sodium-focus-width)_solid_var(--nx-sodium-focus)] nx:focus-visible:[outline-offset:calc(var(--nx-sodium-focus-width)*-1)]"
+    data-slot="dialog-body"
+    tabindex="0"
+  >
+    <p
+      class="nx:[font:var(--nx-sodium-font-body-sm)] nx:[letter-spacing...
+
+Ignored nodes: comments, script, style
+<div
+  aria-describedby="radix-_r_e_"
+  aria-labelledby="radix-_r_d_"
+  class="nx:[opacity:1] nx:[transition-property:opacity] nx:[transition-duration:var(--nx-sodium-dur-overlay)] nx:starting:[opacity:0] nx:data-[state=closed]:[opacity:0] nx:data-[state=closed]:[transition-duration:var(--nx-sodium-dur-state)] nx:data-[state=closed]:[animation:nx-sodium-dialog-presence_var(--nx-sodium-dur-state)_linear] nx:[font:var(--nx-sodium-font-body-sm)] nx:[letter-spacing:var(--nx-sodium-tracking-body-sm-role)] nx:[text-transform:var(--nx-sodium-case-body-sm)] nx:fixed nx:[inset:0] nx:[margin:auto] nx:[z-index:var(--nx-sodium-z-overlay)] nx:flex nx:flex-col nx:box-border nx:[height:fit-content] nx:[min-height:0] nx:[min-width:0] nx:[width:calc(100%-var(--nx-sodium-space-4)*2)] nx:[max-height:calc(100svh-64px)] nx:[padding:0] nx:[background:var(--nx-sodium-panel)] nx:[color:var(--nx-sodium-text-1)] nx:[border:var(--nx-sodium-line-width)_solid_var(--nx-sodium-line)] nx:[border-radius:var(--nx-sodium-radius)] nx:[box-shadow:none] nx:[outline:none] nx:[transition-timing-function:var(--nx-sodium-ease-out)] nx:data-[state=closed]:[transition-timing-function:var(--nx-sodium-ease-in)] nx:[max-width:var(--nx-sodium-overlay)]"
+  data-orientation="horizontal"
+  data-pipeline-editor=""
+  data-size="default"
+  data-slot="dialog-content"
+  data-state="closed"
+  data-variant="default"
+  id="radix-_r_c_"
+  role="dialog"
+  style="pointer-events: auto; animation-fill-mode: forwards;"
+  tabindex="-1"
+>
+  <div
+    class="nx:[font:var(--nx-sodium-font-header)] nx:[letter-spacing:var(--nx-sodium-tracking-header-role)] nx:[text-transform:var(--nx-sodium-case-header)] nx:tabular-nums nx:grid nx:[grid-template-columns:minmax(0,1fr)] nx:has-[[data-slot=dialog-header-meta],[data-slot=dialog-close-button]]:[grid-template-columns:minmax(0,1fr)_auto] nx:has-[[data-slot=dialog-header-meta]]:has-[[data-slot=dialog-close-button]]:[grid-template-columns:minmax(0,1fr)_auto_auto] nx:items-center nx:shrink-0 nx:box-border nx:[min-width:0] nx:[min-height:var(--nx-sodium-head)] nx:[column-gap:var(--nx-sodium-space-3)] nx:[padding-inline:var(--nx-sodium-inset)] nx:[background:var(--nx-sodium-panel)] nx:[border-block-end:var(--nx-sodium-line-width)_solid_var(--nx-sodium-line)]"
+    data-slot="dialog-header"
+    data-variant="default"
+  >
+    <h2
+      class="nx:[font:var(--nx-sodium-font-header)] nx:[letter-spacing:var(--nx-sodium-tracking-header-role)] nx:[text-transform:var(--nx-sodium-case-header)] nx:tabular-nums nx:[margin:0] nx:[min-width:0] nx:[grid-column:1] nx:[grid-row:1] nx:truncate nx:[color:var(--nx-sodium-text-1)]"
+      data-slot="dialog-title"
+      id="radix-_r_d_"
+    >
+      Edit pipeline settings
+    </h2>
+    <button
+      aria-label="Close"
+      class="nx:relative nx:inline-flex nx:box-border nx:max-w-full nx:shrink-0 nx:items-center nx:justify-center nx:whitespace-nowrap nx:select-none nx:[margin:0] nx:[padding-block:0] nx:[border-radius:0] nx:[gap:6px] nx:no-underline nx:[-webkit-tap-highlight-color:transparent] nx:[&_svg]:pointer-events-none nx:[&_svg]:size-[16px] nx:[&_svg]:shrink-0 nx:disabled:cursor-not-allowed nx:aria-disabled:cursor-not-allowed nx:aria-busy:cursor-progress nx:focus-visible:[outline:var(--nx-sodium-focus-width)_solid_var(--nx-sodium-focus)] nx:focus-visible:[outline-offset:var(--nx-sodium-focus-offset)] nx:data-[force-focus]:[outline:var(--nx-sodium-focus-width)_solid_var(--nx-sodium-focus)] nx:data-[force-focus]:[outline-offset:var(--nx-sodium-focus-offset)] nx:group/button nx:[color:var(--nx-sodium-text-2)] nx:[background-color:transparent] nx:[background-image:none] nx:[border:var(--nx-sodium-line-width)_solid_transparent] nx:[box-shadow:none] nx:[transition-property:background-color,color,border-color] nx:[transition-duration:var(--nx-sodium-dur-press)] nx:[transition-timing-function:var(--nx-sodium-ease-out)] nx:hover:[&:not(:disabled,[aria-disabled=true],[aria-busy=true])]:[background-color:var(--nx-sodium-hover)] nx:hover:[&:not(:disabled,[aria-disabled=true],[aria-busy=true])]:[color:var(--nx-sodium-text-1)] nx:data-[force-hover]:[&:not(:disabled,[aria-disabled=true],[aria-busy=true])]:[background-color:var(--nx-sodium-hover)] nx:data-[force-hover]:[&:not(:disabled,[aria-disabled=true],[aria-busy=true])]:[color:var(--nx-sodium-text-1)] nx:active:[&:not(:disabled,[aria-disabled=true],[aria-busy=true])]:[background-color:var(--nx-sodium-pressed)] nx:active:[&:not(:disabled,[aria-disabled=true],[aria-busy=true])]:[color:var(--nx-sodium-text-1)] nx:data-[force-active]:[&:not(:disabled,[aria-disabled=true],[aria-busy=true])]:[background-color:var(--nx-sodium-pressed)] nx:data-[force-active]:[&:not(:disabled,[aria-disabled=true],[aria-busy=true])]:[color:var(--nx-sodium-text-1)] nx:[&:is(:disabled,[aria-disabled=true]):not([aria-busy=true])]:[color:var(--nx-sodium-text-disabled)] nx:[width:var(--nx-sodium-control-sm)] nx:[height:var(--nx-sodium-control-sm)] nx:[padding:0] nx:[min-width:var(--nx-sodium-control-sm)] nx:[grid-column:-2/-1] nx:[grid-row:1] nx:[margin-inline-start:auto] nx:[margin-inline-end:calc((var(--nx-sodium-control-sm)-var(--nx-sodium-icon))/-2)]"
+      data-icon-only="true"
+      data-size="icon-sm"
+      data-slot="dialog-close-button"
+      data-variant="ghost"
+      type="button"
+    >
+      <span
+        class="nx:grid nx:[min-width:0] nx:max-w-full nx:place-items-center"
+        data-slot="button-loading-content"
+      >
+        <span
+          class="nx:inline-flex nx:[min-width:0] nx:max-w-full nx:items-center nx:[gap:6px] nx:[grid-area:1/1] nx:group-data-[loading=true]/button:opacity-0"
+          data-slot="button-loading-label"
+        >
+          <svg
+            aria-hidden="true"
+            class="nx:[width:var(--nx-sodium-icon)] nx:[height:var(--nx-sodium-icon)] nx:shrink-0"
+            fill="currentColor"
+            height="1em"
+            viewBox="0 0 256 256"
+            width="1em"
+            xmlns="http://www.w3.org/2000/svg"
+          >
+            <path
+              d="M205.66,194.34a8,8,0,0,1-11.32,11.32L128,139.31,61.66,205.66a8,8,0,0,1-11.32-11.32L116.69,128,50.34,61.66A8,8,0,0,1,61.66,50.34L128,116.69l66.34-66.35a8,8,0,0,1,11.32,11.32L139.31,128Z"
+            />
+          </svg>
+        </span>
+      </span>
+    </button>
+  </div>
+  <div
+    class="nx:[font:var(--nx-sodium-font-body-sm)] nx:[letter-spacing:var(--nx-sodium-tracking-body-sm-role)] nx:[text-transform:var(--nx-sodium-case-body-sm)] nx:flex nx:flex-1 nx:flex-col nx:[min-height:0] nx:[min-width:0] nx:[gap:var(--nx-sodium-space-3)] nx:overflow-y-auto nx:overscroll-contain nx:[padding:var(--nx-sodium-inset)] nx:[scroll-padding:var(--nx-sodium-inset)] nx:[color:var(--nx-sodium-text-1)] nx:focus-visible:[outline:var(--nx-sodium-focus-width)_solid_var(--nx-sodium-focus)] nx:focus-visible:[outline-offset:calc(var(--nx-sodium-focus-width)*-1)]"
+    data-slot="dialog-body"
+    tabindex="0"
+  >
+    <p
+      class="nx:[font:var(--nx-sodium-font-body-sm)] nx:[letter-spacing...
+ ❯ findByRole src/patterns/pipeline-settings/PipelineSettings.stories.tsx:114:31
+    112|       dialog.getByRole('button', { name: 'Save', exact: true })
+    113|     );
+    114|     const alert = await dialog.findByRole('alert');
+       |                               ^
+    115|     await expect(alert).toHaveFocus();
+    116|     await expect(dialog.getByLabelText('Pipeline name')).toHaveValue(
+ ❯ ../../node_modules/.cache/storybook/10.4.2/afd335b70b5df58228c9308f25a64990ca8d739603459725bb69b9b8798dcd14/sb-vitest/deps/@storybook_addon-vitest_internal_test-utils.js?v=43ebaeb3:165:184
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 7 passed (8)
+   Start at  13:32:28
+   Duration  5.77s (transform 0ms, setup 668ms, import 783ms, tests 2.87s, environment 0ms)
+

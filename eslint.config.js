@@ -280,6 +280,14 @@ export default tseslint.config(
     ...nxdsComponentConfig(),
   },
 
+  {
+    files: [
+      'apps/identity-lab/**/*.{ts,tsx}',
+      'packages/react/src/patterns/pipeline-settings/pipeline-settings.tsx',
+    ],
+    rules: { '@nxds/no-component-appearance-overrides': 'error' },
+  },
+
   // The docs read defaults from code and examples from docs stories, so the
   // published source carries no `@default` or `@example` copies of them.
   {

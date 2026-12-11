@@ -1,0 +1,30 @@
+{
+  "testedAt": "2026-12-10T20:36:13.561Z",
+  "authoredImportInputs": [
+    "packages/core/dist/runtime/preferences.js",
+    "packages/react/src/preferences/look-preferences.ts",
+    "packages/react/src/looks/active-look.ts",
+    "packages/react/src/looks/portal-context.ts",
+    "packages/react/src/looks/look-scope.tsx",
+    "packages/react/src/looks/index.ts"
+  ],
+  "appearanceEngineExcluded": true,
+  "original": {
+    "checkedFiles": 2543,
+    "changed": [],
+    "logicalState": {
+      "head": true,
+      "branch": true,
+      "status": true,
+      "refs": true
+    },
+    "metadata": {
+      "HEAD": true,
+      "config": true,
+      "packed-refs": true,
+      "logs/HEAD": true
+    },
+    "index": "Binary index comparison intentionally omitted; Phase 0 recorded metadata drift. No original writes performed."
+  },
+  "remotes": ""
+}

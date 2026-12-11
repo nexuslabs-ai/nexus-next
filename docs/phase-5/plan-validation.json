@@ -1,0 +1,21 @@
+{
+  "path": "/Users/temp/.codex/visualizations/2026/12/09/01a25ac7-8d2a-75e0-b687-a6deceb31b6f/sodium-implementation-plan.html",
+  "checks": [
+    {
+      "width": 1280,
+      "statusVisible": true,
+      "phase5Evidence": true,
+      "tabs": true,
+      "noOverflow": true,
+      "errors": []
+    },
+    {
+      "width": 390,
+      "statusVisible": true,
+      "phase5Evidence": true,
+      "tabs": true,
+      "noOverflow": true,
+      "errors": []
+    }
+  ]
+}

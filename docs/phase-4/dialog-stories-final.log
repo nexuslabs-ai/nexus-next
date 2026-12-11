@@ -1,0 +1,22 @@
+│ ┌────────────────────────────────────────────────────────────────────────────┐
+│ │  Info: Found a setup file with "setProjectAnnotations".                    │
+│ │  Skipping automatic provisioning of preview annotations to avoid           │
+│ │  conflicts. Since Storybook 10.3, "@storybook/addon-vitest" applies these  │
+│ │   automatically.                                                           │
+│ │  You can safely remove the "setProjectAnnotations" call from your setup    │
+│ │  file, or remove the file entirely if you don't have custom code there.    │
+│ └────────────────────────────────────────────────────────────────────────────┘
+
+ RUN  v4.0.18 /Users/temp/code/nexus-next
+
+ ✓ |storybook (chromium)| src/components/dialog/DialogBare.stories.tsx (10 tests) 833ms
+ ✓ |storybook (chromium)| src/components/dialog/Dialog.stories.tsx (21 tests) 3418ms
+   ✓ Open Close Interaction  350ms
+   ✓ Nested Overlay Stacking  410ms
+   ✓ Repeated Lifetime  502ms
+
+ Test Files  2 passed (2)
+      Tests  31 passed (31)
+   Start at  13:19:52
+   Duration  9.05s (transform 0ms, setup 2.47s, import 5.20s, tests 4.25s, environment 0ms)
+

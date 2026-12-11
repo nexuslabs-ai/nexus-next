@@ -1,0 +1,91 @@
+ M .claude/rules/pilot-scope.md
+ M AGENTS.md
+ M CONTRIBUTING.md
+ M README.md
+ M apps/identity-lab/src/app.tsx
+ M apps/identity-lab/src/styles.css
+ M apps/identity-lab/tsconfig.json
+ M apps/identity-lab/vite.config.ts
+ M docs/plans/SODIUM-IMPLEMENTATION-PLAN.md
+ M eslint.config.js
+ M package.json
+ M packages/core/package.json
+ M packages/core/src/lib/appearance-model.ts
+ M packages/core/src/lib/token-catalogue.test.ts
+ M packages/core/tsup.config.ts
+ M packages/eslint-plugin/src/index.js
+ M packages/react/.storybook/main.ts
+ M packages/react/.storybook/preview.css
+ M packages/react/.storybook/preview.tsx
+ M packages/react/package.json
+ M packages/react/src/components/button/Button.stories.tsx
+ M packages/react/src/components/button/button.tsx
+ M packages/react/src/components/card/Card.stories.tsx
+ M packages/react/src/components/card/card.tsx
+ M packages/react/src/components/dialog/Dialog.stories.tsx
+ M packages/react/src/components/dialog/dialog.tsx
+ M packages/react/src/components/input-group/InputGroup.stories.tsx
+ M packages/react/src/components/input-group/input-group.tsx
+ M packages/react/src/components/input/Input.stories.tsx
+ M packages/react/src/components/input/input.tsx
+ M packages/react/src/index.css
+ M packages/react/vite.config.ts
+ M packages/tailwind/package.json
+ M vitest.config.ts
+?? AUTHORING.md
+?? apps/identity-lab/public/
+?? apps/identity-lab/src/button-proof.tsx
+?? apps/identity-lab/src/dialog-proof.tsx
+?? apps/identity-lab/src/field-card-proof.tsx
+?? apps/identity-lab/src/pipeline-proof.tsx
+?? docs/phase-1/
+?? docs/phase-2/
+?? docs/phase-3/
+?? docs/phase-4/
+?? docs/phase-5/
+?? packages/core/scripts/generate-sodium.mjs
+?? packages/core/src/looks/
+?? packages/core/src/preferences.ts
+?? packages/eslint-plugin/__tests__/no-component-appearance-overrides.test.js
+?? packages/eslint-plugin/src/rules/no-component-appearance-overrides.js
+?? packages/react/src/components/button/ButtonBare.stories.tsx
+?? packages/react/src/components/button/button-visual-context.ts
+?? packages/react/src/components/button/button.recipe.ts
+?? packages/react/src/components/button/looks/
+?? packages/react/src/components/card/card-visual-context.ts
+?? packages/react/src/components/card/card.recipe.ts
+?? packages/react/src/components/card/looks/
+?? packages/react/src/components/dialog/DialogBare.stories.tsx
+?? packages/react/src/components/dialog/dialog-visual-context.ts
+?? packages/react/src/components/dialog/dialog.recipe.ts
+?? packages/react/src/components/dialog/looks/
+?? packages/react/src/components/input-group/InputGroupBare.stories.tsx
+?? packages/react/src/components/input-group/input-group-visual-context.ts
+?? packages/react/src/components/input-group/input-group.recipe.ts
+?? packages/react/src/components/input-group/looks/
+?? packages/react/src/components/input/InputBare.stories.tsx
+?? packages/react/src/components/input/input-visual-context.ts
+?? packages/react/src/components/input/input.recipe.ts
+?? packages/react/src/components/input/looks/
+?? packages/react/src/looks/
+?? packages/react/src/patterns/pipeline-settings/
+?? packages/react/src/preferences/
+?? packages/tailwind/looks/
+?? scripts/phase-1-audit.mjs
+?? scripts/phase-1-browser.mjs
+?? scripts/phase-2-audit.mjs
+?? scripts/phase-2-browser.mjs
+?? scripts/phase-3-audit.mjs
+?? scripts/phase-3-browser.mjs
+?? scripts/phase-3-button-regression.mjs
+?? scripts/phase-4-audit.mjs
+?? scripts/phase-4-browser.mjs
+?? scripts/phase-4-button-regression.mjs
+?? scripts/phase-4-field-regression.mjs
+?? scripts/phase-5-audit.mjs
+?? scripts/phase-5-browser.mjs
+?? scripts/phase-5-color-proposal-html.py
+?? scripts/phase-5-color-proposal.mjs
+?? scripts/phase-5-contrast.mjs
+?? scripts/phase-5-nontext-contrast.mjs
+?? scripts/phase-5-plan-browser.mjs
