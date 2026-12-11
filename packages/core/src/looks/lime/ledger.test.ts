@@ -8,7 +8,7 @@ import { limeSpecHash } from './spec-hash';
 
 const read = (path: string) =>
   readFileSync(resolve(process.cwd(), path), 'utf8');
-const source = JSON.parse(read('recipes/sources/lime/theme.json')) as {
+const source = JSON.parse(read('systems/lime/spec/sources/theme.json')) as {
   files: { path: string; content: string }[];
 };
 const tokens = source.files.find((file) =>
@@ -31,7 +31,9 @@ const dark = { ...light, ...declarations(blocks[1]?.[1] ?? '') };
 describe('Lime source ledger', () => {
   it('requires renewed review when the authored specification changes', () => {
     expect(
-      createHash('sha256').update(read('recipes/LIME.md')).digest('hex')
+      createHash('sha256')
+        .update(read('systems/lime/spec/LIME.md'))
+        .digest('hex')
     ).toBe(limeSpecHash);
   });
   it('preserves every pinned light and effective dark declaration', () => {
@@ -47,7 +49,9 @@ describe('Lime source ledger', () => {
     }
   });
   it('retains the source bytes recorded in its manifest', () => {
-    const manifest = JSON.parse(read('recipes/sources/lime/manifest.json')) as {
+    const manifest = JSON.parse(
+      read('systems/lime/spec/sources/manifest.json')
+    ) as {
       sources: { snapshot: string; sha256: string }[];
     };
     for (const source of manifest.sources) {
@@ -55,7 +59,11 @@ describe('Lime source ledger', () => {
         createHash('sha256')
           .update(
             readFileSync(
-              resolve(process.cwd(), 'recipes/sources/lime', source.snapshot)
+              resolve(
+                process.cwd(),
+                'systems/lime/spec/sources',
+                source.snapshot
+              )
             )
           )
           .digest('hex'),

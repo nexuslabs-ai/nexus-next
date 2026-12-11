@@ -3,7 +3,7 @@ import { readFileSync, writeFileSync } from 'node:fs';
 import { limeSemanticBindings } from '../src/looks/lime/bindings.ts';
 
 const root = new URL('../../../', import.meta.url);
-const spec = readFileSync(new URL('recipes/LIME.md', root), 'utf8');
+const spec = readFileSync(new URL('systems/lime/spec/LIME.md', root), 'utf8');
 const rows = [
   ...spec
     .split('## Appendix A')[1]
