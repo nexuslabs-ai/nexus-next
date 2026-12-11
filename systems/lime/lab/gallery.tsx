@@ -177,6 +177,21 @@ function InputsSection({ scopeId }: { scopeId: string }) {
           />
         </InputGroup>
         <InputGroup>
+          <InputGroupInput
+            aria-label={`${scopeId} read only host`}
+            readOnly
+            defaultValue="readonly.example"
+          />
+          <InputGroupAddon align="inline-end">
+            <InputGroupButton size="icon-sm" aria-label="Copy host">
+              c
+            </InputGroupButton>
+          </InputGroupAddon>
+        </InputGroup>
+        <InputGroup>
+          <InputGroupAddon align="block-start">
+            <InputGroupText>Notes</InputGroupText>
+          </InputGroupAddon>
           <InputGroupTextarea
             aria-label={`${scopeId} notes`}
             defaultValue="Multiline notes"
@@ -185,6 +200,27 @@ function InputsSection({ scopeId }: { scopeId: string }) {
             <InputGroupText>Notes are private</InputGroupText>
             <InputGroupButton size="sm">Save</InputGroupButton>
           </InputGroupAddon>
+        </InputGroup>
+        <InputGroup>
+          <InputGroupTextarea
+            aria-label={`${scopeId} invalid notes`}
+            aria-invalid
+            defaultValue="Needs a correction"
+          />
+        </InputGroup>
+        <InputGroup>
+          <InputGroupTextarea
+            aria-label={`${scopeId} disabled notes`}
+            disabled
+            defaultValue="Unavailable"
+          />
+        </InputGroup>
+        <InputGroup>
+          <InputGroupTextarea
+            aria-label={`${scopeId} read only notes`}
+            readOnly
+            defaultValue="Read only"
+          />
         </InputGroup>
       </Section>
     </>
@@ -229,9 +265,15 @@ function CardsSection() {
   );
 }
 
+const longBody = Array.from(
+  { length: 24 },
+  (_, i) =>
+    `Line ${i + 1}: every connection that uses this warehouse is updated.`
+);
+
 function DialogsSection() {
   return (
-    <Section title="Dialog · sizes">
+    <Section title="Dialog · sizes and options">
       <div className={rowClass}>
         {dialogSizes.map((size) => (
           <Dialog key={size}>
@@ -260,6 +302,50 @@ function DialogsSection() {
             </DialogContent>
           </Dialog>
         ))}
+        <Dialog>
+          <DialogTrigger asChild>
+            <Button variant="outline">Open no-close dialog</Button>
+          </DialogTrigger>
+          <DialogContent showCloseButton={false}>
+            <DialogHeader>
+              <DialogTitle>Discard changes</DialogTitle>
+              <DialogDescription>
+                Choose a button to leave this dialog.
+              </DialogDescription>
+            </DialogHeader>
+            <DialogFooter>
+              <DialogClose asChild>
+                <Button variant="outline">Keep editing</Button>
+              </DialogClose>
+              <DialogClose asChild>
+                <Button variant="destructive">Discard</Button>
+              </DialogClose>
+            </DialogFooter>
+          </DialogContent>
+        </Dialog>
+        <Dialog>
+          <DialogTrigger asChild>
+            <Button variant="outline">Open scrolling dialog</Button>
+          </DialogTrigger>
+          <DialogContent>
+            <DialogHeader>
+              <DialogTitle>Change log</DialogTitle>
+              <DialogDescription>
+                The body scrolls inside the dialog.
+              </DialogDescription>
+            </DialogHeader>
+            <DialogBody>
+              {longBody.map((line) => (
+                <p key={line}>{line}</p>
+              ))}
+            </DialogBody>
+            <DialogFooter>
+              <DialogClose asChild>
+                <Button>Done</Button>
+              </DialogClose>
+            </DialogFooter>
+          </DialogContent>
+        </Dialog>
       </div>
     </Section>
   );

@@ -3,7 +3,7 @@
 // Run `pnpm lime:lab:build` first.
 import { createReadStream, existsSync, statSync } from 'node:fs';
 import { createServer } from 'node:http';
-import { extname, join, normalize } from 'node:path';
+import { extname, join, normalize, sep } from 'node:path';
 import { chromium } from 'playwright';
 
 const root = join(import.meta.dirname, 'dist');
@@ -18,6 +18,7 @@ const types = {
   '.css': 'text/css',
   '.woff2': 'font/woff2',
   '.woff': 'font/woff',
+  '.ttf': 'font/ttf',
   '.svg': 'image/svg+xml',
 };
 
@@ -25,7 +26,7 @@ const server = createServer((request, response) => {
   const path = normalize(new URL(request.url, 'http://x').pathname);
   let file = join(root, path === '/' ? 'index.html' : path);
   if (
-    !file.startsWith(root) ||
+    !file.startsWith(root + sep) ||
     !existsSync(file) ||
     statSync(file).isDirectory()
   ) {
@@ -46,6 +47,8 @@ const viewports = [
 ];
 const textSizes = ['100', '200'];
 
+const MIN_FIELD_WIDTH = 96;
+
 /**
  * Overflow rule: a rendered `[data-slot]` element fails when its content is
  * wider than its box (`scrollWidth > clientWidth + 1`). That covers a control
@@ -53,12 +56,24 @@ const textSizes = ['100', '200'];
  * elements report 0 for both and are skipped, and so are text fields, which
  * scroll a long value by design (a field squeezed off the page is caught by the
  * page scroll check). While a dialog is open, only the dialog is searched.
+ *
+ * Squeezed-field rule: every rendered input and textarea must be at least
+ * MIN_FIELD_WIDTH (96px) wide, so a field never shrinks to an unusable sliver.
+ * A dialog must also fit the viewport height; a long body scrolls inside it.
  */
-function findOverflows() {
+function findOverflows(minFieldWidth) {
   const failures = [];
   const scope = document.querySelector('[role=dialog]') ?? document;
   for (const el of scope.querySelectorAll('[data-slot]')) {
-    if (el.clientWidth === 0 || el.matches('input, textarea')) continue;
+    if (el.matches('input, textarea')) {
+      if (el.clientWidth > 0 && el.clientWidth < minFieldWidth) {
+        failures.push(
+          `${el.getAttribute('data-slot')} "${el.getAttribute('aria-label')}" is ${el.clientWidth}px wide, under the ${minFieldWidth}px floor`
+        );
+      }
+      continue;
+    }
+    if (el.clientWidth === 0) continue;
     if (el.scrollWidth > el.clientWidth + 1) {
       const text = (
         el.textContent ||
@@ -69,6 +84,13 @@ function findOverflows() {
         `${el.getAttribute('data-slot')} "${text.slice(0, 40)}" content ${el.scrollWidth}px > box ${el.clientWidth}px`
       );
     }
+  }
+  const dialog = document.querySelector('[role=dialog]');
+  if (
+    dialog &&
+    dialog.getBoundingClientRect().bottom > window.innerHeight + 1
+  ) {
+    failures.push(`dialog taller than the viewport (${window.innerHeight}px)`);
   }
   return failures;
 }
@@ -86,13 +108,21 @@ async function checkRun(browser, viewport, text) {
   page.on('pageerror', (error) =>
     failures.push(`page error: ${error.message}`)
   );
+  page.on('requestfailed', (request) =>
+    failures.push(`request failed: ${request.url()}`)
+  );
+  page.on('response', (response) => {
+    if (response.status() >= 400) {
+      failures.push(`HTTP ${response.status()}: ${response.url()}`);
+    }
+  });
   try {
     await page.goto(`${origin}/?text=${text}`);
     await page.evaluate(() => document.fonts.ready);
     failures.push(...(await page.evaluate(pageOverflow)));
-    failures.push(...(await page.evaluate(findOverflows)));
+    failures.push(...(await page.evaluate(findOverflows, MIN_FIELD_WIDTH)));
 
-    // Each dialog size, open, in both scopes.
+    // Each dialog, open, in both scopes.
     for (const mode of ['light', 'dark']) {
       const triggers = page.locator(`[data-lab-mode=${mode}] button`, {
         hasText: /^Open .* dialog$/,
@@ -102,15 +132,19 @@ async function checkRun(browser, viewport, text) {
         const name = await trigger.innerText();
         await trigger.scrollIntoViewIfNeeded();
         await trigger.click();
-        await page.getByRole('dialog').waitFor();
-        await page.waitForTimeout(350);
+        const dialog = page.getByRole('dialog');
+        await dialog.waitFor();
+        await dialog.and(page.locator('[data-state=open]')).waitFor();
+        await dialog.evaluate((el) =>
+          Promise.all(el.getAnimations().map((a) => a.finished))
+        );
         const found = [
           ...(await page.evaluate(pageOverflow)),
-          ...(await page.evaluate(findOverflows)),
+          ...(await page.evaluate(findOverflows, MIN_FIELD_WIDTH)),
         ];
         failures.push(...found.map((message) => `${mode} ${name}: ${message}`));
         await page.keyboard.press('Escape');
-        await page.getByRole('dialog').waitFor({ state: 'detached' });
+        await dialog.waitFor({ state: 'detached' });
       }
     }
   } finally {
@@ -120,12 +154,18 @@ async function checkRun(browser, viewport, text) {
 }
 
 let failed = false;
-const browser = await chromium.launch({ headless: true });
+let browser;
 try {
+  browser = await chromium.launch({ headless: true });
   for (const viewport of viewports) {
     for (const text of textSizes) {
-      const failures = await checkRun(browser, viewport, text);
       const label = `${viewport.width}x${viewport.height} at ${text}% text`;
+      let failures;
+      try {
+        failures = await checkRun(browser, viewport, text);
+      } catch (error) {
+        failures = [`run aborted: ${error.message.split('\n')[0]}`];
+      }
       if (failures.length === 0) {
         console.log(`PASS ${label}`);
         continue;
@@ -135,8 +175,11 @@ try {
       for (const failure of [...new Set(failures)]) console.log(`  ${failure}`);
     }
   }
+} catch (error) {
+  failed = true;
+  console.log(`FAIL setup: ${error.message.split('\n')[0]}`);
 } finally {
-  await browser.close();
+  await browser?.close();
   server.close();
 }
 process.exit(failed ? 1 : 0);
