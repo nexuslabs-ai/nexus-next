@@ -1,0 +1,71 @@
+import type { Mode, Pair, Tier } from './engine/types.ts';
+
+const text = (fg: string, bg: string | string[], tier: Tier): Pair => ({
+  kind: 'text',
+  fg,
+  bg,
+  tier,
+});
+const edge = (fg: string, bg: string): Pair => ({ kind: 'edge', fg, bg });
+
+const GLOW_STATES = [
+  { state: '', bloom: 'bloom' },
+  { state: '-lit', bloom: 'bloom-lit' },
+  { state: '-press', bloom: 'bloom' },
+] as const;
+
+/**
+ * A glow Button label on its fill, then on each state's gradient twice: on the
+ * bare stops, which sit behind the label's middle, and under the bloom, which
+ * stands in for the white sheen over the label's top. The worse result counts.
+ */
+function glowLabel(family: 'primary' | 'error'): Pair[] {
+  const fg = `${family}-foreground`;
+  return [
+    text(fg, `${family}-background`, 'ui'),
+    ...GLOW_STATES.flatMap(({ state, bloom }) => {
+      const stops = [
+        `${family}-glow-from${state}`,
+        `${family}-glow-to${state}`,
+      ];
+      return [
+        text(fg, stops, 'ui'),
+        { ...text(fg, stops, 'ui'), layers: [`${family}-glow-${bloom}`] },
+      ];
+    }),
+  ];
+}
+
+/** The page, a Card and a Dialog. */
+const SURFACES = ['background', 'container', 'popover'];
+
+const pairList: readonly Pair[] = [
+  ...glowLabel('primary'),
+  ...glowLabel('error'),
+  // Body text, titles, and ghost, outline and link labels.
+  ...SURFACES.map((bg) => text('foreground', bg, 'body')),
+  // Card and Dialog descriptions.
+  ...SURFACES.map((bg) => text('muted-foreground', bg, 'body')),
+  // Card and Dialog metadata.
+  ...SURFACES.map((bg) => text('muted-foreground-subtle', bg, 'incidental')),
+  // Error messages, which take a field description's place.
+  ...SURFACES.map((bg) => text('error-subtle-foreground', bg, 'body')),
+  // Secondary Button at rest and on hover; ghost Button on hover.
+  text('foreground', 'secondary-background', 'ui'),
+  text('foreground', 'secondary-background-hover', 'ui'),
+  // Field value, then placeholder and InputGroup addon text.
+  text('foreground', 'control-background', 'body'),
+  text('muted-foreground-subtle', 'control-background', 'incidental'),
+  // Field edge and focus outline on each surface, then the invalid field edge.
+  ...SURFACES.flatMap((bg) => [
+    edge('control-border', bg),
+    edge('focus-default', bg),
+  ]),
+  edge('error-subtle-foreground', 'control-background'),
+];
+
+/** Every text and edge pair the components render. Disabled controls are exempt. */
+export const pairs: Record<Mode, readonly Pair[]> = {
+  light: pairList,
+  dark: pairList,
+};

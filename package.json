@@ -27,7 +27,9 @@
     "sodium:generate": "node packages/core/scripts/generate-sodium.mjs",
     "sodium:check": "node packages/core/scripts/generate-sodium.mjs --check",
     "lime:generate": "node packages/core/scripts/generate-lime.mjs",
-    "lime:check": "node packages/core/scripts/generate-lime.mjs --check"
+    "lime:check": "node packages/core/scripts/generate-lime.mjs --check",
+    "lime-system:generate": "node systems/lime/generate.mjs",
+    "lime-system:check": "node systems/lime/generate.mjs --check"
   },
   "devDependencies": {
     "@changesets/cli": "^2.31.0",

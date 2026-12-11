@@ -1,0 +1,224 @@
+# Gaps
+
+This file lists every gap the agent filled while building this system from
+`spec/LIME.md`. Each entry names what the spec was missing, what was chosen, and
+why. Entries are grouped by topic. Later tasks add their component gaps under
+their own headings.
+
+## Brand list
+
+- **Brand colors.** The spec gives one accent and no list. `color/brands.ts`
+  lists chartreuse `#e4f222` (the spec's own accent, first), navy `#1e3a8a`,
+  blue `#2563eb` and violet `#7c3aed`. Navy is the dark color. Blue and violet are
+  mid-tones. None is red. Every color passes `--check` in both modes, so no color
+  was swapped.
+- **Choosing a color.** The spec has no setting for it. `brand.config.ts` exports
+  `chosenBrand = 'chartreuse'`, and `generate.mjs` writes `styles/tokens.css` for
+  it. One exported constant is the smallest setting that a build can read.
+
+## Color rules
+
+Rules live in `color/rules.ts`. A mix amount is the percentage of the first
+color, mixed in OKLab. ΔE is the OKLab distance between the rule's output for
+`#e4f222` and the spec value, before the contrast fixer runs. Below about 0.02 the
+two are hard to tell apart.
+
+| Token | Mode | Rule | Spec value | Rule output | ΔE |
+| --- | --- | --- | --- | --- | ---: |
+| `primary-background` | light | brand | `#e4f222` | `#e4f222` | 0 |
+| `primary-background` | dark | mix brand, `#696969`, 80 | `#cad649` | `#cad649` | 0 |
+| `primary-border` | light | mix brand, black, 65 | `#7c8700` | `#7f870e` | 0.0065 |
+| `primary-border` | dark | same rule as dark `primary-background` | `#cad649` | `#cad649` | 0 |
+| `focus-default` | both | same rule as `primary-border` | `var(--accent-line)` | as `primary-border` | 0.0065 / 0 |
+| `primary-foreground` | both | readable `#0f0f0d` or `#ffffff` on `primary-background`, ui | `#0f0f0d` | `#0f0f0d` | 0 |
+| `primary-glow-from` | light | mix brand, black, 98 | `#dbec1c` | `#deec21` | 0.0045 |
+| `primary-glow-to` | light | mix brand, white, 72 | `#f6ff7c` | `#ebf77f` | 0.0268 |
+| `primary-glow-from-lit` | light | mix brand, white, 99 | `#e4f42c` | `#e4f229` | 0.0049 |
+| `primary-glow-to-lit` | light | mix brand, white, 57 | `#faff9c` | `#eff99e` | 0.0226 |
+| `primary-glow-from-press` | light | mix brand, black, 92 | `#c8d915` | `#ccd91d` | 0.0062 |
+| `primary-glow-to-press` | light | mix brand, white, 92 | `#e6f24a` | `#e6f349` | 0.0028 |
+| `primary-glow-cast` | light | mix brand, black, 60 | `112 120 20` | `#72790b` | 0.0057 |
+| `primary-glow-from` | dark | mix `primary-background`, black, 97 | `#c2cd3f` | `#c2cd46` | 0.0048 |
+| `primary-glow-to` | dark | mix `primary-background`, white, 80 | `#d1e376` | `#d4df77` | 0.0114 |
+| `primary-glow-from-lit` | dark | mix `primary-background`, black, 99 | `#c8d447` | `#c7d348` | 0.0033 |
+| `primary-glow-to-lit` | dark | mix `primary-background`, white, 71 | `#d8e983` | `#d8e388` | 0.0184 |
+| `primary-glow-from-press` | dark | mix `primary-background`, black, 93 | `#b7c230` | `#b7c241` | 0.0106 |
+| `primary-glow-to-press` | dark | mix `primary-background`, white, 95 | `#c6d65f` | `#ccd856` | 0.0126 |
+| `primary-glow-cast` | dark | fixed `#000000` | `0 0 0` | `#000000` | 0 |
+
+- **Dark accent.** The spec gives `#cad649` for dark mode and no rule. The dark
+  `primary-background` mixes the brand 80% with the gray `#696969`, which
+  reproduces `#cad649` exactly. A mid gray dims a bright brand and lifts a dark one,
+  so any brand settles toward a fill that sits well on a dark page. It is derived,
+  not locked, so the fixer may move it.
+- **Stops relative to the brand.** The spec gives each gradient stop as a fixed
+  color. Darker stops mix toward black and lighter stops toward white, in light
+  mode from the brand and in dark mode from the dark accent. Mixing keeps each
+  stop close to whatever brand is picked. A ladder step is an absolute lightness,
+  so step 100 would be near-white for navy. It was also farther from the spec for
+  chartreuse (step 100 against `primary-glow-to`: ΔE 0.052).
+- **Paler light stops.** Mixing toward white in OKLab drops chroma as fast as it
+  adds lightness. `primary-glow-to` and `primary-glow-to-lit` come out paler than
+  the spec (ΔE 0.027 and 0.023). No rule kind lightens relative to the brand and
+  keeps its chroma, so this is accepted.
+- **Focus and the focused field border.** The spec sets `--ring` to
+  `var(--accent-line)`. `focus-default` repeats the `primary-border` rule, because a
+  rule cannot alias another token. The fixer may move `focus-default` alone.
+- **Label color.** The spec fixes the glow label at `#0f0f0d` in both modes. A
+  `readable` rule picks `#0f0f0d` or `#ffffff`, whichever reads better on the fill,
+  so a dark brand gets a white label.
+- **Grays and status colors stay fixed.** The spec's warm grays and error colors
+  are `fixed` rules with the spec's values. The grays are not tinted by the brand.
+  Tinting is not in the spec and would change every neutral for every brand. The
+  fixer may still move a fixed color that fails a pair.
+- **Sheen and casts.** The white sheen (`*-glow-edge`, `*-glow-edge-lit`,
+  `*-glow-bloom`, `*-glow-bloom-lit`) is fixed at the spec's alpha. The spec writes
+  `--glow-*-cast` and `--shadow-ink` as RGB triplets. They become full colors:
+  `error-glow-cast` `#821e1e` in light mode, `shadow` `#282414` in light mode, and
+  `#000000` for every dark-mode cast and shadow.
+
+## Token names
+
+Colors are emitted as `--nx-color-<name>` and every other value under the name
+below. Names marked **new** are not existing nxds names.
+
+| Spec token | Emitted as | |
+| --- | --- | --- |
+| `--page` | `--nx-color-background` | |
+| `--surface` | `--nx-color-container` | |
+| `--surface-2` | `--nx-color-secondary-background` | |
+| `--surface-3` | `--nx-color-secondary-background-hover` | |
+| `--raised` | `--nx-color-popover` | |
+| `--field` | `--nx-color-control-background` | |
+| `--scrim` | `--nx-color-overlay` | |
+| `--fg` | `--nx-color-foreground` | |
+| `--fg-2` | `--nx-color-muted-foreground` | |
+| `--fg-3` | `--nx-color-muted-foreground-subtle` | |
+| `--fg-disabled` | `--nx-color-disabled-foreground` | |
+| `--line` | `--nx-color-border-hairline` | |
+| `--line-strong` | `--nx-color-border-default` | |
+| `--control` | `--nx-color-control-border` | **new** |
+| `--accent` | `--nx-color-primary-background` | |
+| `--accent-line` | `--nx-color-primary-border` | |
+| `--ring` | `--nx-color-focus-default` | |
+| `--glow-accent-fg` | `--nx-color-primary-foreground` | |
+| `--glow-accent-{from,to,from-lit,to-lit,from-press,to-press}` | `--nx-color-primary-glow-{same}` | **new** |
+| `--glow-accent-{edge,edge-lit,bloom,bloom-lit,cast}` | `--nx-color-primary-glow-{same}` | **new** |
+| `--danger` | `--nx-color-error-background` | |
+| `--danger-text` | `--nx-color-error-subtle-foreground` | |
+| `--on-danger` | `--nx-color-error-foreground` | |
+| `--glow-danger-*` | `--nx-color-error-glow-*`, same suffixes | **new** |
+| `--shadow-ink` | `--nx-color-shadow` | **new** |
+| `--font-sans` | `--nx-typography-family-font-sans` | |
+| `--text-sm`, `-base`, `-lg`, `-xl` | `--nx-typography-size-sm`, `-base`, `-lg`, `-xl` | |
+| `--leading-tight` | `--nx-typography-line-height-tight` | **new** |
+| `--leading-normal` | `--nx-typography-line-height-normal` | **new** |
+| `--tracking-tight` | `--nx-typography-letterspacing-tight` | |
+| `--weight-medium` | `--nx-typography-weight-medium` | |
+| `--nx-lime-font-body` (generator-made) | `--nx-typography-font-body` | **new** |
+| `--control-sm`, `-md`, `-lg` | `--nx-control-height-sm`, `-md`, `-lg` | **new** |
+| `--radius-sm` | `--nx-radius-sm` | |
+| `--radius-field` | `--nx-radius-field` | **new** |
+| `--radius-panel` | `--nx-radius-panel` | **new** |
+| `--radius-sheet` | `--nx-radius-sheet` | **new** |
+| `--radius-control` | `--nx-radius-control` | **new** |
+| `--dur-instant` | `--nx-motion-duration-faster` | |
+| `--dur-fast` | `--nx-motion-duration-fast` | |
+| `--dur-base` | `--nx-motion-duration-default` | |
+| `--dur-slow` | `--nx-motion-duration-slow` | |
+| `--dur-spin` | `--nx-motion-duration-spin` | **new** |
+| `--ease-out` | `--nx-motion-ease-enter` | |
+| `--ease-in` | `--nx-motion-ease-exit` | |
+| `--scale-enter` | `--nx-motion-scale-enter` | **new** |
+| `--scale-press` | `--nx-motion-scale-press` | **new** |
+| `--z-dialog` | `--nx-z-index-modal` | |
+| `--overlay-sm`, `--overlay`, `--overlay-lg` | `--nx-overlay-width-sm`, `-md`, `-lg` | **new** |
+| `--focus-offset` | `--nx-focus-offset` | **new** |
+| `--line-focus` | `--nx-borderwidth-focus` | **new** |
+| `--shadow-overlay` | `--nx-shadow-overlay` | **new** |
+| `--glow-accent-light` | `--nx-glow-light-primary` | **new** |
+| `--glow-danger-light` | `--nx-glow-light-error` | **new** |
+
+- **Existing names reused by meaning.** nxds's duration scale runs faster, fast,
+  default, slow, so instant, fast, base and slow map onto it in order. nxds's
+  `ease-enter` is a deceleration curve and its default transition easing, which
+  matches `--ease-out`. `ease-exit` accelerates, which matches `--ease-in`.
+- **New names.** Each new name keeps an nxds family prefix (`radius`, `motion`,
+  `typography`, `shadow`, `borderwidth`) where one fits. Control heights, overlay
+  widths, the focus offset and the glow light levels have no nxds family, so
+  they take a plain descriptive name.
+- **Shadow color.** `--nx-shadow-overlay` writes
+  `color-mix(in srgb, var(--nx-color-shadow) <a>%, transparent)` in place of
+  `rgb(var(--shadow-ink) / a)`. The dark shadow's `var(--line)` ring becomes
+  `var(--nx-color-border-hairline)`.
+- **Body font.** The body font shorthand uses `var(--nx-ui-scale)`, which the
+  scope's preference styles define.
+
+## Dropped tokens
+
+Nothing in Button, Input, InputGroup, Card or Dialog uses these, so they are not
+emitted. The list was checked against every `var(--nx-lime-*)` in the current
+component styles.
+
+- **Colors:** `--fg-inverse`, `--on-accent`, `--ink`, `--ink-hover`, `--ink-active`,
+  `--accent-hover`, `--accent-active`, `--accent-wash`, `--danger-hover`,
+  `--success`, `--success-tint`, `--success-text`, `--warn`, `--warn-tint`,
+  `--warn-text`, `--thumb`, `--switch-on`, `--switch-on-thumb`, `--scrollbar-thumb`,
+  and all 13 `--glow-success-*` tokens.
+- **`--danger-tint` (`error-subtle`):** only the Button `error` variant uses it,
+  and that variant is removed because the spec does not define it.
+- **`--font-mono`:** only the Input `mono` option uses it, and that option is
+  removed.
+- **Shadows:** `--shadow-card`, `--shadow-menu`, `--shadow-thumb`.
+- **Type:** `--text-xs`, `--text-2xl`, `--text-3xl`, `--leading-snug`,
+  `--weight-normal`, `--weight-semibold`. Card and Dialog titles write weight 600
+  directly, and the body font writes weight 400.
+- **Sizes and layers:** `--radius-md`, `--z-popover`, `--z-toast`, `--popover`,
+  `--sheet`, `--popup-max`.
+
+## Contrast pairs
+
+Pairs live in `color/pairs.ts`. Light and dark use the same list.
+
+- **Glow labels are measured twice per state.** The label sits over the middle of
+  the gradient, where the sheen is nearly gone, and its top sits under the sheen.
+  Each state is checked on the bare stops and again with its bloom painted over
+  them. Bare stops are the strict case for a dark label, because sheen only
+  lightens. The bloom is the strict case for a white label.
+- **Which sheen covers the label.** `*-glow-edge` and `*-glow-edge-lit` paint only
+  the bottom 2–6px, at or below the label's line box, so they are not layers. The inset bloom reaches
+  inward. The fixed white gradients in the glow utility also cover the label's top,
+  but they are not color tokens. At a full light level they reach about 0.21–0.26
+  alpha at the label's top line at rest, and 0.28–0.34 on hover. The bloom (0.28 at
+  rest, 0.40 lit) is at or above that, so it stands in for both. Dark-mode error
+  has a smaller bloom (0.20, 0.30) than its gradients, but its label is dark, and
+  for a dark label less white is the strict case. If the fixer ever gave it a
+  white label, this layer would be slightly lenient.
+- **Hover and press layers.** On hover the lit layer covers the button's own
+  sheen and bloom, so the lit stops get `*-glow-bloom-lit`. Press swaps in the
+  press stops under the resting sheen, so they get `*-glow-bloom`.
+- **Brand fill.** `primary-foreground` on `primary-background` is checked even
+  though the gradient covers that fill. It is the spec's gate for a brand color.
+- **Tiers.** Button labels are ui (60). Body text, Card and Dialog descriptions,
+  and field values are body (75). Metadata and placeholders are incidental (45).
+  These follow `docs/phase-6/CONTRAST.md`.
+- **InputGroup addon text.** Phase 6 did not measure it. It uses the placeholder's
+  color and plays the same supporting role, so it is incidental (45).
+- **Error messages.** No component renders one, but a form puts one in a field
+  description's place, in `error-subtle-foreground`. Phase 6 measured descriptions
+  as body (75), so error messages are body on every surface.
+- **Exempt text.** Disabled controls are inactive, so their text is not checked,
+  as in Phase 6. A pending Button keeps its resting fill and label color, so the
+  resting pairs cover it.
+- **Edges on the Dialog surface.** The brief lists the field edge and focus
+  outline on `background` and `container` only. Dialogs hold fields and focusable
+  controls on `popover`, which is lighter than both in dark mode. Without a
+  `popover` pair the navy dark focus outline lands at 2.84:1 there. Both edges are
+  checked on `popover` too.
+- **Edges that are not checked.** The outline Button border, hairlines and Card
+  borders are decorative. The focused field's `primary-border` sits under the focus
+  outline, which is checked. Translucent tokens such as `overlay` are never a pair's
+  text or surface.
+- **Field edge tokens.** The edge pairs protect `control-border` for the resting
+  and hovered field edge, and `error-subtle-foreground` for the invalid edge. The
+  field styles must draw those edges with these tokens for the checks to apply.
