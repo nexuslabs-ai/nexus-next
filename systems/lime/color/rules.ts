@@ -18,6 +18,8 @@ const lighter = (of: string, amount: number): Rule => ({
   mix: [of, '#ffffff'],
   amount,
 });
+/** Dark-mode error fills: each spec color mixed toward white by one amount. */
+const errorFill = (spec: string): Rule => lighter(spec, 58);
 const sheen = (alpha: number): Rule => ({
   fixed: `rgb(255 255 255 / ${alpha})`,
 });
@@ -104,15 +106,15 @@ export const rules: RuleTable = {
     'primary-glow-bloom-lit': sheen(0.18),
     'primary-glow-cast': { fixed: '#000000' },
 
-    'error-background': { fixed: '#e5484d' },
+    'error-background': errorFill('#e5484d'),
     'error-foreground': { fixed: '#0f0f0d' },
     'error-subtle-foreground': { fixed: '#ff8a8a' },
-    'error-glow-from': { fixed: '#da474c' },
-    'error-glow-to': { fixed: '#f36a6f' },
-    'error-glow-from-lit': { fixed: '#e45a5f' },
-    'error-glow-to-lit': { fixed: '#f98285' },
-    'error-glow-from-press': { fixed: '#d24449' },
-    'error-glow-to-press': { fixed: '#ec6368' },
+    'error-glow-from': errorFill('#da474c'),
+    'error-glow-to': errorFill('#f36a6f'),
+    'error-glow-from-lit': errorFill('#e45a5f'),
+    'error-glow-to-lit': errorFill('#f98285'),
+    'error-glow-from-press': errorFill('#d24449'),
+    'error-glow-to-press': errorFill('#ec6368'),
     'error-glow-edge': sheen(0.5),
     'error-glow-edge-lit': sheen(0.75),
     'error-glow-bloom': sheen(0.2),

@@ -53,9 +53,10 @@ const pairList: readonly Pair[] = [
   // Secondary Button at rest and on hover; ghost Button on hover.
   text('foreground', 'secondary-background', 'ui'),
   text('foreground', 'secondary-background-hover', 'ui'),
-  // Field value, then placeholder and InputGroup addon text.
+  // Field value, placeholder, and InputGroup addon text.
   text('foreground', 'control-background', 'body'),
   text('muted-foreground-subtle', 'control-background', 'incidental'),
+  text('muted-foreground-subtle', 'control-background', 'ui'),
   // Field edge and focus outline on each surface, then the invalid field edge.
   ...SURFACES.flatMap((bg) => [
     edge('control-border', bg),

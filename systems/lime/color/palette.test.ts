@@ -43,13 +43,15 @@ describe('pairs', () => {
     for (const mode of ['light', 'dark'] as const)
       for (const family of ['primary', 'error'])
         for (const state of ['', '-lit', '-press']) {
-          const stops = [
+          const fg = `${family}-foreground`;
+          const bg = [
             `${family}-glow-from${state}`,
             `${family}-glow-to${state}`,
           ];
-          expect(pairs[mode]).toContainEqual(
-            expect.objectContaining({ fg: `${family}-foreground`, bg: stops })
-          );
+          const bloom = `${family}-glow-${state === '-lit' ? 'bloom-lit' : 'bloom'}`;
+          const pair = { kind: 'text', fg, bg, tier: 'ui' };
+          expect(pairs[mode]).toContainEqual(pair);
+          expect(pairs[mode]).toContainEqual({ ...pair, layers: [bloom] });
         }
   });
 });

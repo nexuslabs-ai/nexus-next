@@ -1,11 +1,11 @@
+// @vitest-environment node
 import { readFileSync } from 'node:fs';
-import { resolve } from 'node:path';
 import { describe, expect, it } from 'vitest';
 
 import { values } from './values.ts';
 
 const appendix = readFileSync(
-  resolve(process.cwd(), 'systems/lime/spec/LIME.md'),
+  new URL('./spec/LIME.md', import.meta.url),
   'utf8'
 ).split('## Appendix A')[1];
 const rows = [
