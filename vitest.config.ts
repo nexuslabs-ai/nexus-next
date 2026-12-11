@@ -78,6 +78,31 @@ export default defineConfig({
           ],
         },
       },
+      // Lime's stories - its own Storybook, real browser via Playwright
+      {
+        extends: true,
+        plugins: [
+          storybookTest({
+            configDir: path.resolve(__dirname, 'systems/lime/.storybook'),
+            storybookScript:
+              'pnpm --filter @nexus-next/lime storybook --no-open',
+            storybookUrl: 'http://localhost:6007',
+          }),
+        ],
+        root: path.resolve(__dirname, 'systems/lime'),
+        test: {
+          name: 'lime',
+          browser: {
+            enabled: true,
+            provider: playwright(),
+            headless: true,
+            instances: [{ browser: 'chromium' }],
+          },
+          setupFiles: [
+            path.resolve(__dirname, 'systems/lime/.storybook/vitest.setup.ts'),
+          ],
+        },
+      },
     ],
 
     // Reporter configuration
@@ -88,7 +113,8 @@ export default defineConfig({
 
     // Fail loudly if a project collects zero tests. A 0-collection in the
     // storybook project was silently green for months (root/path mismatch);
-    // both projects now collect (unit + storybook), so a future 0 is a real bug.
+    // every project now collects (unit, storybook, lime), so a future 0 is a
+    // real bug.
     passWithNoTests: false,
   },
 });
