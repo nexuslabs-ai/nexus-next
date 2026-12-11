@@ -93,7 +93,7 @@ export function FoundationProof({
         </code>
         <span
           data-proof="motion"
-          className="nx:[transition:color_var(--nx-sodium-dur-state)]"
+          className="nx:[transition:color_var(--nx-sodium-dur-state)] nx:before:[transition:opacity_var(--nx-sodium-dur-state)]"
         >
           Explicit motion preference
         </span>

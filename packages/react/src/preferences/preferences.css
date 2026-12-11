@@ -1,11 +1,9 @@
 /* Preferences stay inside authored surfaces; nested scopes reset inherited flags. */
 @layer nx-preferences {
-  :where(
-    [data-look],
-    [data-look] *,
-    [data-look] *::before,
-    [data-look] *::after
-  ) {
+  /* Pseudo-elements are invalid inside :where(), so they follow it. */
+  :where([data-look], [data-look] *),
+  :where([data-look], [data-look] *)::before,
+  :where([data-look], [data-look] *)::after {
     animation-duration: var(
       --nx-preference-motion-duration,
       revert-layer

@@ -107,6 +107,9 @@ export const PreferencesWithoutEngine: Story = {
       '[data-proof="motion"]'
     ) as HTMLElement;
     await expect(getComputedStyle(motion).transitionDuration).toBe('0s');
+    await expect(getComputedStyle(motion, '::before').transitionDuration).toBe(
+      '0s'
+    );
     const trigger = canvas.getByRole('button', { name: 'Open scoped dialog' });
     await expect(getComputedStyle(trigger).cursor).toBe('pointer');
     await expect(
@@ -239,6 +242,9 @@ export const NestedPreferenceIsolation: Story = {
       '[data-proof="motion"]'
     ) as HTMLElement;
     await expect(getComputedStyle(motion).transitionDuration).toBe('0.12s');
+    await expect(getComputedStyle(motion, '::before').transitionDuration).toBe(
+      '0.12s'
+    );
     const trigger = within(canvasElement).getByRole('button', {
       name: 'Open scoped dialog',
     });
