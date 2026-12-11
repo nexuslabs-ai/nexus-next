@@ -10,7 +10,7 @@ const subscribe = () => () => {};
 const clientSnapshot = () => true;
 const serverSnapshot = () => false;
 
-const modeClassName = {
+const modeClasses = {
   light: 'nx:[color-scheme:light]',
   dark: 'dark nx:[color-scheme:dark]',
 } as const;
@@ -39,7 +39,7 @@ export function SystemScope({
   );
   const [container, setContainer] = useState<HTMLDivElement | null>(null);
   const preferenceAttributes = scopePreferences(preferences);
-  const scopeClassName = `nx:[color:var(--nx-color-foreground)] nx:[font:var(--nx-typography-font-body)] ${modeClassName[mode]}`;
+  const scopeClassName = `nx:[color:var(--nx-color-foreground)] nx:[font:var(--nx-typography-font-body)] ${modeClasses[mode]}`;
 
   return (
     <PortalContext value={container}>

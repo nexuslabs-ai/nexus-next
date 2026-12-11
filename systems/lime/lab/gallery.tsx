@@ -51,7 +51,7 @@ const sizes = ['sm', 'default', 'lg'] as const;
 const iconSizes = ['icon-sm', 'icon', 'icon-lg'] as const;
 const dialogSizes = ['sm', 'default', 'lg'] as const;
 
-const muted = 'nx:[color:var(--nx-color-muted-foreground)]';
+const mutedClass = 'nx:[color:var(--nx-color-muted-foreground)]';
 const rowClass = 'nx:flex nx:flex-wrap nx:items-center nx:[gap:12px]';
 const stackClass = 'nx:flex nx:flex-col nx:[gap:12px]';
 
@@ -70,7 +70,7 @@ function Section({
 }) {
   return (
     <section className={stackClass}>
-      <h3 className={`nx:[margin:0] ${muted}`}>{title}</h3>
+      <h3 className={`nx:[margin:0] ${mutedClass}`}>{title}</h3>
       {children}
     </section>
   );

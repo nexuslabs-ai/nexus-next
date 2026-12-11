@@ -10,11 +10,11 @@ import { Input, type InputProps } from '../input/input.tsx';
 
 // The group draws the one field box. The inner control gives up its own edge,
 // fill and focus ring; the group's :has() states stand in for them.
-const controlReset =
+const controlResetClasses =
   'nx:[min-width:0] nx:flex-1 nx:[border:0]! nx:[background:transparent]! nx:[color:inherit] nx:focus-visible:outline-hidden! nx:disabled:cursor-not-allowed';
 
 // The group's 1px border sits outside the control, so each size loses 2px.
-const controlSizes = {
+const controlSizeClasses = {
   sm: 'nx:[min-height:calc(max(var(--nx-control-height-sm),calc(1lh+8px))-2px)]!',
   default:
     'nx:[min-height:calc(max(var(--nx-control-height-md),calc(1lh+8px))-2px)]!',
@@ -132,7 +132,7 @@ function InputGroupInput({
     <Input
       data-slot="input-group-control"
       size={size}
-      className={cn(controlReset, controlSizes[size], className)}
+      className={cn(controlResetClasses, controlSizeClasses[size], className)}
       {...props}
     />
   );
@@ -147,7 +147,7 @@ function InputGroupTextarea({ className, ...props }: InputGroupTextareaProps) {
       data-size="default"
       className={cn(
         'nx:field-input nx:[font-size:calc(var(--nx-typography-size-sm)*var(--nx-ui-scale))] nx:[line-height:calc(20px*var(--nx-ui-scale))]',
-        controlReset,
+        controlResetClasses,
         'nx:basis-full nx:resize-y nx:[min-height:96px] nx:[padding-block:8px]',
         className
       )}

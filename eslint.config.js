@@ -31,18 +31,13 @@ const limeTailwindClasses = nxdsTailwindClassesConfig({
   entryPoint: repoPath('systems/lime/styles/index.css'),
 });
 const limeTailwindSettings = limeTailwindClasses.settings['better-tailwindcss'];
-// Lime components also keep class strings in `parts` and size maps and in
-// single-string constants, which the shared selectors do not reach.
-const limeClassSelectors = [
+// A design system keeps class strings and class maps in variables named
+// `…Classes`, so their classes are linted.
+const systemClassSelectors = [
   {
     kind: 'variable',
-    name: '(?:parts|sizes|controlSizes)',
-    match: [{ type: 'objectValues' }],
-  },
-  {
-    kind: 'variable',
-    name: '(?:controlReset|glowVariant)',
-    match: [{ type: 'strings' }],
+    name: '.*Classes',
+    match: [{ type: 'strings' }, { type: 'objectValues' }],
   },
 ];
 
@@ -358,7 +353,7 @@ export default tseslint.config(
     settings: {
       'better-tailwindcss': {
         ...limeTailwindSettings,
-        selectors: [...limeTailwindSettings.selectors, ...limeClassSelectors],
+        selectors: [...limeTailwindSettings.selectors, ...systemClassSelectors],
       },
     },
   },
@@ -386,6 +381,30 @@ export default tseslint.config(
         {
           selector: `TemplateElement[value.raw=${radiusBaseConsumer}]`,
           message: radiusBaseMessage,
+        },
+      ],
+    },
+  },
+
+  // A design system under systems/ is self-contained: it shares repo tooling
+  // but never imports the nxds packages or an app.
+  {
+    files: ['systems/**/*.{js,jsx,mjs,ts,tsx}'],
+    rules: {
+      'no-restricted-imports': [
+        'error',
+        {
+          patterns: [
+            {
+              group: ['@nxds/*'],
+              message: 'A design system does not import the nxds packages.',
+            },
+            {
+              regex: '(?:^|/)(?:packages|apps)/',
+              message:
+                'A design system does not import from packages/ or apps/.',
+            },
+          ],
         },
       ],
     },

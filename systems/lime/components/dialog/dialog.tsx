@@ -11,7 +11,7 @@ import { Button } from '../button/button.tsx';
 import { CloseIcon } from './close-icon.tsx';
 import { containsComposedSlot } from './overlay-layout.ts';
 
-const parts = {
+const partClasses = {
   overlay:
     'nx:fixed nx:[inset:0] nx:[z-index:var(--nx-z-index-modal)] nx:[background:var(--nx-color-overlay)] nx:scrim-presence',
   // The transparent border draws the panel edge in forced colors. Padding and
@@ -35,7 +35,7 @@ const parts = {
   closeIcon: 'nx:[width:20px] nx:[height:20px]',
 };
 
-const sizes = {
+const sizeClasses = {
   sm: 'nx:[max-width:var(--nx-overlay-width-sm)]',
   default: 'nx:[max-width:var(--nx-overlay-width-md)]',
   lg: 'nx:[max-width:var(--nx-overlay-width-lg)]',
@@ -91,7 +91,7 @@ function DialogOverlay({ className, ...props }: DialogOverlayProps) {
   return (
     <DialogPrimitive.Overlay
       data-slot="dialog-overlay"
-      className={cn(parts.overlay, className)}
+      className={cn(partClasses.overlay, className)}
       {...props}
     />
   );
@@ -112,7 +112,7 @@ interface DialogContentProps extends Omit<
   showCloseButton?: boolean;
 
   /** Maximum panel width: 384, 480 or 640px. */
-  size?: keyof typeof sizes;
+  size?: keyof typeof sizeClasses;
 
   /**
    * Title for a generated header. Ignored when `DialogHeader` is a direct
@@ -160,7 +160,7 @@ function DialogContent({
         data-variant="default"
         data-orientation="horizontal"
         data-size={size}
-        className={cn(parts.content, sizes[size], className)}
+        className={cn(partClasses.content, sizeClasses[size], className)}
         {...props}
       >
         <DialogCloseContext value={showCloseButton}>
@@ -205,12 +205,12 @@ function DialogHeader({
     <div
       data-slot="dialog-header"
       data-variant="default"
-      className={cn(parts.header, className)}
+      className={cn(partClasses.header, className)}
       {...props}
     >
       {children}
       {meta != null && (
-        <span data-slot="dialog-header-meta" className={parts.headerMeta}>
+        <span data-slot="dialog-header-meta" className={partClasses.headerMeta}>
           {meta}
         </span>
       )}
@@ -221,9 +221,9 @@ function DialogHeader({
             variant="ghost"
             size="icon-sm"
             aria-label="Close"
-            className={parts.close}
+            className={partClasses.close}
           >
-            <CloseIcon aria-hidden="true" className={parts.closeIcon} />
+            <CloseIcon aria-hidden="true" className={partClasses.closeIcon} />
           </Button>
         </DialogPrimitive.Close>
       )}
@@ -245,7 +245,7 @@ function DialogBody({ className, ...props }: DialogBodyProps) {
   return (
     <div
       data-slot="dialog-body"
-      className={cn(parts.body, className)}
+      className={cn(partClasses.body, className)}
       // Overlay bodies own the scroll region, so pure-text overflow must be keyboard reachable.
       tabIndex={0}
       {...props}
@@ -274,11 +274,11 @@ function DialogFooter({
     <div
       data-slot="dialog-footer"
       data-orientation="horizontal"
-      className={cn(parts.footer, className)}
+      className={cn(partClasses.footer, className)}
       {...props}
     >
       {meta != null && (
-        <span data-slot="dialog-footer-meta" className={parts.footerMeta}>
+        <span data-slot="dialog-footer-meta" className={partClasses.footerMeta}>
           {meta}
         </span>
       )}
@@ -301,7 +301,7 @@ function DialogTitle({ className, ...props }: DialogTitleProps) {
   return (
     <DialogPrimitive.Title
       data-slot="dialog-title"
-      className={cn(parts.title, className)}
+      className={cn(partClasses.title, className)}
       {...props}
     />
   );
@@ -323,7 +323,7 @@ function DialogDescription({ className, ...props }: DialogDescriptionProps) {
   return (
     <DialogPrimitive.Description
       data-slot="dialog-description"
-      className={cn(parts.description, className)}
+      className={cn(partClasses.description, className)}
       {...props}
     />
   );
