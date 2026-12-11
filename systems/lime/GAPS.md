@@ -280,3 +280,19 @@ Pairs live in `color/pairs.ts`. Light and dark use the same list.
   They lived in the recipes and are not re-added.
 - **Slot variables.** `--nx-glow-*`, `--nx-field-edge`, `--nx-field-fill` and
   `--nx-control-height` are set by the component classes, not declared in CSS.
+
+## Button
+
+- **Icon sizes.** The spec defines Button sizes sm, default and lg (32, 40 and
+  48px) and no icon-only size. Lime keeps `icon-sm`, `icon` and `icon-lg`:
+  square buttons at the same three heights, with the same type and glow as the
+  text sizes. Icon-only buttons are a core use of the component, and removing
+  them would break callers such as the Dialog close button.
+- **Button group size.** The source Button inherited its size from an enclosing
+  ButtonGroup when no `size` was set. Lime has no ButtonGroup, so the
+  inheritance is dropped and `size` defaults to `default`. A component that
+  wants a different size passes it explicitly.
+- **Slot wrapper structure.** The source rendered the label, icons and pending
+  mark through a recipe's parts. Lime keeps that anatomy and the centered
+  pending mark (the label stays in place at opacity 0, so the button keeps its
+  width and its name). The spec's spinner-plus-label layout is not used.
