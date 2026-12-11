@@ -24,6 +24,7 @@ function reactSources(...globs) {
 }
 
 const limeComponents = 'systems/lime/components/**/*.{ts,tsx}';
+const limeScope = 'systems/lime/scope/**/*.{ts,tsx}';
 
 const radiusBaseConsumer = String.raw`/rounded(?:-[a-z]{1,2})?-base\b|radius-base/`;
 const radiusBaseMessage =
@@ -260,11 +261,7 @@ export default tseslint.config(
 
   // CLI scripts - allow console.log for user output
   {
-    files: [
-      '**/scripts/**/*.{js,mjs,ts}',
-      'systems/lime/generate.mjs',
-      'systems/lime/lab/check-layout.mjs',
-    ],
+    files: ['**/scripts/**/*.{js,mjs,ts}', 'systems/lime/lab/check-layout.mjs'],
     rules: {
       'no-console': 'off',
     },
@@ -282,7 +279,11 @@ export default tseslint.config(
 
   // UI components: an empty interface extending ComponentProps is the documented props pattern
   {
-    files: [...reactSources('src/components/**/*.{ts,tsx}'), limeComponents],
+    files: [
+      ...reactSources('src/components/**/*.{ts,tsx}'),
+      limeComponents,
+      limeScope,
+    ],
     rules: {
       '@typescript-eslint/no-empty-object-type': [
         'error',
@@ -301,7 +302,7 @@ export default tseslint.config(
       ...reactSources('src/**/*.{ts,tsx}'),
       'apps/**/*.{ts,tsx}',
       limeComponents,
-      'systems/lime/scope/**/*.{ts,tsx}',
+      limeScope,
       'systems/lime/lab/**/*.{ts,tsx}',
     ],
     ...nxdsComponentConfig(),
@@ -319,7 +320,7 @@ export default tseslint.config(
   // The docs read defaults from code and examples from docs stories, so the
   // published source carries no `@default` or `@example` copies of them.
   {
-    files: [...reactSources('src/**/*.{ts,tsx}'), limeComponents],
+    files: [...reactSources('src/**/*.{ts,tsx}'), limeComponents, limeScope],
     rules: { '@nxds/no-jsdoc-data-tags': 'error' },
   },
 
