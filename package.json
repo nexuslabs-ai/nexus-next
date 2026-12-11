@@ -29,7 +29,9 @@
     "lime:generate": "node packages/core/scripts/generate-lime.mjs",
     "lime:check": "node packages/core/scripts/generate-lime.mjs --check",
     "lime-system:generate": "node systems/lime/generate.mjs",
-    "lime-system:check": "node systems/lime/generate.mjs --check"
+    "lime-system:check": "node systems/lime/generate.mjs --check",
+    "lime:lab": "pnpm --filter @nexus-next/lime lab",
+    "lime:lab:build": "pnpm --filter @nexus-next/lime lab:build"
   },
   "devDependencies": {
     "@changesets/cli": "^2.31.0",

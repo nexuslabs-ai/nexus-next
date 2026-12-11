@@ -1,0 +1,15 @@
+/* Lime's styles, plus the border-box sizing every host reset provides. */
+@import '../styles/index.css';
+@source '.';
+
+@layer base {
+  *,
+  ::before,
+  ::after {
+    box-sizing: border-box;
+  }
+
+  body {
+    margin: 0;
+  }
+}
