@@ -202,6 +202,52 @@ export const IconOnlySizes: Story = {
   },
 };
 
+/** The glow's edge and bloom shadows on the button and on its hover layer. */
+function glowShadows(button: HTMLElement) {
+  return {
+    rest: getComputedStyle(button).boxShadow,
+    hover: getComputedStyle(button, '::before').boxShadow,
+  };
+}
+
+export const SmallGlowIsSubtle: Story = {
+  render: () => (
+    <div className="nx:flex nx:items-center nx:gap-2">
+      <Button size="sm">Small save</Button>
+      <Button>Save</Button>
+      <Button variant="destructive" size="sm">
+        Small delete
+      </Button>
+      <Button variant="destructive">Delete</Button>
+      <Button size="icon-sm" aria-label="Small star">
+        <StarIcon />
+      </Button>
+      <Button size="icon" aria-label="Star">
+        <StarIcon />
+      </Button>
+    </div>
+  ),
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const pairs = [
+      ['Small save', 'Save'],
+      ['Small delete', 'Delete'],
+      ['Small star', 'Star'],
+    ] as const;
+
+    for (const [small, regular] of pairs) {
+      const smallGlow = glowShadows(
+        canvas.getByRole('button', { name: small })
+      );
+      const regularGlow = glowShadows(
+        canvas.getByRole('button', { name: regular })
+      );
+      await expect(smallGlow.rest, small).not.toBe(regularGlow.rest);
+      await expect(smallGlow.hover, small).not.toBe(regularGlow.hover);
+    }
+  },
+};
+
 // ============================================
 // STATE STORIES (with interaction tests)
 // ============================================

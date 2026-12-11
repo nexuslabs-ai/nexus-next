@@ -7,7 +7,7 @@ import { cva, type VariantProps } from 'class-variance-authority';
 
 import { cn } from '../../lib/cn.ts';
 
-const parts = {
+const partClasses = {
   label: 'nx:[min-width:0] nx:truncate',
   icon: 'nx:inline-flex nx:shrink-0 nx:[&_svg]:[width:16px] nx:[&_svg]:[height:16px] nx:[&_svg]:pointer-events-none',
   loadingContent:
@@ -17,34 +17,40 @@ const parts = {
   loadingIndicator: 'nx:spinner nx:absolute',
 };
 
-const glowVariant = 'nx:glow nx:glow-before nx:glow-state';
-const glowSubtle = (variant: 'default' | 'destructive') =>
-  `nx:data-[variant=${variant}]:glow-subtle nx:data-[variant=${variant}]:glow-subtle-before`;
+const glowClasses = 'nx:glow nx:glow-before nx:glow-state';
 
 const buttonVariants = cva('nx:button-base nx:group/button', {
   variants: {
     variant: {
-      default: `${glowVariant} nx:[--nx-glow-from:var(--nx-color-primary-glow-from)] nx:[--nx-glow-to:var(--nx-color-primary-glow-to)] nx:[--nx-glow-edge:var(--nx-color-primary-glow-edge)] nx:[--nx-glow-bloom:var(--nx-color-primary-glow-bloom)] nx:[--nx-glow-cast:var(--nx-color-primary-glow-cast)] nx:[--nx-glow-from-lit:var(--nx-color-primary-glow-from-lit)] nx:[--nx-glow-to-lit:var(--nx-color-primary-glow-to-lit)] nx:[--nx-glow-edge-lit:var(--nx-color-primary-glow-edge-lit)] nx:[--nx-glow-bloom-lit:var(--nx-color-primary-glow-bloom-lit)] nx:[--nx-glow-press-from:var(--nx-color-primary-glow-from-press)] nx:[--nx-glow-press-to:var(--nx-color-primary-glow-to-press)] nx:[--nx-glow-light:var(--nx-glow-light-primary)] nx:[background-color:var(--nx-color-primary-background)] nx:[color:var(--nx-color-primary-foreground)]`,
+      default: `${glowClasses} nx:[--nx-glow-from:var(--nx-color-primary-glow-from)] nx:[--nx-glow-to:var(--nx-color-primary-glow-to)] nx:[--nx-glow-edge:var(--nx-color-primary-glow-edge)] nx:[--nx-glow-bloom:var(--nx-color-primary-glow-bloom)] nx:[--nx-glow-cast:var(--nx-color-primary-glow-cast)] nx:[--nx-glow-from-lit:var(--nx-color-primary-glow-from-lit)] nx:[--nx-glow-to-lit:var(--nx-color-primary-glow-to-lit)] nx:[--nx-glow-edge-lit:var(--nx-color-primary-glow-edge-lit)] nx:[--nx-glow-bloom-lit:var(--nx-color-primary-glow-bloom-lit)] nx:[--nx-glow-press-from:var(--nx-color-primary-glow-from-press)] nx:[--nx-glow-press-to:var(--nx-color-primary-glow-to-press)] nx:[--nx-glow-light:var(--nx-glow-light-primary)] nx:[background-color:var(--nx-color-primary-background)] nx:[color:var(--nx-color-primary-foreground)]`,
       secondary:
         'nx:[background:var(--nx-color-secondary-background)] nx:[color:var(--nx-color-foreground)] nx:hover:enabled:[background:var(--nx-color-secondary-background-hover)]',
       ghost:
         'nx:[background:transparent] nx:[color:var(--nx-color-foreground)] nx:hover:enabled:[background:var(--nx-color-secondary-background)]',
       outline:
         'nx:[border:1px_solid_var(--nx-color-border-default)] nx:[background:transparent] nx:[color:var(--nx-color-foreground)] nx:hover:enabled:[background:var(--nx-color-container)]',
-      destructive: `${glowVariant} nx:[--nx-glow-from:var(--nx-color-error-glow-from)] nx:[--nx-glow-to:var(--nx-color-error-glow-to)] nx:[--nx-glow-edge:var(--nx-color-error-glow-edge)] nx:[--nx-glow-bloom:var(--nx-color-error-glow-bloom)] nx:[--nx-glow-cast:var(--nx-color-error-glow-cast)] nx:[--nx-glow-from-lit:var(--nx-color-error-glow-from-lit)] nx:[--nx-glow-to-lit:var(--nx-color-error-glow-to-lit)] nx:[--nx-glow-edge-lit:var(--nx-color-error-glow-edge-lit)] nx:[--nx-glow-bloom-lit:var(--nx-color-error-glow-bloom-lit)] nx:[--nx-glow-press-from:var(--nx-color-error-glow-from-press)] nx:[--nx-glow-press-to:var(--nx-color-error-glow-to-press)] nx:[--nx-glow-light:var(--nx-glow-light-error)] nx:[background-color:var(--nx-color-error-background)] nx:[color:var(--nx-color-error-foreground)]`,
+      destructive: `${glowClasses} nx:[--nx-glow-from:var(--nx-color-error-glow-from)] nx:[--nx-glow-to:var(--nx-color-error-glow-to)] nx:[--nx-glow-edge:var(--nx-color-error-glow-edge)] nx:[--nx-glow-bloom:var(--nx-color-error-glow-bloom)] nx:[--nx-glow-cast:var(--nx-color-error-glow-cast)] nx:[--nx-glow-from-lit:var(--nx-color-error-glow-from-lit)] nx:[--nx-glow-to-lit:var(--nx-color-error-glow-to-lit)] nx:[--nx-glow-edge-lit:var(--nx-color-error-glow-edge-lit)] nx:[--nx-glow-bloom-lit:var(--nx-color-error-glow-bloom-lit)] nx:[--nx-glow-press-from:var(--nx-color-error-glow-from-press)] nx:[--nx-glow-press-to:var(--nx-color-error-glow-to-press)] nx:[--nx-glow-light:var(--nx-glow-light-error)] nx:[background-color:var(--nx-color-error-background)] nx:[color:var(--nx-color-error-foreground)]`,
       link: 'nx:[background:transparent] nx:[color:var(--nx-color-foreground)] nx:[border-radius:var(--nx-radius-sm)] nx:[padding-inline:0]! nx:[height:auto]! nx:[min-height:max(24px,1lh)]! nx:underline-offset-4 nx:hover:enabled:underline',
     },
     size: {
-      sm: `nx:[min-height:max(var(--nx-control-height-sm),calc(1lh+8px))] nx:[font-size:calc(var(--nx-typography-size-sm)*var(--nx-ui-scale))] nx:[line-height:calc(20px*var(--nx-ui-scale))] nx:[padding-inline:12px] ${glowSubtle('default')} ${glowSubtle('destructive')}`,
+      sm: 'nx:[min-height:max(var(--nx-control-height-sm),calc(1lh+8px))] nx:[font-size:calc(var(--nx-typography-size-sm)*var(--nx-ui-scale))] nx:[line-height:calc(20px*var(--nx-ui-scale))] nx:[padding-inline:12px]',
       default:
         'nx:[min-height:max(var(--nx-control-height-md),calc(1lh+8px))] nx:[font-size:calc(var(--nx-typography-size-sm)*var(--nx-ui-scale))] nx:[line-height:calc(20px*var(--nx-ui-scale))] nx:[padding-inline:16px]',
       lg: 'nx:[min-height:max(var(--nx-control-height-lg),calc(1lh+8px))] nx:[font-size:calc(var(--nx-typography-size-base)*var(--nx-ui-scale))] nx:[line-height:calc(24px*var(--nx-ui-scale))] nx:[padding-inline:24px]',
-      'icon-sm': `nx:[min-height:max(var(--nx-control-height-sm),calc(1lh+8px))] nx:[font-size:calc(var(--nx-typography-size-sm)*var(--nx-ui-scale))] nx:[line-height:calc(20px*var(--nx-ui-scale))] nx:[padding-inline:0px] nx:[width:max(var(--nx-control-height-sm),calc(1lh+8px))] ${glowSubtle('default')} ${glowSubtle('destructive')}`,
+      'icon-sm':
+        'nx:[min-height:max(var(--nx-control-height-sm),calc(1lh+8px))] nx:[font-size:calc(var(--nx-typography-size-sm)*var(--nx-ui-scale))] nx:[line-height:calc(20px*var(--nx-ui-scale))] nx:[padding-inline:0px] nx:[width:max(var(--nx-control-height-sm),calc(1lh+8px))]',
       icon: 'nx:[min-height:max(var(--nx-control-height-md),calc(1lh+8px))] nx:[font-size:calc(var(--nx-typography-size-sm)*var(--nx-ui-scale))] nx:[line-height:calc(20px*var(--nx-ui-scale))] nx:[padding-inline:0px] nx:[width:max(var(--nx-control-height-md),calc(1lh+8px))]',
       'icon-lg':
         'nx:[min-height:max(var(--nx-control-height-lg),calc(1lh+8px))] nx:[font-size:calc(var(--nx-typography-size-base)*var(--nx-ui-scale))] nx:[line-height:calc(24px*var(--nx-ui-scale))] nx:[padding-inline:0px] nx:[width:max(var(--nx-control-height-lg),calc(1lh+8px))]',
     },
   },
+  compoundVariants: [
+    {
+      variant: ['default', 'destructive'],
+      size: ['sm', 'icon-sm'],
+      class: 'nx:glow-subtle nx:glow-subtle-before',
+    },
+  ],
   defaultVariants: { variant: 'default', size: 'default' },
 });
 
@@ -98,7 +104,7 @@ function ButtonIcon({
     <span
       aria-hidden="true"
       data-slot={`button-${position}-icon`}
-      className={parts.icon}
+      className={partClasses.icon}
     >
       {children}
     </span>
@@ -119,15 +125,21 @@ function ButtonContent({
 }) {
   const label =
     typeof children === 'string' ? (
-      <span data-slot="button-label" className={parts.label}>
+      <span data-slot="button-label" className={partClasses.label}>
         {children}
       </span>
     ) : (
       children
     );
   return (
-    <span data-slot="button-loading-content" className={parts.loadingContent}>
-      <span data-slot="button-loading-label" className={parts.loadingLabel}>
+    <span
+      data-slot="button-loading-content"
+      className={partClasses.loadingContent}
+    >
+      <span
+        data-slot="button-loading-label"
+        className={partClasses.loadingLabel}
+      >
         <ButtonIcon position="start">{startIcon}</ButtonIcon>
         {label}
         <ButtonIcon position="end">{endIcon}</ButtonIcon>
@@ -136,7 +148,7 @@ function ButtonContent({
         <span
           aria-hidden="true"
           data-slot="button-loading-indicator"
-          className={parts.loadingIndicator}
+          className={partClasses.loadingIndicator}
         />
       )}
     </span>
