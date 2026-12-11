@@ -8,7 +8,7 @@ import {
   wcagContrast,
 } from 'culori';
 
-const toRgb = converter('rgb');
+export const toRgb = converter('rgb');
 
 type SrgbInts = [number, number, number];
 

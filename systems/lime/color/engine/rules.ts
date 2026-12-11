@@ -1,6 +1,5 @@
 import {
   clampChroma,
-  converter,
   formatHex,
   interpolate,
   type Oklch,
@@ -8,9 +7,7 @@ import {
   parse,
 } from 'culori';
 
-const toRgb = converter('rgb');
-
-import { apcaLc } from './measure.ts';
+import { apcaLc, toRgb } from './measure.ts';
 import { formatOklch } from './oklch-format.ts';
 import { rampFromSeed, seedOklch } from './ramp.ts';
 import type { Shade } from './shades.ts';
@@ -28,7 +25,11 @@ export type RuleTable = Record<Mode, Record<string, Rule>>;
 
 const inSrgb = (color: Oklch) => clampChroma(color, 'oklch', 'rgb') as Oklch;
 
-function evaluateRules(brand: string, table: RuleTable, mode: Mode): TokenMap {
+export function evaluateRules(
+  brand: string,
+  table: RuleTable,
+  mode: Mode
+): TokenMap {
   const rules = table[mode];
   const resolved: TokenMap = {};
   const stack: string[] = [];
@@ -49,7 +50,7 @@ function evaluateRules(brand: string, table: RuleTable, mode: Mode): TokenMap {
   }
 
   function reference(ref: string, user: string): string {
-    if (ref in rules) return token(ref);
+    if (Object.hasOwn(rules, ref)) return token(ref);
     if (ref === 'brand') return brand;
     if (!parse(ref)) {
       throw new Error(
@@ -93,22 +94,28 @@ function evaluateRules(brand: string, table: RuleTable, mode: Mode): TokenMap {
     return formatHex(inSrgb(oklch(mixed)));
   }
 
+  // apcaLc ignores alpha, so a translucent color would be measured as if opaque.
+  function opaque(color: string, user: string): string {
+    if ((parse(color)?.alpha ?? 1) < 1) {
+      throw new Error(`rules: '${user}' needs an opaque color, got '${color}'`);
+    }
+    return color;
+  }
+
   function readable(
     rule: Extract<Rule, { readable: unknown }>,
     user: string
   ): string {
-    const on = reference(rule.on, user);
     const [first, second] = rule.readable;
-    const firstLc = apcaLc(reference(first, user), on);
-    const secondLc = apcaLc(reference(second, user), on);
+    const on = opaque(reference(rule.on, user), user);
+    const firstLc = apcaLc(opaque(reference(first, user), user), on);
+    const secondLc = apcaLc(opaque(reference(second, user), user), on);
     return secondLc > firstLc ? second : first;
   }
 
   for (const name of Object.keys(rules)) token(name);
   return resolved;
 }
-
-export { evaluateRules };
 
 export function lockedTokens(table: RuleTable, mode: Mode): Set<string> {
   return new Set(

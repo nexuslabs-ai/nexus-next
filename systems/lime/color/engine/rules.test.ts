@@ -63,7 +63,7 @@ describe('evaluateRules', () => {
     const map = evaluateRules('#00e5ff', table, 'light');
     for (const name of ['primary-subtle', 'primary-glow-to']) {
       const { r, g, b } = rgb(map[name] ?? '') ?? { r: NaN, g: NaN, b: NaN };
-      // Four-decimal OKLCH rounding may overshoot a channel by about 1e-5.
+      // Four-decimal OKLCH rounding may overshoot a channel by well under 1e-4.
       for (const channel of [r, g, b]) {
         expect(channel).toBeGreaterThanOrEqual(-1e-4);
         expect(channel).toBeLessThanOrEqual(1 + 1e-4);
@@ -101,6 +101,54 @@ describe('evaluateRules', () => {
     };
     expect(() => evaluateRules('#e4f222', loop, 'light')).toThrow(
       /^cycle: a → b → a/
+    );
+  });
+});
+
+describe('evaluateRules edge cases', () => {
+  it('keeps the first readable candidate on a tie', () => {
+    const tie: RuleTable = {
+      light: {
+        label: { readable: ['#ffffff', '#ffffff'], on: '#000000', tier: 'ui' },
+      },
+      dark: {},
+    };
+    expect(evaluateRules('#e4f222', tie, 'light').label).toBe('#ffffff');
+  });
+
+  it('lets a token name win over a color keyword', () => {
+    const named: RuleTable = {
+      light: {
+        white: { fixed: '#000000' },
+        ring: { alpha: 1, of: 'white' },
+      },
+      dark: {},
+    };
+    expect(evaluateRules('#e4f222', named, 'light').ring).toBe(
+      'rgb(0 0 0 / 1)'
+    );
+  });
+
+  it('treats prototype names as unknown references', () => {
+    const proto: RuleTable = {
+      light: { a: { alpha: 0.5, of: 'constructor' } },
+      dark: {},
+    };
+    expect(() => evaluateRules('#e4f222', proto, 'light')).toThrow(
+      /constructor/
+    );
+  });
+
+  it('rejects a readable rule on a translucent color', () => {
+    const translucent: RuleTable = {
+      light: {
+        glass: { alpha: 0.4, of: 'brand' },
+        label: { readable: ['#0f0f0d', '#ffffff'], on: 'glass', tier: 'ui' },
+      },
+      dark: {},
+    };
+    expect(() => evaluateRules('#e4f222', translucent, 'light')).toThrow(
+      /label.*opaque/
     );
   });
 });
