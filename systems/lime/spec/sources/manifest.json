@@ -162,5 +162,5 @@
       "sha256": "f16f025e4c384c8db63395d12146d817bda937b55f425c6a3aeed1d4f624bbf2"
     }
   ],
-  "fontManifest": "../../../apps/identity-lab/public/fonts/lime/manifest.json"
+  "fontManifest": "../../fonts/manifest.json"
 }

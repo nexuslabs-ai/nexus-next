@@ -26,6 +26,26 @@ function reactSources(...globs) {
 const limeComponents = 'systems/lime/components/**/*.{ts,tsx}';
 const limeScope = 'systems/lime/scope/**/*.{ts,tsx}';
 
+const limeTailwindClasses = nxdsTailwindClassesConfig({
+  files: ['systems/lime/**/*.{ts,tsx}'],
+  entryPoint: repoPath('systems/lime/styles/index.css'),
+});
+const limeTailwindSettings = limeTailwindClasses.settings['better-tailwindcss'];
+// Lime components also keep class strings in `parts` and size maps and in
+// single-string constants, which the shared selectors do not reach.
+const limeClassSelectors = [
+  {
+    kind: 'variable',
+    name: '(?:parts|sizes|controlSizes)',
+    match: [{ type: 'objectValues' }],
+  },
+  {
+    kind: 'variable',
+    name: '(?:controlReset|glowVariant)',
+    match: [{ type: 'strings' }],
+  },
+];
+
 const radiusBaseConsumer = String.raw`/rounded(?:-[a-z]{1,2})?-base\b|radius-base/`;
 const radiusBaseMessage =
   'Only Button consumes --nx-radius-base (rounded-base). Use another radius token, or update apps/docs/content/theming/overrides.mdx if this component should follow the base override.';
@@ -58,7 +78,8 @@ export default tseslint.config(
       'packages/claude-design/**',
       // Untracked git worktree copies (full-repo clones) under .claude — never lint them.
       '**/.claude/worktrees/**',
-      // Lime's pinned upstream spec and sources; their bytes are hash-checked.
+      // Lime's pinned spec and upstream sources; systems/lime/spec.test.ts
+      // checks their hashes.
       'systems/lime/spec/**',
     ],
   },
@@ -332,10 +353,15 @@ export default tseslint.config(
     files: ['apps/identity-lab/**/*.{ts,tsx}'],
     entryPoint: repoPath('apps/identity-lab/src/styles.css'),
   }),
-  nxdsTailwindClassesConfig({
-    files: ['systems/lime/**/*.{ts,tsx}'],
-    entryPoint: repoPath('systems/lime/styles/index.css'),
-  }),
+  {
+    ...limeTailwindClasses,
+    settings: {
+      'better-tailwindcss': {
+        ...limeTailwindSettings,
+        selectors: [...limeTailwindSettings.selectors, ...limeClassSelectors],
+      },
+    },
+  },
 
   // Button consumes --nx-radius-base, and FilterConditionField's joined
   // segment follows it (both documented in theming/overrides). The exemption
