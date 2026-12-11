@@ -264,7 +264,7 @@ function RemovableScope() {
   const [visible, setVisible] = useState(true);
   return (
     <>
-      <button type="button" onClick={() => setVisible(!visible)}>
+      <button type="button" onClick={() => setVisible((shown) => !shown)}>
         Toggle scope
       </button>
       {visible && (
@@ -294,7 +294,9 @@ export const Cleanup: Story = {
 export const PortalContainerCopiesScope: Story = {
   args: { mode: 'dark', preferences: { reduceMotion: true, uiFontSize: 28 } },
   play: async () => {
-    const portal = document.querySelector('[data-nx-portal]');
+    const portals = document.querySelectorAll('[data-nx-portal]');
+    await expect(portals).toHaveLength(1);
+    const portal = portals[0];
     await expect(portal).toHaveClass('dark');
     await expect(portal).toHaveAttribute('data-reduce-motion', 'true');
     await expect(

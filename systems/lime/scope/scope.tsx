@@ -38,23 +38,27 @@ export function SystemScope({
     serverSnapshot
   );
   const [container, setContainer] = useState<HTMLDivElement | null>(null);
-  const attributes = {
-    ...scopePreferences(preferences),
-    'data-nx-scope': '',
-    className: `nx:[color:var(--nx-color-foreground)] nx:[font:var(--nx-typography-font-body)] ${modeClassName[mode]}`,
-  };
+  const preferenceAttributes = scopePreferences(preferences);
+  const scopeClassName = `nx:[color:var(--nx-color-foreground)] nx:[font:var(--nx-typography-font-body)] ${modeClassName[mode]}`;
 
   return (
     <PortalContext value={container}>
       <div
-        {...attributes}
-        className={`${attributes.className} nx:[background:var(--nx-color-background)] ${className}`}
+        {...preferenceAttributes}
+        data-nx-scope=""
+        className={`${scopeClassName} nx:[background:var(--nx-color-background)] ${className}`}
       >
         {children}
       </div>
       {mounted &&
         createPortal(
-          <div {...attributes} data-nx-portal="" ref={setContainer} />,
+          <div
+            {...preferenceAttributes}
+            data-nx-scope=""
+            data-nx-portal=""
+            className={scopeClassName}
+            ref={setContainer}
+          />,
           document.body
         )}
     </PortalContext>
