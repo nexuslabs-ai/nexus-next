@@ -18,12 +18,12 @@ const manifest = JSON.parse(
   readFileSync(new URL('manifest.json', sourcesUrl), 'utf8')
 ) as Manifest;
 
-const sha256 = (url: URL) =>
+const hashOf = (url: URL) =>
   createHash('sha256').update(readFileSync(url)).digest('hex');
 
 describe('pinned spec', () => {
   it('LIME.md keeps its reviewed bytes', () => {
-    expect(sha256(new URL('./spec/LIME.md', import.meta.url))).toBe(
+    expect(hashOf(new URL('./spec/LIME.md', import.meta.url))).toBe(
       LIME_SPEC_SHA256
     );
   });
@@ -32,7 +32,7 @@ describe('pinned spec', () => {
     ...manifest.sources.map(({ snapshot, sha256 }) => [snapshot, sha256]),
     ...manifest.extractedFiles.map(({ path, sha256 }) => [path, sha256]),
   ])('%s keeps the bytes its manifest records', (path, hash) => {
-    expect(sha256(new URL(path, sourcesUrl))).toBe(hash);
+    expect(hashOf(new URL(path, sourcesUrl))).toBe(hash);
   });
 
   it('points at the font manifest', () => {

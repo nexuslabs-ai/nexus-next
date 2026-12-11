@@ -3,26 +3,23 @@ import { playwright } from '@vitest/browser-playwright';
 import path from 'path';
 import { defineConfig } from 'vitest/config';
 
-export default defineConfig({
-  resolve: {
-    alias: [
-      {
-        find: '@nxds/core/preferences',
-        replacement: path.resolve(
-          __dirname,
-          './packages/core/src/preferences.ts'
-        ),
-      },
-      {
-        find: /^@nxds\/core$/,
-        replacement: path.resolve(__dirname, './packages/core/src/index.ts'),
-      },
-      {
-        find: /^@\//,
-        replacement: `${path.resolve(__dirname, './packages/react/src')}/`,
-      },
-    ],
+// The nxds packages resolve from source. Lime's project takes none of these.
+const packageAliases = [
+  {
+    find: '@nxds/core/preferences',
+    replacement: path.resolve(__dirname, './packages/core/src/preferences.ts'),
   },
+  {
+    find: /^@nxds\/core$/,
+    replacement: path.resolve(__dirname, './packages/core/src/index.ts'),
+  },
+  {
+    find: /^@\//,
+    replacement: `${path.resolve(__dirname, './packages/react/src')}/`,
+  },
+];
+
+export default defineConfig({
   optimizeDeps: {
     include: [
       'react',
@@ -38,6 +35,7 @@ export default defineConfig({
       // Active pilot unit checks: core, class merging and ESLint rules.
       {
         extends: true,
+        resolve: { alias: packageAliases },
         test: {
           name: 'unit',
           environment: 'jsdom',
@@ -53,7 +51,8 @@ export default defineConfig({
       },
       // Story tests - real browser via Playwright
       {
-        extends: true, // Inherit resolve.alias from root config
+        extends: true,
+        resolve: { alias: packageAliases },
         plugins: [
           storybookTest({
             configDir: path.resolve(__dirname, 'packages/react/.storybook'),

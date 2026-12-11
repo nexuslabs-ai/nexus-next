@@ -8,13 +8,7 @@ import { cn } from '../lib/cn.ts';
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 
 function walk(dir: string): string[] {
-  let entries: string[];
-  try {
-    entries = readdirSync(dir);
-  } catch {
-    return [];
-  }
-  return entries.flatMap((name) => {
+  return readdirSync(dir).flatMap((name) => {
     const path = join(dir, name);
     return statSync(path).isDirectory() ? walk(path) : [path];
   });

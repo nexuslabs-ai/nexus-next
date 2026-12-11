@@ -1,15 +1,4 @@
-import * as a11yAddonAnnotations from '@storybook/addon-a11y/preview';
-import { setProjectAnnotations } from '@storybook/react';
-import { afterEach, beforeAll, beforeEach } from 'vitest';
-
-import * as projectAnnotations from './preview.tsx';
-
-const annotations = setProjectAnnotations([
-  a11yAddonAnnotations,
-  projectAnnotations,
-]);
-
-beforeAll(annotations.beforeAll);
+import { afterEach, beforeEach } from 'vitest';
 
 // React reports misuse, such as a ref it had to drop, with console.error and
 // carries on rendering. Fail the story instead. Messages about the `act` scope
