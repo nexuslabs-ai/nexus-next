@@ -11,7 +11,7 @@ import { apcaLc, toRgb } from './measure.ts';
 import { formatOklch } from './oklch-format.ts';
 import { rampFromSeed, seedOklch } from './ramp.ts';
 import type { Shade } from './shades.ts';
-import type { Mode, Tier, TokenMap } from './types.ts';
+import type { Mode, TokenMap } from './types.ts';
 
 export type Rule =
   | { brand: true }
@@ -19,7 +19,7 @@ export type Rule =
   | { alpha: number; of: string }
   | { mix: [string, string]; amount: number }
   | { fixed: string }
-  | { readable: [string, string]; on: string; tier: Tier };
+  | { readable: [string, string]; on: string };
 
 export type RuleTable = Record<Mode, Record<string, Rule>>;
 
@@ -63,7 +63,7 @@ export function evaluateRules(
   function evaluate(rule: Rule): string {
     const user = stack[stack.length - 1] as string;
     if ('brand' in rule) return brand;
-    if ('fixed' in rule) return rule.fixed;
+    if ('fixed' in rule) return fixed(rule.fixed, user);
     if ('step' in rule) return step(rule.step);
     if ('alpha' in rule) return alpha(reference(rule.of, user), rule.alpha);
     if ('mix' in rule) {
@@ -74,6 +74,15 @@ export function evaluateRules(
       );
     }
     return readable(rule, user);
+  }
+
+  function fixed(color: string, user: string): string {
+    if (!parse(color)) {
+      throw new Error(
+        `rules: '${user}' is fixed to '${color}', which is not a color`
+      );
+    }
+    return color;
   }
 
   function step(shade: Shade): string {
@@ -106,11 +115,10 @@ export function evaluateRules(
     rule: Extract<Rule, { readable: unknown }>,
     user: string
   ): string {
-    const [first, second] = rule.readable;
     const on = opaque(reference(rule.on, user), user);
-    const firstLc = apcaLc(opaque(reference(first, user), user), on);
-    const secondLc = apcaLc(opaque(reference(second, user), user), on);
-    return secondLc > firstLc ? second : first;
+    const first = opaque(reference(rule.readable[0], user), user);
+    const second = opaque(reference(rule.readable[1], user), user);
+    return apcaLc(second, on) > apcaLc(first, on) ? second : first;
   }
 
   for (const name of Object.keys(rules)) token(name);

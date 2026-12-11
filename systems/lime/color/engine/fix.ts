@@ -1,4 +1,4 @@
-import { clampChroma } from 'culori';
+import { clampChroma, parse } from 'culori';
 
 import { apcaLc, compositeOver, wcagRatio } from './measure.ts';
 import { formatOklch } from './oklch-format.ts';
@@ -26,6 +26,24 @@ function stopsOf(pair: Pair): readonly string[] {
   const stops = typeof pair.bg === 'string' ? [pair.bg] : pair.bg;
   if (stops.length === 0) throw new Error(`fix: ${pair.fg} has no background`);
   return stops;
+}
+
+function nameOf(pair: Pair): string {
+  return `${pair.fg} on ${stopsOf(pair).join(', ')}`;
+}
+
+/**
+ * A pair's foreground or stop. Contrast measures ignore alpha, so only the
+ * pair's layers may be translucent.
+ */
+function opaqueColor(map: TokenMap, name: string, pair: Pair): string {
+  const value = color(map, name);
+  if ((parse(value)?.alpha ?? 1) < 1) {
+    throw new Error(
+      `fix: ${nameOf(pair)} needs an opaque '${name}', got '${value}'`
+    );
+  }
+  return value;
 }
 
 function floorOf(pair: Pair): number {
@@ -60,7 +78,7 @@ export class FixError extends Error {
     const floor = floorOf(pair);
     // Rounded down, so a near miss never prints as the floor itself.
     const shown = (Math.floor(measured * 10) / 10).toFixed(1);
-    super(`${pair.fg} on ${stopsOf(pair).join(', ')}: ${shown} < ${floor}`);
+    super(`${nameOf(pair)}: ${shown} < ${floor}`);
     this.name = 'FixError';
     this.pair = pair;
     this.measured = measured;
@@ -77,16 +95,17 @@ function textLc(map: TokenMap, pair: TextPair, fg: string): number {
   const layers = layerColors(map, pair);
   return Math.min(
     ...stopsOf(pair).map((stop) =>
-      apcaLc(fg, compositeOver(color(map, stop), layers))
+      apcaLc(fg, compositeOver(opaqueColor(map, stop, pair), layers))
     )
   );
 }
 
 /** Text pairs: worst APCA Lc across stops, sheen blended. Edge pairs: WCAG ratio. */
 export function measure(map: TokenMap, pair: Pair): number {
+  const fg = opaqueColor(map, pair.fg, pair);
   if (pair.kind === 'edge')
-    return wcagRatio(color(map, pair.fg), color(map, pair.bg));
-  return textLc(map, pair, color(map, pair.fg));
+    return wcagRatio(fg, opaqueColor(map, pair.bg, pair));
+  return textLc(map, pair, fg);
 }
 
 export function passes(map: TokenMap, pair: Pair): boolean {
@@ -128,7 +147,7 @@ function moveStops(
   const readable = (stop: string) =>
     apcaLc(reader, compositeOver(stop, layers)) >= TIER_FLOORS[pair.tier];
   for (const stop of stopsOf(pair)) {
-    const current = color(plan, stop);
+    const current = opaqueColor(plan, stop, pair);
     if (readable(current)) continue;
     if (locked.has(stop)) return new FixError(pair, textLc(plan, pair, reader));
     const at = (l: number) => withLightness(current, l);

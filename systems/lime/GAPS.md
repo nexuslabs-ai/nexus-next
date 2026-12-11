@@ -35,28 +35,28 @@ color, mixed in OKLab. ΔE is the OKLab distance between the rule's output for
 `#e4f222` and the spec value, before the contrast fixer runs. Below about 0.02
 the two are hard to tell apart.
 
-| Token                     | Mode  | Rule                                                        | Spec value           | Rule output         |         ΔE |
-| ------------------------- | ----- | ----------------------------------------------------------- | -------------------- | ------------------- | ---------: |
-| `primary-background`      | light | brand                                                       | `#e4f222`            | `#e4f222`           |          0 |
-| `primary-background`      | dark  | mix brand, `#696969`, 80                                    | `#cad649`            | `#cad649`           |          0 |
-| `primary-border`          | light | mix brand, black, 65                                        | `#7c8700`            | `#7f870e`           |     0.0065 |
-| `primary-border`          | dark  | same rule as dark `primary-background`                      | `#cad649`            | `#cad649`           |          0 |
-| `focus-default`           | both  | same rule as `primary-border`                               | `var(--accent-line)` | as `primary-border` | 0.0065 / 0 |
-| `primary-foreground`      | both  | readable `#0f0f0d` or `#ffffff` on `primary-background`, ui | `#0f0f0d`            | `#0f0f0d`           |          0 |
-| `primary-glow-from`       | light | mix brand, black, 98                                        | `#dbec1c`            | `#deec21`           |     0.0045 |
-| `primary-glow-to`         | light | mix brand, white, 72                                        | `#f6ff7c`            | `#ebf77f`           |     0.0268 |
-| `primary-glow-from-lit`   | light | mix brand, white, 99                                        | `#e4f42c`            | `#e4f229`           |     0.0049 |
-| `primary-glow-to-lit`     | light | mix brand, white, 57                                        | `#faff9c`            | `#eff99e`           |     0.0226 |
-| `primary-glow-from-press` | light | mix brand, black, 92                                        | `#c8d915`            | `#ccd91d`           |     0.0062 |
-| `primary-glow-to-press`   | light | mix brand, white, 92                                        | `#e6f24a`            | `#e6f349`           |     0.0028 |
-| `primary-glow-cast`       | light | mix brand, black, 60                                        | `112 120 20`         | `#72790b`           |     0.0057 |
-| `primary-glow-from`       | dark  | mix `primary-background`, black, 97                         | `#c2cd3f`            | `#c2cd46`           |     0.0048 |
-| `primary-glow-to`         | dark  | mix `primary-background`, white, 80                         | `#d1e376`            | `#d4df77`           |     0.0114 |
-| `primary-glow-from-lit`   | dark  | mix `primary-background`, black, 99                         | `#c8d447`            | `#c7d348`           |     0.0033 |
-| `primary-glow-to-lit`     | dark  | mix `primary-background`, white, 71                         | `#d8e983`            | `#d8e388`           |     0.0184 |
-| `primary-glow-from-press` | dark  | mix `primary-background`, black, 93                         | `#b7c230`            | `#b7c241`           |     0.0106 |
-| `primary-glow-to-press`   | dark  | mix `primary-background`, white, 95                         | `#c6d65f`            | `#ccd856`           |     0.0126 |
-| `primary-glow-cast`       | dark  | fixed `#000000`                                             | `0 0 0`              | `#000000`           |          0 |
+| Token                     | Mode  | Rule                                                    | Spec value           | Rule output         |         ΔE |
+| ------------------------- | ----- | ------------------------------------------------------- | -------------------- | ------------------- | ---------: |
+| `primary-background`      | light | brand                                                   | `#e4f222`            | `#e4f222`           |          0 |
+| `primary-background`      | dark  | mix brand, `#696969`, 80                                | `#cad649`            | `#cad649`           |          0 |
+| `primary-border`          | light | mix brand, black, 65                                    | `#7c8700`            | `#7f870e`           |     0.0065 |
+| `primary-border`          | dark  | same rule as dark `primary-background`                  | `#cad649`            | `#cad649`           |          0 |
+| `focus-default`           | both  | same rule as `primary-border`                           | `var(--accent-line)` | as `primary-border` | 0.0065 / 0 |
+| `primary-foreground`      | both  | readable `#0f0f0d` or `#ffffff` on `primary-background` | `#0f0f0d`            | `#0f0f0d`           |          0 |
+| `primary-glow-from`       | light | mix brand, black, 98                                    | `#dbec1c`            | `#deec21`           |     0.0045 |
+| `primary-glow-to`         | light | mix brand, white, 72                                    | `#f6ff7c`            | `#ebf77f`           |     0.0268 |
+| `primary-glow-from-lit`   | light | mix brand, white, 99                                    | `#e4f42c`            | `#e4f229`           |     0.0049 |
+| `primary-glow-to-lit`     | light | mix brand, white, 57                                    | `#faff9c`            | `#eff99e`           |     0.0226 |
+| `primary-glow-from-press` | light | mix brand, black, 92                                    | `#c8d915`            | `#ccd91d`           |     0.0062 |
+| `primary-glow-to-press`   | light | mix brand, white, 92                                    | `#e6f24a`            | `#e6f349`           |     0.0028 |
+| `primary-glow-cast`       | light | mix brand, black, 60                                    | `112 120 20`         | `#72790b`           |     0.0057 |
+| `primary-glow-from`       | dark  | mix `primary-background`, black, 97                     | `#c2cd3f`            | `#c2cd46`           |     0.0048 |
+| `primary-glow-to`         | dark  | mix `primary-background`, white, 80                     | `#d1e376`            | `#d4df77`           |     0.0114 |
+| `primary-glow-from-lit`   | dark  | mix `primary-background`, black, 99                     | `#c8d447`            | `#c7d348`           |     0.0033 |
+| `primary-glow-to-lit`     | dark  | mix `primary-background`, white, 71                     | `#d8e983`            | `#d8e388`           |     0.0184 |
+| `primary-glow-from-press` | dark  | mix `primary-background`, black, 93                     | `#b7c230`            | `#b7c241`           |     0.0106 |
+| `primary-glow-to-press`   | dark  | mix `primary-background`, white, 95                     | `#c6d65f`            | `#ccd856`           |     0.0126 |
+| `primary-glow-cast`       | dark  | fixed `#000000`                                         | `0 0 0`              | `#000000`           |          0 |
 
 - **Dark accent.** The spec gives `#cad649` for dark mode and no rule. The dark
   `primary-background` mixes the brand 80% with the gray `#696969`, which

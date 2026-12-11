@@ -291,6 +291,41 @@ describe('fixColors', () => {
       'foreground on background: 74.9 < 75'
     );
   });
+  it('rejects a translucent foreground, naming the pair', () => {
+    const map = { foreground: 'rgb(15 15 13 / 0.5)', background: '#ffffff' };
+    const pair = {
+      kind: 'text',
+      fg: 'foreground',
+      bg: 'background',
+      tier: 'body',
+    } as const;
+    expect(() => measure(map, pair)).toThrow(
+      /^fix: foreground on background needs an opaque 'foreground'/
+    );
+  });
+  it('rejects a translucent gradient stop, naming the pair', () => {
+    const map = {
+      'primary-foreground': '#0f0f0d',
+      'primary-glow-from': '#e4f222',
+      'primary-glow-to': 'rgb(228 242 34 / 0.4)',
+    };
+    const pair = {
+      kind: 'text',
+      fg: 'primary-foreground',
+      bg: ['primary-glow-from', 'primary-glow-to'],
+      tier: 'ui',
+    } as const;
+    expect(() => fixColors(map, [pair], new Set())).toThrow(
+      /^fix: primary-foreground on primary-glow-from, primary-glow-to needs an opaque 'primary-glow-to'/
+    );
+  });
+  it('rejects a translucent edge surface, naming the pair', () => {
+    const map = { 'control-border': '#85827a', overlay: 'rgb(0 0 0 / 0.5)' };
+    const pair = { kind: 'edge', fg: 'control-border', bg: 'overlay' } as const;
+    expect(() => measure(map, pair)).toThrow(
+      /^fix: control-border on overlay needs an opaque 'overlay'/
+    );
+  });
   it('names the foreground of a pair with no background stops', () => {
     const pair = {
       kind: 'text',

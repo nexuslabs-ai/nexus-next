@@ -1,12 +1,26 @@
 import type { Mode, Pair, Tier } from './engine/types.ts';
+import type { ColorToken } from './rules.ts';
 
-const text = (fg: string, bg: string | string[], tier: Tier): Pair => ({
-  kind: 'text',
+// Pairs name Lime's own tokens, so a misspelled token fails typecheck.
+type TextPair = {
+  kind: 'text';
+  fg: ColorToken;
+  bg: ColorToken | readonly ColorToken[];
+  tier: Tier;
+  layers?: readonly ColorToken[];
+};
+type EdgePair = { kind: 'edge'; fg: ColorToken; bg: ColorToken };
+
+const text = (
+  fg: ColorToken,
+  bg: ColorToken | readonly ColorToken[],
+  tier: Tier
+): TextPair => ({ kind: 'text', fg, bg, tier });
+const edge = (fg: ColorToken, bg: ColorToken): EdgePair => ({
+  kind: 'edge',
   fg,
   bg,
-  tier,
 });
-const edge = (fg: string, bg: string): Pair => ({ kind: 'edge', fg, bg });
 
 const GLOW_STATES = [
   { state: '', bloom: 'bloom' },
@@ -19,27 +33,28 @@ const GLOW_STATES = [
  * bare stops, which sit behind the label's middle, and under the bloom, which
  * stands in for the white sheen over the label's top. The worse result counts.
  */
-function glowLabel(family: 'primary' | 'error'): Pair[] {
-  const fg = `${family}-foreground`;
+function glowLabel(family: 'primary' | 'error'): TextPair[] {
+  const fg: ColorToken = `${family}-foreground`;
   return [
     text(fg, `${family}-background`, 'ui'),
-    ...GLOW_STATES.flatMap(({ state, bloom }) => {
-      const stops = [
+    ...GLOW_STATES.flatMap(({ state, bloom }): TextPair[] => {
+      const stops: ColorToken[] = [
         `${family}-glow-from${state}`,
         `${family}-glow-to${state}`,
       ];
+      const sheen: ColorToken = `${family}-glow-${bloom}`;
       return [
         text(fg, stops, 'ui'),
-        { ...text(fg, stops, 'ui'), layers: [`${family}-glow-${bloom}`] },
+        { ...text(fg, stops, 'ui'), layers: [sheen] },
       ];
     }),
   ];
 }
 
 /** The page, a Card and a Dialog. */
-const SURFACES = ['background', 'container', 'popover'];
+const SURFACES: readonly ColorToken[] = ['background', 'container', 'popover'];
 
-const pairList: readonly Pair[] = [
+const pairList: readonly (TextPair | EdgePair)[] = [
   ...glowLabel('primary'),
   ...glowLabel('error'),
   // Body text, titles, and ghost, outline and link labels.
