@@ -49,7 +49,7 @@ const meta: Meta<typeof Button> = {
 Button triggers an action. Use it for short, visible labels.
 
 - Use one decorative icon slot at most: \`startIcon\` or \`endIcon\`.
-- A loading button shows only a four-cell pending mark and hides its icons.
+- A loading button shows a spinning ring in place of its label and icons.
 - Icon-only buttons need \`aria-label\` or \`aria-labelledby\`.
         `,
       },
@@ -263,7 +263,7 @@ export const Loading: Story = {
 };
 
 export const LoadingWithVariants: Story = {
-  render: (_args) => (
+  render: () => (
     <div className="nx:flex nx:flex-wrap nx:items-center nx:gap-2">
       <Button loading variant="default">
         Default
@@ -486,7 +486,7 @@ export const AllVariants: Story = {
       },
     },
   },
-  render: (_args) => (
+  render: () => (
     <div className="nx:flex nx:flex-col nx:gap-6">
       <div>
         <h3 className="nx:text-foreground nx:mb-2 nx:typography-label-default">

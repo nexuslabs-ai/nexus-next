@@ -296,3 +296,6 @@ Pairs live in `color/pairs.ts`. Light and dark use the same list.
   mark through a recipe's parts. Lime keeps that anatomy and the centered
   pending mark (the label stays in place at opacity 0, so the button keeps its
   width and its name). The spec's spinner-plus-label layout is not used.
+- **Unused anatomy attributes.** `data-icon-only` and `data-end-icon` stay on
+  Button. They are part of its public anatomy, which the design keeps identical
+  across systems, although Lime's CSS does not select on them.
