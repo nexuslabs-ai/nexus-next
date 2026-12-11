@@ -1,0 +1,56 @@
+@utility dialog-presence {
+  &[data-state='open'] {
+    animation: nx-panel-in var(--nx-motion-duration-slow)
+      var(--nx-motion-ease-enter);
+  }
+  &[data-state='closed'] {
+    animation: nx-panel-out var(--nx-motion-duration-fast)
+      var(--nx-motion-ease-exit) forwards;
+  }
+}
+@utility scrim-presence {
+  &[data-state='open'] {
+    animation: nx-fade-in var(--nx-motion-duration-default)
+      var(--nx-motion-ease-enter);
+  }
+  &[data-state='closed'] {
+    animation: nx-fade-out var(--nx-motion-duration-fast)
+      var(--nx-motion-ease-exit) forwards;
+  }
+}
+@keyframes nx-panel-in {
+  from {
+    opacity: 0;
+    scale: var(--nx-motion-scale-enter);
+  }
+  to {
+    opacity: 1;
+    scale: 1;
+  }
+}
+@keyframes nx-panel-out {
+  from {
+    opacity: 1;
+    scale: 1;
+  }
+  to {
+    opacity: 0;
+    scale: var(--nx-motion-scale-enter);
+  }
+}
+@keyframes nx-fade-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+@keyframes nx-fade-out {
+  from {
+    opacity: 1;
+  }
+  to {
+    opacity: 0;
+  }
+}

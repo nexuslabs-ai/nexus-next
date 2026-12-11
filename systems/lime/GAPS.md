@@ -253,3 +253,23 @@ Pairs live in `color/pairs.ts`. Light and dark use the same list.
   and hovered field edge, and `error-subtle-foreground` for the invalid edge.
   The field styles must draw those edges with these tokens for the checks to
   apply.
+
+## Styles
+
+- **Resting and hovered field edge.** The source drew the resting edge with
+  `--line-strong` (`border-default`), which is 1.6:1 on the page and fails 3:1.
+  Lime draws it with `--nx-color-control-border` (`--control`, 3.84:1), the token
+  the edge pairs protect. The field recipe sets `--nx-field-edge` to it. The
+  source's hover edge was `--control`, so resting and hovered edges are now the
+  same color and a field shows no hover change in its edge.
+- **Invalid field edge.** The source used `--danger` (`error-background`). Lime
+  uses `--nx-color-error-subtle-foreground` (`--danger-text`), the token the
+  edge pairs protect.
+- **Casts as colors.** `--glow-*-cast` and `--shadow-ink` are full colors now.
+  Each `rgb(var(--x) / a)` is `color-mix(in srgb, <color> <a>%, transparent)`.
+  Relative color syntax is not Baseline widely available.
+- **Removed variants.** The Button error and dashed variants and the Input
+  borderless, ghost and mono options carried no rules in the moved style blocks.
+  They lived in the recipes and are not re-added.
+- **Slot variables.** `--nx-glow-*`, `--nx-field-edge`, `--nx-field-fill` and
+  `--nx-control-height` are set by the component classes, not declared in CSS.

@@ -1,0 +1,12 @@
+@layer theme, base, components, utilities;
+@import 'tailwindcss/theme.css' layer(theme) prefix(nx);
+@import 'tailwindcss/utilities.css' layer(utilities) prefix(nx) source(none);
+@source '../components';
+@source '../scope';
+
+@import './tokens.css';
+@import './fonts.css';
+@import './button.css';
+@import './field.css';
+@import './dialog.css';
+@import '../scope/preferences.css';
