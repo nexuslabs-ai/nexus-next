@@ -3,6 +3,11 @@
 > This file contains testing patterns for `@nxds/react` package.
 > For core testing philosophy, see: [testing.md](testing.md)
 
+Lime's components follow the same patterns in `systems/lime/components/<name>/`
+(`<name>.tsx` plus `<Name>.stories.tsx`), run by the Vitest `lime` project
+(`pnpm test:lime`). Lime stories import from `storybook/test` and are wrapped in
+`SystemScope` by Lime's own Storybook preview.
+
 ## Core Principle
 
 **Stories are tests.** Every component story serves as:

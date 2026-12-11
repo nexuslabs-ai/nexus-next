@@ -10,7 +10,11 @@ supplies the vocabulary — tokens and utilities — and never targets a compone
   runtime mode blocks keyed on document-level attributes (`[data-density]`).
 - **Utilities** — `@utility` definitions, named for what they do, not who uses
   them (`autofill-bg-*`, not `input-autofill`). State lives in the component's
-  class (`nx:disabled:autofill-bg-disabled`), not inside the utility.
+  class (`nx:disabled:autofill-bg-disabled`), not inside the utility. A separate
+  system's style blocks (`systems/<name>/styles/*.css`) may keep a control's
+  states inside one block, such as a `glow-state` utility that handles hover and
+  press, so each state is written once. Their utilities are still named for what
+  they do, never for the system.
 - **`.dark { color-scheme: dark }`** — the one real property, under the `.dark`
   switch nxds shares with its host.
 

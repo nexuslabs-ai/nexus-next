@@ -10,6 +10,7 @@ A test earns its place only when it pins behaviour a consumer of the design syst
 | Kind                  | Lives in                                     | Pins                                                                                                                                                                                                                                                                             |
 | --------------------- | -------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | **Component stories** | `packages/react/src/**/*.stories.tsx`        | Component behaviour and accessibility, via `play` functions and the axe check on every story                                                                                                                                                                                     |
+| **System stories and checks** | `systems/<name>/components/**/*.stories.tsx`, `systems/<name>/scope/**/*.stories.tsx` (Vitest project per system, e.g. `lime`); `systems/<name>/**/*.test.ts` (unit project) | The system's component behaviour and accessibility; its color engine, palette pairs, fixed-value ledger and style-name checks |
 | **Core engine**       | `packages/core/src/lib/*.test.ts`            | Derived-theme contrast and legibility, colour-blind separation, registry/engine agreement, first-paint script, perceptual-ramp shade grid, token catalogue agreement with the generated CSS, compiled CSS scope (only `nx:` classes and `--nx-*` variables), token-file manifest |
 | **`cn` merge**        | `packages/react/src/lib/utils.test.ts`       | `cn` resolving conflicts between nxds `nx:` utilities                                                                                                                                                                                                                            |
 | **ESLint rules**      | `packages/eslint-plugin/__tests__/*.test.js` | Each published rule reports what it should, and nothing else                                                                                                                                                                                                                     |
@@ -103,6 +104,7 @@ expect(() => adjustContrast('not-a-color')).toThrow(
 pnpm test               # Run all tests (unit + storybook)
 pnpm test:unit          # Core engine, cn merge, ESLint rules
 pnpm test:storybook     # React 19 story checks in a real browser
+pnpm test:lime          # Lime system stories
 ```
 
 Build core before inspecting its emitted package types.
