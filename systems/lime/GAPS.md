@@ -368,3 +368,64 @@ Pairs live in `color/pairs.ts`. Light and dark use the same list.
   size come from the source recipe. The spec lists only the 20px padding and the
   panel radius.
 - **Labels in stories.** Lime has no Label component, so the Card stories use native `<label>` elements.
+
+## Dialog
+
+- **API names.** The spec names sizes `sm`, `md` and `lg` (default `md`), the
+  close toggle `showClose`, and the first focus `initialFocus`, on Base UI. Lime
+  keeps Radix Dialog and the source names. `size` is `'sm' | 'default' | 'lg'`
+  (384, 480 and 640px, default 480px). `showCloseButton` toggles the close
+  button, and Radix's `onOpenAutoFocus` picks the first focus. Input uses the
+  same `default` size name, so callers keep one vocabulary.
+- **Parts the spec lacks.** The spec has no body part, no metadata and no
+  generated header. Lime keeps the source's `DialogBody`, the `meta` slot on
+  `DialogHeader` and `DialogFooter`, `DialogOverlay`, `DialogPortal`, and the
+  `title`, `description` and `body` props on `DialogContent`. The body is a
+  column with a 16px gap that scrolls. It takes `tabIndex={0}` so keyboard users
+  can scroll it, and shows a `focus-default` outline at `--nx-borderwidth-focus`.
+  Metadata uses `muted-foreground-subtle`, the incidental pair the generator
+  checks on `popover`.
+- **Height cap.** The spec caps the panel at `100dvh` minus 2rem and scrolls the
+  whole panel. Lime caps it at `calc(100svh - 64px)` and scrolls only the body,
+  so the header, close button and footer stay visible. `svh` keeps the cap
+  steady while mobile browser chrome moves. `spec/LIME.md` approves this.
+- **Text colors.** The spec lists `--fg-2` for the description and no title
+  color. The title inherits `foreground` from the panel, and the description
+  uses `muted-foreground`. Both are body-tier pairs on `popover`.
+- **Long words.** The spec lets a long unbroken description overflow. The title
+  and description keep the source's `overflow-wrap: anywhere`, so long strings
+  wrap inside the panel.
+- **Centering.** The spec positions the panel with `start-1/2` and a
+  right-to-left correction. Lime centers it with `left: 50%` and
+  `translate: -50% -50%`, which needs no correction. The close button still
+  moves to the left in right-to-left text, because it uses `inset-inline-end`.
+- **Close glyph.** The spec's close button uses its own icon set. Lime draws
+  Phosphor's X at regular weight (MIT), the glyph the shared icon set used,
+  copied into `close-icon.tsx`. It is 20px inside the 32px ghost `icon-sm`
+  Button, 12px from the panel's top and end edges. `spec/LIME.md` keeps
+  existing glyphs.
+- **Outside a scope.** The spec only says the dialog portals into the scope.
+  `usePortalContainer()` returns null outside a scope and before the scope's
+  portal element mounts, so Dialog cannot tell the two apart. Dialog passes the
+  scope's element to Radix when there is one, and Radix's default,
+  `document.body`, otherwise. Radix's Portal renders nothing until its own
+  layout effect runs, and the scope sets its element in that same commit. An
+  initially open dialog in a scope therefore mounts straight into the scope's
+  portal element. Outside a scope the dialog still renders, but no tokens apply
+  there. During server hydration the scope's element arrives one render later,
+  so an initially open dialog would mount in `document.body` first and then
+  move. Lime has no server rendering, so this case is not covered.
+- **Nested overlays.** The spec's `dialog-no-nesting` rule bans a Dialog inside
+  a Dialog, and Lime has no menu or popover. The `NestedOverlayStacking` story
+  opens a second Dialog only to prove Radix's layering. The top layer paints
+  above, Escape closes it first, and focus returns to its trigger. Every layer
+  uses `--nx-z-index-modal`, so a later layer stacks above by document order in
+  the same portal element. The spec's `--z-popover` is dropped, so no layer sits
+  higher.
+- **Forced colors.** The spec adds a transparent border so the panel edge
+  survives forced colors. The source recipe declares
+  `border: 0 solid transparent`, which has no width. Lime keeps the recipe, so
+  forced colors draw no panel edge. A 1px transparent border would draw one, but
+  it would change the panel's geometry away from the recipe.
+- **Labels in stories.** Lime has no Label component, so the Dialog stories use
+  native `<label>` elements.
