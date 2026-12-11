@@ -1,14 +1,20 @@
 import { APCAcontrast, sRGBtoY } from 'apca-w3';
 import {
   clampChroma,
+  type Color,
   converter,
   formatHex,
   oklch,
   parse,
+  type Rgb,
   wcagContrast,
 } from 'culori';
 
-export const toRgb = converter('rgb');
+const convertRgb = converter('rgb');
+
+export function toRgb(color: Color): Rgb {
+  return convertRgb(color);
+}
 
 type SrgbInts = [number, number, number];
 
