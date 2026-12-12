@@ -17,10 +17,12 @@ const partClasses = {
   content:
     'nx:@container nx:fixed nx:top-1/2 nx:left-1/2 nx:-translate-x-1/2 nx:-translate-y-1/2 nx:flex nx:flex-col nx:box-border nx:[min-height:0] nx:[max-height:var(--nx-overlay-max-height)] nx:[border:var(--nx-borderwidth-default)_solid_var(--nx-color-border-default)] nx:[border-radius:var(--nx-radius-sheet)] nx:[background:var(--nx-color-popover)] nx:[color:var(--nx-color-foreground)] nx:[box-shadow:var(--nx-shadow-overlay)] nx:[font:var(--nx-typography-font-body)] nx:[z-index:var(--nx-z-index-modal)] nx:outline-hidden nx:dialog-presence',
   // Row 1 holds the title, meta and close action. A description takes row 2.
+  // Below a 30rem (480px) panel the meta drops to row 3, so the title keeps
+  // the width.
   header:
     'nx:grid nx:shrink-0 nx:[grid-template-columns:minmax(0,1fr)] nx:items-center nx:box-border nx:[min-width:0] nx:[column-gap:var(--nx-spacing-3)] nx:[padding:var(--nx-overlay-padding)]',
   headerMeta:
-    'nx:[grid-row:1] nx:[min-width:0] nx:[font:var(--nx-typography-font-caption)] nx:[color:var(--nx-color-muted-foreground)] nx:[overflow-wrap:anywhere]',
+    'nx:[grid-row:1] nx:@max-[30rem]:[grid-row:3] nx:[min-width:0] nx:[font:var(--nx-typography-font-caption)] nx:[color:var(--nx-color-muted-foreground)] nx:[overflow-wrap:anywhere]',
   title:
     'nx:[grid-row:1] nx:[margin:0] nx:[min-width:0] nx:[font:var(--nx-typography-font-title)] nx:[color:var(--nx-color-foreground)] nx:[overflow-wrap:anywhere]',
   description:

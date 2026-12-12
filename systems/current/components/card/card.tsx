@@ -42,11 +42,12 @@ function Card({
   );
 }
 
-// The header has no padding of its own, so its height is its text. Its margins
-// give the card's padding. Below a 30rem (480px) card the title takes a full
-// row and the action wraps under it.
+// The header has no block padding, so its height is its text. Its block margins
+// and inline padding give the card's padding, so an action pulled past the text
+// inset stays inside the header. Below a 30rem (480px) card the title takes a
+// full row and the action wraps under it.
 const headerClasses =
-  'nx:flex nx:flex-wrap nx:items-center nx:box-border nx:[min-width:0] nx:[column-gap:var(--nx-spacing-3)] nx:[margin-inline:var(--nx-card-padding)] nx:[margin-block-start:var(--nx-card-padding)] nx:last:[margin-block-end:var(--nx-card-padding)]';
+  'nx:flex nx:flex-wrap nx:items-center nx:box-border nx:[min-width:0] nx:[column-gap:var(--nx-spacing-3)] nx:[padding-inline:var(--nx-card-padding)] nx:[margin-block-start:var(--nx-card-padding)] nx:last:[margin-block-end:var(--nx-card-padding)]';
 const titleClasses =
   'nx:[margin:0] nx:[min-width:0] nx:[flex:1_1_12ch] nx:@max-[30rem]:[flex-basis:100%] nx:[font:var(--nx-typography-font-title)] nx:[color:var(--nx-color-foreground)] nx:[overflow-wrap:anywhere]';
 const descriptionClasses =

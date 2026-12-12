@@ -43,7 +43,8 @@ function InputGroup({
 }
 
 // A glyph or text prefix sits at the field's text inset. An action is pulled
-// out of the inset to sit the action inset from the field's inner edge.
+// out of the inset to sit the action inset from the field's inner edge. An end
+// addon that wraps to its own row stays at the end.
 const inputGroupAddonVariants = cva(
   'nx:flex nx:shrink-0 nx:items-center nx:self-stretch nx:[gap:var(--nx-control-gap)] nx:[font:var(--nx-typography-font-body)] nx:[color:var(--nx-field-text-subtle)] nx:[&_svg]:size-[var(--nx-field-glyph)] nx:[&_svg]:shrink-0',
   {
@@ -52,7 +53,7 @@ const inputGroupAddonVariants = cva(
         'inline-start':
           'nx:order-first nx:has-[>[data-slot=input-group-button]:first-child]:[margin-inline-start:calc(var(--nx-field-action-inset)_-_var(--nx-field-inset))]',
         'inline-end':
-          'nx:order-last nx:has-[>[data-slot=input-group-button]:last-child]:[margin-inline-end:calc(var(--nx-field-action-inset)_-_var(--nx-field-inset))]',
+          'nx:order-last nx:[margin-inline-start:auto] nx:has-[>[data-slot=input-group-button]:last-child]:[margin-inline-end:calc(var(--nx-field-action-inset)_-_var(--nx-field-inset))]',
         'block-start':
           'nx:order-first nx:basis-full nx:[padding-block-start:var(--nx-spacing-3)]',
         'block-end':
@@ -137,9 +138,11 @@ function InputGroupText({ className, ...props }: InputGroupTextProps) {
 const controlClasses =
   'nx:field-input nx:[min-width:0] nx:[margin:0] nx:[border:0] nx:[background:transparent] nx:[color:inherit] nx:[font:inherit] nx:[cursor:inherit]';
 
-// The input fills the field's height inside its edge.
+// The input fills the field's height inside its edge. It keeps a 6rem (96px)
+// basis, so a prefix and an action that would leave it less wrap the action to
+// a second row inside the field.
 const inputClasses =
-  'nx:flex-1 nx:[padding:0] nx:[min-height:calc(max(var(--nx-field-height),calc(1lh_+_2*var(--nx-spacing-2)))_-_2*var(--nx-borderwidth-default))]';
+  'nx:[flex:1_1_6rem] nx:[padding:0] nx:[min-height:calc(max(var(--nx-field-height),calc(1lh_+_2*var(--nx-spacing-2)))_-_2*var(--nx-borderwidth-default))]';
 
 const textareaClasses =
   'nx:basis-full nx:[padding:var(--nx-spacing-3)_0] nx:resize-y';

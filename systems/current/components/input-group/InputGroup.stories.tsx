@@ -1379,6 +1379,43 @@ export const LargerText: Story = {
   },
 };
 
+// A prefix and an action that would leave the input under 6rem (96px) wrap the
+// action to a second row inside the field. The input keeps the first row. The
+// action sits the 8px row gap and its 4px inset below it, at the end, 4px
+// inside the edge.
+export const ActionWrapsBeforeInputSqueezes: Story = {
+  render: () => (
+    <div className="nx:w-[240px]">
+      <InputGroup>
+        <InputGroupAddon>
+          <InputGroupText>https://</InputGroupText>
+        </InputGroupAddon>
+        <InputGroupInput aria-label="Host" defaultValue="course.example" />
+        <InputGroupAddon align="inline-end">
+          <InputGroupButton>Copy</InputGroupButton>
+        </InputGroupAddon>
+      </InputGroup>
+    </div>
+  ),
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await document.fonts.ready;
+    const input = canvas.getByRole('textbox', { name: 'Host' });
+    const field = input.getBoundingClientRect();
+    const action = canvas.getByRole('button', { name: 'Copy' });
+    const box = action.getBoundingClientRect();
+    const inner = innerEdge(groupOf(input));
+    const rowGap = parseFloat(getComputedStyle(groupOf(input)).rowGap);
+    await expect(rowGap).toBe(8);
+    await expect(field.width, 'input width').toBeGreaterThanOrEqual(96);
+    await expect(box.top - field.bottom, 'below the input').toBe(
+      rowGap + actionInset
+    );
+    await expect(inner.right - box.right, 'end inset').toBe(actionInset);
+    await expect(inner.bottom - box.bottom, 'bottom inset').toBe(actionInset);
+  },
+};
+
 // The recipe's invite entry: an email field and an Add action. A rejected
 // address stays in the field, the error below the group says how to fix it,
 // and focus returns to the field. A valid address is added and the field

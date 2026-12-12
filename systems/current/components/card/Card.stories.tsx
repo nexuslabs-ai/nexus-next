@@ -569,10 +569,19 @@ export const FrameGeometry: Story = {
       '[data-slot="card-header"]'
     ) as HTMLElement;
     const headerStyle = getComputedStyle(header);
-    // The header's margins are the card's padding.
-    await expect(box(header).left - cardBox.left).toBe(21);
+    // The header's block margin and inline padding are the card's padding.
+    await expect(box(header).left - cardBox.left).toBe(1);
+    await expect(box(header).right).toBe(cardBox.right - 1);
     await expect(box(header).top - cardBox.top).toBe(21);
     await expect(headerStyle.paddingTop).toBe('0px');
+    await expect(headerStyle.paddingLeft).toBe('20px');
+    await expect(headerStyle.paddingRight).toBe('20px');
+    // The action's pull stays inside the header.
+    const action = canvasElement.querySelector<HTMLElement>(
+      '[data-slot="card-action"]'
+    ) as HTMLElement;
+    await expect(box(action).right).toBeLessThanOrEqual(box(header).right);
+    await expect(header.scrollWidth).toBe(header.clientWidth);
 
     const content = canvasElement.querySelector<HTMLElement>(
       '[data-slot="card-content"]'

@@ -1928,6 +1928,78 @@ export const FooterStacksBelow480: Story = {
   },
 };
 
+function HeaderMetaSample({ size }: { size: 'sm' | 'default' }) {
+  return (
+    <Dialog>
+      <DialogTrigger asChild>
+        <Button variant="secondary">{`Open ${size} lesson`}</Button>
+      </DialogTrigger>
+      <DialogContent size={size}>
+        <DialogHeader meta="Lesson 3 of 8">
+          <DialogTitle>Resume lesson</DialogTitle>
+          <DialogDescription>Pick up where you stopped.</DialogDescription>
+        </DialogHeader>
+      </DialogContent>
+    </Dialog>
+  );
+}
+
+/**
+ * Below a 480px panel the header meta drops under the description, so the
+ * title keeps the row's width beside the close action. At 200% text a meta in
+ * row 1 left the title a few characters wide, or none at 320px.
+ */
+export const HeaderMetaBelow480: Story = {
+  tags: testOnlyTags,
+  render: () => (
+    <div className="nx:flex nx:flex-wrap nx:gap-4">
+      <HeaderMetaSample size="sm" />
+      <HeaderMetaSample size="default" />
+    </div>
+  ),
+  play: async ({ canvasElement }) => {
+    async function openHeader(size: string) {
+      await userEvent.click(
+        within(canvasElement).getByRole('button', {
+          name: `Open ${size} lesson`,
+        })
+      );
+      const dialog = await settled(
+        await within(document.body).findByRole('dialog')
+      );
+      return {
+        dialog,
+        header: part(dialog, 'dialog-header'),
+        title: part(dialog, 'dialog-title'),
+        description: part(dialog, 'dialog-description'),
+        meta: part(dialog, 'dialog-header-meta'),
+        close: within(dialog).getByRole('button', { name: 'Close' }),
+      };
+    }
+
+    await atViewportWidth(1440, async () => {
+      const small = await openHeader('sm');
+      await expect(box(small.dialog).width).toBe(400);
+      // The title runs from the inset to the close action's track: the 12px
+      // gap, then the close action, shifted 12px onto the inset.
+      await expect(box(small.title).left).toBe(box(small.header).left + 24);
+      await expect(box(small.close).left - box(small.title).right).toBe(24);
+      await expect(box(small.meta).top).toBe(box(small.description).bottom);
+      await expect(box(small.meta).left).toBe(box(small.title).left);
+      await userEvent.keyboard('{Escape}');
+      await waitFor(() => expect(small.dialog).not.toBeInTheDocument());
+
+      const wide = await openHeader('default');
+      await expect(box(wide.dialog).width).toBe(560);
+      await expect(box(wide.meta).left).toBeGreaterThan(box(wide.title).right);
+      await expect(box(wide.meta).right).toBeLessThan(box(wide.close).left);
+      await expect(box(wide.meta).top).toBeLessThan(box(wide.description).top);
+      await userEvent.keyboard('{Escape}');
+      await waitFor(() => expect(wide.dialog).not.toBeInTheDocument());
+    });
+  },
+};
+
 /**
  * A body taller than the panel's cap scrolls inside the panel. The header and
  * footer stay at the panel's edges while it scrolls.
