@@ -43,7 +43,7 @@ function Card({
 }
 
 const headerClasses =
-  'nx:flex nx:flex-wrap nx:items-center nx:box-border nx:[min-width:0] nx:[min-height:var(--nx-layout-header-height)] nx:[gap:12px] nx:[padding-inline:12px] nx:[background:var(--nx-color-container)] nx:[border-block-end:var(--nx-borderwidth-default)_solid_var(--nx-color-border-default)]';
+  'nx:flex nx:flex-wrap nx:items-center nx:box-border nx:[min-width:0] nx:[min-height:var(--nx-layout-header-height)] nx:[gap:12px] nx:[padding-inline:12px] nx:[padding-block:6px] nx:[background:var(--nx-color-container)] nx:[border-block-end:var(--nx-borderwidth-default)_solid_var(--nx-color-border-default)]';
 const titleClasses =
   'nx:[margin:0] nx:[min-width:0] nx:[flex:1_1_12ch] nx:truncate nx:[font:var(--nx-typography-font-header)] nx:[color:var(--nx-color-foreground)]';
 const descriptionClasses =
@@ -55,7 +55,7 @@ const footerClasses =
 const metaClasses =
   'nx:[min-width:0] nx:[font:var(--nx-typography-font-code-sm)] nx:[color:var(--nx-color-muted-foreground)] nx:[overflow-wrap:anywhere] nx:[[data-slot=card-footer]>&]:[margin-inline-end:auto]';
 const rowClasses =
-  'nx:flex nx:flex-wrap nx:items-center nx:[gap:12px] nx:[padding:12px] nx:[min-width:0] nx:[overflow-wrap:anywhere] nx:[border-block-end:var(--nx-borderwidth-default)_solid_var(--nx-color-border-hairline)] nx:last:[border-block-end-width:0]';
+  'nx:flex nx:flex-wrap nx:items-center nx:justify-between nx:[gap:12px] nx:[padding:12px] nx:[min-width:0] nx:[overflow-wrap:anywhere] nx:[border-block-end:var(--nx-borderwidth-default)_solid_var(--nx-color-border-hairline)] nx:last:[border-block-end-width:0]';
 
 type CardTitleProps = React.ComponentProps<'h3'> & { asChild?: boolean };
 function CardTitle({ asChild = false, className, ...props }: CardTitleProps) {

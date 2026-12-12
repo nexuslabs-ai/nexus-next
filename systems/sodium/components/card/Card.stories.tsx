@@ -54,7 +54,7 @@ export const Default: Story = {
       </CardHeader>
       <CardContent>
         <CardDescription>Card description goes here.</CardDescription>
-        <p>Card content goes here.</p>
+        <p className="nx:m-0">Card content goes here.</p>
       </CardContent>
       <CardFooter>
         <Button variant="secondary">Cancel</Button>
@@ -90,7 +90,9 @@ export const TitleAsHeading: Story = {
             Use a section-level heading when the card sits directly below a page
             heading.
           </CardDescription>
-          <p>Campaign metrics belong to this section of the page outline.</p>
+          <p className="nx:m-0">
+            Campaign metrics belong to this section of the page outline.
+          </p>
         </CardContent>
       </Card>
     </section>
@@ -117,7 +119,7 @@ export const WithAction: Story = {
         </CardAction>
       </CardHeader>
       <CardContent>
-        <p>Content with an action button in the header.</p>
+        <p className="nx:m-0">Content with an action button in the header.</p>
       </CardContent>
     </Card>
   ),
@@ -138,7 +140,7 @@ export const WithFooter: Story = {
         <CardTitle>Card with Footer</CardTitle>
       </CardHeader>
       <CardContent>
-        <p>The footer is useful for action buttons.</p>
+        <p className="nx:m-0">The footer is useful for action buttons.</p>
       </CardContent>
       <CardFooter>
         <Button variant="secondary">Cancel</Button>
@@ -160,7 +162,7 @@ export const ContentOnly: Story = {
   render: () => (
     <Card className="nx:w-[350px]">
       <CardContent>
-        <p>A card with only content, no header or footer.</p>
+        <p className="nx:m-0">A card with only content, no header or footer.</p>
       </CardContent>
     </Card>
   ),
@@ -204,12 +206,12 @@ export const LongContent: Story = {
         <CardMeta>Jan 23, 2026</CardMeta>
       </CardHeader>
       <CardContent>
-        <p>
+        <p className="nx:m-0">
           Lorem ipsum dolor sit amet, consectetur adipiscing elit. Sed do
           eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut enim ad
           minim veniam, quis nostrud exercitation ullamco laboris.
         </p>
-        <p>
+        <p className="nx:m-0">
           Duis aute irure dolor in reprehenderit in voluptate velit esse cillum
           dolore eu fugiat nulla pariatur. Excepteur sint occaecat cupidatat non
           proident.
@@ -242,7 +244,7 @@ export const MediaCard: Story = {
         <CardMeta>12 minutes ago</CardMeta>
       </CardHeader>
       <CardContent>
-        <p>
+        <p className="nx:m-0">
           Performance improved across three regions after the latest rollout.
         </p>
       </CardContent>
@@ -388,7 +390,7 @@ export const LongTitleWithAction: Story = {
         </CardAction>
       </CardHeader>
       <CardContent>
-        <p>Long names truncate; actions remain available.</p>
+        <p className="nx:m-0">Long names truncate; actions remain available.</p>
       </CardContent>
     </Card>
   ),
@@ -429,7 +431,7 @@ export const WithDataAttributes: Story = {
       </CardHeader>
       <CardContent>
         <CardDescription>Testing data-slot attributes.</CardDescription>
-        <p>Content area.</p>
+        <p className="nx:m-0">Content area.</p>
       </CardContent>
       <CardFooter>
         <Button>Action</Button>
@@ -515,7 +517,7 @@ export const FrameGeometry: Story = {
         </CardAction>
       </CardHeader>
       <CardContent>
-        <p>Body</p>
+        <p className="nx:m-0">Body</p>
       </CardContent>
       <CardFooter>
         <Button variant="secondary">Cancel</Button>
@@ -582,7 +584,7 @@ const allVariantsParts = (
     </CardHeader>
     <CardContent>
       <CardDescription>Card description text.</CardDescription>
-      <p>Card content goes here.</p>
+      <p className="nx:m-0">Card content goes here.</p>
     </CardContent>
   </>
 );
@@ -601,7 +603,7 @@ export const AllVariants: Story = {
               <CardTitle>Card with Footer</CardTitle>
             </CardHeader>
             <CardContent>
-              <p>Main content area.</p>
+              <p className="nx:m-0">Main content area.</p>
             </CardContent>
             <CardFooter>
               <Button variant="secondary">Cancel</Button>
@@ -616,7 +618,7 @@ export const AllVariants: Story = {
               </CardAction>
             </CardHeader>
             <CardContent>
-              <p>Content with header action.</p>
+              <p className="nx:m-0">Content with header action.</p>
             </CardContent>
           </Card>
           <div className="nx:flex nx:gap-4">
@@ -659,7 +661,10 @@ export const MetaAndRows: Story = {
         <CardMeta>12 runs</CardMeta>
       </CardHeader>
       <CardContent padding="none">
-        <CardRow>09:42 · Completed</CardRow>
+        <CardRow>
+          <span>09:42</span>
+          <span>Completed</span>
+        </CardRow>
         <CardRow>08:42 · Completed</CardRow>
       </CardContent>
     </Card>
@@ -681,6 +686,12 @@ export const MetaAndRows: Story = {
     await expect(getComputedStyle(rows[1] as Element).borderBottomWidth).toBe(
       '0px'
     );
+    const row = rows[0] as HTMLElement;
+    const end = row.lastElementChild as HTMLElement;
+    await expect(end.getBoundingClientRect().right).toBeCloseTo(
+      row.getBoundingClientRect().right - 12,
+      0
+    );
   },
 };
 
@@ -691,10 +702,10 @@ export const SecondBody: Story = {
         <CardTitle>Two sections</CardTitle>
       </CardHeader>
       <CardContent>
-        <p>First body.</p>
+        <p className="nx:m-0">First body.</p>
       </CardContent>
       <CardContent>
-        <p>Second body.</p>
+        <p className="nx:m-0">Second body.</p>
       </CardContent>
     </Card>
   ),

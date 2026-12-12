@@ -753,6 +753,10 @@ the rewrite departs from those recipes or from the spec's prose.
   gap, with a bottom line. `CardDescription` belongs in the body, so the
   stories place it in `CardContent`. A description inside the header has no
   slot in the spec and gets no special layout.
+- **Header block padding.** The header adds 6px block padding so wrapped
+  title, meta and action lines do not touch the borders. A header with a 26px
+  action is 26px + 12px + the 1px bottom line, 39px. A title-only header stays
+  at the 38px minimum.
 - **Title.** `CardTitle` keeps the `h3` default and `asChild`. It truncates
   with an ellipsis, and the full text stays as the accessible name. The `h3`
   resets its own margin.
@@ -768,7 +772,11 @@ the rewrite departs from those recipes or from the spec's prose.
 - **Footer.** 12px padding, 8px gap, wrapping, right-aligned, with a top line.
 - **Rows.** The spec's `rule-row` uses `line-faint`. `CardRow` is a wrapping
   flex row with a 12px gap and inset, a `border-hairline` divider and no
-  divider on the last row.
+  divider on the last row. Children are pushed apart, so a label and value
+  sit at the row's two ends. The spec's column rule (`line`) has no helper. A
+  second `CardContent` already draws the line between stacked sections, and a
+  side-by-side column divider is drawn with a border on the column's own
+  element.
 - **Text colors.** Titles and body use `foreground`. Descriptions and meta use
   `muted-foreground`. Both have body and ui pairs on `background` and
   `container`, so no pair was added.
