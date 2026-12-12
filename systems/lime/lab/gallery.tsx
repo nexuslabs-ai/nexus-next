@@ -387,7 +387,9 @@ export function Gallery() {
         className="nx:[padding:24px]"
       >
         <header className={rowClass}>
-          <h1 className="nx:[margin:0]">Lime lab ({chosenBrand})</h1>
+          <h1 className="nx:[margin:0] nx:[overflow-wrap:anywhere]">
+            Lime lab ({chosenBrand})
+          </h1>
           <div role="group" aria-label="Text size" className={rowClass}>
             {(Object.keys(textSizes) as TextSize[]).map((value) => (
               <Button

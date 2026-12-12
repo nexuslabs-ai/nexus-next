@@ -731,6 +731,13 @@ the rewrite departs from those recipes or from the spec's prose.
   inline addons stay beside the control. Today's recipe turned the whole group
   into a column. A block addon takes today's 12px padding on its outer side.
   The group's 8px gap separates it from the control row.
+- **Room for the control.** The spec gives no narrowest text control. The
+  control's flex basis is 96px, the lab check's field floor, so the group's
+  wrap moves an addon onto its own row before the control gets narrower. An
+  inline-end addon on its own row stays at the row's end, so an action cell
+  stays flush with the field's edge. Before, a 320px viewport at 200% text
+  squeezed the gallery's `https://` and Copy group's control to 28px.
+  `NarrowLargerText` proves it.
 - **Textarea.** Lime's textarea is kept, with `resize-y`. Its 64px minimum
   height and 12px block padding are today's. Its text is the default size's
   `body-sm`, or mono on a mono group. It is a `field-input`, not a `field`, so

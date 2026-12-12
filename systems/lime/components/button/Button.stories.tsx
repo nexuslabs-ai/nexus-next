@@ -735,3 +735,43 @@ export const ReducedMotionStopsSpinner: Story = {
     await expect(getComputedStyle(mark).animationPlayState).toBe('paused');
   },
 };
+
+// At twice the UI text size, a label longer than a 272px column (a 320px
+// viewport less 24px each side) wraps onto a second line and the button grows
+// taller. No part is cut, whether the label is one string or several children.
+export const LongLabelWraps: Story = {
+  parameters: { systemScope: false },
+  decorators: [
+    (Story) => (
+      <SystemScope mode="light" preferences={{ uiFontSize: 28 }}>
+        <Story />
+      </SystemScope>
+    ),
+  ],
+  render: () => {
+    const size = 'default';
+    return (
+      <div className="nx:flex nx:[width:272px] nx:flex-col nx:items-start nx:[gap:12px]">
+        <Button variant="outline">Open no-close dialog</Button>
+        <Button variant="outline">Open {size} dialog</Button>
+      </div>
+    );
+  },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await document.fonts.ready;
+    for (const name of ['Open no-close dialog', 'Open default dialog']) {
+      const button = canvas.getByRole('button', { name });
+      const lineHeight = parseFloat(getComputedStyle(button).lineHeight);
+      await expect(button.getBoundingClientRect().width, name).toBe(272);
+      await expect(button.clientHeight, name).toBeGreaterThanOrEqual(
+        2 * lineHeight
+      );
+      for (const part of button.querySelectorAll<HTMLElement>('[data-slot]')) {
+        await expect(part.scrollWidth, name).toBeLessThanOrEqual(
+          part.clientWidth + 1
+        );
+      }
+    }
+  },
+};

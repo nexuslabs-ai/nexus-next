@@ -305,6 +305,12 @@ Pairs live in `color/pairs.ts`. Light and dark use the same list.
   mark through a recipe's parts. Lime keeps that anatomy and the centered
   pending mark (the label stays in place at opacity 0, so the button keeps its
   width and its name). The spec's spinner-plus-label layout is not used.
+- **Long labels wrap.** The spec gives no rule for a label longer than its
+  button's room, and its controls grow with enlarged text instead of clipping.
+  Such a label wraps onto more lines, centered, and the button grows taller.
+  Before, a string label was cut with an ellipsis and other children ran past
+  the label box. A 320px viewport at 200% text cut the gallery's "View
+  connection" and "Open … dialog" labels. `LongLabelWraps` proves it.
 - **Unused anatomy attributes.** `data-icon-only` and `data-end-icon` stay on
   Button. They are part of its public anatomy, which the design keeps identical
   across systems, although Lime's CSS does not select on them.
@@ -347,6 +353,12 @@ Pairs live in `color/pairs.ts`. Light and dark use the same list.
   start and end), `InputGroupTextarea` and the button sizes `xs`, `sm`,
   `icon-xs` and `icon-sm` stay. They are 32px buttons inside the 40px field,
   so they fit the spec's control heights without adding a new height.
+- **Room for the control.** The spec gives no narrowest text control. The
+  control's flex basis is 96px, the lab check's field floor, so the group's
+  wrap moves an addon onto its own row before the control gets narrower. An
+  inline-end addon on its own row stays at the row's end. Before, a 320px
+  viewport at 200% text squeezed the gallery's `https://` and Copy group's
+  control to 48px. `NarrowLargerText` proves it.
 - **Disabled, read-only and invalid follow the control.** The spec has no
   group-level state. The field's `:has()` selectors look only at the group's
   `input` or `textarea`: a disabled control dims the group, a read-only one

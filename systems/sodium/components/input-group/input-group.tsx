@@ -11,9 +11,10 @@ import { Input, inputMonoClasses, type InputProps } from '../input/input.tsx';
 const InputGroupMonoContext = React.createContext(false);
 
 // The fill variable inherits, so the control's autofill paint follows the
-// group's state.
+// group's state. The 96px basis makes the group wrap an addon onto its own row
+// before the control gets narrower than that.
 const controlClasses =
-  'nx:flex-1 nx:[border:0]! nx:[padding:0]! nx:[background:transparent]! nx:[--nx-field-fill:inherit]! nx:[--nx-field-halo:0_0_0_0_transparent]! nx:[min-height:calc(max(var(--nx-field-height),calc(1lh+8px))-2*var(--nx-borderwidth-default))]!';
+  'nx:flex-1 nx:basis-[96px] nx:[border:0]! nx:[padding:0]! nx:[background:transparent]! nx:[--nx-field-fill:inherit]! nx:[--nx-field-halo:0_0_0_0_transparent]! nx:[min-height:calc(max(var(--nx-field-height),calc(1lh+8px))-2*var(--nx-borderwidth-default))]!';
 
 const textareaClasses =
   'nx:field-input nx:basis-full nx:[min-width:0] nx:[min-height:64px] nx:[margin:0] nx:[padding:12px_0] nx:[border:0] nx:[background:transparent] nx:[color:inherit] nx:[font:var(--nx-typography-font-body-sm)] nx:[cursor:inherit] nx:resize-y';
@@ -44,6 +45,7 @@ function InputGroup({ className, mono = false, ...props }: InputGroupProps) {
 // An addon's edge part sits at the spec's optical inset from the field edge,
 // pulled out of the group's text inset: a glyph at (height - glyph) / 2 - 1px,
 // a 20px keycap at (height - 20px) / 2 - 1px, and an action flush with it.
+// An inline-end addon wrapped onto its own row stays at the row's end.
 const inputGroupAddonVariants = cva(
   'nx:flex nx:shrink-0 nx:items-center nx:self-stretch nx:[gap:8px] nx:[font:var(--nx-typography-font-label-sm)] nx:[letter-spacing:var(--nx-typography-letterspacing-label-sm)] nx:uppercase nx:[color:var(--nx-field-text-subtle)] nx:group-has-[>[data-slot=input-group-control][data-size=lg]]/input-group:[font:var(--nx-typography-font-label)] nx:group-has-[>[data-slot=input-group-control][data-size=lg]]/input-group:[letter-spacing:var(--nx-typography-letterspacing-label)] nx:[&_svg]:[width:var(--nx-field-glyph)] nx:[&_svg]:[height:var(--nx-field-glyph)] nx:[&_svg]:shrink-0 nx:[&>kbd]:inline-flex nx:[&>kbd]:items-center nx:[&>kbd]:[min-height:20px] nx:[&>kbd]:[padding-inline:4px] nx:[&>kbd]:[border:var(--nx-borderwidth-default)_solid_var(--nx-color-border-default)] nx:[&>kbd]:[font:inherit]',
   {
@@ -52,7 +54,7 @@ const inputGroupAddonVariants = cva(
         'inline-start':
           'nx:order-first nx:has-[>svg:first-child]:[margin-inline-start:calc((var(--nx-field-height)-var(--nx-field-glyph))/2-var(--nx-borderwidth-default)-var(--nx-field-inset))] nx:has-[>[data-slot=input-group-button]:first-child]:[margin-inline-start:calc(-1*var(--nx-field-inset))]',
         'inline-end':
-          'nx:order-last nx:has-[>svg:last-child]:[margin-inline-end:calc((var(--nx-field-height)-var(--nx-field-glyph))/2-var(--nx-borderwidth-default)-var(--nx-field-inset))] nx:has-[>kbd:last-child]:[margin-inline-end:calc((var(--nx-field-height)-20px)/2-var(--nx-borderwidth-default)-var(--nx-field-inset))] nx:has-[>[data-slot=input-group-button]:last-child]:[margin-inline-end:calc(-1*var(--nx-field-inset))]',
+          'nx:order-last nx:ms-auto nx:has-[>svg:last-child]:[margin-inline-end:calc((var(--nx-field-height)-var(--nx-field-glyph))/2-var(--nx-borderwidth-default)-var(--nx-field-inset))] nx:has-[>kbd:last-child]:[margin-inline-end:calc((var(--nx-field-height)-20px)/2-var(--nx-borderwidth-default)-var(--nx-field-inset))] nx:has-[>[data-slot=input-group-button]:last-child]:[margin-inline-end:calc(-1*var(--nx-field-inset))]',
         'block-start':
           'nx:order-first nx:basis-full nx:[padding-block-start:12px]',
         'block-end': 'nx:order-last nx:basis-full nx:[padding-block-end:12px]',

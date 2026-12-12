@@ -37,13 +37,14 @@ function InputGroup({ className, ...props }: InputGroupProps) {
   );
 }
 
+// An inline-end addon wrapped onto its own row stays at the row's end.
 const inputGroupAddonVariants = cva(
   'nx:flex nx:shrink-0 nx:items-center nx:[gap:8px] nx:[padding-inline:12px] nx:[color:var(--nx-color-muted-foreground-subtle)] nx:[&_svg]:[width:16px] nx:[&_svg]:[height:16px]',
   {
     variants: {
       align: {
         'inline-start': 'nx:order-first',
-        'inline-end': 'nx:order-last',
+        'inline-end': 'nx:order-last nx:ms-auto',
         'block-start': 'nx:order-first nx:basis-full nx:[padding-block:8px]',
         'block-end': 'nx:order-last nx:basis-full nx:[padding-block:8px]',
       },
@@ -123,6 +124,8 @@ function InputGroupText({ className, ...props }: InputGroupTextProps) {
 }
 
 type InputGroupInputProps = InputProps;
+// The 96px basis makes the group wrap an addon onto its own row before the
+// control gets narrower than that.
 function InputGroupInput({
   className,
   size = 'default',
@@ -132,7 +135,12 @@ function InputGroupInput({
     <Input
       data-slot="input-group-control"
       size={size}
-      className={cn(controlResetClasses, controlSizeClasses[size], className)}
+      className={cn(
+        controlResetClasses,
+        'nx:basis-[96px]',
+        controlSizeClasses[size],
+        className
+      )}
       {...props}
     />
   );

@@ -13,8 +13,9 @@
   font-family: var(--nx-typography-family-font-sans);
   font-weight: var(--nx-typography-weight-medium);
   line-height: 1.428571;
+  text-align: center;
   text-decoration: none;
-  white-space: nowrap;
+  white-space: normal;
   user-select: none;
   -webkit-tap-highlight-color: transparent;
   transition-property: background-color, color, border-color, scale;

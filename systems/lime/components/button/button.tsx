@@ -8,7 +8,6 @@ import { cva, type VariantProps } from 'class-variance-authority';
 import { cn } from '../../lib/cn.ts';
 
 const partClasses = {
-  label: 'nx:[min-width:0] nx:truncate',
   icon: 'nx:inline-flex nx:shrink-0 nx:[&_svg]:[width:16px] nx:[&_svg]:[height:16px] nx:[&_svg]:pointer-events-none',
   loadingContent:
     'nx:relative nx:z-[1] nx:grid nx:[min-width:0] nx:place-items-center',
@@ -125,9 +124,7 @@ function ButtonContent({
 }) {
   const label =
     typeof children === 'string' ? (
-      <span data-slot="button-label" className={partClasses.label}>
-        {children}
-      </span>
+      <span data-slot="button-label">{children}</span>
     ) : (
       children
     );

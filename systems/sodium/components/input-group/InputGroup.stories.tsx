@@ -1111,6 +1111,48 @@ export const LargerText: Story = {
   },
 };
 
+// At twice the UI text size, a 272px column (a 320px viewport less 24px each
+// side) cannot fit a text prefix, a 96px control and an action on one row. The
+// action wraps onto its own row and stays flush with the field's end, so the
+// control keeps at least 96px.
+export const NarrowLargerText: Story = {
+  parameters: { systemScope: false },
+  decorators: [
+    (Story) => (
+      <SystemScope mode="light" preferences={{ uiFontSize: 28 }}>
+        <Story />
+      </SystemScope>
+    ),
+  ],
+  render: () => (
+    <div className="nx:[width:272px]">
+      <InputGroup>
+        <InputGroupAddon>
+          <InputGroupText>https://</InputGroupText>
+        </InputGroupAddon>
+        <InputGroupInput aria-label="Host" defaultValue="warehouse.example" />
+        <InputGroupAddon align="inline-end">
+          <InputGroupButton>Copy</InputGroupButton>
+        </InputGroupAddon>
+      </InputGroup>
+    </div>
+  ),
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await document.fonts.ready;
+    const control = canvas.getByRole('textbox', { name: 'Host' });
+    const cell = canvas
+      .getByRole('button', { name: 'Copy' })
+      .getBoundingClientRect();
+    const field = groupOf(control).getBoundingClientRect();
+    await expect(control.clientWidth).toBeGreaterThanOrEqual(96);
+    await expect(cell.top).toBeGreaterThanOrEqual(
+      control.getBoundingClientRect().bottom
+    );
+    await expect(field.right - cell.right).toBe(1);
+  },
+};
+
 // ============================================
 // ALL VARIANTS GRID
 // ============================================

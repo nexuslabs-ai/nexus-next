@@ -3,6 +3,8 @@ import * as React from 'react';
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import { expect, fn, userEvent, within } from 'storybook/test';
 
+import { SystemScope } from '../../scope/scope.tsx';
+
 import {
   InputGroup,
   InputGroupAddon,
@@ -594,6 +596,47 @@ export const WithKbd: Story = {
     await expect(addon.getBoundingClientRect().right).toBeLessThanOrEqual(
       group.getBoundingClientRect().right
     );
+  },
+};
+
+// At twice the UI text size, a 272px column (a 320px viewport less 24px each
+// side) cannot fit a text prefix, a 96px control and an action on one row. The
+// action wraps onto its own row at the field's end, so the control keeps at
+// least 96px.
+export const NarrowLargerText: Story = {
+  parameters: { systemScope: false },
+  decorators: [
+    (Story) => (
+      <SystemScope mode="light" preferences={{ uiFontSize: 28 }}>
+        <Story />
+      </SystemScope>
+    ),
+  ],
+  render: () => (
+    <div className="nx:[width:272px]">
+      <InputGroup>
+        <InputGroupAddon>
+          <InputGroupText>https://</InputGroupText>
+        </InputGroupAddon>
+        <InputGroupInput aria-label="Host" defaultValue="warehouse.example" />
+        <InputGroupAddon align="inline-end" data-testid="ig-action-addon">
+          <InputGroupButton>Copy</InputGroupButton>
+        </InputGroupAddon>
+      </InputGroup>
+    </div>
+  ),
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await document.fonts.ready;
+    const control = canvas.getByRole('textbox', { name: 'Host' });
+    const addon = canvas.getByTestId('ig-action-addon').getBoundingClientRect();
+    const group = control.closest('[data-slot="input-group"]');
+    if (!group) throw new Error('Missing input group');
+    await expect(control.clientWidth).toBeGreaterThanOrEqual(96);
+    await expect(addon.top).toBeGreaterThanOrEqual(
+      control.getBoundingClientRect().bottom
+    );
+    await expect(group.getBoundingClientRect().right - addon.right).toBe(1);
   },
 };
 

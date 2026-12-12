@@ -1,5 +1,5 @@
-// Opens the built lab at phone and desktop widths, at 100% and 200% text, and
-// fails on horizontal page scroll or text that overflows its control.
+// Opens the built lab at 320px, phone and desktop widths, at 100% and 200%
+// text, and fails on horizontal page scroll or text that overflows its control.
 // The lab's layout script builds the lab, then runs this check.
 import { createReadStream, existsSync, statSync } from 'node:fs';
 import { createServer } from 'node:http';
@@ -42,6 +42,7 @@ await new Promise((resolve) => server.listen(0, '127.0.0.1', resolve));
 const origin = `http://127.0.0.1:${server.address().port}`;
 
 const viewports = [
+  { width: 320, height: 640 },
   { width: 390, height: 844 },
   { width: 1280, height: 800 },
 ];
@@ -52,28 +53,35 @@ const MIN_FIELD_WIDTH = 96;
 /**
  * Overflow rule: a rendered `[data-slot]` element fails when its content is
  * wider than its box (`scrollWidth > clientWidth + 1`). That covers a control
- * (button, card) and each text part (label, title, description). Inline
- * elements report 0 for both and are skipped, and so are text fields, which
- * scroll a long value by design (a field squeezed off the page is caught by the
- * page scroll check). While a dialog is open, only the dialog is searched.
+ * (button, card) and each text part (label, title, description), even one
+ * squeezed to 0px. Unrendered and inline elements are skipped, and so are text
+ * fields, which scroll a long value by design (a field squeezed off the page is
+ * caught by the page scroll check). While a dialog is open, only the dialog is
+ * searched.
  *
- * Squeezed-field rule: every rendered input and textarea must be at least
- * MIN_FIELD_WIDTH (96px) wide, so a field never shrinks to an unusable sliver.
- * A dialog must also fit the viewport height; a long body scrolls inside it.
+ * Squeezed-field rule: every rendered input and textarea, even one squeezed to
+ * 0px, must be at least MIN_FIELD_WIDTH (96px) wide, so a field never shrinks
+ * to an unusable sliver. A dialog must also fit the viewport height; a long body
+ * scrolls inside it.
  */
 function findOverflows(minFieldWidth) {
   const failures = [];
   const scope = document.querySelector('[role=dialog]') ?? document;
   for (const el of scope.querySelectorAll('[data-slot]')) {
     if (el.matches('input, textarea')) {
-      if (el.clientWidth > 0 && el.clientWidth < minFieldWidth) {
+      if (el.getClientRects().length > 0 && el.clientWidth < minFieldWidth) {
         failures.push(
           `${el.getAttribute('data-slot')} "${el.getAttribute('aria-label')}" is ${el.clientWidth}px wide, under the ${minFieldWidth}px floor`
         );
       }
       continue;
     }
-    if (el.clientWidth === 0) continue;
+    if (
+      el.getClientRects().length === 0 ||
+      getComputedStyle(el).display === 'inline'
+    ) {
+      continue;
+    }
     if (el.scrollWidth > el.clientWidth + 1) {
       const text = (
         el.textContent ||
