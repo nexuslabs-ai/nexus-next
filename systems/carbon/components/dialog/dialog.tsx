@@ -17,8 +17,8 @@ const partClasses = {
   // The panel is the container its footer queries.
   content:
     'nx:@container nx:fixed nx:top-1/2 nx:left-1/2 nx:-translate-x-1/2 nx:-translate-y-1/2 nx:flex nx:flex-col nx:box-border nx:[min-height:0] nx:[max-height:var(--nx-overlay-max-height)] nx:[border:var(--nx-borderwidth-default)_solid_var(--nx-color-border-default)] nx:[border-radius:var(--nx-radius-overlay)] nx:[background:var(--nx-color-container)] nx:[color:var(--nx-color-foreground)] nx:[box-shadow:var(--nx-shadow-overlay)] nx:[font:var(--nx-typography-font-body)] nx:[z-index:var(--nx-z-index-modal)] nx:outline-hidden nx:dialog-presence',
-  // Row 1 holds the title, meta and close action, on the title's first
-  // baseline. A description takes row 2.
+  // Row 1 holds the title, meta and close action. The title and meta share
+  // their first baseline. A description takes row 2.
   header:
     'nx:grid nx:shrink-0 nx:[grid-template-columns:minmax(0,1fr)] nx:items-baseline nx:box-border nx:[min-width:0] nx:[gap:4px_12px] nx:[padding:var(--nx-overlay-padding)]',
   headerMeta:
@@ -27,17 +27,20 @@ const partClasses = {
     'nx:[grid-row:1] nx:[margin:0] nx:[min-width:0] nx:[overflow-wrap:anywhere] nx:[font:var(--nx-typography-font-title)]',
   description:
     'nx:[margin:0] nx:[min-width:0] nx:[color:var(--nx-color-muted-foreground)] nx:[overflow-wrap:anywhere] nx:[[data-slot=dialog-header]>&]:[grid-row:2]',
-  body: 'nx:flex nx:flex-col nx:[gap:12px] nx:[min-height:0] nx:overflow-y-auto nx:overscroll-contain nx:[padding:var(--nx-overlay-padding)] nx:[scroll-padding:var(--nx-overlay-padding)] nx:focus-visible:[outline:var(--nx-borderwidth-focus)_solid_var(--nx-color-focus-default)] nx:focus-visible:[outline-offset:calc(var(--nx-borderwidth-focus)*-1)]',
+  body: 'nx:flex nx:flex-col nx:[gap:12px] nx:[min-height:0] nx:overflow-y-auto nx:overscroll-contain nx:[padding:var(--nx-overlay-padding)] nx:[scroll-padding:var(--nx-overlay-padding)] nx:focus-inset',
   // Below a 480px panel the actions stack at full width, in source order.
   footer:
     'nx:flex nx:shrink-0 nx:flex-wrap nx:items-center nx:justify-end nx:box-border nx:[min-width:0] nx:[gap:8px] nx:[padding:var(--nx-overlay-padding)] nx:[border-block-start:var(--nx-borderwidth-default)_solid_var(--nx-color-border-default)] nx:@max-[480px]:flex-col nx:@max-[480px]:items-stretch',
   footerMeta:
     'nx:[min-width:0] nx:[margin-inline-end:auto] nx:[font:var(--nx-typography-font-caption)] nx:[color:var(--nx-color-muted-foreground)] nx:[overflow-wrap:anywhere]',
-  // One title line tall, so the close button centres on the title's first
-  // line and overflows into the padding. Shifted past the inset so the glyph,
-  // not the button, ends on it.
+  // One title line tall and at the top of the row, so the close button
+  // centres on the title's first line box and overflows into the padding.
   closeCell:
-    'nx:relative nx:[grid-row:1] nx:self-start nx:flex nx:items-center nx:[height:1lh] nx:[margin-inline-start:auto] nx:[inset-inline-end:calc((var(--nx-control-height-sm)-var(--nx-icon-size-sm))/-2)] nx:[font:var(--nx-typography-font-title)]',
+    'nx:[grid-row:1] nx:self-start nx:flex nx:items-center nx:[height:1lh] nx:[margin-inline-start:auto] nx:[font:var(--nx-typography-font-title)]',
+  // The cell is as wide as the button, so 100% is the button's width. The
+  // shift puts the glyph, not the button, on the inset at any text size.
+  close:
+    'nx:relative nx:[inset-inline-end:calc((100%-var(--nx-icon-size-sm))/-2)]',
 };
 
 const sizeClasses = {
@@ -228,6 +231,7 @@ function DialogHeader({
               variant="ghost"
               size="icon-sm"
               aria-label="Close"
+              className={partClasses.close}
             >
               <CloseIcon aria-hidden="true" />
             </Button>

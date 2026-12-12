@@ -70,7 +70,7 @@ Compared 256 colors (32 tokens × 2 modes × 4 brands); 25 differ by 0.02 or mor
 | Button block padding                        | `4px` above and below the label                                                         | The recipe gives heights and side padding only. A wrapped label needs room. |
 | Field text room                             | `min-height` of one line plus 8px, or the size's height if taller                       | The recipe says fields grow with text and gives no rule.                    |
 | Dialog motion                               | Rise 4px while fading in, sink 4px while fading out                                     | The recipe gives the duration and a 4px limit but no direction.             |
-| Dialog spacing                              | Title to description 4px, body gap 12px, footer gap 8px                                 | The recipe gives the 20px padding only.                                     |
+| Dialog spacing                              | Title to description 4px, header to body 40px (20 + 20), body gap 12px, footer gap 8px  | The recipe gives the 20px padding only.                                     |
 | Dialog close cell                           | A cell one title line tall holds the close, so it centres on the first line             | The recipe puts the close on the title row and gives no alignment.          |
 
 ### Brands dropped for contrast
@@ -576,11 +576,15 @@ gap the recipe leaves.
   `--nx-motion-ease-standard`. The panel moves with `transform`, so a
   `translate` that centres it is kept. Each keyframe gives only its start or
   its end, and the element's own value is the other.
+- **Inset focus.** `focus-inset` draws the 2px `focus-default` outline at a
+  −2px offset on `:focus-visible`, inside the element's edge. The Dialog body
+  uses it. `styles.test.ts` fails when a component writes a pseudo-class state,
+  such as `focus-visible:`, in its own classes.
 - **Reduced motion.** No block queries the system. The scope's reduced motion
   preference sets transition and animation durations to zero.
 - **New names.** Utilities: `button-base`, `button-state`, `hit-area`,
-  `pending-arc`, `field`, `field-input`, `dialog-presence` and
-  `scrim-presence`. Keyframes: `nx-arc`, `nx-dialog-in`, `nx-dialog-out`,
+  `pending-arc`, `field`, `field-input`, `dialog-presence`, `scrim-presence`
+  and `focus-inset`. Keyframes: `nx-arc`, `nx-dialog-in`, `nx-dialog-out`,
   `nx-fade-in` and `nx-fade-out`. Variables: the eleven `--nx-button-*` slots,
   the five `--nx-field-*` slots and `--nx-field-text`, which the disabled state
   sets. `--nx-button-pad-inline` is the one component variable that is not a
@@ -779,26 +783,42 @@ ports Sodium's named exports, Radix primitives and props. `close-icon.tsx` and
 - **Padding.** The header, body and footer each pad 20px
   (`--nx-overlay-padding`) on every side. The recipe rules only the footer, so
   the header has no line. A description and the body's first line are 40px
-  apart.
+  apart, 20px from each part. Neither half can go. Without the body's top
+  padding, a field at the top of the body would lose the top of its focus ring,
+  and the 20px scroll padding would bring a field to an edge with no room left.
+  Without the header's bottom padding, a dialog with no body would set its
+  description against the footer rule.
 - **Title type.** The recipe gives no Dialog title size. The title uses the
   title role, `--nx-typography-font-title`: Inter 600 at 16/24px, as Card's
   title does. Titles wrap and long words break anywhere. Nothing truncates.
   Sodium's `truncate` is gone.
 - **Header row.** The header is a grid. Row 1 holds the title, the meta and the
   close action. The title takes the free width, and the meta and close action
-  take columns of their own. They sit on the title's first baseline. A
-  description takes row 2, 4px under the title. It spans only the title's
-  column, so it never runs under the close action.
+  take columns of their own. The title and meta share their first baseline.
+  The close action sits at the top of the row, centred on the title's first
+  line box (see "Close placement"). A description takes row 2, 4px under the
+  title. It spans only the title's column, so it never runs under the close
+  action.
 - **Close size.** The recipe gives no close size. The close action is the ghost
   `icon-sm` Button: 36px square with a 16px glyph. Its `hit-area` reaches 44px.
   It is the smallest icon Button that keeps the 44px target.
 - **Close placement.** The close Button sits in a cell one title line tall,
-  `height: 1lh` in the title font. The Button is taller than the cell and
-  centred on it. So its glyph centres on the title's first line, and the Button
-  spills into the header padding. A wrapped title keeps the close on its first
-  line. The cell shifts 10px past the inset, so the glyph, not the Button, ends
-  on the 20px inset. Sodium uses the same shift. In right-to-left text the close
-  moves to the left.
+  `height: 1lh` in the title font, at the top of the row. The Button is taller
+  than the cell and centred on it. So its glyph centres on the title's first
+  line box, and the Button spills into the header padding. A wrapped title
+  keeps the close on its first line.
+- **Close shift.** The Button shifts past the inset by half its width less the
+  16px glyph, so the glyph, not the Button, ends on the 20px inset. The cell is
+  as wide as the Button, so `100%` in the shift is the Button's own width. The
+  shift is 10px at 36px and grows with the Button at larger text, so the glyph
+  stays on the inset. Sodium uses the same formula with a different amount. It
+  subtracts `--nx-icon-size-md` from `--nx-control-height-sm`, and Carbon
+  subtracts `--nx-icon-size-sm` from the Button's width. In right-to-left text
+  the close moves to the left. `CloseAtLargeText` checks the glyph at 200% text.
+- **Close at 200% text.** The Button is 56px wide there, so its edge reaches
+  the panel's inner edge. When it is focused, its 2px ring sits just outside
+  the panel's 1px border and ends 3px past the panel's edge. The panel does not
+  clip, so the ring stays whole.
 - **Close glyph.** The recipe's close uses no named icon set. Dialog draws
   Phosphor's X at regular weight (MIT), copied from Sodium into
   `close-icon.tsx`.
@@ -809,10 +829,11 @@ ports Sodium's named exports, Radix primitives and props. `close-icon.tsx` and
   added.
 - **Body.** The body is a column with a 12px gap. It scrolls with
   `overflow-y: auto`, and its scroll padding is 20px, so a field scrolled into
-  view keeps clear of the edges. It takes `tabIndex={0}` so keyboard users can
-  scroll it. Its focus outline is the 2px `focus-default` outline at a −2px
-  offset, drawn inside its edge. The outline stays in the body's classes,
-  because it is the body's only state.
+  view keeps clear of the edges. `ScrollPaddingKeepsRing` checks it. The body
+  takes `tabIndex={0}` so keyboard users can scroll it. Its focus outline comes
+  from the `focus-inset` utility in `styles/dialog.css`. It is the 2px
+  `focus-default` outline at a −2px offset, drawn inside the body's edge, where
+  the header and footer cannot cover it.
 - **Focus rings.** Nothing uses `overflow: clip`, and the panel does not clip.
   The body clips at its padding box, and its 20px inline padding holds a field's
   4px focus ring. `BodyKeepsFocusRings` checks a full-width field.
@@ -886,7 +907,8 @@ ports Sodium's named exports, Radix primitives and props. `close-icon.tsx` and
 - **Stories.** Every Sodium story is ported. `PanelGeometry` now checks
   Carbon's panel. `FadeWithoutScale` became `EntersWithShortTranslate`. New
   stories cover the side gutters, the height cap, footer stacking, the close
-  row, long titles, focus rings in the body and dismissal without submit.
+  row, the close at large text, long titles, focus rings in the body, scroll
+  padding and dismissal without submit.
 
 ## Fonts
 

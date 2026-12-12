@@ -110,6 +110,14 @@ const referencedVariables = (files: string[]) =>
 const utilityNames = (files: string[]) =>
   patternMatchesIn(files, /@utility\s+([\w-]+)/g);
 
+// A pseudo-class state in a class string: `nx:focus-visible:[outline:…]`,
+// `nx:md:hover:bg-…` or `nx:[&:hover]:…`. Structural variants such as
+// `nx:last:` and data-attribute variants are not states of this kind.
+const STATE = String.raw`(?:hover|active|focus(?:-visible|-within)?|disabled|enabled|checked|invalid|read-only|autofill)`;
+const STATE_VARIANT = new RegExp(
+  String.raw`nx:(?:[\w-]+:)*${STATE}:|\[&:${STATE}\b`
+);
+
 function filesMatching(pattern: RegExp, files: string[]): string[] {
   return files.filter((file) =>
     pattern.test(readFileSync(join(root, file), 'utf8'))
@@ -239,6 +247,7 @@ describe('styles', () => {
   const literals = spacingLiterals(spacingFiles);
   const shadows = boxShadows(styleFiles);
   const componentFiles = filesIn(['components/**/*.tsx']);
+  const componentSources = sourceFilesIn(['components/**/*.tsx']);
 
   it(`every referenced variable is declared (${variableFiles.length} files)`, () => {
     expect(variableFiles.length).toBeGreaterThan(0);
@@ -314,5 +323,23 @@ describe('styles', () => {
     expect(filesMatching(/data-force|:not\(:disabled/, componentFiles)).toEqual(
       []
     );
+  });
+
+  it('flags a pseudo-class state variant and ignores structural variants', () => {
+    expect(
+      [
+        "'nx:focus-visible:[outline:none]'",
+        "'nx:md:hover:bg-x'",
+        "'nx:[&:active]:opacity-0'",
+        "'nx:last:[border:0]'",
+        "'nx:group-data-[loading]/button:opacity-0'",
+        "'nx:[[data-slot=x]>&]:[grid-row:2]'",
+      ].map((sample) => STATE_VARIANT.test(sample))
+    ).toEqual([true, true, true, false, false, false]);
+  });
+
+  it(`writes each state in a style block, not in component classes (${componentSources.length} component source files)`, () => {
+    expect(componentSources.length).toBeGreaterThan(0);
+    expect(filesMatching(STATE_VARIANT, componentSources)).toEqual([]);
   });
 });

@@ -10,6 +10,7 @@ const utilityNames = [
   'field-input',
   'dialog-presence',
   'scrim-presence',
+  'focus-inset',
 ] as const;
 
 type UtilityName = (typeof utilityNames)[number];

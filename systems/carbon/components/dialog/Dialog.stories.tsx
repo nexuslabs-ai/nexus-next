@@ -4,6 +4,7 @@ import * as React from 'react';
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import { expect, fn, userEvent, waitFor, within } from 'storybook/test';
 
+import { SystemScope } from '../../scope/scope.tsx';
 import tokensCss from '../../styles/tokens.css?raw';
 import { Button } from '../button/button.tsx';
 import { Input } from '../input/input.tsx';
@@ -1009,6 +1010,121 @@ function RunLabelDialog({
     </Dialog>
   );
 }
+
+/**
+ * At 200% text the close Button grows. Its glyph still centres on the title's
+ * first line and ends on the 20px inset.
+ */
+export const CloseAtLargeText: Story = {
+  parameters: { systemScope: false },
+  render: () => (
+    <SystemScope mode="dark" preferences={{ uiFontSize: 28 }}>
+      <RunLabelDialog trigger="Open at large text" />
+    </SystemScope>
+  ),
+  play: async ({ canvasElement }) => {
+    await userEvent.click(
+      within(canvasElement).getByRole('button', { name: 'Open at large text' })
+    );
+    const dialog = await within(document.body).findByRole('dialog', {
+      name: 'Edit run label',
+    });
+    const close = within(dialog).getByRole('button', { name: 'Close' });
+    // The Button grows to its line plus 16px: 56px at 200% text.
+    await expect(close.getBoundingClientRect().width).toBe(56);
+    const heading = within(dialog).getByRole('heading');
+    const title = heading.getBoundingClientRect();
+    const glyph = (
+      close.querySelector('svg') as SVGElement
+    ).getBoundingClientRect();
+    await expect(closeGlyphInset(dialog)).toBeCloseTo(20, 1);
+    await expect(middle(glyph)).toBeCloseTo(
+      title.top + parseFloat(getComputedStyle(heading).lineHeight) / 2,
+      1
+    );
+
+    await userEvent.keyboard('{Escape}');
+    await waitFor(() => expect(dialog).not.toBeInTheDocument());
+  },
+};
+
+/**
+ * A field below the fold keeps its whole focus ring when Tab reaches it. When
+ * code scrolls it to the nearest edge, the body's 20px scroll padding keeps it
+ * clear of that edge.
+ */
+export const ScrollPaddingKeepsRing: Story = {
+  render: () => (
+    <Dialog>
+      <DialogTrigger asChild>
+        <Button variant="secondary">Open run settings</Button>
+      </DialogTrigger>
+      <DialogContent
+        title="Run settings"
+        description="Change how run 4812 copies events."
+      >
+        <DialogBody>
+          {Array.from({ length: 40 }).map((_, i) => (
+            <p key={i} className="nx:[margin:0]">
+              Step {i + 1}: copied a batch of customer events to the analytics
+              bucket.
+            </p>
+          ))}
+          <Input aria-label="Retry limit" defaultValue="3" />
+          {Array.from({ length: 10 }).map((_, i) => (
+            <p key={i} className="nx:[margin:0]">
+              Retry {i + 1}: waits a minute longer than the one before.
+            </p>
+          ))}
+        </DialogBody>
+      </DialogContent>
+    </Dialog>
+  ),
+  play: async ({ canvasElement }) => {
+    await userEvent.click(
+      within(canvasElement).getByRole('button', { name: 'Open run settings' })
+    );
+    const dialog = await within(document.body).findByRole('dialog', {
+      name: 'Run settings',
+    });
+    const close = within(dialog).getByRole('button', { name: 'Close' });
+    await waitFor(() => expect(close).toHaveFocus());
+    await settled(dialog);
+    const body = part(dialog, 'dialog-body');
+    const field = within(dialog).getByRole('textbox', { name: 'Retry limit' });
+    const visibleBottom = () =>
+      body.getBoundingClientRect().top + body.clientHeight;
+    await expect(body.scrollTop).toBe(0);
+    await expect(field.getBoundingClientRect().top).toBeGreaterThan(
+      visibleBottom()
+    );
+
+    // Tab reaches the field. The body scrolls, and the whole ring is in view.
+    await userEvent.tab();
+    await userEvent.tab();
+    await expect(field).toHaveFocus();
+    await expect(body.scrollTop).toBeGreaterThan(0);
+    const style = getComputedStyle(field);
+    await expect(style.outlineStyle).toBe('solid');
+    const reach =
+      parseFloat(style.outlineWidth) + parseFloat(style.outlineOffset);
+    const box = field.getBoundingClientRect();
+    await expect(box.top - reach).toBeGreaterThanOrEqual(
+      body.getBoundingClientRect().top
+    );
+    await expect(box.bottom + reach).toBeLessThanOrEqual(visibleBottom());
+
+    // Scrolled to the nearest edge, the field stops 20px short of it.
+    body.scrollTop = 0;
+    field.scrollIntoView({ block: 'nearest' });
+    await expect(
+      visibleBottom() - field.getBoundingClientRect().bottom
+    ).toBeCloseTo(20, 0);
+
+    await userEvent.keyboard('{Escape}');
+    await waitFor(() => expect(dialog).not.toBeInTheDocument());
+  },
+};
 
 /** At a 390px viewport the panel keeps 16px clear on each side. */
 export const FitsSideGutters: Story = {

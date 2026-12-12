@@ -48,6 +48,14 @@
     background: transparent;
   }
 }
+/* A focus outline drawn inside the element's edge, for a box such as a
+   scrolling region whose outer edge meets its neighbours. */
+@utility focus-inset {
+  &:focus-visible {
+    outline: var(--nx-borderwidth-focus) solid var(--nx-color-focus-default);
+    outline-offset: calc(var(--nx-borderwidth-focus) * -1);
+  }
+}
 /* Each animation runs from or to the element's own values. */
 @keyframes nx-dialog-in {
   from {
