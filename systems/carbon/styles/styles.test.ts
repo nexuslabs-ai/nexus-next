@@ -12,6 +12,15 @@ const systemNames = readdirSync(join(root, '..'), { withFileTypes: true })
   .filter((entry) => entry.isDirectory())
   .map((entry) => entry.name);
 
+const nameGlobs = [
+  'styles/**/*.css',
+  'components/**/*.tsx',
+  'scope/**/*',
+  'lib/**/*',
+  'lab/**/*.{ts,tsx,mjs,html,css}',
+  'color/brands.ts',
+];
+
 /**
  * The files the globs match, relative to the system, without build output. A
  * missing folder matches nothing, but the globs together must match a file, so
@@ -32,12 +41,56 @@ function filesIn(globs: string[]): string[] {
   return files;
 }
 
+// Each pattern captures the identifier; the key is the kind of identifier.
+const namePatterns: [kind: string, pattern: RegExp][] = [
+  ['custom property', /(--[a-z0-9-]+)/g],
+  [
+    'utility, keyframes or property',
+    /@(?:utility|keyframes|property)\s+(?:--)?([\w-]+)/g,
+  ],
+  ['slot', /data-slot=["'{`]([^"'`}]+)/g],
+];
+
+/** The identifiers a source text defines or uses, each with its kind. Prose and CSS keywords are not identifiers. */
+function namesIn(text: string): Map<string, string> {
+  const names = new Map<string, string>();
+  for (const [kind, pattern] of namePatterns) {
+    for (const [, name] of text.matchAll(pattern)) {
+      names.set(name as string, kind);
+    }
+  }
+  return names;
+}
+
+/** Every identifier in the files the globs match, plus story titles and brand names, each with its file. */
+function definedNames(globs: string[]): Map<string, string> {
+  const names = new Map<string, string>();
+  for (const file of filesIn(globs)) {
+    const text = readFileSync(join(root, file), 'utf8');
+    const found = [...namesIn(text).keys()];
+    if (file.endsWith('.stories.tsx')) {
+      found.push(
+        ...[...text.matchAll(/title:\s*['"]([^'"]+)/g)].map(
+          (m) => m[1] as string
+        )
+      );
+    }
+    if (file === 'color/brands.ts') {
+      found.push(
+        ...[...text.matchAll(/name:\s*'([^']+)'/g)].map((m) => m[1] as string)
+      );
+    }
+    for (const name of found) names.set(name, file);
+  }
+  return names;
+}
+
 /** The matched files that ship: no tests or stories, so a story cannot declare a component's variable. */
 function sourceFilesIn(globs: string[]): string[] {
   return filesIn(globs).filter((file) => !/\.(test|stories)\.tsx?$/.test(file));
 }
 
-function namesIn(files: string[], pattern: RegExp): Set<string> {
+function patternMatchesIn(files: string[], pattern: RegExp): Set<string> {
   const names = new Set<string>();
   for (const file of files) {
     for (const [, name] of readFileSync(join(root, file), 'utf8').matchAll(
@@ -51,11 +104,11 @@ function namesIn(files: string[], pattern: RegExp): Set<string> {
 
 // Declared as `--nx-x:` in CSS, `[--nx-x:` in a class string, or `'--nx-x':` in the scope's style object.
 const declaredVariables = (files: string[]) =>
-  namesIn(files, /(--nx-[a-z0-9-]+)['"]?\s*:/g);
+  patternMatchesIn(files, /(--nx-[a-z0-9-]+)['"]?\s*:/g);
 const referencedVariables = (files: string[]) =>
-  namesIn(files, /var\(\s*(--nx-[a-z0-9-]+)/g);
+  patternMatchesIn(files, /var\(\s*(--nx-[a-z0-9-]+)/g);
 const utilityNames = (files: string[]) =>
-  namesIn(files, /@utility\s+([\w-]+)/g);
+  patternMatchesIn(files, /@utility\s+([\w-]+)/g);
 
 function filesMatching(pattern: RegExp, files: string[]): string[] {
   return files.filter((file) =>
@@ -118,13 +171,8 @@ describe('styles', () => {
     'components/**/*.{ts,tsx}',
     'scope/**/*',
   ]);
-  const nameFiles = filesIn([
-    'styles/**/*.css',
-    'components/**/*.tsx',
-    'scope/**/*',
-    'lib/**/*',
-    'lab/**/*.{ts,tsx,mjs,html,css}',
-  ]);
+  const nameFiles = filesIn(nameGlobs);
+  const definedNameMap = definedNames(nameGlobs);
   const styleFiles = filesIn(['styles/*.css']);
   const utilities = utilityNames(styleFiles);
   const spacingFiles = filesIn([
@@ -144,12 +192,22 @@ describe('styles', () => {
     ).toEqual([]);
   });
 
-  it(`no style, token, utility or keyframe name carries a system name (${nameFiles.length} files)`, () => {
+  it('flags a system name in an identifier and ignores it in prose', () => {
+    const sample = `/* the current step */ .x { color: currentColor; --nx-current-fill: red; }
+    <li aria-current="step" data-slot="lesson">Current</li> @keyframes nx-lime-spin {}`;
+    expect(
+      [...namesIn(sample).keys()].filter((name) => /current|lime/i.test(name))
+    ).toEqual(['--nx-current-fill', 'nx-lime-spin']);
+  });
+
+  it(`no defined name carries a system name (${definedNameMap.size} identifiers in ${nameFiles.length} files)`, () => {
     expect(nameFiles.length).toBeGreaterThan(0);
     expect(systemNames).toContain(basename(root));
-    expect(
-      filesMatching(new RegExp(systemNames.join('|'), 'i'), nameFiles)
-    ).toEqual([]);
+    expect(definedNameMap.size, 'identifiers scanned').toBeGreaterThan(50);
+    const pattern = new RegExp(systemNames.join('|'), 'i');
+    expect([...definedNameMap].filter(([name]) => pattern.test(name))).toEqual(
+      []
+    );
   });
 
   it(`registers every utility with cn (${utilities.size} utilities)`, () => {
