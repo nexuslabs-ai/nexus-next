@@ -609,6 +609,40 @@ the rewrite departs from those recipes or from the spec's prose.
 - **Unused anatomy attribute.** `data-icon-only` stays on Button. It is part of
   the anatomy shared across systems, although no rule here selects on it.
 
+## Input
+
+- **Size name.** The spec's Input table names its sizes sm, default and lg, so
+  `size` stays `'sm' | 'default' | 'lg'`, as in Lime. Each size sets
+  `--nx-field-height` and `--nx-field-inset` from the control heights and insets
+  (`--nx-control-height-md` and `--nx-control-inset-md` for default). Its value
+  text uses the spec's sans roles: `caption`, `body-sm` and `body`.
+- **Field box.** The source draws the field on a wrapper around a bare text
+  control. Input keeps today's anatomy: one native `<input>` that is itself the
+  field box. The wrapper anatomy, with leading and trailing parts, is
+  InputGroup's.
+- **Mono.** The spec gives mono values (12/16, 13/20 and 13/20px) without
+  saying when to use them. `mono` sets them with the code roles `code-sm` and
+  `code`, as today's recipe does. The value keeps its case and tracking, because
+  the code roles carry neither. Mono text follows the code text size
+  (`codeFontSize`), not the UI text size, and so does the field's `1lh + 8px`
+  height floor. `data-mono` is set while `mono` is on, as today's Input sets it.
+  No rule here selects on it.
+- **No `variant` prop.** Today's `variant` chose bordered, borderless or ghost.
+  The spec defines only the bordered field, so the prop and `data-variant` are
+  gone.
+- **Read-only and file inputs.** Read-only takes the spec's row from `field`:
+  the resting look, no hover lift, and the focus look while focused.
+  `type="file"` is a plain input with the field's look. The spec defines no file
+  picker, so its selector button keeps the browser's look (see "Dropped field
+  details").
+- **Warning state.** The spec's field has no warning state, and the warn tokens
+  are dropped. A warning is helper text next to a field without `aria-invalid`,
+  so only errors change the edge.
+- **Hover evidence.** Storybook's `userEvent` sends synthetic events, which
+  never set `:hover`. `ReadOnlyNoHoverLift` hovers with Vitest's browser
+  `userEvent`, which moves the real pointer. The story is tagged `!dev` and
+  `!autodocs`, so it runs only under `pnpm test:sodium`.
+
 ## Scope
 
 - **No motion scale.** The spec has no press or enter scale, so the scope
@@ -617,5 +651,6 @@ the rewrite departs from those recipes or from the spec's prose.
   `--nx-preference-motion-duration` and `--nx-preference-motion-iterations`.
 - **Code font size.** Code roles follow `--nx-code-scale`, so `codeFontSize`
   has an effect here, unlike in systems without code text.
-- **Stories.** The scope stories that need Button, Input or Dialog arrive with
-  those components. The stories here use plain elements that read the tokens.
+- **Stories.** The scope stories that need Dialog arrive with it. The field
+  stories and `FixedGeometry` use Input. The other stories use plain elements
+  that read the tokens.

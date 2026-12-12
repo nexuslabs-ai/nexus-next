@@ -4,6 +4,8 @@ import { createPortal } from 'react-dom';
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import { expect, userEvent, waitFor, within } from 'storybook/test';
 
+import { Input } from '../components/input/input.tsx';
+
 import { usePortalContainer } from './portal-context.ts';
 import { SystemScope } from './scope.tsx';
 
@@ -16,12 +18,6 @@ const meta = {
 } satisfies Meta<typeof SystemScope>;
 export default meta;
 type Story = StoryObj<typeof meta>;
-
-const geometryClasses = {
-  sm: 'nx:[height:var(--nx-control-height-sm)] nx:[border-radius:var(--nx-radius-default)]',
-  md: 'nx:[height:var(--nx-control-height-md)] nx:[border-radius:var(--nx-radius-default)]',
-  lg: 'nx:[height:var(--nx-control-height-lg)] nx:[border-radius:var(--nx-radius-default)]',
-};
 
 const token = (element: Element, name: string) =>
   getComputedStyle(element).getPropertyValue(name).trim();
@@ -343,6 +339,52 @@ export const DarkReducedMotion: Story = {
   },
 };
 
+export const FieldPreferences: Story = {
+  args: {
+    preferences: { uiFontSize: 28, codeFontSize: 24, reduceMotion: true },
+  },
+  render: (args) => (
+    <SystemScope {...args}>
+      <Input aria-label="Scoped field" defaultValue="analytics.events" />
+      <Input mono aria-label="Scoped mono field" defaultValue="a1b2c3d" />
+    </SystemScope>
+  ),
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const field = canvas.getByRole('textbox', { name: 'Scoped field' });
+    await expect(getComputedStyle(field).fontFamily).toContain('Inter Display');
+    await expect(getComputedStyle(field).fontSize).toBe('28px');
+    await expect(field.getBoundingClientRect().height).toBe(48);
+    await expect(getComputedStyle(field).transitionDuration).toBe('0s');
+
+    const mono = canvas.getByRole('textbox', { name: 'Scoped mono field' });
+    await expect(getComputedStyle(mono).fontSize).toBe('26px');
+    await expect(getComputedStyle(mono).lineHeight).toBe('40px');
+  },
+};
+
+export const NestedFieldPreferenceIsolation: Story = {
+  render: () => (
+    <SystemScope
+      mode="light"
+      preferences={{ uiFontSize: 28, codeFontSize: 24, reduceMotion: true }}
+    >
+      <SystemScope mode="light">
+        <Input aria-label="Inner field" defaultValue="Persist this edit" />
+        <Input mono aria-label="Inner mono field" defaultValue="a1b2c3d" />
+      </SystemScope>
+    </SystemScope>
+  ),
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const field = canvas.getByRole('textbox', { name: 'Inner field' });
+    await expect(getComputedStyle(field).fontSize).toBe('14px');
+    await expect(getComputedStyle(field).transitionDuration).toBe('0.24s');
+    const mono = canvas.getByRole('textbox', { name: 'Inner mono field' });
+    await expect(getComputedStyle(mono).fontSize).toBe('13px');
+  },
+};
+
 export const FixedGeometry: Story = {
   render: () => (
     <>
@@ -362,26 +404,23 @@ export const FixedGeometry: Story = {
           data-borderwidth="strong"
         >
           <SystemScope mode="light">
-            {(['sm', 'md', 'lg'] as const).map((size) => (
-              <div
-                key={size}
-                data-probe={size}
-                className={geometryClasses[size]}
-              />
-            ))}
+            <Input size="sm" aria-label={`${density} small`} />
+            <Input aria-label={`${density} default`} />
+            <Input size="lg" aria-label={`${density} large`} />
           </SystemScope>
         </div>
       ))}
     </>
   ),
   play: async ({ canvasElement }) => {
-    const probes = canvasElement.querySelectorAll('[data-probe]');
-    await expect(probes).toHaveLength(18);
-    for (const [index, probe] of [...probes].entries()) {
-      await expect(probe.getBoundingClientRect().height).toBe(
+    const fields = canvasElement.querySelectorAll('input');
+    await expect(fields).toHaveLength(18);
+    for (const [index, field] of [...fields].entries()) {
+      await expect(field.getBoundingClientRect().height).toBe(
         [26, 32, 36][index % 3]
       );
-      await expect(getComputedStyle(probe).borderRadius).toBe('0px');
+      await expect(getComputedStyle(field).borderRadius).toBe('0px');
+      await expect(getComputedStyle(field).borderTopWidth).toBe('1px');
     }
   },
 };
