@@ -44,6 +44,7 @@ Then state each of these:
 | Accent | Whether the system needs a second color. If yes, name it and give its rules. |
 | Dark mode | How the dark brand color relates to the light one. |
 | Contrast | The text tiers and floors the system must meet, and the edges and focus outlines it must keep visible. |
+| Focus | The focus outline color. It defaults to the text color, not a brand color. |
 
 ## Typography
 
@@ -55,6 +56,12 @@ component part uses each. Name the license file that covers each font.
 List every non-color value: radius, spacing, borders, shadows, motion, and
 effects. State each exactly. Put the full list in Appendix A.
 
+For motion, state the state-change duration and curve, and the Dialog's enter and
+exit durations and curves: the Dialog enters with an ease-out and exits with an
+ease-in, 20–30% faster, with its scrim on the same timing. State whether the
+system opts out of the 0.96 press scale; opt out only for dense, high-frequency
+screens, and then for every Button in the system.
+
 ## Components
 
 One subsection per component, in this order. Use the same sub-headings in each.
@@ -65,14 +72,17 @@ One subsection per component, in this order. Use the same sub-headings in each.
 - **Parts.** Every part of the anatomy, in reading order, with its look.
 - **States.** Rest, hover, pressed, focus, disabled, loading, invalid and any
   other state the component has. State what changes in each, in light and dark.
+  Transitions name their properties, never `all`. Focus outlines appear
+  instantly, and keyboard-initiated changes never animate.
 - **Behavior notes.** Anything the system adds to the shared behavior, such as
   an entry animation.
 
 ## Scope and preferences
 
 State how light and dark are chosen. State which preferences apply (text size,
-reduced motion) and what each changes. State where dialogs and other portals
-render.
+reduced motion) and what each changes; reduced motion removes the press scale and
+all transitions, and nothing transitions while the theme switches. State where
+dialogs and other portals render.
 
 ## Deliberate adaptations
 
