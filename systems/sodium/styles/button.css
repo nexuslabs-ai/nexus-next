@@ -1,0 +1,142 @@
+/* Registered as a color so the light transitions. */
+@property --nx-light {
+  syntax: '<color>';
+  inherits: false;
+  initial-value: transparent;
+}
+
+@utility button-base {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  box-sizing: border-box;
+  max-width: 100%;
+  min-width: 0;
+  flex-shrink: 0;
+  margin: 0;
+  padding-block: 0;
+  border-width: var(--nx-borderwidth-default);
+  border-style: solid;
+  border-radius: var(--nx-radius-default);
+  text-decoration: none;
+  text-transform: uppercase;
+  white-space: nowrap;
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-tap-highlight-color: transparent;
+  &:focus-visible {
+    outline: var(--nx-borderwidth-focus) solid var(--nx-color-focus-default);
+    outline-offset: var(--nx-focus-offset);
+  }
+}
+
+/* Rest paints the --nx-button-* slots and each state swaps them. An unlit
+   Button changes at the held pace; `light` slows a lit one. */
+@utility button-state {
+  --nx-wash: transparent;
+  background-color: var(--nx-button-fill);
+  background-image:
+    linear-gradient(var(--nx-wash), var(--nx-wash)),
+    radial-gradient(95% 140% at 50% 150%, var(--nx-light), transparent 68%),
+    linear-gradient(
+      color-mix(in srgb, var(--nx-light) 45%, transparent),
+      transparent 40%
+    );
+  color: var(--nx-button-text);
+  border-color: var(--nx-button-edge);
+  box-shadow: 0 0 0 var(--nx-borderwidth-default) transparent;
+  --nx-state-duration: var(--nx-lit-duration, var(--nx-motion-duration-faster));
+  transition-property:
+    background-color, color, border-color, box-shadow, --nx-light;
+  transition-duration:
+    var(--nx-state-duration), var(--nx-state-duration),
+    var(--nx-state-duration), var(--nx-state-duration),
+    var(--nx-light-duration, var(--nx-state-duration));
+  transition-timing-function: var(--nx-lit-easing, var(--nx-motion-ease-enter));
+  &:not(:disabled, [aria-disabled='true'], [aria-busy='true']) {
+    @variant hover {
+      --nx-wash: var(--nx-button-overlay-hover, transparent);
+      --nx-light: var(--nx-button-light-hover, transparent);
+      background-color: var(--nx-button-fill-hover);
+      color: var(--nx-button-text-hover);
+      border-color: var(--nx-button-edge-hover);
+      box-shadow: 0 0 0 var(--nx-borderwidth-default)
+        var(--nx-button-ring, transparent);
+    }
+    &:active {
+      --nx-wash: var(--nx-button-overlay-press, transparent);
+      --nx-light: transparent;
+      background-color: var(--nx-button-fill-press);
+      color: var(--nx-button-text-hover);
+      border-color: var(--nx-button-edge);
+      box-shadow: 0 0 0 var(--nx-borderwidth-default)
+        var(--nx-button-ring, transparent);
+      transition-duration: var(--nx-motion-duration-faster);
+      transition-timing-function: var(--nx-motion-ease-enter);
+    }
+  }
+  &[aria-busy='true'] {
+    --nx-light: transparent;
+    cursor: progress;
+  }
+  &:is(:disabled, [aria-disabled='true']):not([aria-busy='true']) {
+    --nx-light: transparent;
+    background-color: var(--nx-button-fill-disabled, var(--nx-color-disabled));
+    color: var(--nx-color-disabled-foreground);
+    border-color: var(
+      --nx-button-edge-disabled,
+      var(--nx-color-border-default)
+    );
+    box-shadow: none;
+    cursor: not-allowed;
+  }
+}
+
+/* Lights a Button from below and slows its changes: colors, edge and halo
+   over 240ms, the light over 320ms. */
+@utility light {
+  --nx-light: var(--nx-button-light);
+  --nx-lit-duration: var(--nx-motion-duration-moderate);
+  --nx-light-duration: var(--nx-motion-duration-slow);
+  --nx-lit-easing: var(--nx-motion-ease-soft);
+}
+
+/* Four cells, the lit one stepping start to end once a cycle. */
+@utility pending-mark {
+  display: inline-block;
+  flex: none;
+  width: calc(var(--nx-pending-cell-size) * 4 + 2px * 3);
+  height: var(--nx-pending-cell-size);
+  background-image:
+    linear-gradient(currentColor, currentColor),
+    repeating-linear-gradient(
+      to right,
+      color-mix(in srgb, currentColor 32%, transparent) 0
+        var(--nx-pending-cell-size),
+      transparent var(--nx-pending-cell-size)
+        calc(var(--nx-pending-cell-size) + 2px)
+    );
+  background-size:
+    var(--nx-pending-cell-size) var(--nx-pending-cell-size),
+    100% 100%;
+  background-repeat: no-repeat;
+  animation: nx-pending var(--nx-motion-duration-pending) steps(4) infinite;
+  animation-play-state: var(--nx-preference-animation-play-state);
+  &:dir(rtl) {
+    scale: -1 1;
+  }
+}
+@keyframes nx-pending {
+  from {
+    background-position:
+      0 0,
+      0 0;
+  }
+  to {
+    background-position:
+      calc((var(--nx-pending-cell-size) + 2px) * 4) 0,
+      0 0;
+  }
+}

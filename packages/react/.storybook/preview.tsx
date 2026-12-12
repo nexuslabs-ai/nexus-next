@@ -393,14 +393,7 @@ const preview: Preview = {
       },
     },
   },
-  decorators: [
-    (Story, context) =>
-      context.parameters.authoredLook ? (
-        <Story />
-      ) : (
-        AppearanceDecorator(Story, context)
-      ),
-  ],
+  decorators: [AppearanceDecorator],
 };
 
 export default preview;

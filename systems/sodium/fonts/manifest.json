@@ -1,0 +1,24 @@
+[
+  {
+    "file": "CommitMono-Regular.woff2",
+    "sha256": "f344f58a1a5295089af8e74ef8ffaf9ffd8b98b47292566ca1ae5518efd3c056",
+    "license": "OFL-1.1",
+    "notice": "CommitMono-OFL.txt"
+  },
+  {
+    "file": "CommitMono-OFL.txt",
+    "sha256": "82ec872f180883e5e9264206d8c1c2ef5ec7d1289f5424c34bfceb90c8f5a9be",
+    "license": "OFL-1.1"
+  },
+  {
+    "file": "InterDisplay-Regular.woff2",
+    "sha256": "aac5c6077451e58fe2f6bf4bb6b1870e33fb83fe62111586b30e9cfb91d60201",
+    "license": "OFL-1.1",
+    "notice": "InterDisplay-OFL.txt"
+  },
+  {
+    "file": "InterDisplay-OFL.txt",
+    "sha256": "262481e844521b326f5ecd053e59b98c8b2da78c8ee1bdbb6e8174305e54935a",
+    "license": "OFL-1.1"
+  }
+]

@@ -51,6 +51,10 @@ tester.run(
         errors: [{ messageId: 'appearance' }],
       },
       {
+        code: "import { Input } from '../components/input/input.tsx'; <Input className='nx:text-sm' />;",
+        errors: [{ messageId: 'appearance' }],
+      },
+      {
         code: "import * as UI from '@nxds/react'; <UI.Input className='nx:text-sm' />;",
         errors: [{ messageId: 'appearance' }],
       },

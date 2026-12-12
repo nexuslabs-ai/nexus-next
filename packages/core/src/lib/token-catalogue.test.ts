@@ -272,16 +272,7 @@ describe('token catalogue', () => {
     expect(sources.length).toBeGreaterThan(0);
     for (const file of sources) {
       const source = readFileSync(join(reactSrc, file), 'utf8');
-      // Preference opt-out restores the component cascade; it supplies no missing
-      // identity value. Only these flags may use a CSS-wide cascade fallback.
-      const checked =
-        file === 'preferences/preferences.css'
-          ? source.replace(
-              /var\(\s*--nx-preference-(?:motion-duration|motion-iterations|scroll|cursor),\s*revert-layer\s*\)/g,
-              ''
-            )
-          : source;
-      expect(checked.match(literalFallback), file).toBeNull();
+      expect(source.match(literalFallback), file).toBeNull();
     }
   });
 

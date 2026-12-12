@@ -1,20 +1,30 @@
 # Independent React identity pilot
 
-This file overrides conflicting inherited rules for Nexus Next. Phases 0–4 are complete: independent setup, authored Sodium foundations,
-independent preferences, scoped Dialog portals and complete Button, Input,
-InputGroup, Frame-style Card and Dialog recipes. Phase 5 was separately authorized
-and its integration, lint and authoring work is implemented and validated.
-Acceptance remains open for real-iPhone evidence and the source-color contrast
-decision in docs/phase-5. Phase 6 Lime was separately authorized on 11 December 2026 in a new chat,
-explicitly while Sodium phone/contrast acceptance remains open. That sequencing
-decision does not close either gate. The ignored Sodium color proposal stays set
-aside and its exact colors stay unchanged. See docs/phase-6 for current proof.
+This file overrides conflicting inherited rules for Nexus Next. Phases 0–5 built
+Sodium inside the shared packages: independent setup, foundations, preferences,
+scoped Dialog portals, Button, Input, InputGroup, Frame-style Card and Dialog
+recipes, then integration, lint and authoring work. That work is history in
+`docs/phase-0` to `docs/phase-5`. Phase 5's real-iPhone check remains open. The
+separate-systems rounds leave real-phone checks out of scope (see the design
+below).
+Phase 6 Lime was separately authorized on 11 December 2026 in a new chat. Lime
+and Sodium now live in `systems/lime/` and `systems/sodium/` as separate design
+systems (design:
+`docs/superpowers/specs/2026-12-11-lime-first-separate-design-systems-design.md`).
+Each system's colors are generated from one brand color picked from a fixed list.
+Exact source colors are not a target for either system: the contrast fixer may
+change them. This reverses the earlier rule that Sodium's exact colors stay
+unchanged. The generator fixes Phase 5's remaining contrast misses (the `error`
+Button variant is removed). `pnpm sodium:check` and `pnpm test:unit` prove them.
+`docs/phase-6` stays as history.
 Synthetic or rollout work still requires separate authorization and a new chat.
 
 ## Scope
 
-React 19 is the only framework. Active workspaces are core, react, tailwind,
-eslint-plugin and identity-lab. Other retained source is historical reference.
+React 19 is the only framework. Active workspaces are eslint-plugin,
+`systems/lime` and `systems/sodium`. The core, react and tailwind packages stay in
+the workspace as plain nxds reference code. Other retained source is historical
+reference.
 Vue, React 18 and cross-framework parity are removed. No website build, package
 publication, deployment or old CLI distribution is part of this pilot. Packages
 retain internal @nxds names for local resolution and are private; new distribution
@@ -25,21 +35,25 @@ record corresponding original-project issues for separately scoped work.
 
 ## Recipe architecture for later phases
 
-The Markdown is an agent specification, not runtime input. One look is selected in
-source. Keep only behavior necessities fixed; recipes own presentation layout,
-fonts, geometry, colors, effects and visual states. A new anatomy can require
-explicit component/composition work. No universal arbitrary-shape promise.
+The Markdown is an agent specification, not runtime input. The shared packages
+select no look. Each system is separate: it owns its spec, tokens, generator,
+components, scope, fonts, Storybook and lab, and imports nothing from
+`packages/*`, `apps/*` or another system. Repo tooling (ESLint, Vitest, TypeScript
+base, pnpm) stays shared. Keep only behavior necessities fixed; each system owns
+presentation layout, fonts, geometry, colors, effects and visual states. A new
+anatomy can require explicit component/composition work. No universal
+arbitrary-shape promise.
 
-Existing supported variants remain. Derived styles need visible comparison and a
-recorded design review; labels alone do not establish acceptance. New shared keys
-require deliberate contract review. Lime fidelity and synthetic tests stay separate.
+Neither system has a human review step: `systems/<name>/GAPS.md` lists every gap
+the agent filled, and `pnpm <name>:check` proves contrast for every listed brand
+color. System fidelity and synthetic tests stay separate.
 
-Keep the appearance engine source for now. Phase 1 separated authored look values
-from user preferences and proved the authored path without the provider. Do not
-remove useful text-size/reduced-motion controls when removing derivation.
+Keep the nxds appearance engine source in `packages/core` as reference. Each
+system keeps explicit text-size and reduced-motion preferences in its scope.
 
-Component-owned recipe files are allowed alongside component behavior. Foundation
-CSS supplies values/utilities, never selectors targeting component internals. This
+In a separate system, each component is one file holding behavior, anatomy and
+look, and system style blocks live in `systems/<name>/styles/`. Foundation CSS
+supplies values/utilities, never selectors targeting component internals. This
 supersedes the inherited instruction that every appearance rule lives in one file.
 
 ## Browser and preference decisions
@@ -50,24 +64,23 @@ supersedes the inherited instruction that every appearance rule lives in one fil
 - Use ordinary `hover:` and `outline-hidden` for focused fields; verify actual
   forced-colors focus visibility during the appropriate implementation phase.
 - Reduced motion is an explicit app preference, not OS detection.
-- Keep Sodium's specified field text sizes; record phone zoom behavior and test
-  focused-field visibility on a real phone in Phase 5.
+- Keep Sodium's specified field text sizes. Phone zoom behavior and focused-field
+  visibility on a real phone are Phase 5's open check, outside these rounds.
 - Keep browser-default scrollbars.
-- Permit the agreed `@property --k` registration for the button light. Missing
-  interpolation may make the light change immediately; do not add feature detection.
+- Permit the agreed `@property` registration for the button light: `--k` in the
+  source, `--nx-light` in Sodium. Missing interpolation may make the light
+  change immediately; do not add feature detection.
 
 These are new-project policy decisions, not a claim of exact source environment
-behavior. Record differences in coverage. Phase 1 supplies foundations and scope proof; Phase 2 supplies Button; Phase 3
-supplies Input, composed fields and Frame-style Card.
+behavior. Record differences in each system's `GAPS.md`.
 
 ## Evidence limits
 
-Hash checks detect spec changes; ledgers compare mapped values; coverage checks
-supplied values. None proves correct prose interpretation or role selection.
-Bare-look checks exercise selected interactions, not complete accessibility.
-Rendered states, keyboard checks, derived-style review and an integration flow
-remain required. Phase 0 checks only the inherited baseline and setup. Phase 1 evidence is in
-`docs/phase-1`; Button evidence and derived review are in `docs/phase-2`.
-Input/Card evidence and derived review are in `docs/phase-3`.
-Dialog evidence is in `docs/phase-4`. Integration/packaging proof is in
-`docs/phase-5`; keep its open phone/contrast acceptance explicit.
+Fixed-value checks compare values with the spec's Appendix A; contrast checks
+measure the listed pairs. None proves correct prose interpretation or role
+selection. Rendered states and keyboard checks remain required. Phases 0–5
+evidence (`docs/phase-0` to `docs/phase-5`) is the history of Sodium in the shared
+packages; keep Phase 5's open real-iPhone check explicit. Lime evidence is
+`systems/lime/GAPS.md`, `pnpm lime:check`, `pnpm test:lime` and
+`systems/lime/lab/check-layout.mjs`. Sodium evidence is `systems/sodium/GAPS.md`,
+`pnpm sodium:check`, `pnpm test:sodium` and `systems/sodium/lab/check-layout.mjs`.

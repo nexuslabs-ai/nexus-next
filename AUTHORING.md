@@ -1,133 +1,100 @@
-# Authoring a look
+# Authoring a design system
 
-This local React 19 pilot selects one look in source. Markdown is the agent's
-specification; it is never parsed at runtime. SODIUM.md retains its original
-source-inspection status text to preserve the acknowledged snapshot; current
-implementation/acceptance status lives in docs/phase-5 and the implementation plan. Start with AGENTS.md and the current
-phase authorization. Do not edit original Nexus, configure a remote or publish.
+nexus-next holds separate design systems. Each one is built from a Markdown spec
+that an agent reads. The Markdown is never parsed at runtime. Start with
+AGENTS.md and the current phase authorization. Do not edit original Nexus,
+configure a remote or publish.
+
+| System | Where it lives    | How it works                                               |
+| ------ | ----------------- | ---------------------------------------------------------- |
+| Lime   | `systems/lime/`   | Self-contained. Colors are generated from one brand color. |
+| Sodium | `systems/sodium/` | Self-contained. Colors are generated from one brand color. |
+
+The shared packages in `packages/` are plain nxds reference code. They select no
+look. New systems follow the Lime and Sodium layout and the
+[spec template](docs/recipe-template.md).
 
 ## Follow the evidence
 
 1. **Pin the source.** Read the entire visual specification and relevant retained
-   source files. Keep response/file hashes and licenses. Record conflicts between
-   prose and executable declarations; do not silently invent missing values.
-2. **List affected requirements.** Connect each changed prose rule, role, part,
-   variant and state to its implementation and a check in the coverage record.
-   Include mode, preferences, anatomy and behavior differences.
+   source files. Keep licenses for reused code and fonts. Record conflicts
+   between prose and executable declarations; do not silently invent missing
+   values.
+2. **List affected requirements.** Connect each prose rule, role, part, variant
+   and state to its implementation and a check. Include mode, preferences,
+   anatomy and behavior differences.
 3. **Map roles.** Reuse semantic names where their meanings match. Fields and
-   panels need different bindings. Keep identity-specific roles local to the look;
-   do not derive authored colors from a seed or approximate missing values.
-4. **Author complete recipes.** `packages/react/src/looks/active-look.ts` selects
-   the component-owned `looks/lime.recipe.ts` files (Sodium is retained). Recipes own presentation,
-   including layout. Components keep native semantics, refs, events and behavior
-   necessities. Recipes never import renderers. Foundations supply values and
-   utilities, never component selectors. Every agreed key needs a value.
-5. **Exercise component cases.** Use story play functions for consumer behavior,
-   and the internal bare recipes for the selected behavior subset. Check CSS
-   discovery, emitted variable dependencies, density independence and scoped
-   portals. Bare behavior is not a visual accessibility certification.
-6. **Review derived styles.** Compare each extension beside its source-exact
-   relatives in both modes and relevant states. Record rationale, captures,
-   measurements, reviewer and outcome. A label saying “derived” is not acceptance.
-   A new shared part/variant needs contract review; new anatomy may require
-   component work. Do not promise arbitrary structure through CSS.
-7. **Compose a screen.** Use shared components, content, layout and callbacks.
-   Run the identity-lab appearance rule. Its scope also covers the Pipeline
-   settings composition. Do not repair colors, typography, borders, geometry or
-   internal selectors in screen code. Use explicit props and layout strings;
-   opaque class expressions, prop spreads and inline style are rejected on the
-   covered components, including direct `asChild` children.
-8. **Record evidence before acknowledging the spec.** Update coverage and design
-   review, run relevant rendered, keyboard, contrast and real-device checks, and
-   retain failures and limitations. Only then run `pnpm sodium:generate` to update
-   the generated foundations and `packages/core/src/looks/sodium/spec-hash.ts`.
-   `pnpm sodium:check` verifies Sodium freshness. For Lime, `pnpm lime:generate`
-   emits foundations without acknowledging review; after recording evidence run
-   `node packages/core/scripts/generate-lime.mjs --acknowledge`. `pnpm lime:check`
-   and the ledger/coverage tests detect drift. Keep limitations in the review even
-   when acknowledging an implemented specification. Hash equality detects drift, not correct
-   interpretation, role choice, accessibility or complete implementation.
+   panels need different bindings. Keep roles that belong to one system local to
+   that system. List every name that is not an existing nxds name in the system's
+   `GAPS.md`. Write each color as a rule in `systems/<name>/color/rules.ts`. The
+   generator derives every color from the brand color. Do not hand-pick colors
+   per brand.
+4. **Author the components.** Each component is one file in
+   `systems/<name>/components/<component>/` that holds behavior, anatomy and look.
+   Styles shared by states live in `systems/<name>/styles/`. Each state is
+   written once. A variant points at tokens. Offer only the variants and sizes
+   the spec defines. Foundations supply values and utilities, never component
+   selectors.
+5. **Exercise component cases.** Use story play functions for consumer behavior.
+   Check CSS discovery, emitted variable dependencies, density independence and
+   scoped portals.
+6. **Fill gaps.** When the spec is silent, choose a value and record it in
+   `systems/<name>/GAPS.md` with what was missing, what you chose and why. There
+   is no review step. Parts the spec does not define stay, are styled by the
+   agent and are listed in `GAPS.md`.
+7. **Show every state.** There is no screen step. The system's lab in
+   `systems/<name>/lab/` shows every component state. The appearance rule covers
+   it: opaque class expressions, prop spreads and inline style are rejected on
+   the covered components, including direct `asChild` children.
+8. **Generate and check.** `pnpm <name>:generate` writes
+   `systems/<name>/styles/tokens.css` for the brand color in
+   `systems/<name>/brand.config.ts`. `pnpm <name>:check` generates every listed
+   brand color and confirms each text pair meets its APCA floor (75, 60, 45),
+   each field edge and focus outline reaches 3:1, and `tokens.css` is fresh. The
+   picked brand color is never changed. If a brand color cannot pass, remove it
+   from `systems/<name>/color/brands.ts`.
 
 ## Where things live
 
 ```text
-recipes/SODIUM.md                  Exact source-backed specification
-recipes/sources/sodium/            Pinned responses, manifest and licenses
-packages/core/src/looks/sodium/    Foundation bindings, ledger, spec hash
-packages/tailwind/looks/sodium.css Generated scoped foundation CSS
-packages/react/src/looks/         Active selection, scope, bare test recipes
-packages/react/src/preferences/   Explicit identity-independent preferences
-packages/react/src/components/    Behavior + per-component recipe contracts/looks
-packages/react/src/patterns/
-  pipeline-settings/              Four-family composition + behavior stories
-apps/identity-lab/                 Local gallery and one-shot save fixture
-docs/phase-5/                     Integration, contrast and acceptance evidence
+docs/recipe-template.md                 Spec template for new systems
+systems/<name>/spec/<NAME>.md           The system's spec
+systems/<name>/GAPS.md                  Every gap the agent filled
+systems/<name>/color/                   Brand list, rules, contrast pairs, color engine
+systems/<name>/values.ts                Fixed non-color values
+systems/<name>/generate.mjs             Generator for styles/tokens.css
+systems/<name>/components/<component>/  Component file and stories
+systems/<name>/styles/                  Style blocks, generated tokens and font faces
+systems/<name>/fonts/                   Font files and their licenses
+systems/<name>/scope/                   Light/dark scope, portal, preferences
+systems/<name>/lab/                     The system's lab and layout check
+docs/phase-5/                           Sodium's earlier integration and acceptance evidence
+docs/phase-6/                           Lime reference proof (history)
 ```
 
-## Activate and compose locally
+## Use a system locally
 
-The runnable example is `apps/identity-lab/src/pipeline-proof.tsx`. It wraps the
-same `PipelineSettings` composition in light/dark `LookScope`s, supplies an async
-callback and passes explicit preferences. Its Card summary, Input fields, Button
-trigger and Dialog form share the selected recipes. The one-shot failure fixture
-is lab code. The composition accepts `onSave(value): Promise<void>` and owns local
-saved/draft state. It is an example, not a published generic persistence API.
+Wrap components in the system's `SystemScope` from `systems/<name>/scope/`. It
+sets light or dark mode and the explicit preferences. Overlays portal into a
+matching element on `document.body`, so they keep both. The lab in
+`systems/<name>/lab/` is the runnable example. Each system builds its own CSS and
+fonts from `systems/<name>/styles/index.css`.
 
-```tsx
-import { LookScope } from '@/looks/look-scope';
-import { PipelineSettings } from '@/patterns/pipeline-settings/pipeline-settings';
-
-export function Example() {
-  return (
-    <LookScope mode="dark" preferences={{ reduceMotion: true }}>
-      <PipelineSettings onSave={async (settings) => { console.log(settings); }} />
-    </LookScope>
-  );
-}
-```
-
-Here `@/` is the lab's explicit alias to `packages/react/src/`, not a portable
-package API. The lab CSS imports `@nxds/tailwind`, React's component CSS and
-`@nxds/tailwind/looks/lime.css`; source discovery includes the recipes and app.
-Use the existing Vite/TypeScript configuration as the complete local setup.
-
-## Packaging boundary
-
-All active packages remain private. `pnpm build:packages` builds core first, then
-React; `pnpm typecheck:packages` checks emitted core declarations and React source.
-Local package consumers can import components from `@nxds/react`, LookScope from
-`@nxds/react/looks`, preferences types from `@nxds/core/preferences`, and CSS from
-`@nxds/react/styles.css` plus `@nxds/tailwind/looks/lime.css` and the Tailwind
-foundation entry. Load the selected look's licensed fonts: Hanken Grotesk for Lime; Inter Display and Commit Mono for Sodium.
-The Pipeline example is source-only and is not exported from the package root.
-
-Copying one renderer alone is insufficient: it imports its visual context,
-contract, active look, shared foundation classes, scope/portal/preferences and
-other behavior dependencies. Follow the actual import graph or use the local
-workspace packages. Preserve component-owned CSS (`@property`, pending mark and
-Dialog presence keyframes), source discovery and fonts. The old CLI/distribution
-pipeline is reference material; this phase does not publish or promise a new
-standalone installer. A future distribution needs a separate name/API decision.
+Systems are not published. A future distribution needs a separate name and API
+decision.
 
 ## Verification and next identities
 
-Run `pnpm build`, `pnpm typecheck`, `command pnpm run lint`, `pnpm test`,
-`pnpm build:packages`, then `pnpm typecheck:packages`. See `docs/phase-5/README.md`
-for production proof commands. Test actual composited pairs; the inherited
-appearance-engine contrast audit and axe's contrast exclusions are not Sodium
-evidence. Keep exact source conflicts visible and request a design decision
-instead of silently changing source colors. Do not substitute emulation for an
-iPhone check or claim a screen-reader study.
+Run `pnpm build`, `pnpm typecheck`, `command pnpm run lint` and `pnpm test`.
+`pnpm <name>:check` verifies generation for every brand color.
+`pnpm test:<name>` runs the system's stories. `pnpm test:unit` runs its unit
+tests, including fixed-value checks against its local spec. `pnpm <name>:layout`
+builds the lab and checks it at phone and desktop widths and at 200% text. Do
+not substitute emulation for an iPhone check or claim a screen-reader study.
+Phase 6 (`docs/phase-6`) is the history of the first Lime proof. Phases 0–5
+(`docs/phase-0` to `docs/phase-5`) are the history of Sodium in the shared
+packages. Sodium's real-iPhone check from Phase 5 is still open.
 
-The original sequence waited for Sodium acceptance. On 11 December 2026 the user
-separately authorized this fresh-chat Lime proof while deferring the phone check
-and setting aside the color proposal. This explicit exception does not mark
-Sodium acceptance passed. Phase 6 pins Lime's own Markdown, registry responses,
-license and font assets; its source mappings and derived review live in
-`docs/phase-6`. The original Sodium recipes and source evidence remain unchanged.
-
-Lime actually specifies rounded geometry, press scale and a restrained button
-glow. It does not specify decorative blur. Keep unsupported source variants and
-derived adaptations explicit; the same five-family behavior contract does not
-cover every upstream component or arbitrary anatomy. Stop after the Lime proof;
-synthetic stress cases and rollout need separate authorization.
+Keep unsupported source variants and gaps explicit. A component's behavior and
+anatomy are copied into each system by hand, so make a change in every system.
+Synthetic stress cases and rollout need separate authorization.

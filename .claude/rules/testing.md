@@ -7,23 +7,24 @@
 
 A test earns its place only when it pins behaviour a consumer of the design system would see. nxds has the following kinds:
 
-| Kind                  | Lives in                                     | Pins                                                                                                                                                                                                                                                                             |
-| --------------------- | -------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| **Component stories** | `packages/react/src/**/*.stories.tsx`        | Component behaviour and accessibility, via `play` functions and the axe check on every story                                                                                                                                                                                     |
-| **Core engine**       | `packages/core/src/lib/*.test.ts`            | Derived-theme contrast and legibility, colour-blind separation, registry/engine agreement, first-paint script, perceptual-ramp shade grid, token catalogue agreement with the generated CSS, compiled CSS scope (only `nx:` classes and `--nx-*` variables), token-file manifest |
-| **`cn` merge**        | `packages/react/src/lib/utils.test.ts`       | `cn` resolving conflicts between nxds `nx:` utilities                                                                                                                                                                                                                            |
-| **ESLint rules**      | `packages/eslint-plugin/__tests__/*.test.js` | Each published rule reports what it should, and nothing else                                                                                                                                                                                                                     |
-| **CLI**               | `packages/cli/__tests__/*.test.ts`           | `nxds-cli` run against a throwaway app and a local registry built from a committed release: files written, kept and merged, conflict markers, exit codes, `--json` output. Assert on file contents and results, never a frozen tree                                              |
+| Kind                          | Lives in                                                                                                                                                                         | Pins                                                                                                                                                                                                                                                                             |
+| ----------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Component stories**         | `packages/react/src/**/*.stories.tsx`                                                                                                                                            | Component behaviour and accessibility, via `play` functions and the axe check on every story                                                                                                                                                                                     |
+| **System stories and checks** | `systems/<name>/components/**/*.stories.tsx`, `systems/<name>/scope/**/*.stories.tsx` (Vitest project per system: `lime`, `sodium`); `systems/<name>/**/*.test.ts` (unit project) | The system's component behaviour and accessibility; its color engine, palette pairs, fixed-value ledger and style-name checks                                                                                                                                                    |
+| **Core engine**               | `packages/core/src/lib/*.test.ts`                                                                                                                                                | Derived-theme contrast and legibility, colour-blind separation, registry/engine agreement, first-paint script, perceptual-ramp shade grid, token catalogue agreement with the generated CSS, compiled CSS scope (only `nx:` classes and `--nx-*` variables), token-file manifest |
+| **`cn` merge**                | `packages/react/src/lib/utils.test.ts`                                                                                                                                           | `cn` resolving conflicts between nxds `nx:` utilities                                                                                                                                                                                                                            |
+| **ESLint rules**              | `packages/eslint-plugin/__tests__/*.test.js`                                                                                                                                     | Each published rule reports what it should, and nothing else                                                                                                                                                                                                                     |
 
-Components are tested through React 19 stories. The active unit project covers
-core behavior, class merging and ESLint rules. CLI source remains historical
-reference and is not in this pilot's test project. Future recipe ledger/coverage
-checks authorized by the plan belong beside the implementation they verify.
+Components are tested through React 19 stories. `pnpm test` runs each system's
+stories, its layout check and the unit project. The unit project covers each
+system's checks, core behavior, class merging and ESLint rules. The retained nxds
+component stories in `packages/react` are reference and run only under
+`pnpm test:storybook`.
 
 ## What We Don't Test
 
 - **No snapshot tests.** No `toMatchSnapshot` / `toMatchInlineSnapshot`, and no frozen output fixtures compared with `toEqual`. Assert the property that matters — a contrast floor, a merge result, a reported lint error — not the exact output.
-- **No app tests.** `apps/docs` is a demo surface, not the design system.
+- **No general app test suite.** Labs demonstrate the systems; keep component behavior in stories and focused layout checks beside the lab.
 - **No tests for repo scripts.** Audits and generators in `scripts/` and `packages/*/scripts/` get no tests of their own: the ones CI runs prove themselves by running, and a freshness check covers generated output. The rest are reviewed, not gated.
 - **No hook tests.** A hook is covered by the stories of the components that use it.
 
@@ -100,9 +101,11 @@ expect(() => adjustContrast('not-a-color')).toThrow(
 ## Running Tests
 
 ```bash
-pnpm test               # Run all tests (unit + storybook)
-pnpm test:unit          # Core engine, cn merge, ESLint rules
-pnpm test:storybook     # React 19 story checks in a real browser
+pnpm test               # Unit suites, both systems' stories and layout checks
+pnpm test:unit          # Systems' checks, core engine, cn merge, ESLint rules
+pnpm test:storybook     # Retained nxds React 19 stories in a real browser
+pnpm test:lime          # Lime system stories
+pnpm test:sodium        # Sodium system stories
 ```
 
 Build core before inspecting its emitted package types.

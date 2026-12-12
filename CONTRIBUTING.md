@@ -3,61 +3,63 @@
 Use Node >=22.18.0 and pnpm 10.12.1. Install from the committed lockfile.
 This is a local React 19 pilot, not a release of the original Nexus packages.
 
-| Command                   | Scope                                                                                      |
-| ------------------------- | ------------------------------------------------------------------------------------------ |
-| `pnpm dev`                | Vite identity lab on 127.0.0.1:4310                                                        |
-| `pnpm build`              | Generated-foundation freshness, TypeScript and production lab                              |
-| `pnpm preview`            | Built lab on 127.0.0.1:4311                                                                |
-| `pnpm typecheck`          | Lab, imported source, authored contracts and stories                                       |
-| `pnpm lint`               | Lab/configuration and the Phase 1–5 implementation and appearance rule                     |
-| `pnpm test:components`    | Button/Input/InputGroup/Dialog (styled/bare), Card, LookScope and PipelineSettings stories |
-| `pnpm test:unit`          | Generated freshness, core, ledger/coverage, merging and lint suites                        |
-| `pnpm test`               | Active unit suites plus the eleven selected story files                                    |
-| `pnpm typecheck:packages` | Whole retained core and React packages                                                     |
-| `pnpm lint:packages`      | Whole active source packages                                                               |
-| `pnpm build:packages`     | Core and React library distribution builds                                                 |
-| `pnpm test:storybook`     | All retained React 19 stories                                                              |
-| `pnpm storybook`          | React Storybook; authored stories bypass the appearance provider                           |
+| Command                   | Scope                                                                         |
+| ------------------------- | ----------------------------------------------------------------------------- |
+| `pnpm build`              | Both systems' contrast and token checks, then both production labs            |
+| `pnpm typecheck`          | Both systems: components, stories, scope, color engine and labs               |
+| `pnpm lint`               | Both systems, the configuration and the appearance rule                       |
+| `pnpm test:unit`          | Both systems' checks, their unit tests, and the core, merging and lint suites |
+| `pnpm test`               | Unit suites, both systems' stories (`lime`, `sodium`) and both layout checks  |
+| `pnpm typecheck:packages` | Whole retained core and React packages                                        |
+| `pnpm lint:packages`      | Whole retained core, React and ESLint plugin packages                         |
+| `pnpm build:packages`     | Core and React library distribution builds                                    |
+| `pnpm test:storybook`     | All retained React 19 nxds stories                                            |
+| `pnpm storybook`          | React Storybook for the retained nxds components                              |
 
 Focused passing checks do not imply every retained component or reference app has
 been validated. No Vue/React 18/parity, old website or deployment check is claimed.
 
-Active workspaces: core, react, tailwind, eslint-plugin, identity-lab. The docs site,
-examples, catalog, source-model, CLI and old agent distribution package stay as
+Active workspaces: eslint-plugin, systems/lime and systems/sodium. The core, react
+and tailwind packages stay in the workspace as plain nxds reference code. They
+select no look. The inherited docs website, examples, CLI and install catalog are
+removed. The source-model and old agent distribution package remain historical
 reference outside the workspace. Workflows that published or deployed the old
-project are removed. No remote is configured, per the user's explicit choice.
+project are removed. The remote is the public repository
+`nexuslabs-ai/nexus-next` on GitHub. Nothing is published as a package or deployed.
 
 Read AGENTS.md and `.claude/rules/pilot-scope.md` first. Rules are agent-neutral;
 the `.claude/rules` directory remains the familiar location for shared guidance.
 
-Phase 1 adds `pnpm sodium:generate` and `pnpm sodium:check`. Review the affected
-specification requirements before regenerating the stored spec hash. Build core
-(`pnpm --filter @nxds/core build`) before whole-package typechecking, because React
-resolves core's emitted declarations. See docs/phase-1 for the standalone browser
-and dependency/original-checkout evidence commands. Later phases are not authorized
-by the existence of their contracts or source directories.
+Phases 0–5 built Sodium inside the shared packages. Their evidence is in
+`docs/phase-0` to `docs/phase-5` and is history. The `scripts/phase-*` files are
+historical evidence too, and they no longer run since the shared look was
+removed. Phase 5's real-iPhone check is still open. Build core
+(`pnpm --filter @nxds/core build`) before whole-package typechecking, because
+React resolves core's emitted declarations. Later identity work requires separate
+authorization and a separate chat. `command pnpm run lint` bypasses the local
+environment wrapper when needed. See AUTHORING.md for the workflow.
 
-Phase 2 proof commands and limits are in `docs/phase-2/README.md`. Button requires
-a `LookScope` for the authored variables. The active source binding supplies its
-recipe; internal bare contexts are for behavior tests. Phase 3 proof is in
-`docs/phase-3/README.md`, with Input/InputGroup and Card consuming the selected
-look. Phase 4 proof is in `docs/phase-4/README.md`, with the complete Dialog
-recipe and separate bare/styled checks. Phase 5 evidence is in `docs/phase-5/README.md`; its integration and authoring
-work are implemented, with phone/contrast acceptance still open. Later identity
-work requires separate authorization and a separate chat. `command pnpm run lint`
-bypasses the local environment wrapper when needed. The screen appearance rule
-allows explicit layout classes on covered parts; put visual changes in recipes.
-See AUTHORING.md for the workflow, local package entries and distribution limits.
+## Systems
 
-## Phase 6 source selection
+Each system is a workspace under `systems/` with its own components, color
+engine, generator, scope, fonts, Storybook and lab. It imports nothing from
+`packages/`, `apps/` or another system. See each system's `spec/` and `GAPS.md`.
+New systems follow `docs/recipe-template.md`.
 
-Lime is selected in `packages/react/src/looks/active-look.ts` and the lab/Storybook
-foundation CSS imports. There is no runtime look registry. `pnpm build` checks
-both pinned foundations and writes `apps/identity-lab/dist/lime`. The old Sodium
-production output is retained for its deferred phone check. Use free port 4313
-for `vite preview` and inspect listeners before adding a server.
+| Command                 | Scope                                                                                                                                      |
+| ----------------------- | ------------------------------------------------------------------------------------------------------------------------------------------ |
+| `pnpm lime:generate`    | Write `systems/lime/styles/tokens.css` for the brand color in `systems/lime/brand.config.ts`                                               |
+| `pnpm lime:check`       | Generate every listed brand color, check text and edge contrast, and check that `tokens.css` is fresh                                      |
+| `pnpm lime:lab`         | Run Lime's lab                                                                                                                             |
+| `pnpm lime:lab:build`   | Build Lime's lab into `systems/lime/lab/dist`                                                                                              |
+| `pnpm lime:layout`      | Build Lime's lab, then check its layout at phone and desktop widths and at 200% text                                                       |
+| `pnpm test:lime`        | Lime's stories (`systems/lime/components/*/`, `systems/lime/scope/`), as Vitest project `lime`. Unit tests run in `pnpm test:unit`         |
+| `pnpm sodium:generate`  | Write `systems/sodium/styles/tokens.css` for the brand color in `systems/sodium/brand.config.ts`                                           |
+| `pnpm sodium:check`     | Generate every listed brand color, check text and edge contrast, and check that `tokens.css` is fresh                                      |
+| `pnpm sodium:lab`       | Run Sodium's lab                                                                                                                           |
+| `pnpm sodium:lab:build` | Build Sodium's lab into `systems/sodium/lab/dist`                                                                                          |
+| `pnpm sodium:layout`    | Build Sodium's lab, then check its layout at phone and desktop widths and at 200% text                                                     |
+| `pnpm test:sodium`      | Sodium's stories (`systems/sodium/components/*/`, `systems/sodium/scope/`), as Vitest project `sodium`. Unit tests run in `pnpm test:unit` |
 
-The active test command runs LimeScope's five current scope stories instead of
-the eight historical Sodium-specific LookScope stories. All shared component,
-bare-behavior and integration stories still run. Sodium's ledger and scoped CSS
-coverage remain active; its rendered evidence is historical, not a Lime rerun.
+`pnpm build`, `pnpm lint`, `pnpm typecheck` and `pnpm test` include both
+systems. The Phase 6 evidence in `docs/phase-6` is history.

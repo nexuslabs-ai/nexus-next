@@ -23,9 +23,31 @@ function reactSources(...globs) {
   return globs.map((glob) => `packages/react/${glob}`);
 }
 
+// Design systems under systems/ share these rules; each owns its own files.
+const systems = ['lime', 'sodium'];
+
+function systemSources(...globs) {
+  return systems.flatMap((system) =>
+    globs.map((glob) => `systems/${system}/${glob}`)
+  );
+}
+
+const systemComponents = systemSources('components/**/*.{ts,tsx}');
+const systemScopes = systemSources('scope/**/*.{ts,tsx}');
+const systemLabs = systemSources('lab/**/*.{ts,tsx}');
+const browserChecks = [...systemSources('lab/check-layout.mjs')];
+
+// Each system's classes are checked against its own style entry point.
+const systemTailwindClasses = systems.map((system) =>
+  nxdsTailwindClassesConfig({
+    files: [`systems/${system}/**/*.{ts,tsx}`],
+    entryPoint: repoPath(`systems/${system}/styles/index.css`),
+  })
+);
+
 const radiusBaseConsumer = String.raw`/rounded(?:-[a-z]{1,2})?-base\b|radius-base/`;
 const radiusBaseMessage =
-  'Only Button consumes --nx-radius-base (rounded-base). Use another radius token, or update apps/docs/content/theming/overrides.mdx if this component should follow the base override.';
+  'Only Button consumes --nx-radius-base (rounded-base). Use another radius token, or document an intentional change to this component rule.';
 
 export default tseslint.config(
   // Global ignores
@@ -45,16 +67,13 @@ export default tseslint.config(
       '**/build/**',
       '**/out/**',
       '**/.wrangler/**',
-      // Standalone consumer examples — self-contained repos with their own
-      // toolchains, outside this workspace. Not linted by the monorepo config.
-      'examples/**',
-      'apps/docs/**',
-      'packages/catalog/**',
+      // Retained historical packages outside the active workspace.
       'packages/source-model/**',
-      'packages/cli/**',
       'packages/claude-design/**',
       // Untracked git worktree copies (full-repo clones) under .claude — never lint them.
       '**/.claude/worktrees/**',
+      // System specifications are prose, not linted source.
+      ...systemSources('spec/**'),
     ],
   },
 
@@ -136,15 +155,18 @@ export default tseslint.config(
   // eslint-disable comment, so copied source lints clean in apps without
   // jsx-a11y.
   {
-    files: reactSources(
-      'src/components/alert-dialog/alert-dialog.tsx',
-      'src/components/attachment/attachment.tsx',
-      'src/components/breadcrumb/breadcrumb.tsx',
-      'src/components/dialog/dialog.tsx',
-      'src/components/drawer/drawer.tsx',
-      'src/components/sheet/sheet.tsx',
-      'src/components/table/table.tsx'
-    ),
+    files: [
+      ...reactSources(
+        'src/components/alert-dialog/alert-dialog.tsx',
+        'src/components/attachment/attachment.tsx',
+        'src/components/breadcrumb/breadcrumb.tsx',
+        'src/components/dialog/dialog.tsx',
+        'src/components/drawer/drawer.tsx',
+        'src/components/sheet/sheet.tsx',
+        'src/components/table/table.tsx'
+      ),
+      ...systemSources('components/dialog/dialog.tsx'),
+    ],
     rules: { 'jsx-a11y/no-noninteractive-tabindex': 'off' },
   },
 
@@ -253,15 +275,29 @@ export default tseslint.config(
 
   // CLI scripts - allow console.log for user output
   {
-    files: ['**/scripts/**/*.{js,mjs,ts}'],
+    files: ['**/scripts/**/*.{js,mjs,ts}', ...browserChecks],
     rules: {
       'no-console': 'off',
     },
   },
 
+  // The layout check passes functions to page.evaluate, which runs them in the browser.
+  {
+    files: browserChecks,
+    languageOptions: {
+      globals: {
+        ...globals.browser,
+      },
+    },
+  },
+
   // UI components: an empty interface extending ComponentProps is the documented props pattern
   {
-    files: reactSources('src/components/**/*.{ts,tsx}'),
+    files: [
+      ...reactSources('src/components/**/*.{ts,tsx}'),
+      ...systemComponents,
+      ...systemScopes,
+    ],
     rules: {
       '@typescript-eslint/no-empty-object-type': [
         'error',
@@ -273,25 +309,32 @@ export default tseslint.config(
   // nxds: enforce documented component rules as lint — nx: class conventions
   // (ported from the former lint-nx-prefix Claude hook), composition over
   // render props, and handler extraction. Scoped to component-bearing source
-  // (React package + apps). Hand-written stories are linted too; any
+  // (React package, apps and systems). Hand-written stories are linted too; any
   // `__generated__` output stays excluded via the global ignore.
   {
-    files: [...reactSources('src/**/*.{ts,tsx}'), 'apps/**/*.{ts,tsx}'],
+    files: [
+      ...reactSources('src/**/*.{ts,tsx}'),
+      'apps/**/*.{ts,tsx}',
+      ...systemComponents,
+      ...systemScopes,
+      ...systemLabs,
+    ],
     ...nxdsComponentConfig(),
   },
 
   {
-    files: [
-      'apps/identity-lab/**/*.{ts,tsx}',
-      'packages/react/src/patterns/pipeline-settings/pipeline-settings.tsx',
-    ],
+    files: systemLabs,
     rules: { '@nxds/no-component-appearance-overrides': 'error' },
   },
 
   // The docs read defaults from code and examples from docs stories, so the
   // published source carries no `@default` or `@example` copies of them.
   {
-    files: [...reactSources('src/**/*.{ts,tsx}')],
+    files: [
+      ...reactSources('src/**/*.{ts,tsx}'),
+      ...systemComponents,
+      ...systemScopes,
+    ],
     rules: { '@nxds/no-jsdoc-data-tags': 'error' },
   },
 
@@ -299,10 +342,7 @@ export default tseslint.config(
     files: ['packages/react/src/**/*.{ts,tsx}'],
     entryPoint: repoPath('packages/react/.storybook/preview.css'),
   }),
-  nxdsTailwindClassesConfig({
-    files: ['apps/identity-lab/**/*.{ts,tsx}'],
-    entryPoint: repoPath('apps/identity-lab/src/styles.css'),
-  }),
+  ...systemTailwindClasses,
 
   // Button consumes --nx-radius-base, and FilterConditionField's joined
   // segment follows it (both documented in theming/overrides). The exemption
@@ -332,69 +372,33 @@ export default tseslint.config(
     },
   },
 
-  {
-    files: ['apps/docs/**/*.{ts,tsx,js,mjs}'],
+  // A design system under systems/ is self-contained: it shares repo tooling
+  // but never imports the nxds packages, an app or another system.
+  ...systems.map((system) => ({
+    files: [`systems/${system}/**/*.{js,jsx,mjs,ts,tsx}`],
     rules: {
       'no-restricted-imports': [
         'error',
         {
           patterns: [
             {
-              group: ['@/*'],
-              message:
-                '`@/` resolves to packages/react/src for the generated, paste-ready docs code only — import @nxds/react here.',
+              group: ['@nxds/*'],
+              message: 'A design system does not import the nxds packages.',
             },
-          ],
-        },
-      ],
-    },
-  },
-
-  {
-    // The playground previews the reader's icon library, which only the
-    // components built from source can draw (see apps/docs/next.config.ts).
-    files: [
-      'apps/docs/app/_lib/switchable-icons.tsx',
-      'apps/docs/app/_workspace/sampler.tsx',
-    ],
-    rules: { 'no-restricted-imports': 'off' },
-  },
-
-  {
-    files: ['apps/docs/app/_pages/patterns/**/*.tsx'],
-    rules: {
-      'no-restricted-imports': [
-        'error',
-        {
-          patterns: [
             {
-              regex: '^@/(?!patterns/)',
+              regex: '(?:^|/)(?:packages|apps)/',
               message:
-                'A pattern page imports its examples from `@/patterns/`, which @nxds/react does not export — import components from @nxds/react.',
+                'A design system does not import from packages/ or apps/.',
             },
-          ],
-        },
-      ],
-    },
-  },
-
-  {
-    files: ['apps/docs/app/_workspace/product/**/*.{ts,tsx}'],
-    rules: {
-      'no-restricted-imports': [
-        'error',
-        {
-          patterns: [
             {
-              regex: '^@/(?!blocks/jobs/backfill/)',
-              message:
-                'The product preview imports the backfill source block; import shared components from @nxds/react.',
+              regex: `(?:^|/)(?:${systems.filter((other) => other !== system).join('|')})/`,
+              message: 'A design system does not import another system.',
             },
           ],
         },
       ],
     },
-  },
+  })),
 
   // Tests and stories assert known fixture invariants (queried elements, seeded
   // array indices), so non-null assertions are idiomatic there. Keep the rule

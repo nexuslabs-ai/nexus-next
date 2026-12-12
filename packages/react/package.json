@@ -62,17 +62,7 @@
         "default": "./dist/components/appearance/provider/server.cjs"
       }
     },
-    "./styles.css": "./dist/react.css",
-    "./looks": {
-      "import": {
-        "types": "./dist/looks/index.d.ts",
-        "default": "./dist/looks/index.mjs"
-      },
-      "require": {
-        "types": "./dist/looks/index.d.cts",
-        "default": "./dist/looks/index.cjs"
-      }
-    }
+    "./styles.css": "./dist/react.css"
   },
   "scripts": {
     "dev": "vite build --watch",

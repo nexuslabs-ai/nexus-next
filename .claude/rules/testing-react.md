@@ -3,6 +3,13 @@
 > This file contains testing patterns for `@nxds/react` package.
 > For core testing philosophy, see: [testing.md](testing.md)
 
+Each system's components follow the same patterns in
+`systems/<system>/components/<name>/` (`<name>.tsx` plus `<Name>.stories.tsx`), run
+by the system's Vitest project (`pnpm test:lime`, `pnpm test:sodium`). System
+stories import from `storybook/test` and are wrapped in `SystemScope` by the
+system's own Storybook preview. The `@nxds/react` stories below are reference and
+run only under `pnpm test:storybook`.
+
 ## Core Principle
 
 **Stories are tests.** Every component story serves as:
@@ -98,14 +105,9 @@ export const Interactive: Story = {
 
 ## Docs Stories
 
-A component's docs page is generated from its stories tagged `docs` — there is no separate demo file. `pnpm --filter @nxds/docs generate:demos` turns each one into the copy-pasteable code the page shows, and fails with a fix for anything it can't convert.
-
-- Tag with `tags: ['docs']`. The first tagged story is the page's preview; the rest are its examples, in file order. Reorder exports to change the order; don't rename them.
-- Every exported component needs at least one docs story.
-- Write it as code a reader would paste: real product copy, no test captions or prop names as text, no `!` assertions, no fixtures or `stories/support` helpers in the render.
-- Args reach the code only through JSX props, children and `{...args}`; the generator writes their values in and drops `fn()` spies.
-- A decorator is shown only if it is a plain `(Story) => <…><Story /></…>` wrapper.
-- It shares a page with the component's other docs stories: overlays start closed, literal ids stay unique across them (prefer `React.useId`), and nothing global is mounted twice.
+The inherited docs website and its demo generator are removed. Existing `docs`
+tags may remain as story metadata; no website generation or per-component docs
+story requirement applies to this pilot. Storybook remains the component browser.
 
 ## Play Function Patterns
 
@@ -189,20 +191,21 @@ A11y is automatic. Every story is checked against axe-core rules via `addon-a11y
 ## Running Tests
 
 ```bash
-# Run all tests (unit + storybook)
+# Run all tests (unit, both systems' stories and layout checks)
 pnpm test
 
-# Run only storybook tests (components)
+# Run one system's stories
+pnpm test:lime
+pnpm test:sodium
+
+# Run the retained @nxds/react stories
 pnpm test:storybook
 
-# Run only unit tests (core engine, cn merge, ESLint rules)
+# Run only unit tests (systems' checks, core engine, cn merge, ESLint rules)
 pnpm test:unit
 
-# Watch mode for storybook
-pnpm test:storybook:watch
-
-# Interactive UI
-pnpm test:storybook:ui
+# Open the retained @nxds/react Storybook
+pnpm storybook
 ```
 
 ## Common Mistakes

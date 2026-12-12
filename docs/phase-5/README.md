@@ -86,6 +86,9 @@ remains separate and open.
 
 ## Reproduce
 
+The original-checkout audit and plan/proposal helper scripts are retired. Their
+recorded results remain below this folder; use CONTRIBUTING.md for current checks.
+
 ```sh
 pnpm build
 pnpm typecheck
@@ -96,7 +99,6 @@ pnpm typecheck:packages
 node scripts/phase-5-browser.mjs
 node scripts/phase-5-contrast.mjs
 node scripts/phase-5-nontext-contrast.mjs
-node scripts/phase-5-audit.mjs
 ```
 
 Check listeners before starting `pnpm dev` (:4310) or `pnpm preview` (:4311).
