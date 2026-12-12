@@ -588,8 +588,10 @@ the rewrite departs from those recipes or from the spec's prose.
   alone would miss it.
 - **Trailing icon.** The spec cuts the end padding to 8, 10 and 14px beside a
   direct trailing SVG. `endIcon` wraps its SVG in a slot, so the cut also
-  applies when `data-end-icon` is set. A trailing SVG passed as a child still
-  cuts it.
+  applies when the rendered end-icon slot sits in the label row. A trailing SVG
+  passed as a child still cuts it. The cut follows the rendered part, not
+  `data-end-icon`. With `asChild` no icon slot renders, though `data-end-icon`
+  is still set as Lime sets it, so the end padding stays equal to the start.
 - **Button group size.** The source Button inherited its size from an enclosing
   ButtonGroup when no `size` was set. This system has no ButtonGroup, so the
   inheritance is dropped and `size` defaults to `default`. A component that

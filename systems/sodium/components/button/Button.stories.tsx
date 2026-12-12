@@ -224,19 +224,20 @@ export const SizeGeometry: Story = {
   },
 };
 
-// The spec's end padding beside a trailing icon: 8, 10 and 14px.
+// The spec's end padding beside a direct trailing SVG: 8, 10 and 14px.
 export const TrailingIconPadding: Story = {
   render: () => (
     <div className="nx:flex nx:flex-col nx:items-start nx:gap-2">
-      <Button size="sm" endIcon={<ArrowRightIcon />}>
-        Small next
-      </Button>
-      <Button endIcon={<ArrowRightIcon />}>Next</Button>
-      <Button size="lg" endIcon={<ArrowRightIcon />}>
-        Large next
+      <Button size="sm">
+        Small continue
+        <ArrowRightIcon />
       </Button>
       <Button>
         Continue
+        <ArrowRightIcon />
+      </Button>
+      <Button size="lg">
+        Large continue
         <ArrowRightIcon />
       </Button>
     </div>
@@ -244,12 +245,60 @@ export const TrailingIconPadding: Story = {
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
     const cases = [
+      { name: 'Small continue', start: '10px', end: '8px' },
+      { name: 'Continue', start: '12px', end: '10px' },
+      { name: 'Large continue', start: '16px', end: '14px' },
+    ];
+    for (const { name, start, end } of cases) {
+      const style = getComputedStyle(canvas.getByRole('button', { name }));
+      await expect(style.paddingInlineStart, name).toBe(start);
+      await expect(style.paddingInlineEnd, name).toBe(end);
+    }
+  },
+};
+
+// `asChild` renders no icon slot, so an `endIcon` there leaves the end padding
+// equal to the start padding.
+export const AsChildEndIconKeepsPadding: Story = {
+  render: () => (
+    <div className="nx:flex nx:flex-col nx:items-start nx:gap-2">
+      <Button asChild size="sm" endIcon={<ArrowRightIcon />}>
+        <a href="#small-docs">Small docs</a>
+      </Button>
+      <Button asChild endIcon={<ArrowRightIcon />}>
+        <a href="#docs">Docs</a>
+      </Button>
+      <Button asChild size="lg" endIcon={<ArrowRightIcon />}>
+        <a href="#large-docs">Large docs</a>
+      </Button>
+      <Button size="sm" endIcon={<ArrowRightIcon />}>
+        Small next
+      </Button>
+      <Button endIcon={<ArrowRightIcon />}>Next</Button>
+      <Button size="lg" endIcon={<ArrowRightIcon />}>
+        Large next
+      </Button>
+    </div>
+  ),
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const links = [
+      { name: 'Small docs', padding: '10px' },
+      { name: 'Docs', padding: '12px' },
+      { name: 'Large docs', padding: '16px' },
+    ];
+    for (const { name, padding } of links) {
+      const style = getComputedStyle(canvas.getByRole('link', { name }));
+      await expect(style.paddingInlineStart, name).toBe(padding);
+      await expect(style.paddingInlineEnd, name).toBe(padding);
+    }
+
+    const buttons = [
       { name: 'Small next', start: '10px', end: '8px' },
       { name: 'Next', start: '12px', end: '10px' },
       { name: 'Large next', start: '16px', end: '14px' },
-      { name: 'Continue', start: '12px', end: '10px' },
     ];
-    for (const { name, start, end } of cases) {
+    for (const { name, start, end } of buttons) {
       const style = getComputedStyle(canvas.getByRole('button', { name }));
       await expect(style.paddingInlineStart, name).toBe(start);
       await expect(style.paddingInlineEnd, name).toBe(end);
