@@ -615,6 +615,10 @@ the rewrite departs from those recipes or from the spec's prose.
 - **Pending layout.** The spec asks for a stable width and name while pending
   and does not place the mark. Button keeps Lime's anatomy: the label stays in
   place at opacity 0 and the pending mark sits centered over it.
+- **String labels only.** The spec truncates a string label only (Button
+  "Parts", `spec/SODIUM.md`). A Button truncates only when its label is one
+  string. A label built from several children, such as `Open {size} dialog`,
+  does not get the label wrapper and does not truncate.
 - **Unused anatomy attribute.** `data-icon-only` stays on Button. It is part of
   the anatomy shared across systems, although no rule here selects on it.
 
@@ -713,6 +717,10 @@ the rewrite departs from those recipes or from the spec's prose.
   In-field buttons inherit the addon's type, so a button label matches the text
   beside it. `InputGroupText` inherits it too, where Lime's sets its own sans
   type. It keeps today's 8px gap and `overflow-wrap: anywhere`.
+- **Button outside an addon.** The API places an `InputGroupButton` in an
+  addon. One placed directly in the group still sets `font: inherit`, and the
+  group sets no font, so its label takes the surrounding sans body type, such
+  as the scope's, not the addon's mono label type.
 - **Addon color.** Today's recipe colors addon text `--text-2` and glyphs
   `--text-3`. Here the whole addon reads `--nx-field-text-subtle`
   (`muted-foreground-subtle`, or `disabled-foreground` when disabled), the
@@ -951,6 +959,5 @@ the rewrite departs from those recipes or from the spec's prose.
   whose text is wider than its box, any `[data-slot]` box that leaves the
   viewport or ends past its parent control, a text field under 96px wide, and
   a Dialog taller than the viewport.
-- **String labels only.** A Button truncates only when its label is one string.
-  A label built from several children, such as `Open {size} dialog`, does not
-  get the label wrapper and does not truncate.
+- **String labels.** The gallery builds each Button label as one string, so
+  every label can truncate (see Button, "String labels only").

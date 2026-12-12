@@ -67,8 +67,9 @@ supersedes the inherited instruction that every appearance rule lives in one fil
 - Keep Sodium's specified field text sizes. Phone zoom behavior and focused-field
   visibility on a real phone are Phase 5's open check, outside these rounds.
 - Keep browser-default scrollbars.
-- Permit the agreed `@property --k` registration for the button light. Missing
-  interpolation may make the light change immediately; do not add feature detection.
+- Permit the agreed `@property` registration for the button light: `--k` in the
+  source, `--nx-light` in Sodium. Missing interpolation may make the light
+  change immediately; do not add feature detection.
 
 These are new-project policy decisions, not a claim of exact source environment
 behavior. Record differences in each system's `GAPS.md`.
