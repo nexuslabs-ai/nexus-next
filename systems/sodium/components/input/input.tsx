@@ -19,7 +19,7 @@ const inputVariants = cva('nx:field nx:field-input', {
 });
 
 // Replaces the size's sans font. `cn` keeps the later of the two.
-const monoClasses = {
+const inputMonoClasses = {
   sm: 'nx:[font:var(--nx-typography-font-code-sm)]',
   default: 'nx:[font:var(--nx-typography-font-code)]',
   lg: 'nx:[font:var(--nx-typography-font-code)]',
@@ -46,7 +46,7 @@ function Input({
       data-size={size}
       className={cn(
         inputVariants({ size }),
-        mono && monoClasses[size],
+        mono && inputMonoClasses[size],
         className
       )}
       {...props}
@@ -54,4 +54,4 @@ function Input({
   );
 }
 
-export { Input, type InputProps, inputVariants };
+export { Input, inputMonoClasses, type InputProps, inputVariants };

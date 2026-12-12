@@ -195,7 +195,6 @@ below. Names marked **new** are not existing nxds names.
 | (none; light under the secondary label)                 | `--nx-color-secondary-light-label`, `-label-hover`              | **new** |
 | `--font-sans`                                           | `--nx-typography-family-font-sans`                              |         |
 | `--font-mono`                                           | `--nx-typography-family-font-mono`                              |         |
-| `--mono-scale`                                          | `--nx-typography-mono-scale`                                    | **new** |
 | `--type-body`, `-body-sm`, `-caption`                   | `--nx-typography-font-body`, `-body-sm`, `-caption`             | **new** |
 | `--type-label-lg`, `-label`, `-label-sm`                | `--nx-typography-font-label-lg`, `-label`, `-label-sm`          | **new** |
 | `--type-code` at the UI scale                           | `--nx-typography-font-header`                                   | **new** |
@@ -251,8 +250,6 @@ below. Names marked **new** are not existing nxds names.
   Field text reuses the sans roles, as the spec's Input table gives: sm
   `caption`, default `body-sm`, lg `body`. Case is not a value: label roles are
   uppercase in their component classes.
-- **Mono scale.** `--nx-typography-mono-scale` carries the spec's 0.85, the size
-  of mono set inside a sentence of sans, such as a `kbd` in an InputGroup addon.
 
 ## Dropped tokens
 
@@ -273,7 +270,9 @@ Sodium recipes (`packages/react/src/components/*/looks/` and
 - **Type:** `--type-display`, `--type-title`, `--type-heading`,
   `--type-heading-sm`, `--type-figure`, `--type-micro`, `--tracking-display`,
   `--tracking-title` and `--tracking-heading`. `--weight-normal` is the 400 in
-  each font shorthand.
+  each font shorthand. `--mono-scale` (0.85) sizes mono set inside sans text.
+  No part sets mono inside sans: the InputGroup keycap inherits its addon's mono
+  label type.
 - **Space:** `--space-0-5` to `--space-10` and `--inset`. The components use
   these lengths but write them in their own classes, as Lime's components do.
 - **Sizes and lines:** `--row`, `--row-sm`, `--marker`, `--cap`, `--rail`,
@@ -663,14 +662,16 @@ the rewrite departs from those recipes or from the spec's prose.
   text control with `:has([data-size])` and sets `--nx-field-height`,
   `--nx-field-inset` and the glyph size from it. A group with only a textarea
   takes the default size. No prop is added.
-- **Group font.** The group takes its control's sans role (`caption`,
-  `body-sm`, `body`), or the code role when `mono` is set. Its
-  `max(height, 1lh + 8px)` floor then matches a standalone Input at every text
-  size. Each addon sets its own type.
+- **Group height.** The control's own `max(height, 1lh + 8px)` floor, plus the
+  group's 2px edge, sets the group's height at every text size, sans or mono.
+  So the group sets no font, and its minimum height is the height token alone,
+  in place of `field`'s floor. A grouped field then matches a standalone Input.
+  Each addon sets its own type.
 - **Mono.** `mono` sits on `InputGroup`, as the plan asks. A React context
   passes it to `InputGroupInput`, which passes it to Input's `mono`.
   `InputGroupInput` takes no `mono` of its own, so there is one place to set it.
-  A textarea inherits the group's font, so it is mono too. Today's
+  `InputGroupTextarea` reads it too and takes Input's default mono class from
+  `inputMonoClasses`, so the two cannot drift. Today's
   InputGroupInput carried `mono` on the control and set `data-mono`. Nothing
   selects on `data-mono`.
 - **Glyph inset.** The spec puts a glyph `(height − glyph) / 2 − 1px` inside the
@@ -686,14 +687,17 @@ the rewrite departs from those recipes or from the spec's prose.
   added. As in today's recipe, only a trailing keycap is pulled.
 - **Keycap type.** The keycap inherits the addon's mono label type. The mono
   scale (0.85) is for mono set inside sans text, and the addon is already mono,
-  so it is not applied. No component reads `--nx-typography-mono-scale`.
+  so it is not applied. No other part sets mono inside sans, so `--mono-scale`
+  is dropped (see "Dropped tokens").
 - **Flush action cell.** An addon whose first or last child is an
   `InputGroupButton` pulls by the text inset, so the button reaches the field's
   edge. The button fills the field's height inside the edge, with
   `height − 2px` as its minimum, so it keeps that height in a block addon. Icon
   sizes are `height − 2px` wide. That width stays fixed when text grows, as in
   today's recipe. Text sizes `xs` and `sm` both take today's 12px side padding.
-  Lime's `xs` takes 8px.
+  Lime's `xs` takes 8px. The icon sizes `icon-xs` and `icon-sm` are both the one
+  flush cell, because the spec gives a single icon action width. Both pairs keep
+  Lime's names, so the API matches Lime's.
 - **Addon type.** Today's recipe sets addon text in `label-sm` (mono 12/16,
   uppercase, 0.06em) and in `label` beside a large control. That is kept.
   In-field buttons inherit the addon's type, so a button label matches the text
@@ -710,8 +714,9 @@ the rewrite departs from those recipes or from the spec's prose.
   into a column. A block addon takes today's 12px padding on its outer side.
   The group's 8px gap separates it from the control row.
 - **Textarea.** Lime's textarea is kept, with `resize-y`. Its 64px minimum
-  height and 12px block padding are today's. It is a `field-input`, not a
-  `field`, so it inherits the group's state variables. It inherits its cursor
+  height and 12px block padding are today's. Its text is the default size's
+  `body-sm`, or mono on a mono group. It is a `field-input`, not a `field`, so
+  it inherits the group's state variables. It inherits its cursor
   too, because the browser gives a disabled textarea the default cursor and the
   group's disabled cursor is `not-allowed`.
 - **Disabled, read-only and invalid follow the control.** The spec has no

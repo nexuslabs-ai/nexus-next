@@ -6,33 +6,22 @@ import { cva, type VariantProps } from 'class-variance-authority';
 
 import { cn } from '../../lib/cn.ts';
 import { Button } from '../button/button.tsx';
-import { Input, type InputProps } from '../input/input.tsx';
+import { Input, inputMonoClasses, type InputProps } from '../input/input.tsx';
 
 const InputGroupMonoContext = React.createContext(false);
 
-// The group draws the one field box. The inner Input gives up its edge, fill,
-// halo and inset. It takes the group's fill, so its autofill paint follows the
-// group's state. The group's 1px edge sits outside it, so it is 2px shorter.
+// The fill variable inherits, so the control's autofill paint follows the
+// group's state.
 const controlClasses =
   'nx:flex-1 nx:[border:0]! nx:[padding:0]! nx:[background:transparent]! nx:[--nx-field-fill:inherit]! nx:[--nx-field-halo:0_0_0_0_transparent]! nx:[min-height:calc(max(var(--nx-field-height),calc(1lh+8px))-2*var(--nx-borderwidth-default))]!';
 
 const textareaClasses =
-  'nx:field-input nx:basis-full nx:[min-width:0] nx:[min-height:64px] nx:[margin:0] nx:[padding:12px_0] nx:[border:0] nx:[background:transparent] nx:[color:inherit] nx:[font:inherit] nx:[cursor:inherit] nx:resize-y';
+  'nx:field-input nx:basis-full nx:[min-width:0] nx:[min-height:64px] nx:[margin:0] nx:[padding:12px_0] nx:[border:0] nx:[background:transparent] nx:[color:inherit] nx:[font:var(--nx-typography-font-body-sm)] nx:[cursor:inherit] nx:resize-y';
 
-// The group takes its height, inset and glyph size from its text control's
-// size. Its font is that control's, so its `1lh + 8px` floor matches it.
+// `:has()` reads the size from the text control. The control's own floor sets
+// the group's height, so the group's minimum is the height token alone.
 const inputGroupVariants = cva(
-  'nx:field nx:group/input-group nx:flex nx:flex-wrap nx:items-center nx:[gap:8px] nx:[--nx-field-height:var(--nx-control-height-md)] nx:[--nx-field-inset:var(--nx-control-inset-md)] nx:[--nx-field-glyph:var(--nx-icon-size-md)] nx:has-[>[data-slot=input-group-control][data-size=sm]]:[--nx-field-height:var(--nx-control-height-sm)] nx:has-[>[data-slot=input-group-control][data-size=sm]]:[--nx-field-inset:var(--nx-control-inset-sm)] nx:has-[>[data-slot=input-group-control][data-size=sm]]:[--nx-field-glyph:var(--nx-icon-size-sm)] nx:has-[>[data-slot=input-group-control][data-size=lg]]:[--nx-field-height:var(--nx-control-height-lg)] nx:has-[>[data-slot=input-group-control][data-size=lg]]:[--nx-field-inset:var(--nx-control-inset-lg)]',
-  {
-    variants: {
-      mono: {
-        false:
-          'nx:[font:var(--nx-typography-font-body-sm)] nx:has-[>[data-slot=input-group-control][data-size=sm]]:[font:var(--nx-typography-font-caption)] nx:has-[>[data-slot=input-group-control][data-size=lg]]:[font:var(--nx-typography-font-body)]',
-        true: 'nx:[font:var(--nx-typography-font-code)] nx:has-[>[data-slot=input-group-control][data-size=sm]]:[font:var(--nx-typography-font-code-sm)]',
-      },
-    },
-    defaultVariants: { mono: false },
-  }
+  'nx:field nx:group/input-group nx:flex nx:flex-wrap nx:items-center nx:[gap:8px] nx:[min-height:var(--nx-field-height)]! nx:[--nx-field-height:var(--nx-control-height-md)] nx:[--nx-field-inset:var(--nx-control-inset-md)] nx:[--nx-field-glyph:var(--nx-icon-size-md)] nx:has-[>[data-slot=input-group-control][data-size=sm]]:[--nx-field-height:var(--nx-control-height-sm)] nx:has-[>[data-slot=input-group-control][data-size=sm]]:[--nx-field-inset:var(--nx-control-inset-sm)] nx:has-[>[data-slot=input-group-control][data-size=sm]]:[--nx-field-glyph:var(--nx-icon-size-sm)] nx:has-[>[data-slot=input-group-control][data-size=lg]]:[--nx-field-height:var(--nx-control-height-lg)] nx:has-[>[data-slot=input-group-control][data-size=lg]]:[--nx-field-inset:var(--nx-control-inset-lg)]'
 );
 type InputGroupProps = React.ComponentProps<'div'> & {
   /** Sets the value in mono for technical text, such as IDs. The value stays as typed. */
@@ -45,7 +34,7 @@ function InputGroup({ className, mono = false, ...props }: InputGroupProps) {
       <div
         data-slot="input-group"
         role="group"
-        className={cn(inputGroupVariants({ mono }), className)}
+        className={cn(inputGroupVariants(), className)}
         {...props}
       />
     </InputGroupMonoContext>
@@ -164,11 +153,16 @@ function InputGroupInput({ className, ...props }: InputGroupInputProps) {
 type InputGroupTextareaProps = React.ComponentProps<'textarea'>;
 /** Retained multiline composition; standalone Textarea remains outside the pilot. */
 function InputGroupTextarea({ className, ...props }: InputGroupTextareaProps) {
+  const mono = React.useContext(InputGroupMonoContext);
   return (
     <textarea
       data-slot="input-group-control"
       data-size="default"
-      className={cn(textareaClasses, className)}
+      className={cn(
+        textareaClasses,
+        mono && inputMonoClasses.default,
+        className
+      )}
       {...props}
     />
   );

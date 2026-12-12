@@ -22,7 +22,6 @@ const shared = {
     '"Inter Display", "Inter", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif',
   '--nx-typography-family-font-mono':
     '"Commit Mono", ui-monospace, "SF Mono", Menlo, Consolas, monospace',
-  '--nx-typography-mono-scale': '0.85',
   '--nx-typography-font-body': font(15, 24, SANS, UI_SCALE),
   '--nx-typography-font-body-sm': font(14, 20, SANS, UI_SCALE),
   '--nx-typography-font-caption': font(13, 18, SANS, UI_SCALE),

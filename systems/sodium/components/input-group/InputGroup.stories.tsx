@@ -187,6 +187,21 @@ export const Mono: Story = {
   },
 };
 
+// A mono group's textarea takes the same mono text as its input.
+export const MonoTextarea: Story = {
+  render: () => (
+    <InputGroup className="nx:w-80" mono>
+      <InputGroupTextarea aria-label="Query" defaultValue="select 1;" />
+    </InputGroup>
+  ),
+  play: async ({ canvasElement }) => {
+    const style = getComputedStyle(within(canvasElement).getByRole('textbox'));
+    await expect(style.fontFamily).toMatch(/^"Commit Mono"/);
+    await expect(style.fontSize).toBe('13px');
+    await expect(style.lineHeight).toBe('20px');
+  },
+};
+
 // Addons at each alignment — inline start/end and stacked block start/end.
 export const Alignments: Story = {
   tags: ['docs'],
