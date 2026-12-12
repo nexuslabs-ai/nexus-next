@@ -61,7 +61,7 @@ as course categories, series colors or decoration.
 | action-hover | #00524E | #79D8CC |
 | action-pressed | #003C39 | #ABE9E1 |
 | link | #00524E | #ABE9E1 |
-| focus | #0B6E69 | #79D8CC |
+| focus | #24211E | #F0EEEA |
 | danger | #821711 | #FFCDC6 |
 | on-danger | #FFFFFF | #3D100C |
 | danger-hover | #5C1611 | #FFE6E3 |
@@ -116,12 +116,12 @@ to its neighbors, surface-hover and surface-pressed use whole steps instead.
 Authored gaps and acceptance also records every contrast measurement.
 
 Proposed brand list: harbor teal #0B6E69 first. The brand color drives action,
-link, focus, selected and the header band. Stone, marigold and the status colors
+link, selected and the header band. Focus is a neutral ring in the text color. Stone, marigold and the status colors
 stay fixed colors.
 
 ### Typography
 
-Atkinson Hyperlegible Next, 'Atkinson Hyperlegible', system-ui, sans-serif for everything people read: body and table cells 15/22px at 400; labels and buttons 15/22px at 700; card title 17/24px at 700; section heading 20/28px at 700; page title 26/32px at 700; metadata 13/18px at 400. Field values 16/24px. Tabular figures in tables and inputs. IDs stay in this family; its distinct I, l, 1, 0 and O make them safe to read aloud. IBM Plex Mono, ui-monospace, monospace for integration settings and logs only. Both families are OFL fonts.
+Atkinson Hyperlegible Next, 'Atkinson Hyperlegible', system-ui, sans-serif for everything people read: body and table cells 15/22px at 400; labels and buttons 15/22px at 700; card title 17/24px at 700; section heading 20/28px at 700; page title 26/32px at 700; metadata 13/18px at 400. Field values 16/24px. Tabular figures in tables, inputs, due times and counts. Needs-you sentences and Dialog descriptions use `text-wrap: pretty` and stop at 65 characters; titles use `text-wrap: balance`. IDs stay in this family; its distinct I, l, 1, 0 and O make them safe to read aloud. IBM Plex Mono, ui-monospace, monospace for integration settings and logs only. Both families are OFL fonts.
 
 Fonts are choices, not delivered assets. Bundle licensed files locally in the new
 system, verify glyph coverage and inspect fallback layout. Preserve the explicit
@@ -137,16 +137,18 @@ text-size preference. Content must grow rather than clip.
 | Card padding / row gap | 16 / 14px |
 | Dialog widths | 400 / 520 / 640px |
 | Dialog header, body, footer padding | 24px each |
-| State / Dialog duration | 120 / 200ms; the Dialog leaves in 140ms |
+| State / Dialog duration | 120 / 240ms; the Dialog and its scrim leave in 180ms |
 | Table row height, compact / comfortable | 36 / 44px; comfortable is the default |
 | Status radius | 999px (pill) |
 | Line / control-edge / focus width | 1 / 1 / 2px |
-| Resting / floating / overlay shadow | Light 0 1px 2px rgba(36,33,30,0.06) / 0 6px 20px rgba(36,33,30,0.12) / 0 16px 40px rgba(36,33,30,0.18); dark 0 1px 2px rgba(0,0,0,0.4) / 0 6px 20px rgba(0,0,0,0.45) / 0 16px 40px rgba(0,0,0,0.55) |
+| Resting / floating / overlay shadow | Layered, so each reads as physical. Light 0 0 0 1px rgba(36,33,30,0.04), 0 1px 2px rgba(36,33,30,0.06) / 0 1px 2px rgba(36,33,30,0.06), 0 4px 8px rgba(36,33,30,0.08), 0 12px 24px rgba(36,33,30,0.10) / 0 2px 4px rgba(36,33,30,0.08), 0 8px 16px rgba(36,33,30,0.12), 0 24px 48px rgba(36,33,30,0.16); dark the same offsets in black at 0.4, 0.3 and 0.45 |
 | Easing | cubic-bezier(0.2, 0.8, 0.2, 1) |
-| Press | Pressed fills show at once on pointer-down and ease back over 120ms on release |
+| Interaction states | Hover, selected and current states change color, never font weight, so text never reflows |
+| Press | Pressed fills show at once on pointer-down and ease back over 120ms; the action fires on release |
+| Hit areas | Compact 36px controls extend their hit area to 44px with a pseudo-element wherever it does not overlap a neighbor |
 | Pending | The arc turns once every 700ms, linear, beside a plain status line ("Uploading invoice.pdf") |
-| Resolving an item | The item fades and rises 4px over 200ms, then the gap closes over 200ms, so the next item slides up rather than jumping |
-| Card hover | An interactive card lifts from the resting to the floating shadow over 120ms; it never moves or scales |
+| Resolving an item | The item fades and rises 4px over 200ms; then the items below move up by transform over 200ms on an ease-in-out curve, never by animating height |
+| Card hover | An interactive card fades in the floating shadow over 120ms. The shadow sits on its own layer, so only opacity animates; the card never moves or scales |
 | Icons | Lucide 0.469.0, 2px stroke, round caps |
 
 Use the spacing scale and preference rules below. A label wrapping to two lines
@@ -158,8 +160,8 @@ at least 44px hit areas for standalone compact icon actions without overlap.
 - **Button:** 8px corners. Default is harbor teal with a white label; secondary sits on surface with the control edge. Buttons are never pills, because pills mean status. Labels say exactly what happens ("Upload invoice", "Rebook to dock 6"). Press darkens the fill at once and eases back over 120ms on release.
 - **Input:** an 8px field with a label above and a hint below written as a plain sentence. Errors say what happened and how to fix it. Field text is 16px.
 - **InputGroup:** a received-quantity field with the expected amount as trailing text ("of 8 pallets expected"). The adornment is not focusable, and the error names the expected amount when the value exceeds it.
-- **Card:** the needs-you item: a 12px panel with the resting shadow, an icon in a soft status circle, a plain sentence of what happened, one default action and a marigold "Yours" chip when it is assigned to the viewer. Summary cards use the same frame without the chip. An interactive card lifts to the floating shadow on hover; it never moves or scales.
-- **Dialog:** a 12px panel with the floating shadow. The title is the question being decided ("Rebook shipment 20418?"), the description is a full sentence, and the footer holds a secondary "Keep current slot" and the named default action. Scrim rgba(36,33,30,0.4) light, rgba(0,0,0,0.6) dark. It enters with a 200ms fade and a 4px rise on the recipe's ease-out and leaves faster, over 140ms, with opacity only. It stays centered and never scales.
+- **Card:** the needs-you item: a 12px panel with the resting shadow, an icon in a soft status circle, a plain sentence of what happened, one default action and a marigold "Yours" chip when it is assigned to the viewer. Summary cards use the same frame without the chip and open through their title link, not a link around the whole card; hovering one fades in the floating shadow.
+- **Dialog:** a 12px panel with the floating shadow. The title is the question being decided ("Rebook shipment 20418?"), the description is a full sentence, and the footer holds a secondary "Keep current slot" and the named default action. Scrim rgba(36,33,30,0.4) light, rgba(0,0,0,0.6) dark. It and its scrim enter over 240ms, the panel rising 4px, on the recipe's ease-out, and leave faster, over 180ms, with opacity only. It stays centered and never scales.
 
 All Button and Input variants, sizes, focus, invalid, pending and disabled
 treatments are defined by the component rules below plus these values. Use the explicit
@@ -167,7 +169,7 @@ mapping rather than inventing a visually unrelated variant.
 
 ## Signature composition
 
-A needs-you note under a teal header band. The band greets the person, names the site and time zone and shows four key figures. Below it, one panel splits into the items assigned to them, each a sentence, an action and a due time. The full table follows with two-line cells: shipment ID over origin. This is an authored page composition, not a new mandatory Card part.
+A needs-you note under a teal header band. The band greets the person, names the site and time zone and shows four key figures. Below it, one panel splits into the items assigned to them, each a sentence, an action and a due time. Only the most urgent item's action is the default Button; the others are secondary, so one primary shows at a time. Items already there on page load don't animate in; only items that arrive later fade in. With nothing assigned, the panel keeps its height and says so. The full table follows with two-line cells: shipment ID over origin. This is an authored page composition, not a new mandatory Card part.
 
 ## Proving screen and flow
 
@@ -186,7 +188,7 @@ Reject marigold for warnings, promotions or general highlights; error codes with
 
 The dark theme, the derived roles (surface-hover, surface-pressed, action-pressed, danger-hover, danger-pressed), the large control size, control padding, Dialog widths, padding and scrim, the InputGroup and Dialog anatomy, all plain-language copy and the proving flow are authored. The foundation used 15px field text and breakpoints at 600, 960 and 1440px; this recipe raises editable text to 16px and adopts the 768px navigation rule below. The foundation's Select, Table, Badge and Toast are outside the five components and need separate component work. This recipe's easing replaces the shared ease in the motion rule below.
 
-Motion was reviewed with the emil-design-eng skill (Emil Kowalski's design-engineering guidance) and kept gentle, so people see where things go. The Dialog enters over 200ms with a 4px rise and leaves faster, over 140ms, with opacity only; it stays centered and never scales. Press darkens the fill at once and eases back over 120ms. Resolving an item fades it and closes its gap, so the next item slides up rather than jumping. Interactive cards lift to the floating shadow on hover and never move or scale. The pending arc turns every 700ms beside a plain status line. No color changed, so the contrast results below still stand.
+Look and feel were reviewed with the ask-emil skills, in sequence: emil-design-foundations, then emil-animations and emil-ui-polish. Focus moves from teal 700 / 300 (#0B6E69 / #79D8CC) to a neutral ring in the text color (stone 900 / 100), because colored focus rings clash with the teal actions. Only one primary Button shows at a time in the needs-you panel, and summary cards open through their title link. Shadows are layered. The Dialog and its scrim take 240ms in and 180ms out. Resolving an item moves the items below by transform, never by animating height, and card hover fades a shadow layer's opacity rather than animating the shadow. Items already on the page don't animate in, empty states keep the panel's height, sentences wrap with `text-wrap: pretty` within 65 characters, compact controls extend to 44px hit areas, and states never change weight. The focus change was measured again in the checks below.
 
 Changed from the published foundation to meet this repository's floors, each by moving along its own scale. Light: muted moves from stone 600 to 700 (#635D54 to #4B4640; Lc 72.3 on the page), danger from red 700 to 800 (#B3261E to #821711) with hover 800 to 900 and pressed 900 to 950 (Lc 70.8), and link from teal 700 to 800 (#0B6E69 to #00524E; Lc 70 on the page), so links are one step darker than the action. surface-hover moves from the midpoint of stone 50 and stone 100 to stone 200 (#F4F2F0 to #E1DDD6) and surface-pressed from stone 100 to 300 (#F0EEEA to #C9C3B9), because the old fills were 0.013–0.014 apart in OKLab, under the 0.02 floor. Dark: muted moves from stone 300 to 200 (#C9C3B9 to #E1DDD6; Lc 65–70). Danger moves from red 300 to 200 (#FFABA1 to #FFCDC6), with hover 200 to 100 and pressed 100 to 50, because danger text was Lc 63.5–68; one danger role serves text, the invalid edge and the destructive fill, with a red-950 label. Link moves from teal 300 to 200 (#79D8CC to #ABE9E1; Lc 71–72), success from green 300 to 200 (#8ED8A9 to #B7E9C8; Lc 71), warning from marigold 300 to 200 (#F5B700 to #FFD47E; Lc 67), info from blue 300 to 200 (#A8C4FF to #CADBFF; Lc 68.4) and nav text from stone 300 to 200 (#C9C3B9 to #E1DDD6; Lc 69.9). The dark control-edge moves from stone 500 to 400 (#7F786D to #A39C90), because it was 2.95:1 on the well.
 

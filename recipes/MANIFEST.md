@@ -27,7 +27,7 @@ reference record for this recipe.
 | --- | --- | --- |
 | Ruled boxes and square fields | Xero and Shopify purchase order screenshots | Mirror the purchase order and receipt layout; omit Xero's blue chrome |
 | Stock split by state, with totals | Shopify inventory and Fresha stock report screenshots | Received, expected and variance columns, a totals row and a last-reconciled stamp |
-| Carbon indigo and canary | Multi-part shipping paperwork; authored, no screenshot | Indigo for actions, links and focus; canary only as a highlighter |
+| Carbon indigo and canary | Multi-part shipping paperwork; authored, no screenshot | Indigo for actions and links; canary only as a highlighter |
 | Stamps for status | Category research: colour-only pills are the category default | Filled for blocking, outlined for active, dashed for not started; the word is always printed |
 | Signed changes and a visible approval trail | Zip intake guide | Every quantity change shows who, when and against which document |
 
@@ -61,7 +61,7 @@ as course categories, series colors or decoration.
 | action-hover | #252969 | #D4D7FF |
 | action-pressed | #181C45 | #E9EBFF |
 | link | #3A3F9E | #D4D7FF |
-| focus | #3A3F9E | #B4B8FF |
+| focus | #13161A | #EEF0F3 |
 | danger | #83150D | #FFCDC5 |
 | on-danger | #FFFFFF | #3E100B |
 | danger-hover | #5D150E | #FFE6E3 |
@@ -116,8 +116,8 @@ danger-pressed are one and two steps past danger. Where a midpoint sat too close
 to its neighbors, surface-hover and surface-pressed use whole steps instead.
 Authored gaps and acceptance also records every contrast measurement.
 
-Proposed brand list: carbon indigo #3A3F9E first. The brand color drives action,
-link and focus. Graphite, carbon-paper ink, canary and the status colors stay
+Proposed brand list: carbon indigo #3A3F9E first. The brand color drives action
+and link. Focus is a neutral ring in the text color. Graphite, carbon-paper ink, canary and the status colors stay
 fixed colors.
 
 ### Typography
@@ -138,15 +138,17 @@ text-size preference. Content must grow rather than clip.
 | Card padding / row gap | 16 / 12px |
 | Dialog widths | 480 / 640 / 800px |
 | Dialog header, body, footer padding | 20px each |
-| State / Dialog duration | 100 / 150ms; the Dialog leaves in 100ms |
+| State / Dialog duration | 100 / 200ms; the Dialog and its scrim leave in 150ms |
 | Table row height, compact / comfortable | 30 / 36px; comfortable is the default |
 | Status radius | 0px |
 | Line / rule / focus width | 1 / 1.5 / 2px; table headers sit on a 2px rule |
 | Floating / overlay shadow | Hard offsets, no blur. Light 3px 3px 0 0 rgba(19,22,26,0.9) / 6px 6px 0 0 rgba(19,22,26,0.9); dark 3px 3px 0 0 rgba(0,0,0,0.7) / 6px 6px 0 0 rgba(0,0,0,0.7). Panels stay flat |
-| Easing | cubic-bezier(0.25, 0.1, 0.25, 1) |
-| Press | Pressed fills show at once on pointer-down. An interactive ledger card also sinks 3px down and right into its own hard offset, which drops to zero, like a sheet pressed flat; it rises back over 100ms on release |
+| Easing | cubic-bezier(0.32, 0.72, 0, 1) |
+| Interaction states | Hover, selected and current states change color, never font weight, so text never reflows |
+| Press | Pressed fills show at once on pointer-down, and the action fires on release. An interactive ledger card also sinks 3px down and right onto its hard offset, like a sheet pressed flat. The offset is a separate inert layer that stays put, so only transform moves; the card rises back over 100ms |
+| Hit areas | Compact 30px controls extend their hit area to 40px with a pseudo-element wherever it does not overlap a neighbor |
 | Pending | The arc turns once every 800ms, linear. A signed stamp appears at once and never animates |
-| New and signed rows | Hold the canary highlight for 2s, then fade over 300ms |
+| New and signed rows | Hold the canary highlight for 2s, then fade over 300ms, as a one-shot keyframe |
 | Icons | Lucide 0.469.0, 1.5px stroke, round caps |
 
 Use the spacing scale and preference rules below. A label wrapping to two lines
@@ -158,8 +160,8 @@ at least 44px hit areas for standalone compact icon actions without overlap.
 - **Button:** the only rounded element, at 2px. Default is carbon indigo with a white label; secondary sits on surface with the control edge. Labels name the document action ("Reconcile", "Sign receipt"). No icon-only primary actions. Press darkens the fill at once; buttons never move.
 - **Input:** a square field with a 1px control edge and a label above. Read-only values render as ruled boxes with a small label in the top row and the value beneath, matching the ledger. Quantities are tabular and end-aligned.
 - **InputGroup:** a document-number field: a muted, non-focusable "PO-" prefix in IBM Plex Mono, the editable number in IBM Plex Mono, and a trailing secondary "Look up" button. The prefix is never part of the value.
-- **Card:** a square ledger cell in a ruled row: a small label, a large tabular figure and a caption beneath. Cells in a ledger share edges rather than floating apart. Interactive cards gain the 3px hard offset on hover and, on press, sink into it as the offset drops to zero, then rise back over 100ms. Static cards never change.
-- **Dialog:** a square panel with a 1.5px rule edge and the 6px hard offset; a 2px rule under the header; a footer that previews the signature ("Signed by D. Kim, 14:06 PST") beside Cancel and the named action. Scrim rgba(19,22,26,0.4) light, rgba(0,0,0,0.6) dark. It fades in over 150ms and out over 100ms, opacity only: no blur, slide or scale. It stays centered.
+- **Card:** a square ledger cell in a ruled row: a small label, a large tabular figure and a caption beneath. Cells in a ledger share edges rather than floating apart. Interactive cards gain the 3px hard offset on hover and, on press, sink onto it, then rise back over 100ms. An interactive cell is one button with a specific name, such as "Show 3 discrepancies". Static cards never change.
+- **Dialog:** a square panel with a 1.5px rule edge and the 6px hard offset; a 2px rule under the header; a footer that previews the signature ("Signed by D. Kim, 14:06 PST") beside Cancel and the named action. Scrim rgba(19,22,26,0.4) light, rgba(0,0,0,0.6) dark. It and its scrim fade in over 200ms and out over 150ms, opacity only: no blur, slide or scale. It stays centered.
 
 All Button and Input variants, sizes, focus, invalid, pending and disabled
 treatments are defined by the component rules below plus these values. Use the explicit
@@ -186,7 +188,7 @@ Reject canary on buttons, banners or brand fills; rounded or pill fields; blurre
 
 The carbon-paper dark theme, the derived roles (surface-hover, surface-pressed, action-pressed, danger-hover, danger-pressed), the large control size, control padding, Dialog widths, padding and scrim, the InputGroup and Dialog anatomy, signing and the proving flow are authored. The indigo-and-canary pairing comes from shipping-paper vernacular, not a screenshot. The foundation used 14px field text and breakpoints at 600, 960 and 1440px; this recipe raises editable text to 16px and adopts the 768px navigation rule below. The foundation's Select, Table, Badge and Toast are outside the five components and need separate component work. This recipe's easing replaces the shared ease in the motion rule below.
 
-Motion was reviewed with the emil-design-eng skill (Emil Kowalski's design-engineering guidance) and kept almost still, like paper. The Dialog fades in over 150ms and out over 100ms, with no blur, slide or scale. Buttons never move; press darkens the fill at once. The one physical gesture is an interactive ledger card sinking into its own 3px hard offset on press, using transform only. The pending arc turns every 800ms, a signed stamp never animates, and new or signed rows hold the canary highlight for 2s before a 300ms fade. The recipe keeps its `ease` curve, which suits color changes, because nothing else moves. No color changed, so the contrast results below still stand.
+Look and feel were reviewed with the ask-emil skills, in sequence: emil-design-foundations, then emil-animations and emil-ui-polish. Focus moves from indigo 800 / 300 (#3A3F9E / #B4B8FF) to a neutral ring in the text color (graphite 950 / 100), because colored focus rings clash with the indigo actions. The easing moves from `ease` to cubic-bezier(0.32, 0.72, 0, 1), a strong ease-out, so an entering Dialog responds at once. The Dialog and its scrim take 200ms in and 150ms out, opacity only. A pressed ledger card sinks onto a separate inert offset layer, so only transform moves, and an interactive cell is one button with a specific name. Compact controls extend to 40px hit areas, new and signed rows fade as a one-shot keyframe, and states never change weight. Signed stamps never animate. The focus change was measured again in the checks below.
 
 Changed from the published foundation to meet this repository's floors, each by moving along its own scale. Light: muted moves from graphite 600 to 700 (#5A626D to #444B55) and danger from red 700 to 800 (#B42318 to #83150D), with hover 800 to 900 and pressed 900 to 950; both were Lc 71.8 on the page. surface-hover moves from the midpoint of graphite 50 and graphite 100 to graphite 200 (#F2F4F6 to #DDE1E6) and surface-pressed from graphite 100 to 300 (#EEF0F3 to #C2C8D0), because the old fills were 0.012–0.013 apart in OKLab, under the 0.02 floor. Dark: muted moves from carbon 400 to 200 (#A8AECF to #D6DAEA); it was Lc 55–58 and carbon 300 still reached only Lc 69–72. Danger moves from red 300 to 200 (#FFAB9F to #FFCDC5), with hover 200 to 100 and pressed 100 to 50, because danger text was Lc 65–68; one danger role serves text, the invalid edge and the destructive fill, with a red-950 label. Link moves from indigo 300 to 200 (#B4B8FF to #D4D7FF; Lc 65–66), so it is now one step lighter than the action; success from green 300 to 200 (#89D9A8 to #B4EAC7; Lc 71), warning from amber 300 to 200 (#F5B94A to #F7D69F; Lc 68), info from petrol 300 to 200 (#6FC3E8 to #B6E2F7; Lc 62) and nav text from carbon 300 to 200 (#C2C6E4 to #D6DAEA; Lc 72.1).
 
@@ -297,7 +299,7 @@ inversion. Honor explicit text-size and reduced-motion preferences. No authored
 OS, browser, pointer, support, forced-colors or reduced-motion queries.
 
 Use the recipe's duration for colors and borders and its dialog duration for
-opacity/translation (at most 4px). Ease: cubic-bezier(0.25, 0.1, 0.25, 1), this
+opacity/translation (at most 4px). Ease: cubic-bezier(0.32, 0.72, 0, 1), this
 recipe's own curve.
 Reduced motion sets transitions/entry motion to zero and shows a static pending
 glyph with a text status. Never animate numbers or rearrange content on hover.

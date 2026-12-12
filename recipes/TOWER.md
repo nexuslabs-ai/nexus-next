@@ -61,7 +61,7 @@ as course categories, series colors or decoration.
 | action-hover | #35433F | #E1E8E5 |
 | action-pressed | #465751 | #C3D0CB |
 | link | #0E438B | #BBE0FF |
-| focus | #0071D9 | #7CC4FF |
+| focus | #111715 | #F1F5F3 |
 | danger | #83140C | #FFCDC6 |
 | on-danger | #FFFFFF | #3E100B |
 | danger-hover | #5D150E | #FFE6E3 |
@@ -95,8 +95,9 @@ its GAPS.md when it is built.
 | inverse | #1A2220 | #E1E8E5 | Toast and tooltip fill |
 | on-inverse | #F1F5F3 | #111715 | Text on the inverse fill |
 
-Accent is plan blue: selection, focus and planned (not actual) data, such as an
-outlined dock slot. Accent fills carry only short bold labels. Info shares the
+Accent is plan blue: selection and planned (not actual) data, such as an
+outlined dock slot. Focus is a neutral ring in the text color, so it never reads
+as plan or status. Accent fills carry only short bold labels. Info shares the
 same hue. Status colors never appear on chrome, charts or badges that do not
 report a status.
 
@@ -114,14 +115,14 @@ danger-pressed are one and two steps past danger. Where a midpoint sat too close
 to its neighbors, surface-hover and surface-pressed use whole steps instead.
 Authored gaps and acceptance also records every contrast measurement.
 
-Proposed brand list: plan blue #1A5FBF first. The brand color drives accent, link,
-focus and selected. The slate neutrals and the monochrome action stay fixed colors.
+Proposed brand list: plan blue #1A5FBF first. The brand color drives accent, link
+and selected. The slate neutrals and the monochrome action stay fixed colors.
 This is a deliberate tension with the one-brand-color generator: Tower's identity
 is that actions carry no brand color, so the brand shows only in plan and focus.
 
 ### Typography
 
-Barlow Semi Condensed, 'Arial Narrow', system-ui, sans-serif for everything people read: body and table cells 13/18px at 400; labels and buttons 13/18px at 600; card title 16/22px at 600; section heading 20/26px at 600; page title 26/30px at 700; key figures 26/30px at 600. Metadata 12/16px at 400. Field values 16/24px at 400. Tabular lining figures in every table, key figure and input. IDs use the same family at 600, not mono. IBM Plex Mono, ui-monospace, monospace for raw payloads, EDI segments and logs only. Labels are sentence case; never uppercase. Both families are OFL fonts.
+Barlow Semi Condensed, 'Arial Narrow', system-ui, sans-serif for everything people read: body and table cells 13/18px at 400; labels and buttons 13/18px at 600; card title 16/22px at 600; section heading 20/26px at 600; page title 26/30px at 700; key figures 26/30px at 600. Metadata 12/16px at 400. Field values 16/24px at 400. Tabular lining figures in every table, key figure, countdown and input. IDs use the same family at 600, not mono. IBM Plex Mono, ui-monospace, monospace for raw payloads, EDI segments and logs only. Labels are sentence case; never uppercase. Both families are OFL fonts.
 
 Fonts are choices, not delivered assets. Bundle licensed files locally in the new
 system, verify glyph coverage and inspect fallback layout. Preserve the explicit
@@ -137,16 +138,18 @@ text-size preference. Content must grow rather than clip.
 | Card padding / row gap | 12 / 8px |
 | Dialog widths | 400 / 560 / 720px |
 | Dialog header, body, footer padding | 16px each |
-| State / Dialog duration | 80 / 120ms; the Dialog leaves in 80ms. Anything opened, moved or closed from the keyboard is instant |
+| State / Dialog duration | 100 / 200ms; the Dialog and its scrim leave in 150ms. Anything opened, moved or closed from the keyboard is instant |
 | Table row height, compact / comfortable | 28 / 36px; compact is the default |
 | Status radius | 2px |
 | Line / control-edge / focus width | 1 / 1 / 2px |
-| Floating / overlay shadow | Light 0 8px 24px rgba(17,23,21,0.18) / 0 16px 48px rgba(17,23,21,0.28); dark 0 8px 24px rgba(0,0,0,0.5) / 0 16px 48px rgba(0,0,0,0.6). Panels use borders, never shadows |
+| Floating / overlay shadow | Three layers each. Light 0 1px 2px rgba(17,23,21,0.08), 0 4px 8px rgba(17,23,21,0.08), 0 12px 24px rgba(17,23,21,0.12) / 0 2px 4px rgba(17,23,21,0.08), 0 8px 16px rgba(17,23,21,0.12), 0 24px 48px rgba(17,23,21,0.18); dark the same offsets at rgba(0,0,0,0.4), 0.3 and 0.4 / 0.4, 0.4 and 0.5. Panels use borders, never shadows |
 | Easing | cubic-bezier(0.2, 0, 0, 1) |
-| Hover and selection | Row hover and keyboard row selection change instantly; button and field colors take 80ms |
-| Press | The pressed fill shows at once on pointer-down, Enter or Space and returns over 80ms on release. Nothing scales |
+| Hover and selection | Row hover and keyboard row selection change instantly; button and field colors take 100ms |
+| Interaction states | Hover, selected and current states change color, never font weight, so text never reflows |
+| Press | The pressed fill shows at once on pointer-down, Enter or Space and returns over 100ms; the action fires on release, so dragging away cancels. Nothing scales |
+| Hit areas | Compact 28px controls extend their hit area to 40px with a pseudo-element wherever it does not overlap a neighbor |
 | Pending | The arc turns once every 600ms, linear |
-| Changed value | One background highlight that fades over 1200ms. It is a transition, not a keyframe, so a second change restarts it instead of queuing |
+| Changed value | One background highlight that fades over 1200ms. It is a one-shot keyframe, so a second change restarts it from full |
 | Tooltips | Icon-only actions show their name after 400ms; while one tooltip is open, the next opens at once with no animation |
 | Icons | Lucide 0.469.0, 1.75px stroke, square caps, miter joins |
 
@@ -159,8 +162,8 @@ at least 44px hit areas for standalone compact icon actions without overlap.
 - **Button:** a square 2px rectangle with a 1px reserved edge and no shadow. Default is the monochrome action: slate ink in light, panel white in dark. Color enters only through destructive and error. Labels are a verb and an object ("Rebook dock"); a leading 16px icon is optional. Shortcut hints sit beside row actions in muted text, never inside the button's accessible name. Press feedback is the pressed fill, shown at once: never a scale, ripple or glow.
 - **Input:** a 1px control edge on the field fill, label above in muted 12px at 600, hint or error below. Quantities and times are tabular and end-aligned; free text stays start-aligned. Editable text is 16px even on compact screens.
 - **InputGroup:** a time field with the site's zone as trailing text ("16:40", then "PST") and an optional trailing ghost "Now" action. The zone is never part of the editable value and is not focusable. A dock or site code may lead as muted text.
-- **Card:** a ruled 2px panel, flat, for board tiles and summaries, never wrapped around a table. The header holds the ID and a status lamp, body rows are divided, the footer holds owner and time. An interactive card's hover adds the well fill at once, never a shadow or a lift.
-- **Dialog:** a rectangular raised panel with a 1px line edge and the floating shadow; title and close on one row, description below, a body comparing the current and proposed slot, and a footer with Cancel (ghost) and the named action (default). Scrim rgba(0,0,0,0.6) in both themes. No background blur. Opened with the pointer, it fades in with a 4px rise over 120ms and leaves over 80ms with opacity only; opened with Enter or closed with Escape, it appears and disappears at once. It stays centered and never scales.
+- **Card:** a ruled 2px panel, flat, for board tiles and summaries, never wrapped around a table. The header holds the ID and a status lamp, body rows are divided, the footer holds owner and time. An interactive card opens through its ID link, not a link around the whole card; hovering it adds the well fill, never a shadow or a lift.
+- **Dialog:** a rectangular raised panel with a 1px line edge and the floating shadow; title and close on one row, description below, a body comparing the current and proposed slot, and a footer with Cancel (ghost) and the named action (default). Scrim rgba(0,0,0,0.6) in both themes. No background blur. Opened with the pointer, it and its scrim fade in over 200ms, the panel rising 4px, and leave over 150ms with opacity only; opened with Enter or closed with Escape, it appears and disappears at once. It stays centered and never scales.
 
 All Button and Input variants, sizes, focus, invalid, pending and disabled
 treatments are defined by the component rules below plus these values. Use the explicit
@@ -168,7 +171,7 @@ mapping rather than inventing a visually unrelated variant.
 
 ## Signature composition
 
-An exceptions rail beside the live shipment table. Each open exception shows a lamp, a short title, the shipment ID, a one-line reason, its owner and a deadline counting down, with one named action and Assign. Under the table, a dock plan shows planned slots as accent outlines, actual use as solid fills, re-planned slots hatched and a now line in danger. This is an authored page composition, not a new mandatory Card part.
+An exceptions rail beside the live shipment table. Each open exception shows a lamp, a short title, the shipment ID, a one-line reason, its owner and a deadline counting down, with its named action and Assign. Only the most urgent exception's action is the default Button; the rest are outline, so one primary shows at a time. With no open exceptions, the rail keeps its width and says so. Under the table, a dock plan shows planned slots as accent outlines, actual use as solid fills, re-planned slots hatched and a now line in danger. This is an authored page composition, not a new mandatory Card part.
 
 ## Proving screen and flow
 
@@ -187,7 +190,7 @@ Reject color used for chrome, branding or chart series in status hues; looping a
 
 The light theme, the derived roles (surface-hover, surface-pressed, action-pressed, danger-hover, danger-pressed), the large control size, control padding, Dialog widths, padding and scrim, the InputGroup and Dialog anatomy, keyboard shortcuts and the proving flow are authored. The foundation used 13px field text and breakpoints at 600, 960 and 1440px; this recipe raises editable text to 16px and adopts the 768px navigation rule below, keeping 960 and 1440px for side-panel behavior. The foundation's Select, Table, Badge and Toast are outside the five components and need separate component work; the proving flow's undo confirmation depends on that Toast.
 
-Motion was reviewed with the emil-design-eng skill (Emil Kowalski's design-engineering guidance) and sharpened for a console watched all shift. Keyboard-driven steps never animate, because they repeat hundreds of times a day. The Dialog leaves faster than it enters (80 against 120ms), appears at once when opened with Enter, stays centered and never scales. Press feedback is the pressed fill shown at once, because the shared rules below forbid a press scale. Row hover and selection are instant. The pending arc turns every 600ms. Tooltips on icon-only actions skip their delay once one is open. The changed-value highlight is a transition, so a second change retargets it instead of queuing. No color changed, so the contrast results below still stand.
+Look and feel were reviewed with the ask-emil skills, in sequence: emil-design-foundations, then emil-animations and emil-ui-polish. Focus moves from blue 600 / 300 (#0071D9 / #7CC4FF) to a neutral ring in the text color (slate 950 / 50), because colored focus rings clash and Tower's blue already means plan. Only one primary Button shows at a time in the exceptions rail. Cards open through a link rather than a link around the card. Floating and overlay shadows are layered. State changes take 100ms, inside the 100–150ms band; the pointer-opened Dialog and its scrim take 200ms in and 150ms out, while keyboard-driven steps never animate. Press shows at once, fires on release and never changes weight or scale. Compact controls extend to 40px hit areas, and the changed-value highlight is a one-shot keyframe. The focus change was measured again in the checks below.
 
 Changed from the published foundation to meet this repository's floors, each by moving along its own scale. Light: muted moves from slate 600 to 700 (#465751 to #35433F); it was Lc 72 on the well. Danger moves from red 700 to 800 (#B42318 to #83140C), with hover 800 to 900 and pressed 900 to 950; danger text was Lc 66.3 on the well and 74.3 on the page. Link moves from blue 700 to 800 (#1A5FBF to #0E438B; Lc 73.4 on the page), warning from amber 700 to 800 (#8C5A00 to #693800; Lc 74.1 on its wash) and nav text from slate 200 to 100 (#C3D0CB to #E1E8E5; Lc 74.1). Dark: muted was Lc 52–56 and slate 200 still reached only Lc 71–74, so text moves from slate 100 to 50 (#E1E8E5 to #F1F5F3) and muted from slate 300 to 100 (#9DB0A9 to #E1E8E5), one step below text. Danger moves from red 300 to 200 (#FFABA0 to #FFCDC6), with hover 200 to 100 and pressed 100 to 50, because danger text was Lc 64–68; one danger role serves text, the invalid edge and the destructive fill, with a red-950 label. Link moves from blue 300 to 200 (#7CC4FF to #BBE0FF; Lc 65–66), success from green 300 to 200 (#7FDBA3 to #AEECC4; Lc 71), warning from amber 300 to 200 (#FFC145 to #F8D69B; Lc 73), info from blue 300 to 200 (#7CC4FF to #BBE0FF; Lc 64.7) and nav text from slate 300 to 100 (#9DB0A9 to #E1E8E5; Lc 56.3). Action hover moves from slate 200 to 100 (#C3D0CB to #E1E8E5) and pressed from slate 300 to 200 (#9DB0A9 to #C3D0CB), because the slate-950 label on slate 300 was Lc 57.8.
 
