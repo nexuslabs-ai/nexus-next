@@ -2,21 +2,14 @@ import type { Mode, Pair, Tier } from './engine/types.ts';
 import type { ColorToken } from './rules.ts';
 
 // Pairs name this system's own tokens, so a misspelled token fails typecheck.
-type TextPair = {
-  kind: 'text';
-  fg: ColorToken;
-  bg: ColorToken | readonly ColorToken[];
-  tier: Tier;
-  layers?: readonly ColorToken[];
-};
-type EdgePair = { kind: 'edge'; fg: ColorToken; bg: ColorToken };
+type TextPair = Extract<Pair<ColorToken>, { kind: 'text' }>;
 
 const text = (
   fg: ColorToken,
   bg: ColorToken | readonly ColorToken[],
   tier: Tier
 ): TextPair => ({ kind: 'text', fg, bg, tier });
-const edge = (fg: ColorToken, bg: ColorToken): EdgePair => ({
+const edge = (fg: ColorToken, bg: ColorToken): Pair<ColorToken> => ({
   kind: 'edge',
   fg,
   bg,
@@ -60,7 +53,7 @@ const FIELD_FILLS: readonly ColorToken[] = [
   'control-background-focus',
 ];
 
-const pairList: readonly (TextPair | EdgePair)[] = [
+const pairList: readonly Pair<ColorToken>[] = [
   ...litLabel('primary-foreground', 'primary'),
   ...litLabel('foreground', 'secondary'),
   // Ghost Button at rest, then on hover and held, on each surface, then as an
@@ -97,7 +90,7 @@ const pairList: readonly (TextPair | EdgePair)[] = [
 ];
 
 /** Every text and edge pair the components render. Disabled controls are exempt. */
-export const pairs: Record<Mode, readonly Pair[]> = {
+export const pairs: Record<Mode, readonly Pair<ColorToken>[]> = {
   light: pairList,
   dark: pairList,
 };

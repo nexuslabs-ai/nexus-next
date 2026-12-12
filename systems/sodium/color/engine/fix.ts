@@ -1,6 +1,6 @@
-import { clampChroma, parse } from 'culori';
+import { clampChroma } from 'culori';
 
-import { apcaLc, compositeOver, wcagRatio } from './measure.ts';
+import { apcaLc, compositeOver, isOpaque, wcagRatio } from './measure.ts';
 import { formatOklch } from './oklch-format.ts';
 import { seedOklch } from './ramp.ts';
 import { EDGE_RATIO, type Pair, TIER_FLOORS, type TokenMap } from './types.ts';
@@ -38,7 +38,7 @@ function nameOf(pair: Pair): string {
  */
 function opaqueColor(map: TokenMap, name: string, pair: Pair): string {
   const value = color(map, name);
-  if ((parse(value)?.alpha ?? 1) < 1) {
+  if (!isOpaque(value)) {
     throw new Error(
       `fix: ${nameOf(pair)} needs an opaque '${name}', got '${value}'`
     );
