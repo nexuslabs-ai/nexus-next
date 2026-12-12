@@ -651,9 +651,11 @@ export const PendingTransition: Story = {
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
     const button = canvas.getByRole('button', { name: 'Save changes' });
+    const width = button.getBoundingClientRect().width;
     await userEvent.tab();
     await userEvent.keyboard('{Enter}');
     await expect(button).toBeDisabled();
+    await expect(button.getBoundingClientRect().width).toBe(width);
     await expect(button).toHaveAccessibleName('Save changes');
     await expect(button).toHaveAttribute('aria-busy', 'true');
     await userEvent.click(button);

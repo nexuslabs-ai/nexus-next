@@ -35,7 +35,10 @@ function systemSources(...globs) {
 const systemComponents = systemSources('components/**/*.{ts,tsx}');
 const systemScopes = systemSources('scope/**/*.{ts,tsx}');
 const systemLabs = systemSources('lab/**/*.{ts,tsx}');
-const systemLayoutChecks = systemSources('lab/check-layout.mjs');
+const browserChecks = [
+  ...systemSources('lab/check-layout.mjs'),
+  'apps/identity-lab/check-browser.mjs',
+];
 
 // Each system's classes are checked against its own style entry point.
 const systemTailwindClasses = systems.map((system) =>
@@ -275,7 +278,7 @@ export default tseslint.config(
 
   // CLI scripts - allow console.log for user output
   {
-    files: ['**/scripts/**/*.{js,mjs,ts}', ...systemLayoutChecks],
+    files: ['**/scripts/**/*.{js,mjs,ts}', ...browserChecks],
     rules: {
       'no-console': 'off',
     },
@@ -283,7 +286,7 @@ export default tseslint.config(
 
   // The layout check passes functions to page.evaluate, which runs them in the browser.
   {
-    files: systemLayoutChecks,
+    files: browserChecks,
     languageOptions: {
       globals: {
         ...globals.browser,
