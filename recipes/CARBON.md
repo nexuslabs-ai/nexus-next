@@ -49,21 +49,21 @@ as course categories, series colors or decoration.
 | surface-hover | #E1E6ED | #2B313B |
 | surface-pressed | #D3DAE4 | #343D49 |
 | text | #18202A | #EDF1F5 |
-| muted | #536173 | #ACB8C8 |
+| muted | #485565 | #C9D2DC |
 | line | #D7DDE5 | #343B46 |
 | control-edge | #737F8E | #7F8B9C |
 | action | #A7352A | #FF9687 |
 | on-action | #FFFFFF | #27120E |
 | action-hover | #912C23 | #FFAB9E |
-| action-pressed | #7B251E | #F78373 |
-| link | #9B3026 | #FFAA9B |
+| action-pressed | #7B251E | #FEBAAF |
+| link | #912C23 | #FFC3B7 |
 | focus | #18202A | #EDF1F5 |
-| danger | #A62535 | #FFACB4 |
+| danger | #992130 | #FFCACF |
 | on-danger | #FFFFFF | #351019 |
-| danger-hover | #8D1D2B | #FFC1C7 |
-| danger-pressed | #741724 | #F7909C |
+| danger-hover | #8D1D2B | #FDDBDE |
+| danger-pressed | #741724 | #FFACB4 |
 | danger-wash | #FCECEF | #3C1E27 |
-| success | #17623D | #9BE1B8 |
+| success | #17623D | #A0E7BE |
 | success-wash | #E6F4EC | #17382B |
 | warning | #785000 | #F4D28E |
 | warning-wash | #FFF3D8 | #3B301A |
@@ -132,12 +132,65 @@ Reject glossy black surfaces, purple ambient glows, marketing-size headings insi
 
 Light theme, all exact local colors, field anatomy, control dimensions, focus, invalid/disabled/pending states and mobile arrangements are authored. Neither screenshot provides a complete editing flow.
 
+These roles moved along their own scale, at the same hue, to meet the floors below.
+
+| Role | Mode | Old | New | OKLCH L | Failed before |
+| --- | --- | --- | --- | --- | --- |
+| muted | light | #536173 | #485565 | 0.49 → 0.44 | Lc 70.6 on well. |
+| link | light | #9B3026 | #912C23 | 0.47 → 0.45 | Lc 73.8 on well. Takes the action-hover value. |
+| danger | light | #A62535 | #992130 | 0.48 → 0.45 | Lc 72.5 on well, Lc 74.3 on danger-wash. |
+| muted | dark | #ACB8C8 | #C9D2DC | 0.78 → 0.86 | Lc 62.8 on page, Lc 61.9 on surface, Lc 60.3 on well, Lc 62.5 on field, Lc 58.1 on surface-hover, Lc 59.9 on danger-wash. |
+| link | dark | #FFAA9B | #FFC3B7 | 0.82 → 0.87 | Lc 67.9 on page, Lc 67.1 on surface, Lc 65.4 on well. |
+| danger | dark | #FFACB4 | #FFCACF | 0.83 → 0.89 | Lc 69.5 on page, Lc 68.6 on surface, Lc 67.0 on well, Lc 69.2 on field, Lc 66.6 on danger-wash. |
+| danger-hover | dark | #FFC1C7 | #FDDBDE | 0.87 → 0.92 | Passed. Moves to stay one step above the new rest fill. |
+| danger-pressed | dark | #F7909C | #FFACB4 | 0.77 → 0.83 | on-danger at Lc 57.8. Takes the old rest value. |
+| action-pressed | dark | #F78373 | #FEBAAF | 0.74 → 0.85 | on-action at Lc 54.0. The rest fill gives on-action only Lc 61.4, so pressed moves one step above hover. |
+| success | dark | #9BE1B8 | #A0E7BE | 0.85 → 0.87 | Lc 73.5 on success-wash. |
+
+Dark muted stays 20 Lc below text on the surface.
+
+The danger moves also repaint the destructive Button fill. In light mode that fill darkens from L 0.48 to 0.45. In dark mode its chroma drops from 0.098 to 0.061, and its hover from 0.072 to 0.038.
+
+The dark destructive fill now sits 0.130 from the default Button fill in OKLab, up from 0.064.
+
+Each mode has 53 checks, measured on the hex values in Semantic colors. APCA uses the 0.0.98G-4g constants, as `systems/lime/color/engine/measure.ts` does. Ratios are WCAG 2 contrast ratios.
+
+| Tier | Floor | Foreground | On |
+| --- | --- | --- | --- |
+| Body | Lc 75 and 4.5:1 | text, muted, danger | page, surface, well, field |
+| Body | Lc 75 and 4.5:1 | text, danger | danger-wash |
+| Body | Lc 75 and 4.5:1 | link | page, surface, well |
+| Body | Lc 75 and 4.5:1 | success, warning | its own wash |
+| UI | Lc 60 and 4.5:1 | text | surface-hover, surface-pressed |
+| UI | Lc 60 and 4.5:1 | muted, also the placeholder | surface-hover, danger-wash |
+| UI | Lc 60 and 4.5:1 | on-action | action, action-hover, action-pressed |
+| UI | Lc 60 and 4.5:1 | on-danger | danger, danger-hover, danger-pressed |
+| Edge | 3:1 | control-edge, danger | page, surface, well, field |
+| Edge | 3:1 | danger | danger-wash |
+| Edge | 3:1 | focus | page, surface, well, field, surface-hover, danger-wash |
+| State step | 0.02 OKLab | action-hover | action, action-pressed |
+| State step | 0.02 OKLab | danger-hover | danger, danger-pressed |
+| State step | 0.02 OKLab | surface-hover | page, surface, well, field, surface-pressed |
+
+Success and warning text sit only on their own wash, as Semantic colors requires. On the well, light success Lc 74.4 and light warning Lc 73.6 fall below the body floor.
+
+| Check | Floor | Lowest in light | Lowest in dark |
+| --- | --- | --- | --- |
+| Body text | Lc 75 | Lc 75.5, muted on well | Lc 75.6, muted on well |
+| UI text | Lc 60 | Lc 71.3, muted on surface-hover | Lc 61.4, on-action on action |
+| Text ratio | 4.5:1 | 6.06:1, muted on surface-hover | 8.45:1, on-action on action |
+| Edge | 3:1 | 3.47:1, control-edge on well | 4.39:1, control-edge on well |
+| State step | 0.02 | 0.022, well to surface-hover | 0.036, action-hover to action-pressed |
+| Checks passing | Every check | 53 of 53 | 53 of 53 |
+
+These are document measurements of authored values. Both gates in Implementation acceptance are the system's own check, which runs on its generated colors.
+
 Apply every item in Implementation acceptance below.
 Before accepting this system, render the five components together and compare
 against this reference lock. Preserve the direction's geometry, density and
 hierarchy while fixing accessibility defects; record the changes in its GAPS.md.
-No source behavior, runtime compatibility, contrast pass or phone acceptance is
-claimed by this recipe.
+No source behavior, runtime compatibility, pass of the system's contrast check
+or phone acceptance is claimed by this recipe.
 
 ## Architecture and ownership
 
