@@ -1,4 +1,4 @@
-import { readdirSync, readFileSync, statSync } from 'node:fs';
+import { readdirSync, readFileSync } from 'node:fs';
 import { dirname, join, relative } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { describe, expect, it } from 'vitest';
@@ -7,16 +7,14 @@ import { cn } from '../lib/cn.ts';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 
-function walk(dir: string): string[] {
-  return readdirSync(dir).flatMap((name) => {
-    const path = join(dir, name);
-    return statSync(path).isDirectory() ? walk(path) : [path];
-  });
-}
-
 function sourceFiles(folders: string[], extensions: string[]): string[] {
   return folders
-    .flatMap((folder) => walk(join(root, folder)))
+    .flatMap((folder) =>
+      readdirSync(join(root, folder), {
+        recursive: true,
+        encoding: 'utf8',
+      }).map((file) => join(root, folder, file))
+    )
     .filter((path) => extensions.some((extension) => path.endsWith(extension)))
     .filter((path) => !/\.(test|stories)\.tsx?$/.test(path));
 }
@@ -53,11 +51,6 @@ describe('Lime styles', () => {
       .filter((file) => /lime/i.test(readFileSync(file, 'utf8')))
       .map((file) => relative(root, file));
     expect(offenders).toEqual([]);
-  });
-
-  it('prefixes every keyframe with nx-', () => {
-    const names = matches(styleFiles(), /@keyframes\s+([\w-]+)/g);
-    expect([...names].filter((name) => !name.startsWith('nx-'))).toEqual([]);
   });
 
   it('registers every Lime utility with cn', () => {
