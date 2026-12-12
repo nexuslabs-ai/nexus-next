@@ -713,6 +713,43 @@ every state from `styles/field.css`.
   `muted-foreground`, not an uppercase label. A keycap is a 1px edge around the
   same font.
 
+## Card
+
+`components/card/card.tsx` holds the whole component. It ports Sodium's named
+exports, with `variant` as `frame` or `panel` and `padding` as `default` or
+`none` on the content.
+
+- **Header height.** The header is a flex row with `min-height` 56px
+  (`--nx-layout-header-height`), 8px block padding and centered items. A title
+  alone is 40px with its padding, so the minimum sets 56px. A 36px `icon-sm`
+  action is 52px with the padding. Its 44px hit area reaches 4px past the
+  button, which stays inside the 8px padding, so actions never overlap the
+  edge. Both read exactly 56px in a story. A header with a wrapped title grows.
+- **Panel fills.** A panel's body is `muted`. Its header and footer stay on
+  `container`, the same as a frame's. The Card itself is `container` for both
+  variants, so only the content slot changes. The recipe does not say which
+  slots take the muted fill, so this is the agent's reading.
+- **Clipped corners.** The Card clips its painting to the 6px radius, so the
+  header and footer fills follow the rounded corners. It clips paint only.
+  Content still grows the Card.
+- **Header actions.** The header wraps. When the title and actions cannot share
+  a row, the actions move under the title and sit at the end. The recipe says to
+  stack them if they cannot fit. No container query is needed.
+- **Long titles.** A title wraps and the header grows. Sodium's `truncate` is
+  gone. Long words break at any point so nothing overflows.
+- **Row padding.** A row is 12px block and `--nx-card-padding` (16px) inline,
+  with a `border-default` divider. The last row has no divider. Sodium used the
+  hairline color for dividers. Carbon has no hairline token.
+- **Footer padding.** The footer pads `--nx-card-padding` on every side and
+  gaps 8px. Actions sit at the end. Meta text pushes them there from the start.
+- **Meta and description type.** Meta uses the caption font in
+  `muted-foreground`. The description uses the body font in `muted-foreground`.
+- **Static.** A Card has no role, no tab stop and no pointer cursor. A story
+  checks the first Tab lands on the field inside it.
+- **Dropped.** Sodium's `LongTitleWithAction` story checked an ellipsis. It is
+  replaced by `LongTitleWraps`. `FrameGeometry` is now `CardGeometry` with
+  Carbon's values.
+
 ## Fonts
 
 - **Sources.** Inter comes from the local `@fontsource-variable/inter` 5.3.0
