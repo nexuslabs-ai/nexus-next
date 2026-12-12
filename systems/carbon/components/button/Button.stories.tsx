@@ -782,7 +782,7 @@ export const BlockedButtonsIgnorePointer: Story = {
         x: (frame?.left ?? 0) + (box.left + box.width / 2) * scale,
         y: (frame?.top ?? 0) + (box.top + box.height / 2) * scale,
       };
-      const input = (type: string) =>
+      const input = (type: 'mousePressed' | 'mouseReleased') =>
         cdp().send('Input.dispatchMouseEvent', {
           type,
           button: 'left',
