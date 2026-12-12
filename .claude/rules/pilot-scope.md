@@ -45,7 +45,7 @@ anatomy can require explicit component/composition work. No universal
 arbitrary-shape promise.
 
 Neither system has a human review step: `systems/<name>/GAPS.md` lists every gap
-the agent filled, and `pnpm <name>:check` proves contrast for every listed brand
+the agent filled, and `pnpm -F ./systems/<name> check` proves contrast for every listed brand
 color. System fidelity and synthetic tests stay separate.
 
 Keep the nxds appearance engine source in `packages/core` as reference. Each
