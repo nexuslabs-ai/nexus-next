@@ -30,7 +30,8 @@ Rules live in `color/rules.ts`. A mix amount is the percentage of the first
 color, mixed in OKLab. ΔE is the OKLab distance between the rule's output for
 `#ffd400` and the spec value, before the contrast fixer runs. Below about 0.02
 the two are hard to tell apart. `color/rules.test.ts` holds every token under
-0.03 for `#ffd400`. No token is listed as a deviation.
+0.03 for `#ffd400`, except the two field edges. Its `DEVIATIONS` list names them,
+and "Resting field edge" and "Hovered field edge" below say why.
 
 | Token                       | Mode  | Rule                                                    | Spec value                | Rule output |     ΔE |
 | --------------------------- | ----- | ------------------------------------------------------- | ------------------------- | ----------- | -----: |
@@ -58,14 +59,19 @@ the two are hard to tell apart. `color/rules.test.ts` holds every token under
 | `focus-default`             | dark  | brand color, unlocked                                   | `#ffd400`                 | `#ffd400`   |      0 |
 | `control-border-focus`      | dark  | mix brand, black, 84                                    | `#c9a700`                 | `#caa800`   | 0.0031 |
 | `control-ring-focus`        | dark  | brand at alpha 0.16                                     | `rgb(255 212 0 / 0.16)`   | same        |      0 |
+| `control-border`            | light | fixed `#8a8478`, the spec's `--line-control`            | `#e2dfd5`                 | `#8a8478`   | 0.2882 |
+| `control-border-hover`      | light | mix `control-border`, `foreground`, 70                  | `#ecebe5`                 | `#646057`   | 0.4493 |
+| `control-border`            | dark  | fixed `#736d61`, the spec's `--line-control`            | `#2c2a25`                 | `#736d61`   | 0.2515 |
+| `control-border-hover`      | dark  | mix `control-border`, `foreground`, 70                  | `#36332d`                 | `#989389`   | 0.3425 |
 | every other token           | both  | fixed at the spec value                                 | Appendix A                | same        |      0 |
 
 - **Colors from one brand.** The spec asks for its authored values and warns
   against deriving them from one yellow seed. This system generates its colors
   from a picked brand color, because Sodium is a separate system that can be
   built for any color on the list. For the spec's own yellow every rule lands
-  within ΔE 0.03 of the authored value before the fixer runs. Every color the
-  fixer then moves is listed under its own heading, so no change is silent.
+  within ΔE 0.03 of the authored value before the fixer runs, except the field
+  edges below. Every color the fixer then moves is listed under "Colors the
+  fixer moves", so no change is silent.
 - **Only the light fill is locked.** Light `primary-background` is the brand
   exactly and never moves. The spec also uses `#ffd400` for the light pressed
   fill and, in dark mode, for the label, both edges and the focus outline.
@@ -84,7 +90,8 @@ the two are hard to tell apart. `color/rules.test.ts` holds every token under
   spec (ΔE 0.021–0.026). Mixing with black fits closer (ΔE 0.006–0.008) and was
   not used, because the tint is meant as the brand laid into the page. A dark
   brand gives tints close to the page and to each other: navy's pressed, rest
-  and hover tints are `#161a20`, `#161c27` and `#171f2f`.
+  and hover tints are `#161a20`, `#161c27` and `#171f2f` (see "Close dark
+  tints").
 - **Darker edges and focus.** The light focus outline, the light primary edges
   and the focused field edge in both modes mix the brand toward black. Mixing
   keeps each one a darker shade of whatever brand is picked. The light hover
@@ -103,9 +110,9 @@ the two are hard to tell apart. `color/rules.test.ts` holds every token under
   so a dark brand gets a white label. The dark label follows the brand, as the
   spec's yellow text does.
 - **Aliases become copies.** The spec sets `--field-edge` and `--secondary-edge`
-  to `var(--line)`. A rule cannot alias another token, so `control-border` and
-  `secondary-border` are fixed at the same value as `border-default`. The fixer
-  may then move the resting field edge alone.
+  to `var(--line)`. A rule cannot alias another token, so `secondary-border` is
+  fixed at the same value as `border-default`. `control-border` does not copy
+  `--line`: see "Resting field edge".
 - **One panel, two tokens.** `--panel` fills the Card header, the `panel` Card
   and the Dialog. `container` and `popover` carry the same rule, so the fixer
   may move either alone.
@@ -115,56 +122,139 @@ the two are hard to tell apart. `color/rules.test.ts` holds every token under
   every neutral for every brand. The dark `--field-ring-fail` is the dark
   `--fail` at alpha 0.18, but it stays a fixed status color. The fixer may still
   move a fixed color that fails a pair.
+- **Resting field edge.** The spec draws it with `--line`: `#e2dfd5` light and
+  `#2c2a25` dark. That fails 3:1 everywhere. In light mode it is 1.33:1 on the
+  page and 1.28:1 on `container` and `popover`. In dark mode it is 1.29:1 and
+  1.20:1. Left to the fixer, it and the hovered edge would land on the same 3:1
+  floor and look alike. `control-border` is now fixed at the spec's own control
+  edge, `--line-control`: `#8a8478` light and `#736d61` dark. It reaches 3.72:1
+  on the page and 3.55:1 on `container` and `popover` in light mode, and 3.59:1
+  and 3.35:1 in dark mode, so the fixer never moves it. ΔE 0.288 light, 0.252
+  dark.
+- **Hovered field edge.** The spec gives `#ecebe5` light and `#36332d` dark. In
+  light mode that is 1.19:1 on the page and 1.14:1 on the panels. In dark mode
+  it is 1.47:1 and 1.37:1. `control-border-hover` mixes `control-border` 70%
+  with `foreground` in OKLab, as Lime's does: `#646057` light (6.26:1 on the
+  page, 5.99:1 on the panels) and `#989389` dark (6.03:1 and 5.63:1). It moves
+  away from the surface, so it only gains contrast and stays a visible step from
+  rest. The spec's light hover edge was lighter than rest. A lighter edge cannot
+  stay at 3:1 next to a resting edge that only just clears it, so the light
+  hover edge now darkens instead. ΔE 0.449 light, 0.343 dark.
+- **Label light layers.** The pairs need the part of each button light that
+  reaches the label (see "Which light covers the label"). Four tokens with no
+  spec value carry it: `primary-light-label`, `primary-light-label-hover`,
+  `secondary-light-label` and `secondary-light-label-hover`. Each is its light
+  at 30% of the light's alpha. In light mode that is white at 0.165, 0.255,
+  0.285 and 0.3. In dark mode it is the brand at 0.066 and 0.108, and `#f5f3ee`
+  at 0.018 and 0.033. No component reads them. They are emitted like every other
+  color, because the generator writes every color it checks.
 
 ## Token names
 
-Colors are emitted as `--nx-color-<name>`. Names marked **new** are not
-existing nxds names.
+Colors are emitted as `--nx-color-<name>` and every other value under the name
+below. Names marked **new** are not existing nxds names.
 
-| Spec token                             | Emitted as                                             |         |
-| -------------------------------------- | ------------------------------------------------------ | ------- |
-| `--page`                               | `--nx-color-background`                                |         |
-| `--panel`                              | `--nx-color-container`, `--nx-color-popover`           |         |
-| `--well`                               | `--nx-color-disabled`                                  |         |
-| `--hover`                              | `--nx-color-background-hover`                          |         |
-| `--pressed`                            | `--nx-color-background-active`                         |         |
-| `--scrim`                              | `--nx-color-overlay`                                   |         |
-| `--text-1`                             | `--nx-color-foreground`                                |         |
-| `--text-2`                             | `--nx-color-muted-foreground`                          |         |
-| `--text-3`                             | `--nx-color-muted-foreground-subtle`                   |         |
-| `--text-disabled`                      | `--nx-color-disabled-foreground`                       |         |
-| `--line`                               | `--nx-color-border-default`                            |         |
-| `--line-faint`                         | `--nx-color-border-hairline`                           |         |
-| `--focus`                              | `--nx-color-focus-default`                             |         |
-| `--field-bg`                           | `--nx-color-control-background`                        |         |
-| `--field-hover`                        | `--nx-color-control-background-hover`                  |         |
-| `--field-focus-bg`                     | `--nx-color-control-background-focus`                  | **new** |
-| `--field-edge`                         | `--nx-color-control-border`                            | **new** |
-| `--field-edge-hover`                   | `--nx-color-control-border-hover`                      | **new** |
-| `--field-focus-edge`                   | `--nx-color-control-border-focus`                      | **new** |
-| `--field-ring-hover`                   | `--nx-color-control-ring-hover`                        | **new** |
-| `--field-ring-focus`                   | `--nx-color-control-ring-focus`                        | **new** |
-| `--field-ring-fail`                    | `--nx-color-error-ring`                                | **new** |
-| `--primary-bg`                         | `--nx-color-primary-background`                        |         |
-| `--primary-hover`                      | `--nx-color-primary-background-hover`                  |         |
-| `--primary-pressed`                    | `--nx-color-primary-background-active`                 |         |
-| `--primary-text`                       | `--nx-color-primary-foreground`                        |         |
-| `--primary-edge`                       | `--nx-color-primary-border`                            |         |
-| `--primary-edge-hover`                 | `--nx-color-primary-border-hover`                      | **new** |
-| `--primary-light`, `-light-hover`      | `--nx-color-primary-light`, `-light-hover`             | **new** |
-| `--primary-ring`                       | `--nx-color-primary-ring`                              | **new** |
-| `--secondary-bg`, `-hover`, `-pressed` | `--nx-color-secondary-background`, `-hover`, `-active` |         |
-| `--secondary-edge`, `-edge-hover`      | `--nx-color-secondary-border`, `-border-hover`         | **new** |
-| `--secondary-light`, `-light-hover`    | `--nx-color-secondary-light`, `-light-hover`           | **new** |
-| `--secondary-ring`                     | `--nx-color-secondary-ring`                            | **new** |
-| `--fail`                               | `--nx-color-error-border`                              |         |
-| `--fail-text`                          | `--nx-color-error-subtle-foreground`                   |         |
-| `--fail-tint`                          | `--nx-color-error-subtle`                              |         |
+| Spec token                                              | Emitted as                                                      | New     |
+| ------------------------------------------------------- | --------------------------------------------------------------- | ------- |
+| `--page`                                                | `--nx-color-background`                                         |         |
+| `--panel`                                               | `--nx-color-container`, `--nx-color-popover`                    |         |
+| `--well`                                                | `--nx-color-disabled`                                           |         |
+| `--hover`                                               | `--nx-color-background-hover`                                   |         |
+| `--pressed`                                             | `--nx-color-background-active`                                  |         |
+| `--scrim`                                               | `--nx-color-overlay`                                            |         |
+| `--text-1`                                              | `--nx-color-foreground`                                         |         |
+| `--text-2`                                              | `--nx-color-muted-foreground`                                   |         |
+| `--text-3`                                              | `--nx-color-muted-foreground-subtle`                            |         |
+| `--text-disabled`                                       | `--nx-color-disabled-foreground`                                |         |
+| `--line`                                                | `--nx-color-border-default`                                     |         |
+| `--line-faint`                                          | `--nx-color-border-hairline`                                    |         |
+| `--focus`                                               | `--nx-color-focus-default`                                      |         |
+| `--field-bg`                                            | `--nx-color-control-background`                                 |         |
+| `--field-hover`                                         | `--nx-color-control-background-hover`                           |         |
+| `--field-focus-bg`                                      | `--nx-color-control-background-focus`                           | **new** |
+| `--field-edge`                                          | `--nx-color-control-border`                                     | **new** |
+| `--field-edge-hover`                                    | `--nx-color-control-border-hover`                               | **new** |
+| `--field-focus-edge`                                    | `--nx-color-control-border-focus`                               | **new** |
+| `--field-ring-hover`                                    | `--nx-color-control-ring-hover`                                 | **new** |
+| `--field-ring-focus`                                    | `--nx-color-control-ring-focus`                                 | **new** |
+| `--field-ring-fail`                                     | `--nx-color-error-ring`                                         | **new** |
+| `--primary-bg`                                          | `--nx-color-primary-background`                                 |         |
+| `--primary-hover`                                       | `--nx-color-primary-background-hover`                           |         |
+| `--primary-pressed`                                     | `--nx-color-primary-background-active`                          |         |
+| `--primary-text`                                        | `--nx-color-primary-foreground`                                 |         |
+| `--primary-edge`                                        | `--nx-color-primary-border`                                     |         |
+| `--primary-edge-hover`                                  | `--nx-color-primary-border-hover`                               | **new** |
+| `--primary-light`, `-light-hover`                       | `--nx-color-primary-light`, `-light-hover`                      | **new** |
+| `--primary-ring`                                        | `--nx-color-primary-ring`                                       | **new** |
+| `--secondary-bg`, `-hover`, `-pressed`                  | `--nx-color-secondary-background`, `-hover`, `-active`          |         |
+| `--secondary-edge`, `-edge-hover`                       | `--nx-color-secondary-border`, `-border-hover`                  | **new** |
+| `--secondary-light`, `-light-hover`                     | `--nx-color-secondary-light`, `-light-hover`                    | **new** |
+| `--secondary-ring`                                      | `--nx-color-secondary-ring`                                     | **new** |
+| `--fail`                                                | `--nx-color-error-border`                                       |         |
+| `--fail-text`                                           | `--nx-color-error-subtle-foreground`                            |         |
+| `--fail-tint`                                           | `--nx-color-error-subtle`                                       |         |
+| (none; light under the primary label)                   | `--nx-color-primary-light-label`, `-label-hover`                | **new** |
+| (none; light under the secondary label)                 | `--nx-color-secondary-light-label`, `-label-hover`              | **new** |
+| `--font-sans`                                           | `--nx-typography-family-font-sans`                              |         |
+| `--font-mono`                                           | `--nx-typography-family-font-mono`                              |         |
+| `--mono-scale`                                          | `--nx-typography-mono-scale`                                    | **new** |
+| `--type-body`, `-body-sm`, `-caption`                   | `--nx-typography-font-body`, `-body-sm`, `-caption`             | **new** |
+| `--type-label-lg`, `-label`, `-label-sm`                | `--nx-typography-font-label-lg`, `-label`, `-label-sm`          | **new** |
+| `--type-code` at the UI scale                           | `--nx-typography-font-header`                                   | **new** |
+| `--type-code`, `--type-code-sm`                         | `--nx-typography-font-code`, `-code-sm`                         | **new** |
+| `--tracking-body`                                       | `--nx-typography-letterspacing-normal`                          |         |
+| `--tracking-label-lg`, `-label`, `-label-sm`            | `--nx-typography-letterspacing-label-lg`, `-label`, `-label-sm` | **new** |
+| `--measure-hint`                                        | `--nx-typography-measure-hint`                                  | **new** |
+| `--control-sm`, `--control`, `--control-lg`             | `--nx-control-height-sm`, `-md`, `-lg`                          | **new** |
+| `--field-inset-sm`, `--field-inset`, `--field-inset-lg` | `--nx-control-inset-sm`, `-md`, `-lg`                           | **new** |
+| `--head`                                                | `--nx-layout-header-height`                                     | **new** |
+| `--icon-sm`, `--icon`                                   | `--nx-icon-size-sm`, `-md`                                      | **new** |
+| `--line-width`                                          | `--nx-borderwidth-default`                                      |         |
+| `--focus-width`                                         | `--nx-borderwidth-focus`                                        | **new** |
+| `--focus-offset`                                        | `--nx-focus-offset`                                             | **new** |
+| `--radius`                                              | `--nx-radius-default`                                           | **new** |
+| `--pending-cell`                                        | `--nx-pending-cell-size`                                        | **new** |
+| `--dur-press`                                           | `--nx-motion-duration-faster`                                   |         |
+| `--dur-state`                                           | `--nx-motion-duration-fast`                                     |         |
+| `--dur-overlay`                                         | `--nx-motion-duration-default`                                  |         |
+| `--dur-light`                                           | `--nx-motion-duration-moderate`                                 |         |
+| `--dur-glow`                                            | `--nx-motion-duration-slow`                                     |         |
+| `--dur-pending`                                         | `--nx-motion-duration-pending`                                  | **new** |
+| `--ease-out`                                            | `--nx-motion-ease-enter`                                        |         |
+| `--ease-in`                                             | `--nx-motion-ease-exit`                                         |         |
+| `--ease-soft`                                           | `--nx-motion-ease-soft`                                         | **new** |
+| `--overlay-sm`, `--overlay`, `--overlay-lg`             | `--nx-overlay-width-sm`, `-md`, `-lg`                           | **new** |
+| `--z-overlay`                                           | `--nx-z-index-modal`                                            |         |
 
-- **New names.** Each new name keeps an nxds family prefix (`control`,
-  `primary`, `secondary`, `error`) and a part from the existing vocabulary
-  (`background`, `border`, `ring`) plus a state suffix. `light` names the
-  button's light, which has no nxds role.
+- **New color names.** Each new color name keeps an nxds family prefix
+  (`control`, `primary`, `secondary`, `error`) and a part from the existing
+  vocabulary (`background`, `border`, `ring`) plus a state suffix. `light` names
+  the button's light, which has no nxds role. `light-label` is the share of it
+  that reaches the label.
+- **Existing names reused by meaning.** nxds's duration scale runs faster,
+  fast, default, moderate and slow. Sodium's five transition durations (press
+  80ms, state 120ms, overlay 160ms, light 240ms, glow 320ms) map onto it in
+  order, as Lime's do. nxds's `moderate` is 240ms too. `--ease-out` decelerates
+  like nxds's `ease-enter`, and `--ease-in` accelerates like `ease-exit`.
+  `--tracking-body` is 0, which is nxds's `letterspacing-normal`. `--line-width`
+  is nxds's default 1px border.
+- **New value names.** Each keeps an nxds family prefix where one fits
+  (`typography`, `control`, `layout`, `radius`, `motion`). Control heights,
+  overlay widths, the focus width and the focus offset reuse Lime's names. Icon
+  sizes and the pending cell have no nxds family, so they take a plain
+  descriptive name. The field insets are `control-inset`, so they do not collide
+  with a field's own `--nx-field-inset` slot variable.
+- **Type roles.** Each role is a `font` shorthand, as Lime's
+  `--nx-typography-font-body` is: weight 400, then size and line height each
+  times a preference scale, then the family. Body, label and header roles follow
+  `var(--nx-ui-scale)`. Code roles follow `var(--nx-code-scale)`. The scope
+  defines both. The header role is `--type-code` at the UI scale, because a Card
+  or Dialog title is interface text, not code. Today's recipe does the same.
+  Field text reuses the sans roles, as the spec's Input table gives: sm
+  `caption`, default `body-sm`, lg `body`. Case is not a value: label roles are
+  uppercase in their component classes.
+- **Mono scale.** `--nx-typography-mono-scale` carries the spec's 0.85, the size
+  of mono set inside a sentence of sans, such as a `kbd` in an InputGroup addon.
 
 ## Dropped tokens
 
@@ -179,6 +269,141 @@ Sodium recipes (`packages/react/src/components/*/looks/` and
   `--row-highlight`, `--row-highlight-edge`, `--ok`, `--ok-text`, `--ok-tint`,
   `--warn`, `--warn-text`, `--warn-tint`, `--data-1` to `--data-6`, `--caret`
   and `--scrollbar-thumb`.
-- **`--line-control`:** the spec's small-control edge (`#8a8478`, `#736d61`)
-  is for controls outside these five components. The field draws its edge with
-  `--field-edge`, as the spec's field section says.
+- **`--line-control`:** not emitted under its own name. Its values (`#8a8478`,
+  `#736d61`) start the resting field edge, `control-border`, because the spec's
+  `--field-edge` fails 3:1. See "Resting field edge".
+- **Type:** `--type-display`, `--type-title`, `--type-heading`,
+  `--type-heading-sm`, `--type-figure`, `--type-micro`, `--tracking-display`,
+  `--tracking-title` and `--tracking-heading`. `--weight-normal` is the 400 in
+  each font shorthand.
+- **Space:** `--space-0-5` to `--space-10` and `--inset`. The components use
+  these lengths but write them in their own classes, as Lime's components do.
+- **Sizes and lines:** `--row`, `--row-sm`, `--marker`, `--cap`, `--rail`,
+  `--dot-pitch`, `--rail-pitch`, `--rail-dot`, `--shadow-none` and `--z-raised`.
+  The spec has no elevation shadows, so components write `box-shadow: none`.
+- **Motion:** `--dur-wipe`, `--dur-draw`, `--dur-type`, `--dur-scramble`,
+  `--overlay-shift` and `--ease-linear`.
+- **Layout:** `--popover`, `--toast`, `--menu-min`, `--popup-max`,
+  `--tooltip-max`, `--label-col`, `--meter`, `--measure`, `--scrollbar-size` and
+  `--scrollbar-gap`.
+
+## Contrast pairs
+
+Pairs live in `color/pairs.ts`. Light and dark use the same list.
+
+- **Tiers.** Button labels are ui (60). Body text, Card and Dialog descriptions,
+  field values and error messages are body (75). Metadata is incidental (45).
+  These follow `docs/phase-5/CONTRAST.md` and Lime's tiers.
+- **Lit labels are measured twice.** The primary and secondary labels are
+  checked on their rest, hover and held fills. Rest and hover are checked again
+  under the part of their light that reaches the label. Held turns the light
+  off. For a dark label the bare fill is the strict case, because the light
+  only lightens it. For a white label (navy, blue, violet) the layer is the
+  strict case.
+- **Which light covers the label.** The light is two gradients. The linear one
+  fades from 45% of the light at the top edge to nothing at 40% of the height.
+  The radial one rises from below the button and fades out 68% of the way along
+  its ray. The label's line box sits centred in a padding box of 24, 30 or 34px,
+  with a line of 16, 16 or 20px (sm, default, lg). There the linear light
+  reaches the line's top at 26%, 19% and 22% of the light's alpha. The radial
+  light reaches the line's bottom at 30%, 23% and 26%. The two do not overlap
+  inside the line box. The full light is far stricter: white navy, blue and
+  violet labels measure Lc 42–53 under the full resting light in light mode, on
+  a fill the fixer may not move. So each light has a layer token at 30% of its
+  alpha, the largest share (see "Label light layers"). A larger text preference
+  makes the Button taller and the share larger. Like Lime's, the pairs measure
+  the default sizes.
+- **Destructive label.** `error-subtle-foreground` on `error-subtle`, then under
+  the `background-hover` and `background-active` washes that the hover and held
+  states lay over the fill.
+- **Ghost label.** `muted-foreground` on each surface at rest, then
+  `foreground` under each wash on each surface for hover and held.
+- **Brand fill.** `primary-foreground` on the bare `primary-background` is the
+  gate for a brand color. An unreadable brand, such as teal `#14b8a6`, throws.
+- **Field text.** The value is checked on the field's rest, hover and focus
+  fills. The placeholder and InputGroup addon text share
+  `muted-foreground-subtle`, checked on the resting fill at ui, as Lime's
+  "InputGroup addon text" entry explains.
+- **Placeholder on the hovered fill.** Not checked, as in Lime and Phase 5.
+  After the fix, dark `muted-foreground-subtle` measures Lc 59.2 on the hovered
+  fill and 60.6 on the focused fill. That clears the placeholder's incidental
+  floor (45) but sits 0.8 under ui for addon text while the pointer is over an
+  InputGroup.
+- **Exempt text.** Disabled controls are inactive, so their text is not
+  checked, as in Phase 5. A pending Button keeps its resting fill and label, and
+  a focused Button only adds an outline, so the resting pairs cover both.
+- **Edges.** The resting, hovered and focused field edges, the invalid edge
+  (`error-border`) and the focus outline are checked on `background`,
+  `container` and `popover`. Dialogs hold fields on `popover`. The invalid edge
+  is also checked on the field's own fill.
+- **Edges that are not checked.** Card and Dialog borders, hairlines, halos and
+  rings are decorative. A Button's edge is a filled button's own edge, which is
+  not checked. The dark `primary-border` and `primary-border-hover` stay the
+  brand, so a dark brand's edge sits close to its tint. Navy's `#1e3a8a`
+  measures 1.65:1 on its resting tint and 1.78:1 on the page. Blue measures
+  3.02:1 and 3.57:1, violet 2.78:1 and 3.24:1, yellow 8.81:1 and 12.88:1.
+- **Close dark tints.** No pair keeps rest, hover and held apart. In OKLCH
+  lightness, navy's held, rest and hover tints are 0.216, 0.226 and 0.240. Blue
+  is 0.238, 0.259 and 0.283, violet 0.237, 0.257 and 0.282, and yellow 0.281,
+  0.321 and 0.369.
+
+### Phase 5 misses
+
+`docs/phase-5/CONTRAST.md` lists 12 active misses and the resting field edge.
+Before is the rule output for yellow, after is the generated palette. The
+removed error action shows Phase 5's own measurement.
+
+| Phase 5 case                             | Pair                                            |      Before |  After |
+| ---------------------------------------- | ----------------------------------------------- | ----------: | -----: |
+| Dark destructive rest, focus and pending | `error-subtle-foreground` on `error-subtle`, ui |       46.00 |  73.89 |
+| Dark destructive hover                   | the same, under `background-hover`              |       44.64 |  72.53 |
+| Dark destructive held                    | the same, under `background-active`             |       42.93 |  70.81 |
+| Dark error action, five states           | none: the `error` Button variant is removed     | 45.82–47.99 |      – |
+| Dark Card description                    | `muted-foreground` on `background`, body        |       67.99 |  75.78 |
+| Dark Dialog description                  | `muted-foreground` on `popover`, body           |       67.25 |  75.04 |
+| Light resting field edge                 | `control-border` on `container`, 3:1            |     1.275:1 | 3.55:1 |
+| Dark resting field edge                  | `control-border` on `container`, 3:1            |     1.201:1 | 3.35:1 |
+
+- **Composited and flat agree.** Phase 5 measured the dark destructive Button
+  at Lc 42.77–46.00 on the rendered surface. The pairs measure 42.93–46.00.
+- **The field edge moves by rule, not by the fixer.** See "Resting field edge".
+  On the page it reaches 3.72:1 light and 3.59:1 dark.
+
+### Colors the fixer moves
+
+For yellow the fixer moves nothing in light mode and three text colors in dark
+mode. No fill, edge or state moves, so every Button and field state keeps the
+color its rule gives it.
+
+| Token                     | Mode | Rule output         | Fixed                                     | Pair that moves it                                         |
+| ------------------------- | ---- | ------------------- | ----------------------------------------- | ---------------------------------------------------------- |
+| `muted-foreground`        | dark | `#c4c0b6` (L 0.808) | `oklch(0.8502 0.0145 88.702)` (`#d2cdc3`) | descriptions, body, on `container` and `popover` (67.25)   |
+| `muted-foreground-subtle` | dark | `#a19c90` (L 0.694) | `oklch(0.7659 0.0181 88.033)` (`#b8b3a6`) | addon text, ui, on `control-background` (47.87 → 60.30)    |
+| `error-subtle-foreground` | dark | `#ff6b57` (L 0.708) | `oklch(0.8569 0.0778 30.066)` (`#ffbeb2`) | error messages, body, on `container` and `popover` (47.25) |
+
+- **Text stays in order.** Dark `foreground`, `muted-foreground` and
+  `muted-foreground-subtle` sit at lightness 0.964, 0.850 and 0.766.
+- **The destructive label passes with room.** The error-message pairs (body)
+  lift `error-subtle-foreground` further than the destructive label needs. The
+  label then reads at Lc 70.81–73.89 on its fill, and the fill and its washes
+  stay as the spec gives them. `error-border` stays `#ff6b57`, so the dark
+  destructive Button's label is paler than its edge.
+- **Other brands.** The same three dark text moves happen for every brand.
+  Besides them:
+  - Navy dark: `primary-foreground` `#1e3a8a` → `#93b5ff` (L 0.379 → 0.776),
+    `focus-default` `#1e3a8a` → `#4162b6` (0.379 → 0.516) and
+    `control-border-focus` `#152c6c` → `#4764a9` (0.318 → 0.514).
+  - Blue light: `primary-background-hover` `#3b75ef` → `#3972ec` (0.592 →
+    0.584), so the white label reads under the hover light (Lc 59.34 → 60.36).
+    Hover stays lighter than rest (0.546).
+  - Blue dark: `primary-foreground` `#2563eb` → `#97bbff` (0.546 → 0.790) and
+    `control-border-focus` `#1b4dba` → `#2c60ce` (0.459 → 0.518).
+  - Violet dark: `primary-foreground` `#7c3aed` → `#bfafff` (0.541 → 0.796) and
+    `control-border-focus` `#612cbc` → `#7647d7` (0.455 → 0.533).
+  - Navy, blue and violet keep every other light-mode color.
+- **Dark labels.** The dark label starts at the brand. Yellow's reads as written
+  (Lc 67.73–79.31 across states and lights). Navy's, blue's and violet's are
+  lifted to lightness 0.78–0.80 and read at Lc 60.15–63.55.
+- **Navy's two focus colors meet.** Navy's general focus outline and focused
+  field edge both land on the 3:1 floor and look alike. They never show
+  together: a focused field draws no general outline.

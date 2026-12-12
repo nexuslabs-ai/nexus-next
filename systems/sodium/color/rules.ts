@@ -28,6 +28,20 @@ const darkTint = (amount: number): Rule => ({
 const sheen = (alpha: number): Rule => ({
   fixed: `rgb(255 255 255 / ${alpha})`,
 });
+/**
+ * The share of a button light that reaches the label: 30% of the light's
+ * alpha. Only the contrast pairs read it. See GAPS.md, "Which light covers the
+ * label".
+ */
+const underLabel = (light: string, alpha: number): Rule => ({
+  alpha: Math.round(0.3 * alpha * 1000) / 1000,
+  of: light,
+});
+/** The hovered field edge: one step from the resting edge toward the text. */
+const fieldEdgeHover: Rule = {
+  mix: ['control-border', 'foreground'],
+  amount: 70,
+};
 
 const light = {
   background: { fixed: '#ffffff' },
@@ -48,8 +62,8 @@ const light = {
   'control-background': { fixed: '#f8f7f3' },
   'control-background-hover': { fixed: '#fefefd' },
   'control-background-focus': { fixed: '#ffffff' },
-  'control-border': { fixed: '#e2dfd5' },
-  'control-border-hover': { fixed: '#ecebe5' },
+  'control-border': { fixed: '#8a8478' },
+  'control-border-hover': fieldEdgeHover,
   'control-border-focus': darker('brand', 73),
   'control-ring-hover': { fixed: '#f4f3ee' },
   'control-ring-focus': lighter('brand', 39),
@@ -62,6 +76,8 @@ const light = {
   'primary-border-hover': darker('brand', 97),
   'primary-light': sheen(0.55),
   'primary-light-hover': sheen(0.85),
+  'primary-light-label': underLabel('primary-light', 0.55),
+  'primary-light-label-hover': underLabel('primary-light-hover', 0.85),
   'primary-ring': lighter('brand', 19),
 
   'secondary-background': { fixed: '#f8f7f3' },
@@ -71,6 +87,8 @@ const light = {
   'secondary-border-hover': { fixed: '#ecebe5' },
   'secondary-light': sheen(0.95),
   'secondary-light-hover': sheen(1),
+  'secondary-light-label': underLabel('secondary-light', 0.95),
+  'secondary-light-label-hover': underLabel('secondary-light-hover', 1),
   'secondary-ring': { fixed: '#f4f3ee' },
 
   'error-border': { fixed: '#b3261e' },
@@ -101,8 +119,8 @@ const dark: Record<ColorToken, Rule> = {
   'control-background': { fixed: '#181715' },
   'control-background-hover': { fixed: '#21201e' },
   'control-background-focus': { fixed: '#141412' },
-  'control-border': { fixed: '#2c2a25' },
-  'control-border-hover': { fixed: '#36332d' },
+  'control-border': { fixed: '#736d61' },
+  'control-border-hover': fieldEdgeHover,
   'control-border-focus': darker('brand', 84),
   'control-ring-hover': { fixed: 'rgb(245 243 238 / 0.045)' },
   'control-ring-focus': { alpha: 0.16, of: 'brand' },
@@ -115,6 +133,8 @@ const dark: Record<ColorToken, Rule> = {
   'primary-border-hover': brandColor,
   'primary-light': { alpha: 0.22, of: 'brand' },
   'primary-light-hover': { alpha: 0.36, of: 'brand' },
+  'primary-light-label': underLabel('primary-light', 0.22),
+  'primary-light-label-hover': underLabel('primary-light-hover', 0.36),
   'primary-ring': { alpha: 0.1, of: 'brand' },
 
   'secondary-background': { fixed: '#181715' },
@@ -124,6 +144,8 @@ const dark: Record<ColorToken, Rule> = {
   'secondary-border-hover': { fixed: '#2c2a25' },
   'secondary-light': { fixed: 'rgb(245 243 238 / 0.06)' },
   'secondary-light-hover': { fixed: 'rgb(245 243 238 / 0.11)' },
+  'secondary-light-label': underLabel('secondary-light', 0.06),
+  'secondary-light-label-hover': underLabel('secondary-light-hover', 0.11),
   'secondary-ring': { fixed: 'rgb(245 243 238 / 0.045)' },
 
   'error-border': { fixed: '#ff6b57' },

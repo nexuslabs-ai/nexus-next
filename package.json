@@ -27,6 +27,8 @@
     "prepare": "husky",
     "sodium:generate": "node packages/core/scripts/generate-sodium.mjs",
     "sodium:check": "node packages/core/scripts/generate-sodium.mjs --check",
+    "sodium-system:generate": "node systems/sodium/generate.mjs",
+    "sodium-system:check": "node systems/sodium/generate.mjs --check",
     "lime:generate": "node systems/lime/generate.mjs",
     "lime:check": "node systems/lime/generate.mjs --check",
     "lime:lab": "pnpm --filter @nexus-next/lime lab",

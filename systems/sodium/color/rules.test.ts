@@ -93,14 +93,27 @@ const SPEC_NAMES: Record<string, ColorToken[]> = {
   '--fail-tint': ['error-subtle'],
 };
 
+/** Tokens with no spec value: the share of each button light that reaches the label. */
+const LABEL_LAYERS: ColorToken[] = [
+  'primary-light-label',
+  'primary-light-label-hover',
+  'secondary-light-label',
+  'secondary-light-label-hover',
+];
+
 /** Tokens whose rule deliberately leaves the spec value. Each has a GAPS.md entry. */
-const DEVIATIONS = new Set<string>([]);
+const DEVIATIONS = new Set<string>([
+  'light control-border',
+  'dark control-border',
+  'light control-border-hover',
+  'dark control-border-hover',
+]);
 
 describe('rules', () => {
-  it('carries a spec token in every color token', () => {
-    expect(new Set(Object.values(SPEC_NAMES).flat())).toEqual(
-      new Set(Object.keys(rules.light))
-    );
+  it('carries a spec token in every color token but the label layers', () => {
+    expect(
+      new Set([...Object.values(SPEC_NAMES).flat(), ...LABEL_LAYERS])
+    ).toEqual(new Set(Object.keys(rules.light)));
   });
 
   it('reproduces the spec for its own yellow before the fixer runs', () => {
@@ -114,6 +127,19 @@ describe('rules', () => {
           expect(deltaE(value, spec), `${mode} ${token}`).toBeLessThan(0.03);
           expect(alphaOf(value), `${mode} ${token} alpha`).toBe(alphaOf(spec));
         }
+    }
+  });
+
+  it('sets each label layer at 30% of its light', () => {
+    for (const mode of ['light', 'dark'] as const) {
+      const map = evaluateRules('#ffd400', rules, mode);
+      for (const layer of LABEL_LAYERS) {
+        const light = layer.replace('-label', '');
+        expect(alphaOf(map[layer] ?? ''), `${mode} ${layer}`).toBeCloseTo(
+          0.3 * alphaOf(map[light] ?? ''),
+          3
+        );
+      }
     }
   });
 
