@@ -118,7 +118,7 @@
   --nx-color-focus-default: #ffd400;
   --nx-color-foreground: #f5f3ee;
   --nx-color-muted-foreground: oklch(0.8502 0.0145 88.702);
-  --nx-color-muted-foreground-subtle: oklch(0.7659 0.0181 88.033);
+  --nx-color-muted-foreground-subtle: oklch(0.7723 0.0181 88.033);
   --nx-color-overlay: rgb(0 0 0 / 0.64);
   --nx-color-popover: #1c1b19;
   --nx-color-primary-background: #39331c;

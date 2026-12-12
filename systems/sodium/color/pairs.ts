@@ -53,6 +53,12 @@ const destructiveLabel = text('error-subtle-foreground', 'error-subtle', 'ui');
 
 /** The page, a Card and a Dialog. */
 const SURFACES: readonly ColorToken[] = ['background', 'container', 'popover'];
+/** A field at rest, on hover and while typed in. */
+const FIELD_FILLS: readonly ColorToken[] = [
+  'control-background',
+  'control-background-hover',
+  'control-background-focus',
+];
 
 const pairList: readonly (TextPair | EdgePair)[] = [
   ...litLabel('primary-foreground', 'primary'),
@@ -71,12 +77,10 @@ const pairList: readonly (TextPair | EdgePair)[] = [
   ...SURFACES.map((bg) => text('muted-foreground-subtle', bg, 'incidental')),
   // Error messages, which take a field description's place.
   ...SURFACES.map((bg) => text('error-subtle-foreground', bg, 'body')),
-  // Field value at rest, on hover and while typed in, then the placeholder and
-  // InputGroup addon text, which share one color.
-  text('foreground', 'control-background', 'body'),
-  text('foreground', 'control-background-hover', 'body'),
-  text('foreground', 'control-background-focus', 'body'),
-  text('muted-foreground-subtle', 'control-background', 'ui'),
+  // Field value, then the placeholder and InputGroup addon text, which share
+  // one color, on the field at rest, on hover and while typed in.
+  ...FIELD_FILLS.map((bg) => text('foreground', bg, 'body')),
+  ...FIELD_FILLS.map((bg) => text('muted-foreground-subtle', bg, 'ui')),
   // Resting, hovered, focused and invalid field edges and the focus outline on
   // each surface, then the invalid edge on the field's own fill.
   ...SURFACES.flatMap((bg) => [

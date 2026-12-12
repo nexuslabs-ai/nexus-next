@@ -321,14 +321,15 @@ Pairs live in `color/pairs.ts`. Light and dark use the same list.
 - **Brand fill.** `primary-foreground` on the bare `primary-background` is the
   gate for a brand color. An unreadable brand, such as teal `#14b8a6`, throws.
 - **Field text.** The value is checked on the field's rest, hover and focus
-  fills. The placeholder and InputGroup addon text share
-  `muted-foreground-subtle`, checked on the resting fill at ui, as Lime's
-  "InputGroup addon text" entry explains.
-- **Placeholder on the hovered fill.** Not checked, as in Lime and Phase 5.
-  After the fix, dark `muted-foreground-subtle` measures Lc 59.2 on the hovered
-  fill and 60.6 on the focused fill. That clears the placeholder's incidental
-  floor (45) but sits 0.8 under ui for addon text while the pointer is over an
-  InputGroup.
+  fills at body. The placeholder and InputGroup addon text share
+  `muted-foreground-subtle`, checked at ui, as Lime's "InputGroup addon text"
+  entry explains.
+- **Placeholder and addon text on every field fill.** Lime and Phase 5 check
+  this text on the resting fill only. Sodium's field changes its fill on hover
+  and focus, and the text sits on those fills too, so it is checked on all
+  three at ui. In dark mode the hovered fill `#21201e` is the lightest and
+  decides the color: Lc 46.76 before the fix, 60.31 after. Only the text moves,
+  so the field's fills keep their spec values and stay apart.
 - **Exempt text.** Disabled controls are inactive, so their text is not
   checked, as in Phase 5. A pending Button keeps its resting fill and label, and
   a focused Button only adds an outline, so the resting pairs cover both.
@@ -375,14 +376,18 @@ For yellow the fixer moves nothing in light mode and three text colors in dark
 mode. No fill, edge or state moves, so every Button and field state keeps the
 color its rule gives it.
 
-| Token                     | Mode | Rule output         | Fixed                                     | Pair that moves it                                         |
-| ------------------------- | ---- | ------------------- | ----------------------------------------- | ---------------------------------------------------------- |
-| `muted-foreground`        | dark | `#c4c0b6` (L 0.808) | `oklch(0.8502 0.0145 88.702)` (`#d2cdc3`) | descriptions, body, on `container` and `popover` (67.25)   |
-| `muted-foreground-subtle` | dark | `#a19c90` (L 0.694) | `oklch(0.7659 0.0181 88.033)` (`#b8b3a6`) | addon text, ui, on `control-background` (47.87 → 60.30)    |
-| `error-subtle-foreground` | dark | `#ff6b57` (L 0.708) | `oklch(0.8569 0.0778 30.066)` (`#ffbeb2`) | error messages, body, on `container` and `popover` (47.25) |
+| Token                     | Mode | Rule output         | Fixed                                     | Pair that moves it                                            |
+| ------------------------- | ---- | ------------------- | ----------------------------------------- | ------------------------------------------------------------- |
+| `muted-foreground`        | dark | `#c4c0b6` (L 0.808) | `oklch(0.8502 0.0145 88.702)` (`#d2cdc3`) | descriptions, body, on `container` and `popover` (67.25)      |
+| `muted-foreground-subtle` | dark | `#a19c90` (L 0.694) | `oklch(0.7723 0.0181 88.033)` (`#bab5a8`) | addon text, ui, on `control-background-hover` (46.76 → 60.31) |
+| `error-subtle-foreground` | dark | `#ff6b57` (L 0.708) | `oklch(0.8569 0.0778 30.066)` (`#ffbeb2`) | error messages, body, on `container` and `popover` (47.25)    |
 
+- **Placeholder and addon text.** After the fix, dark `muted-foreground-subtle`
+  reads at Lc 61.42 on the resting field fill, 60.31 on hover and 61.72 while
+  typed in. As Card and Dialog metadata it reads at 60.98–61.72, above its
+  incidental floor. In light mode it already passes: Lc 73.38, 77.56 and 78.20.
 - **Text stays in order.** Dark `foreground`, `muted-foreground` and
-  `muted-foreground-subtle` sit at lightness 0.964, 0.850 and 0.766.
+  `muted-foreground-subtle` sit at lightness 0.964, 0.850 and 0.772.
 - **The destructive label passes with room.** The error-message pairs (body)
   lift `error-subtle-foreground` further than the destructive label needs. The
   label then reads at Lc 70.81–73.89 on its fill, and the fill and its washes

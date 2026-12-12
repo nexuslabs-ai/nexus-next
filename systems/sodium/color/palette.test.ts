@@ -109,6 +109,21 @@ describe('pairs', () => {
           bg,
         });
   });
+
+  it('checks placeholder and addon text on every field fill', () => {
+    for (const mode of ['light', 'dark'] as const)
+      for (const bg of [
+        'control-background',
+        'control-background-hover',
+        'control-background-focus',
+      ])
+        expect(pairs[mode]).toContainEqual({
+          kind: 'text',
+          fg: 'muted-foreground-subtle',
+          bg,
+          tier: 'ui',
+        });
+  });
 });
 
 /** Each `{ … }` block of the CSS as a map of its custom properties. */
