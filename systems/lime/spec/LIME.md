@@ -1,10 +1,8 @@
 # Lime reference adaptation
 
-Pinned on 11 December 2026. Read [the original index](sources/lime/index.md),
-all eight foundation Markdown pages, and component-button/input/card/dialog.md
-alongside the executable declarations in sources/lime/extracted. The manifest
-records response hashes and provenance. This document defines the supported local
-adaptation; it does not replace or rewrite upstream evidence.
+Prepared from [design.how Lime](https://design.how/r/lime/theme.json) on
+11 December 2026. Downloaded reference snapshots were removed on 12 December
+2026. This document defines the local adaptation.
 
 ## Mapping and boundaries
 

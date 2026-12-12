@@ -20,18 +20,6 @@ const packageAliases = [
 ];
 
 export default defineConfig({
-  optimizeDeps: {
-    include: [
-      'react',
-      'react-dom',
-      'react/jsx-dev-runtime',
-      '@storybook/addon-a11y/preview',
-      '@storybook/react',
-      '@radix-ui/react-dialog',
-      '@radix-ui/react-slot',
-      'class-variance-authority',
-    ],
-  },
   test: {
     // Use projects feature (Vitest 4)
     projects: [
@@ -57,6 +45,15 @@ export default defineConfig({
       {
         extends: true,
         resolve: { alias: packageAliases },
+        optimizeDeps: {
+          include: [
+            'react',
+            'react-dom',
+            'react/jsx-dev-runtime',
+            '@storybook/addon-a11y/preview',
+            '@storybook/react',
+          ],
+        },
         plugins: [
           storybookTest({
             configDir: path.resolve(__dirname, 'packages/react/.storybook'),

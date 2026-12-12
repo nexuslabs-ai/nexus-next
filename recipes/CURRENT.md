@@ -1,0 +1,268 @@
+# Current — design-system recipe
+
+Status: **authored proposal; not implemented or visually accepted**.
+Prepared 12 December 2026. This recipe includes its component rules and acceptance
+requirements. All exact values below are local proposals, not source CSS.
+
+## Purpose and reference lock
+
+Learning products, onboarding and guided creative work. Make the next useful step obvious while preserving space for actual learning content.
+
+Use white working surfaces, rounded sans typography, cyan actions and purposeful course imagery. Color can live in content thumbnails; ordinary forms stay restrained. The memorable structure is a clear next step beside a short numbered progression.
+
+- Refero: [Goodnotes](https://goodnotes.com), style `03e20747-7b09-4a36-abe3-be199c777896`, “thinking beyond the margins”.
+- Mobbin: [Canva course overview](https://mobbin.com/screens/6828de14-e033-46ee-bf04-650c5812e1b5) and [Headspace learning progression](https://mobbin.com/screens/3fa0a8e1-2300-430a-9ce0-86eb586d8ef3). Headspace informs progression structure only, not course content or tone.
+
+The Refero record is a marketing style reference retrieved through Refero MCP.
+The Mobbin screenshots supply product structure. Source links and the Refero
+style identifier above are the reference record for this recipe.
+
+## Decision ledger
+
+| Decision | Evidence | Adaptation and role |
+| --- | --- | --- |
+| Rounded type and cyan rectangular action | Goodnotes full style | Preserve friendly geometry; use an authored cyan and dark action text |
+| Media above course card text | Canva screenshot | Give real course imagery a stable slot rather than decorating the page with generic colored boxes |
+| Numbered steps with completed/current distinction | Headspace screenshot | Use explicit labels and icons as well as color; no assumed lesson-locking behavior |
+| Action adjacent to current lesson | User goal of a reusable learning system | Authored composition that makes progress useful, not a decorative statistic |
+| Accessible focus and explicit motion preference | Component rules below | Source outline-removal declarations are rejected |
+
+## Foundations
+
+### Semantic colors
+
+Use these names locally within the new system; they do not add keys to shared
+packages. The palette below is an authored reference. Following the separate-system design,
+the implementation derives color rules from it, supplies a fixed brand list, and
+checks every listed brand in both modes. Exact colors may change to meet contrast.
+The component rules below define
+how each interactive state consumes these roles. Place success/warning/danger text
+on its matching wash and include a visible label/icon. Do not reuse status colors
+as course categories, series colors or decoration.
+
+| Role | Light | Dark |
+| --- | --- | --- |
+| page | #F5FAFC | #101C22 |
+| surface | #FFFFFF | #192930 |
+| well | #E7F2F6 | #223943 |
+| field | #FFFFFF | #13242C |
+| surface-hover | #D7EBF2 | #2B4855 |
+| surface-pressed | #C4E2EC | #355867 |
+| text | #14303B | #ECF7FA |
+| muted | #476674 | #A9C5D0 |
+| line | #CCDEE6 | #3C5A66 |
+| control-edge | #648793 | #769DAA |
+| action | #66D8EE | #75DDEF |
+| on-action | #102F39 | #102F39 |
+| action-hover | #47C8E2 | #95E8F5 |
+| action-pressed | #29B5D2 | #50C8DF |
+| link | #075D75 | #8BE1F3 |
+| focus | #096781 | #A7ECF8 |
+| danger | #A62535 | #FFACB4 |
+| on-danger | #FFFFFF | #351019 |
+| danger-hover | #8D1D2B | #FFC1C7 |
+| danger-pressed | #741724 | #F7909C |
+| danger-wash | #FCECEF | #3C1E27 |
+| success | #17623D | #9BE1B8 |
+| success-wash | #E6F4EC | #17382B |
+| warning | #785000 | #F4D28E |
+| warning-wash | #FFF3D8 | #3B301A |
+
+These colors require pair-by-pair contrast verification before implementation is
+accepted. Thin structural dividers are not substitutes for control-edge or focus.
+
+### Typography
+
+DM Sans, system-ui, sans-serif throughout: body and fields 16/24px at 400; labels/buttons 16/24px at 600; metadata 14/20px at 400; card title 20/26px at 600; page title 32/38px at 600 with -0.02em tracking. Avoid decorative font switches within a heading. Mono fields use ui-monospace, monospace.
+
+Fonts are choices, not delivered assets. Bundle licensed files locally in the new
+system, verify glyph coverage and inspect fallback layout. Preserve the explicit
+text-size preference. Content must grow rather than clip.
+
+### Geometry and motion
+
+| Property | Value |
+| --- | --- |
+| Control heights | 40 / 48 / 56px |
+| Control horizontal padding | 14 / 20 / 24px |
+| Control / Card / Dialog radius | 10 / 14 / 18px |
+| Card padding / row gap | 20 / 16px |
+| Dialog widths | 400 / 560 / 720px |
+| Dialog header, body, footer padding | 24px each |
+| State / Dialog duration | 160 / 200ms |
+
+Use the spacing scale and preference rules below. A label wrapping to two lines
+increases height. Small controls do not justify small editable text. Provide
+at least 44px hit areas for standalone compact icon actions without overlap.
+
+## Five component recipes
+
+- **Button:** 10px rounded rectangle, dark text on cyan for default. Keep words such as Continue lesson visible and specific. Secondary actions remain neutral; no spring, confetti or bouncing on ordinary activation.
+- **Input:** a 1px bordered white/dark field with 10px corners and visible label. Keep helper text in normal sentence case. Invalid feedback is near the field, never hidden behind a tooltip.
+- **InputGroup:** text prefix or icon, flexible input, optional named action with a 4px inset. For invite entry use an email field and an Add action; preserve rejected input and place the error below the group.
+- **Card:** a 14px panel with a 16:9 media slot above a 20px padded body. Body order: optional course category, title, useful metadata, next action. A plain learning-step Card omits media entirely rather than showing an empty rectangle. Use a 1px line edge and no shadow.
+- **Dialog:** 18px panel, explicit title and description, scrolling form body and separated footer. Scrim rgba(10,35,44,0.44) light / rgba(0,0,0,0.64) dark; shadow 0 20px 60px rgba(0,0,0,0.22). Avoid illustration in short confirmation dialogs.
+
+All Button and Input variants, sizes, focus, invalid, pending and disabled
+treatments are defined by the component rules below plus these values. Use the explicit
+mapping rather than inventing a visually unrelated variant.
+
+## Signature composition
+
+An ordered lesson strip uses 32px numbered markers inside controls with at least 44px hit areas. Completed adds a check and Completed label; current adds a stronger outline and Current label; upcoming remains a named step. Stack into a vertical ordered list below a 480px container width. Lesson availability is application logic, not inferred from its color.
+
+## Proving screen and flow
+
+Course overview → choose current lesson → open a learning-goal Dialog → edit and save goal → resume the selected lesson. Include no enrolled courses, unavailable course image, failed save, long lesson titles and completed course. Do not invent progress statistics.
+
+Use the same fixture data across light/dark and width comparisons. This is a
+proposed implementation exercise, not a flow observed end-to-end in either tool.
+At narrow widths use the stacking and navigation rules below unless
+this recipe specifies a more specific threshold.
+
+## Rejects
+
+Reject imitation notebook selection handles on noneditable surfaces, candy colors on every input, mascots as substitutes for content, and unlabeled progress dots. Goodnotes' working-canvas decoration stays in purposeful instructional media, not behind forms.
+
+## Authored gaps and acceptance
+
+Dark theme, exact values, states, goal dialog and mobile progression are authored. The inspected screens do not establish lesson gating, save behavior or keyboard navigation. Course imagery remains an asset requirement: use original curriculum art or a 16:9 placeholder with an explicit art-direction note, not borrowed brand assets.
+
+Apply every item in Implementation acceptance below.
+Before accepting this system, render the five components together and compare
+against this reference lock. Preserve the direction's geometry, density and
+hierarchy while fixing accessibility defects; record the changes in its GAPS.md.
+No source behavior, runtime compatibility, contrast pass or phone acceptance is
+claimed by this recipe.
+
+## Architecture and ownership
+
+Use React 19. A future system owns its tokens, components, styles, fonts, scope,
+lab and evidence under `systems/<name>/`, importing nothing from `packages/*`
+or `apps/*`. Keep each component's behavior, anatomy and appearance together.
+Foundation files supply values and utilities, not selectors into components.
+Prefer native controls and the established Dialog behavior approach. Verify any
+library API against installed code and dependency documentation at implementation
+time. The nxds-docs MCP was not available during this documentation task; no new
+library API implementation was attempted.
+
+Keep public variant names deliberate. The proposals below define the complete
+initial mapping rather than silently dropping supported variants. Record anatomy
+or API additions explicitly before implementing them.
+
+## Component behavior
+
+- Button: native activation, accessible name, native disabled semantics, explicit
+  busy state, stable width while pending. Pending replaces visible content with
+  a centered 16px arc; retain the accessible name and reserve content geometry.
+  Announce the result outside the button. Icon-only actions need accessible names.
+- Input: persistent label, optional hint, linked error, native editing and
+  read-only semantics. Placeholder is never the only label. Keep value after
+  submission failure. Error text names the correction.
+- InputGroup: one visual field shell around prefix, editable input and suffix.
+  Text adornments are not focusable; action adornments are actual buttons with
+  names and their own focus indication. Do not nest interactive elements.
+- Card: static grouping by default. Header contains title, optional description
+  and actions; body may contain divided rows; footer contains actions or metadata.
+  Interactive cards require explicit semantics and keyboard behavior rather than
+  a pointer cursor on a generic container.
+- Dialog: accessible title, optional description, close control, body and footer.
+  Trap focus, restore it to the trigger, support Escape and preserve scoped tokens
+  through the portal. Keep header/footer visible while the body scrolls. Ordinary
+  dismissal must not submit or confirm a destructive action. Unsaved edits need
+  an explicit discard decision.
+
+## Variants and state resolution
+
+All values refer to this recipe's semantic roles. A missing value is a
+specification gap, not permission to borrow Sodium or Lime values.
+
+| Button variant | Rest | Hover | Pressed |
+| --- | --- | --- | --- |
+| default | action fill + on-action | action-hover | action-pressed |
+| secondary | well + text + line border | surface-hover | surface-pressed |
+| outline | transparent + text + control-edge border | surface-hover | surface-pressed |
+| ghost | transparent + text | surface-hover | surface-pressed |
+| destructive | danger fill + on-danger | danger-hover | danger-pressed |
+| error | danger-wash + danger text + danger border | same fill, 2px inset danger edge | same fill, 3px inset danger edge |
+| dashed | outline with dashed edge | surface-hover | surface-pressed |
+| link | transparent + link, underline | underline 2px | underline 3px |
+
+Keep edge space reserved so state changes do not move text. Link uses body-sized
+text with a 3px underline offset. No variant gains a gradient, glow or press scale.
+
+Inputs support bordered, borderless, ghost and mono. Bordered uses field fill and
+control-edge; borderless uses the same fill without an edge; ghost uses transparent
+rest fill. Hover uses surface-hover; focus uses field fill and focus edge.
+Mono changes only the editable text family, not labels or errors.
+Invalid uses danger edge, danger-wash fill and a linked error. Focus remains a
+separate outer outline so invalid and focused are simultaneously visible.
+Read-only uses well fill and normal text; it stays focusable.
+Card frame uses surface and line; panel uses well and line. Neither gains a
+click state unless explicitly interactive.
+
+Disabled and pending override hover/pressed: well fill, muted text, line edge,
+no opacity on the whole component. Use disabled semantics, not color alone.
+Focus remains visible when applicable and is never replaced by a hover treatment.
+Use a 2px focus outline with 2px offset; retain an unconditional outline path
+that can survive forced colors. Verify it in a rendered browser.
+
+## Size, layout and preference rules
+
+Dimensions in recipes are CSS px at the default text size. Emit text sizes in rem
+and grow controls with enlarged text. Heights are minima, never clipping boxes.
+This recipe lists small/default/large heights and horizontal padding in order.
+Keep icon glyphs at 16/20/20px and icon-label gaps at 8px. Icon-only controls are
+square at the corresponding minimum height; allow growth for text preferences.
+All field text is at least 16px in every size, deliberately authored to avoid
+depending on a pointer-specific font rule.
+
+Use 4/8/12/16/24/32/48/64px spacing. Component arrangement responds to its container;
+page-shell navigation responds to the viewport. At 320px, no page-level horizontal
+overflow; tables may have their own named scroll region. At a 480px component
+width, stack paired form fields and card header actions if they cannot fit.
+At a viewport below 768px, replace the sidebar with a named navigation trigger.
+
+Dialog widths are small/default/large maxima and must fit within 16px side gutters.
+Cap height at `calc(100svh - 64px)`. Below a 480px dialog container width, stack
+footer actions at full width. Preserve reading and keyboard order.
+Use browser-default scrollbars. Light and dark values are explicit, not mechanical
+inversion. Honor explicit text-size and reduced-motion preferences. No authored
+OS, browser, pointer, support, forced-colors or reduced-motion queries.
+
+Use the recipe's duration for colors and borders and its dialog duration for
+opacity/translation (at most 4px). Ease: cubic-bezier(0.2, 0, 0, 1).
+Reduced motion sets transitions/entry motion to zero and shows a static pending
+glyph with a text status. Never animate numbers or rearrange content on hover.
+
+## Guidance and evidence limits
+
+Reviewed bundled guide:
+[Light-dismiss a dialog](../.agents/skills/modern-web-guidance/guides/ui-behaviors/light-dismiss-a-dialog.md).
+It highlights accessible naming, modal focus and dismissal. Its native
+`closedby` and feature-detection fallback do not govern these proposals:
+pilot policy retains established Dialog behavior and prohibits environment
+branches. Verification here is prose review only; future implementation must
+check keyboard and dismissal behavior, not merely cite the guide.
+
+Reference screenshots show visible states only. They do not establish keyboard
+behavior, exact fonts or dimensions, responsiveness, contrast, or complete flows.
+Refero style records describe marketing pages, not official product design systems.
+Marketing imagery is not silently converted into everyday input or table styling.
+
+## Implementation acceptance
+
+- Render every variant × size × theme and all interactive states, with long labels,
+  leading/trailing icons, pending, read-only, invalid and 200% text.
+- Exercise the named sample flow with mouse and keyboard; include failed submission,
+  recovery, empty data, busy state and successful completion.
+- Check 320, 390, 768 and 1440px widths, nested scopes and portalled dialogs.
+  Inspect focus visibility under forced colors and focused fields on a real phone.
+- Measure every actual foreground/background pair, including hover, pressed,
+  placeholder, tinted error and overlay controls. Target WCAG AA text and
+  non-text contrast and the repository's applicable APCA gate. Record failures;
+  these proposed palettes have not passed either gate.
+- Record any altered values and unmapped requirements in the system's GAPS.md.
+  Retain source provenance separately from implementation and acceptance evidence.
+- Run the current repository's applicable lint, typecheck, build and story-based
+  component tests once code exists. Do not treat document checks as runtime tests.

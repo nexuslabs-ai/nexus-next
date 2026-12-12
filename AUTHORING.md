@@ -87,7 +87,6 @@ status lives in docs/phase-5 and the implementation plan.
 
 ```text
 systems/lime/spec/LIME.md          Lime spec
-systems/lime/spec/sources/         Pinned responses, manifest and licenses
 systems/lime/GAPS.md               Every gap the agent filled
 systems/lime/color/                Brand list, rules, contrast pairs, color engine
 systems/lime/values.ts             Fixed non-color values
@@ -96,8 +95,7 @@ systems/lime/components/<name>/    Component file and stories
 systems/lime/scope/                Light/dark scope, portal, preferences
 systems/lime/lab/                  Lime lab and layout check
 docs/recipe-template.md            Spec template for new systems
-recipes/SODIUM.md                  Sodium specification
-recipes/sources/sodium/            Pinned responses, manifest and licenses
+systems/sodium/spec/SODIUM.md                  Sodium specification
 packages/core/src/looks/sodium/    Foundation bindings, ledger, spec hash
 packages/tailwind/looks/sodium.css Generated scoped foundation CSS
 packages/react/src/looks/          Active selection (Sodium), scope, bare test recipes
@@ -168,7 +166,7 @@ iPhone check or claim a screen-reader study.
 
 Lime has its own checks. `pnpm lime:check` verifies generation for every brand
 color. `pnpm test:lime` runs Lime's stories. `pnpm test:unit` runs Lime's unit
-tests, including the spec hash check in `systems/lime/spec.test.ts`.
+tests, including fixed-value checks against its local specification.
 `pnpm lime:layout` builds the lab and checks it at phone and desktop widths and
 at 200% text. `pnpm build`, `pnpm lint`, `pnpm typecheck` and `pnpm test`
 include Lime. Phase 6 (`docs/phase-6`) is the history of the first

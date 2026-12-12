@@ -31,6 +31,15 @@ describe('nxdsTailwindClassesConfig selectors', () => {
     }
   );
 
+  it('lints class values in an object map named partClasses', () => {
+    expect(
+      unknownClasses(`const partClasses = { root: 'nx:not-a-class' };`)
+    ).toHaveLength(1);
+    expect(
+      unknownClasses(`const partClasses = { root: 'nx:flex' };`)
+    ).toHaveLength(0);
+  });
+
   it('leaves variables without a class suffix alone', () => {
     expect(unknownClasses(`const label = 'nx:not-a-class';`)).toHaveLength(0);
   });

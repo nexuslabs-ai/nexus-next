@@ -18,6 +18,11 @@ const tailwindClassSelectors = [
   },
   {
     kind: 'variable',
+    name: '.*Classes',
+    match: [{ type: 'objectValues' }],
+  },
+  {
+    kind: 'variable',
     name: '.*CLASSES',
     match: [{ type: 'objectValues' }],
   },

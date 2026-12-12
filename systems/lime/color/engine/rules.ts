@@ -7,7 +7,7 @@ import {
   parse,
 } from 'culori';
 
-import { apcaLc, toRgb } from './measure.ts';
+import { apcaLc, isOpaque, toRgb } from './measure.ts';
 import { formatOklch } from './oklch-format.ts';
 import { rampFromSeed, seedOklch } from './ramp.ts';
 import type { Shade } from './shades.ts';
@@ -105,7 +105,7 @@ export function evaluateRules(
 
   // apcaLc ignores alpha, so a translucent color would be measured as if opaque.
   function opaque(color: string, user: string): string {
-    if ((parse(color)?.alpha ?? 1) < 1) {
+    if (!isOpaque(color)) {
       throw new Error(`rules: '${user}' needs an opaque color, got '${color}'`);
     }
     return color;

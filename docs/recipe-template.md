@@ -8,10 +8,11 @@ Name the file `systems/<name>/spec/<NAME>.md`. Keep the headings and their order
 Write "None" under a heading that does not apply. Do not leave a heading empty,
 except Gaps, which stays empty in the spec.
 
-## Title and pin
+## Title and references
 
-State the system's name and when the source was pinned. Link the pinned evidence
-in `sources/`, with its hashes and licenses. One paragraph.
+State the system's name and when the recipe was prepared. Link the references
+used to write it; downloaded reference archives are not required. Retain license
+notices for reused code and fonts. One paragraph.
 
 ## Mapping and boundaries
 

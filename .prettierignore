@@ -28,10 +28,10 @@ packages/catalog/releases/
 packages/core/src/looks/*/foundations.ts
 packages/core/src/looks/*/spec-hash.ts
 
-# Lime's pinned spec is hash-checked by systems/lime/spec.test.ts; its tokens.css is generated
+# Preserve spec table formatting; tokens.css is generated
 systems/lime/spec/
 systems/lime/styles/tokens.css
 
-# Sodium's pinned spec is hash-checked by systems/sodium/spec.test.ts; its tokens.css is generated
+# Preserve spec table formatting; tokens.css is generated
 systems/sodium/spec/
 systems/sodium/styles/tokens.css

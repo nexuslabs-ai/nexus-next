@@ -5,13 +5,11 @@ This file lists every gap the agent filled while building this system from
 and why. Entries are grouped by topic. Later tasks add their component gaps
 under their own headings.
 
-## Pinned spec
+## Reference cleanup
 
-- **Source links.** `spec/SODIUM.md` was written when its evidence lived in
-  `recipes/sources/sodium/`, so its links read `sources/sodium/...`. That
-  evidence now lives in `spec/sources/`. `spec.test.ts` pins the spec's bytes,
-  so the links stay as written: read `sources/sodium/<file>` as
-  `spec/sources/<file>`.
+Downloaded source snapshots and their hash-only tests were removed on
+12 December 2026. The local spec, fixed-value checks, palette checks and behavior
+stories remain.
 
 ## Brand list
 

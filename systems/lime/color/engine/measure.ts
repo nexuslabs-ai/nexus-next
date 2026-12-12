@@ -34,6 +34,11 @@ function toSrgbInts(input: string): SrgbInts {
   return [channel(rgb.r), channel(rgb.g), channel(rgb.b)];
 }
 
+/** Whether `input` has no transparency. APCA measures ignore alpha. */
+export function isOpaque(input: string): boolean {
+  return (parseColor(input).alpha ?? 1) >= 1;
+}
+
 /** Absolute APCA Lc of `fg` on `bg`. Inputs must be opaque. */
 export function apcaLc(fg: string, bg: string): number {
   return Math.abs(

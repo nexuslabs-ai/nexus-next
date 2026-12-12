@@ -37,33 +37,13 @@ const systemScopes = systemSources('scope/**/*.{ts,tsx}');
 const systemLabs = systemSources('lab/**/*.{ts,tsx}');
 const systemLayoutChecks = systemSources('lab/check-layout.mjs');
 
-// A design system keeps class strings and class maps in variables named
-// `…Classes`, so their classes are linted.
-const systemClassSelectors = [
-  {
-    kind: 'variable',
-    name: '.*Classes',
-    match: [{ type: 'strings' }, { type: 'objectValues' }],
-  },
-];
-
 // Each system's classes are checked against its own style entry point.
-const systemTailwindClasses = systems.map((system) => {
-  const config = nxdsTailwindClassesConfig({
+const systemTailwindClasses = systems.map((system) =>
+  nxdsTailwindClassesConfig({
     files: [`systems/${system}/**/*.{ts,tsx}`],
     entryPoint: repoPath(`systems/${system}/styles/index.css`),
-  });
-  const settings = config.settings['better-tailwindcss'];
-  return {
-    ...config,
-    settings: {
-      'better-tailwindcss': {
-        ...settings,
-        selectors: [...settings.selectors, ...systemClassSelectors],
-      },
-    },
-  };
-});
+  })
+);
 
 const radiusBaseConsumer = String.raw`/rounded(?:-[a-z]{1,2})?-base\b|radius-base/`;
 const radiusBaseMessage =

@@ -5,16 +5,11 @@ This file lists every gap the agent filled while building this system from
 why. Entries are grouped by topic. Later tasks add their component gaps under
 their own headings.
 
-## Pinned spec
+## Reference cleanup
 
-- **Source links.** `spec/LIME.md` was written when its evidence lived in
-  `recipes/sources/lime/`, so its links read `sources/lime/...`. That evidence
-  now lives in `spec/sources/`. `spec.test.ts` pins the spec's bytes, so the
-  links stay as written: read `sources/lime/<file>` as `spec/sources/<file>`.
-- **Font manifest.** `spec/sources/manifest.json` pointed `fontManifest` at the
-  removed `apps/identity-lab/public/fonts/lime/manifest.json`. Nothing pins the
-  manifest's own bytes, so the pointer now reads `../../fonts/manifest.json`,
-  the same file in `fonts/`.
+Downloaded source snapshots and their hash-only tests were removed on
+12 December 2026. The local spec, fixed-value checks, palette checks and behavior
+stories remain.
 
 ## Brand list
 
