@@ -19,7 +19,8 @@ export default defineConfig({
   test: {
     // Use projects feature (Vitest 4)
     projects: [
-      // Active pilot unit checks: core, class merging and ESLint rules.
+      // Unit checks: each system's color, value and style tests, plus the
+      // retained core, class-merging and ESLint rule suites.
       {
         extends: true,
         resolve: { alias: packageAliases },

@@ -206,14 +206,11 @@ pnpm test:sodium
 # Run the retained @nxds/react stories
 pnpm test:storybook
 
-# Run only unit tests (core engine, cn merge, ESLint rules)
+# Run only unit tests (systems' checks, core engine, cn merge, ESLint rules)
 pnpm test:unit
 
-# Watch mode for storybook
-pnpm test:storybook:watch
-
-# Interactive UI
-pnpm test:storybook:ui
+# Open the retained @nxds/react Storybook
+pnpm storybook
 ```
 
 ## Common Mistakes

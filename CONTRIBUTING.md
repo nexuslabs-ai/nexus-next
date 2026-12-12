@@ -30,12 +30,13 @@ Read AGENTS.md and `.claude/rules/pilot-scope.md` first. Rules are agent-neutral
 the `.claude/rules` directory remains the familiar location for shared guidance.
 
 Phases 0–5 built Sodium inside the shared packages. Their evidence is in
-`docs/phase-0` to `docs/phase-5` and is history. Phase 5's real-iPhone check is
-still open. Build core (`pnpm --filter @nxds/core build`) before whole-package
-typechecking, because React resolves core's emitted declarations. Later identity
-work requires separate authorization and a separate chat. `command pnpm run lint`
-bypasses the local environment wrapper when needed. See AUTHORING.md for the
-workflow.
+`docs/phase-0` to `docs/phase-5` and is history. The `scripts/phase-*` files are
+historical evidence too, and they no longer run since the shared look was
+removed. Phase 5's real-iPhone check is still open. Build core
+(`pnpm --filter @nxds/core build`) before whole-package typechecking, because
+React resolves core's emitted declarations. Later identity work requires separate
+authorization and a separate chat. `command pnpm run lint` bypasses the local
+environment wrapper when needed. See AUTHORING.md for the workflow.
 
 ## Systems
 

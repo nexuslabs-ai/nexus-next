@@ -4,7 +4,9 @@ This file overrides conflicting inherited rules for Nexus Next. Phases 0–5 bui
 Sodium inside the shared packages: independent setup, foundations, preferences,
 scoped Dialog portals, Button, Input, InputGroup, Frame-style Card and Dialog
 recipes, then integration, lint and authoring work. That work is history in
-`docs/phase-0` to `docs/phase-5`. Phase 5's real-iPhone check remains open.
+`docs/phase-0` to `docs/phase-5`. Phase 5's real-iPhone check remains open. The
+separate-systems rounds leave real-phone checks out of scope (see the design
+below).
 Phase 6 Lime was separately authorized on 11 December 2026 in a new chat. Lime
 and Sodium now live in `systems/lime/` and `systems/sodium/` as separate design
 systems (design:
@@ -12,8 +14,8 @@ systems (design:
 Each system's colors are generated from one brand color picked from a fixed list.
 Exact source colors are not a target for either system: the contrast fixer may
 change them. This reverses the earlier rule that Sodium's exact colors stay
-unchanged. The generator fixes Phase 5's source-color contrast misses, and
-`pnpm sodium:check` proves those pairs pass for every listed brand color.
+unchanged. The generator fixes Phase 5's remaining contrast misses (the `error`
+Button variant is removed). `pnpm sodium:check` and `pnpm test:unit` prove them.
 `docs/phase-6` stays as history.
 Synthetic or rollout work still requires separate authorization and a new chat.
 
@@ -62,8 +64,8 @@ supersedes the inherited instruction that every appearance rule lives in one fil
 - Use ordinary `hover:` and `outline-hidden` for focused fields; verify actual
   forced-colors focus visibility during the appropriate implementation phase.
 - Reduced motion is an explicit app preference, not OS detection.
-- Keep Sodium's specified field text sizes; record phone zoom behavior and test
-  focused-field visibility on a real phone. Phase 5's check is still open.
+- Keep Sodium's specified field text sizes. Phone zoom behavior and focused-field
+  visibility on a real phone are Phase 5's open check, outside these rounds.
 - Keep browser-default scrollbars.
 - Permit the agreed `@property --k` registration for the button light. Missing
   interpolation may make the light change immediately; do not add feature detection.

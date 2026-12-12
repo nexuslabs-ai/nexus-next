@@ -5,9 +5,9 @@ that an agent reads. The Markdown is never parsed at runtime. Start with
 AGENTS.md and the current phase authorization. Do not edit original Nexus,
 configure a remote or publish.
 
-| System | Where it lives | How it works |
-| --- | --- | --- |
-| Lime | `systems/lime/` | Self-contained. Colors are generated from one brand color. |
+| System | Where it lives    | How it works                                               |
+| ------ | ----------------- | ---------------------------------------------------------- |
+| Lime   | `systems/lime/`   | Self-contained. Colors are generated from one brand color. |
 | Sodium | `systems/sodium/` | Self-contained. Colors are generated from one brand color. |
 
 The shared packages in `packages/` are plain nxds reference code. They select no
@@ -76,8 +76,9 @@ docs/phase-6/                           Lime reference proof (history)
 
 Wrap components in the system's `SystemScope` from `systems/<name>/scope/`. It
 sets light or dark mode and the explicit preferences. Overlays portal into a
-matching element on `document.body`, so they keep both. The lab in `systems/<name>/lab/` is the runnable example. Each system
-builds its own CSS and fonts from `systems/<name>/styles/index.css`.
+matching element on `document.body`, so they keep both. The lab in
+`systems/<name>/lab/` is the runnable example. Each system builds its own CSS and
+fonts from `systems/<name>/styles/index.css`.
 
 Systems are not published. A future distribution needs a separate name and API
 decision.
