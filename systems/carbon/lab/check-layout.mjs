@@ -69,7 +69,7 @@ const MARKER = /^nx:(?:group|peer)(?:\/.*)?$/;
  * (button, card) and each text part (label, title, description). Inline
  * elements report 0 for both and are skipped, and so are text fields, which
  * scroll a long value by design (a field squeezed off the page is caught by the
- * page scroll check). Nothing is exempt for truncating: Carbon wraps, so cut
+ * page scroll check). Nothing is exempt for truncating: labels wrap, so cut
  * text is a failure. Every element's box must also stay inside the viewport and
  * inside the box of its parent `[data-slot]` control, on both the left and
  * right edges. While a dialog is open, only the dialog is searched.
