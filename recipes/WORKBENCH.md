@@ -94,9 +94,11 @@ text-size preference. Content must grow rather than clip.
 | Card padding / row gap                     | 16 / 12px                                                                                                                                                                                                                                                 |
 | Dialog widths                              | 360 / 440 / 720px                                                                                                                                                                                                                                         |
 | Dialog header, body, footer padding        | 20px each                                                                                                                                                                                                                                                 |
-| State duration and curve                   | 120ms, cubic-bezier(0.2, 0, 0, 1)                                                                                                                                                                                                                         |
-| Dialog enter / exit                        | 200ms ease-out, cubic-bezier(0.32, 0.72, 0, 1) / 150ms ease-in, cubic-bezier(0.4, 0, 1, 1)                                                                                                                                                                |
+| State duration                             | 120ms                                                                                                                                                                                                                                                     |
+| Dialog enter / exit                        | 200ms / 150ms; opacity with a 4px rise, centered                                                                                                                                                                                                          |
+| Easing by role                             | enter cubic-bezier(0.32, 0.72, 0, 1); exit cubic-bezier(0.4, 0, 1, 1); move cubic-bezier(0.65, 0, 0.35, 1); color and border `ease`, cubic-bezier(0.25, 0.1, 0.25, 1)                                                                                     |
 | Press scale                                | 0.96 while pressed, 150ms ease-out; no opt-out                                                                                                                                                                                                            |
+| Hover-only effects                         | `@media (hover: hover) and (pointer: fine)`: the Card lift and table row hover                                                                                                                                                                            |
 | Table rows (compact default / comfortable) | 32 / 40px                                                                                                                                                                                                                                                 |
 | Dialog motion                              | Opacity with a 4px rise in and a 4px drop out, centered; the scrim shares the timing. Opened from a keyboard shortcut or closed with Escape: no motion.                                                                                                   |
 | State changes                              | Buttons, fields and the Card lift transition background-color, border-color, color and opacity, so a release mid-press glides back. Table row hover and selection change instantly, because they repeat all day. Keyboard activation shows no transition. |
@@ -113,7 +115,7 @@ at least 44px hit areas for standalone compact icon actions without overlap.
 - **Button:** a 6px rounded rectangle with a reserved 1px edge and no shadow. Default is merlot with a white label in light and light merlot with a stone-950 label in dark. Secondary, outline and ghost stay neutral. Use one default Button per view, and name the verb and object ("Save deal", "Delete 3 deals"). When an action fails, its own Button switches to the error variant and says Retry with an alert icon ("Retry save deal"), so the failure does not live only in a toast.
 - **Input:** a 6px rounded field on the field fill with a 1px control edge, a label above at all times and a hint or error beneath. The error names the fix in words plus an icon ("Enter a number, like 96500.") and the field keeps what was typed. Amounts use tabular figures and end alignment; text stays start-aligned.
 - **InputGroup:** one shell around a leading or trailing text unit (a currency code, or % after a value), the editable value and an optional trailing ghost action with a 4px inset and a 2px radius (the shell's 6px minus the inset). Keep the unit visible and outside the editable value. The approve-discount Dialog puts % after the value and shows the resulting amount in the hint.
-- **Card:** an 8px panel with 16px padding, a 1px line edge and a stone-tinted shadow, 0 1px 2px rgba(35,30,26,0.07), in light; dark drops the shadow and keeps the edge. Cards hold records you open, such as a deal or a person: name and status in the header, then the title, then amount and date. Only an explicitly interactive Card lifts on hover, to 0 4px 12px rgba(35,30,26,0.12), 0 1px 3px rgba(35,30,26,0.08), by fading in a layer that carries the lifted shadow rather than animating the shadow itself. The lift uses Tailwind's `hover:` variant, which applies only on devices that can hover, and the Card never moves. Do not wrap page sections in Cards.
+- **Card:** an 8px panel with 16px padding, a 1px line edge and a stone-tinted shadow, 0 1px 2px rgba(35,30,26,0.07), in light; dark drops the shadow and keeps the edge. Cards hold records you open, such as a deal or a person: name and status in the header, then the title, then amount and date. Only an explicitly interactive Card lifts on hover, to 0 4px 12px rgba(35,30,26,0.12), 0 1px 3px rgba(35,30,26,0.08), by fading in a layer that carries the lifted shadow rather than animating the shadow itself. The lift sits behind `@media (hover: hover) and (pointer: fine)`, and the Card never moves. Do not wrap page sections in Cards.
 - **Dialog:** a 12px panel on surface with a 1px line edge, a Schibsted Grotesk 17/24px title, description directly beneath, a scrolling body and a footer with actions at the end. The confirming action repeats the verb ("Delete 3 deals" / "Keep deals"). Scrim rgba(21,17,13,0.48) light / rgba(0,0,0,0.64) dark; shadow 0 16px 40px rgba(35,30,26,0.18), 0 2px 6px rgba(35,30,26,0.10) in light, and 0 18px 44px rgba(0,0,0,0.6) with a 1px rgba(255,248,240,0.08) edge in dark. It enters and exits as Geometry and motion states: centered, never scaled from nothing, and out faster than in.
 
 All Button and Input variants, sizes, focus, invalid, pending and disabled
@@ -141,7 +143,7 @@ Reject saffron as decoration, category color, chart series or brand moment; illu
 
 The published foundation has no Button outline, dashed or link variant, a pressed state only on the default Button, no borderless, ghost or mono Input, no Card frame or panel, no InputGroup and only a simple confirm Dialog. All of these are authored here, with the Dialog widths, padding, scrim and motion, the small/default/large sizes, the queue strip's narrow arrangement and the approve-discount flow with its failure and recovery. surface-pressed (stone 200 / 700) and danger-pressed (ember 900 / 50) are authored roles.
 
-Changed from the published page to meet this repository's floors: light muted moves from stone 600 to 700 (#716B66 to #58524D; it was Lc 71 on the well). Dark muted moves from stone 400 to 200 (#AAA49E to #E5DED9; it was Lc 47–53). Dark action moves from merlot 400/300/200 to 300/200/100 for rest, hover and pressed, because the stone-950 label on merlot 400 was Lc 48. Dark link moves from merlot 300 to 200. In dark, one danger role serves text, invalid edge and destructive fill: ember 200 with a stone-950 label, hover 100 and pressed 50; the published page used ember 300 text at Lc 66 and an ember 600 fill with white. Dark success and warning text move from step 300 to 200, dark info from slate 300 to 200, light current nav text from merlot 700 to 800 and dark current nav text from merlot 200 to 100. Dialogs use surface instead of the published raised step, so hover and pressed stay distinct inside them. Field values are 16px at every size; the published compact fields used 13px on wide screens. The look-and-feel review changes motion and focus: state transitions move from 90ms to 120ms; the Dialog moves from the published 240ms to 200ms in and 150ms out, keeping the published ease-in exit curve, cubic-bezier(0.4, 0, 1, 1); and focus outlines move from merlot 600 / 300 to the text color, because a brand-colored focus ring clashes with the interface. Selected rows keep a merlot leading edge.
+Changed from the published page to meet this repository's floors: light muted moves from stone 600 to 700 (#716B66 to #58524D; it was Lc 71 on the well). Dark muted moves from stone 400 to 200 (#AAA49E to #E5DED9; it was Lc 47–53). Dark action moves from merlot 400/300/200 to 300/200/100 for rest, hover and pressed, because the stone-950 label on merlot 400 was Lc 48. Dark link moves from merlot 300 to 200. In dark, one danger role serves text, invalid edge and destructive fill: ember 200 with a stone-950 label, hover 100 and pressed 50; the published page used ember 300 text at Lc 66 and an ember 600 fill with white. Dark success and warning text move from step 300 to 200, dark info from slate 300 to 200, light current nav text from merlot 700 to 800 and dark current nav text from merlot 200 to 100. Dialogs use surface instead of the published raised step, so hover and pressed stay distinct inside them. Field values are 16px at every size; the published compact fields used 13px on wide screens. The look-and-feel review changes motion and focus: state transitions move from 90ms to 120ms; the Dialog moves from the published 240ms to 200ms in and 150ms out, keeping the published ease-in exit curve, cubic-bezier(0.4, 0, 1, 1); and focus outlines move from merlot 600 / 300 to the text color, because a brand-colored focus ring clashes with the interface. Selected rows keep a merlot leading edge. Following the shared easing roles, color and border changes move from cubic-bezier(0.2, 0, 0, 1) to `ease`.
 
 Measured on the hex values above with the generator's APCA 0.0.98G-4g formula (the apca-w3 constants that `systems/lime/color/engine/measure.ts` uses) and the WCAG 2 ratio. Each mode has 60 checks. 27 body pairs need Lc 75 and 4.5:1: text, muted and danger on page, surface, well and field; danger and text on danger-wash; link on page and surface; success and warning on their wash and on surface; and the local nav, selected, inverse, accent and info text. Nine ui pairs need Lc 60 and 4.5:1: text on surface-hover and surface-pressed, muted placeholder on surface-hover, and on-action and on-danger on rest, hover and pressed. Fourteen edges need 3:1: control-edge, focus and the invalid danger edge on each surface, and the saffron mark. Ten rest/hover/pressed neighbours need an OKLab distance of 0.02. No text uses the incidental tier. All 120 checks pass. The lowest results are body Lc 75.8 (dark nav text), ui Lc 64.6 (dark on-action on action), text 6.01:1 (light success on its wash), edge 3.38:1 (light control-edge on well) and state distance 0.027. Plum and Indigo pass the same 120 checks; their lowest on-action results are Lc 63.7 and 64.9.
 
@@ -238,7 +240,9 @@ This recipe lists small/default/large heights and horizontal padding in order.
 Keep icon glyphs at 16/20/20px and icon-label gaps at 8px. Icon-only controls are
 square at the corresponding minimum height; allow growth for text preferences.
 All field text is at least 16px in every size, deliberately authored to avoid
-depending on a pointer-specific font rule.
+depending on a pointer-specific font rule. Render text with
+`-webkit-font-smoothing: antialiased` and `-moz-osx-font-smoothing: grayscale`,
+and subset font files to the characters the system needs.
 
 Use 4/8/12/16/24/32/48/64px spacing. Component arrangement responds to its container;
 page-shell navigation responds to the viewport. At 320px, no page-level horizontal
@@ -251,14 +255,22 @@ Cap height at `calc(100svh - 64px)`. Below a 480px dialog container width, stack
 footer actions at full width. Preserve reading and keyboard order.
 Use browser-default scrollbars. Light and dark values are explicit, not mechanical
 inversion. Honor explicit text-size and reduced-motion preferences. No authored
-OS, browser, pointer, support, forced-colors or reduced-motion queries.
+OS, browser, support, forced-colors or reduced-motion queries. The one authored
+pointer query is `@media (hover: hover) and (pointer: fine)`: effects that exist
+only on hover, such as a Card lift, row hover or a shadow-layer fade, sit behind
+it. Tailwind v4's `hover:` variant supplies only the `(hover: hover)` half, so
+each recipe's geometry table says which form its system uses.
 
-Each recipe's geometry table states its state duration and curve for colors and
-borders, and separate Dialog enter and exit durations and curves. A Dialog
-enters with an ease-out and exits with an ease-in, 20–30% faster than it enters,
-using opacity and a translation of at most 4px; its scrim fades on the same
-durations and curves. Transitions name their properties and never use
-`transition: all`: state changes transition color, background-color and
+Easing follows four roles, and each recipe's geometry table gives its own curve
+for each: ease-out for things entering, ease-in for things leaving, ease-in-out
+for elements moving while on screen, and `ease` for color and border changes.
+The table also states the state duration and the Dialog's enter and exit
+durations. A Dialog enters on the ease-out and exits on the ease-in, 20–30%
+faster than it enters, with opacity and either a rise of at most 4px or a scale
+from 0.97; it never starts from scale(0) and stays centered. Its scrim fades on
+the same durations and curves. When a system adds Select, Menu or Popover, they
+scale from their trigger, with `transform-origin` at the trigger; modals stay
+centered. Transitions name their properties and never use `transition: all`: state changes transition color, background-color and
 border-color, and movement animates only transform and opacity. Nothing
 transitions while the theme switches. Keyboard-initiated actions never animate:
 focus moves, row navigation, shortcuts, Escape and Dialogs opened from the
@@ -289,7 +301,8 @@ Marketing imagery is not silently converted into everyday input or table styling
   recovery, empty data, busy state and successful completion.
 - Check motion with the reduced-motion preference on and off: the press scale or
   the recipe's opt-out, Dialog enter and exit with its scrim, and no motion on
-  keyboard-initiated actions or theme switches.
+  keyboard-initiated actions or theme switches. Hover-only effects must not
+  appear with a touch pointer.
 - Check 320, 390, 768 and 1440px widths, nested scopes and portalled dialogs.
   Inspect focus visibility under forced colors and focused fields on a real phone.
 - Measure every actual foreground/background pair, including hover, pressed,

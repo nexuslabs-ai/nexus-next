@@ -94,9 +94,11 @@ text-size preference. Content must grow rather than clip.
 | Card padding / row gap                            | 16 / 8px                                                                                                                                                                                                 |
 | Dialog widths                                     | 360 / 440 / 640px                                                                                                                                                                                        |
 | Dialog header, body, footer padding               | 16px each                                                                                                                                                                                                |
-| State duration and curve                          | 100ms, cubic-bezier(0.3, 0, 0, 1)                                                                                                                                                                        |
-| Dialog enter / exit                               | 150ms ease-out, cubic-bezier(0, 0, 0, 1) / 110ms ease-in, cubic-bezier(0.5, 0, 1, 1), when opened with the pointer                                                                                       |
+| State duration                                    | 100ms                                                                                                                                                                                                    |
+| Dialog enter / exit                               | 150ms / 110ms when opened with the pointer; opacity with a 4px rise, centered                                                                                                                            |
+| Easing by role                                    | enter cubic-bezier(0, 0, 0, 1); exit cubic-bezier(0.5, 0, 1, 1); move cubic-bezier(0.65, 0, 0.35, 1); color and border `ease`, cubic-bezier(0.25, 0.1, 0.25, 1)                                          |
 | Press scale                                       | Opted out: no Button scales. Gauge is for dense tables and toolbars used hundreds of times a day, so press feedback is the pressed fill alone.                                                           |
+| Hover-only effects                                | `@media (hover: hover) and (pointer: fine)`: row hover                                                                                                                                                   |
 | Table rows (data / compact default / comfortable) | 24 / 28 / 36px                                                                                                                                                                                           |
 | Dialog motion                                     | Opened from a shortcut (A, N, ⌘K) or closed with Escape: no motion. Opened with the pointer: opacity with a 4px rise in and a 4px drop out; the scrim shares the timing.                                 |
 | State changes                                     | Buttons and fields transition background-color, border-color and color, so a release mid-press glides back. Row hover, the row cursor, selection, keyboard activation and J/K movement change instantly. |
@@ -144,7 +146,7 @@ Reject yellow for warnings, highlights or large backgrounds; any yellow element 
 
 The published foundation has no Button outline, dashed or link variant, a pressed state only on the default Button, no borderless, ghost or mono Input, no Card frame or panel, no InputGroup and only a simple confirm Dialog. All of these are authored here, with the Dialog widths, padding, scrim and motion, the small/default/large sizes, the Needs you group's key bindings and the approve-discount flow with its failure and recovery. surface-pressed (graphite 200 / 700) and danger-pressed (red 900 / 300) are authored roles.
 
-Changed from the published page to meet this repository's floors: light muted moves from graphite 600 to 700 (#63676D to #494D53; it was Lc 74 on the well). Dark muted moves from graphite 400 to 200 (#9DA1A8 to #DBDFE5; it was Lc 47–51). In light, action-hover moves from yellow 400 to 200 and action-pressed from 500 to 400: ink on step 500 was Lc 48 and white Lc 59, and step 400 is the darkest yellow that holds ink above Lc 60. Light and dark now share one order. Dark link moves from cobalt 300 to 200, and dark info text from cobalt 300 to 200. In dark, one danger role serves text, invalid edge and destructive fill: red 200 with an ink label, hover 100 and pressed 300; the published page used red 300 text at Lc 67 and a red 600 fill with white. Dark success and warning text move from step 300 to 200. Nav item text moves from graphite 300 to 200 in both modes (it was Lc 74.9). Dialogs use surface instead of the published raised step, so hover and pressed stay distinct inside them. Field values are 16px at every size; the published compact fields used 13px on wide screens. The look-and-feel review changes motion and focus: control transitions move from 60ms to 100ms, while row hover, the row cursor and selection become instant; a pointer-opened Dialog moves from 100ms to 150ms in and 110ms out, keeping the published ease-in exit curve; and the focus outline and row cursor move from cobalt to ink, the text color, because a brand-colored focus ring clashes with the interface. Cobalt still marks links and selection. Following the shared rules, the focus offset moves from the published 1px to 2px, and Gauge opts out of the press scale.
+Changed from the published page to meet this repository's floors: light muted moves from graphite 600 to 700 (#63676D to #494D53; it was Lc 74 on the well). Dark muted moves from graphite 400 to 200 (#9DA1A8 to #DBDFE5; it was Lc 47–51). In light, action-hover moves from yellow 400 to 200 and action-pressed from 500 to 400: ink on step 500 was Lc 48 and white Lc 59, and step 400 is the darkest yellow that holds ink above Lc 60. Light and dark now share one order. Dark link moves from cobalt 300 to 200, and dark info text from cobalt 300 to 200. In dark, one danger role serves text, invalid edge and destructive fill: red 200 with an ink label, hover 100 and pressed 300; the published page used red 300 text at Lc 67 and a red 600 fill with white. Dark success and warning text move from step 300 to 200. Nav item text moves from graphite 300 to 200 in both modes (it was Lc 74.9). Dialogs use surface instead of the published raised step, so hover and pressed stay distinct inside them. Field values are 16px at every size; the published compact fields used 13px on wide screens. The look-and-feel review changes motion and focus: control transitions move from 60ms to 100ms, while row hover, the row cursor and selection become instant; a pointer-opened Dialog moves from 100ms to 150ms in and 110ms out, keeping the published ease-in exit curve; and the focus outline and row cursor move from cobalt to ink, the text color, because a brand-colored focus ring clashes with the interface. Cobalt still marks links and selection. Following the shared rules, the focus offset moves from the published 1px to 2px, and Gauge opts out of the press scale. Following the shared easing roles, color and border changes move from cubic-bezier(0.3, 0, 0, 1) to `ease`.
 
 Measured on the hex values above with the generator's APCA 0.0.98G-4g formula (the apca-w3 constants that `systems/lime/color/engine/measure.ts` uses) and the WCAG 2 ratio. Each mode has 60 checks. 27 body pairs need Lc 75 and 4.5:1: text, muted and danger on page, surface, well and field; danger and text on danger-wash; link on page and surface; success and warning on their wash and on surface; and the local nav, selected, inverse, accent and info text. Nine ui pairs need Lc 60 and 4.5:1: text on surface-hover and surface-pressed, muted placeholder on surface-hover, and on-action and on-danger on rest, hover and pressed. Fourteen edges need 3:1: control-edge, focus and the invalid danger edge on each surface, and the cobalt mark. Ten rest/hover/pressed neighbours need an OKLab distance of 0.02. No text uses the incidental tier. All 120 checks pass. The lowest results are body Lc 76.6 (light success on its wash), ui Lc 63.8 (ink on pressed yellow), text 5.75:1 (light cobalt link on page), edge 3.60:1 (light control-edge on well) and state distance 0.028. Lime and Aqua pass the same 120 checks; their lowest on-action results are Lc 68.6 and 61.8.
 
@@ -241,7 +243,9 @@ This recipe lists small/default/large heights and horizontal padding in order.
 Keep icon glyphs at 16/20/20px and icon-label gaps at 8px. Icon-only controls are
 square at the corresponding minimum height; allow growth for text preferences.
 All field text is at least 16px in every size, deliberately authored to avoid
-depending on a pointer-specific font rule.
+depending on a pointer-specific font rule. Render text with
+`-webkit-font-smoothing: antialiased` and `-moz-osx-font-smoothing: grayscale`,
+and subset font files to the characters the system needs.
 
 Use 4/8/12/16/24/32/48/64px spacing. Component arrangement responds to its container;
 page-shell navigation responds to the viewport. At 320px, no page-level horizontal
@@ -254,14 +258,22 @@ Cap height at `calc(100svh - 64px)`. Below a 480px dialog container width, stack
 footer actions at full width. Preserve reading and keyboard order.
 Use browser-default scrollbars. Light and dark values are explicit, not mechanical
 inversion. Honor explicit text-size and reduced-motion preferences. No authored
-OS, browser, pointer, support, forced-colors or reduced-motion queries.
+OS, browser, support, forced-colors or reduced-motion queries. The one authored
+pointer query is `@media (hover: hover) and (pointer: fine)`: effects that exist
+only on hover, such as a Card lift, row hover or a shadow-layer fade, sit behind
+it. Tailwind v4's `hover:` variant supplies only the `(hover: hover)` half, so
+each recipe's geometry table says which form its system uses.
 
-Each recipe's geometry table states its state duration and curve for colors and
-borders, and separate Dialog enter and exit durations and curves. A Dialog
-enters with an ease-out and exits with an ease-in, 20–30% faster than it enters,
-using opacity and a translation of at most 4px; its scrim fades on the same
-durations and curves. Transitions name their properties and never use
-`transition: all`: state changes transition color, background-color and
+Easing follows four roles, and each recipe's geometry table gives its own curve
+for each: ease-out for things entering, ease-in for things leaving, ease-in-out
+for elements moving while on screen, and `ease` for color and border changes.
+The table also states the state duration and the Dialog's enter and exit
+durations. A Dialog enters on the ease-out and exits on the ease-in, 20–30%
+faster than it enters, with opacity and either a rise of at most 4px or a scale
+from 0.97; it never starts from scale(0) and stays centered. Its scrim fades on
+the same durations and curves. When a system adds Select, Menu or Popover, they
+scale from their trigger, with `transform-origin` at the trigger; modals stay
+centered. Transitions name their properties and never use `transition: all`: state changes transition color, background-color and
 border-color, and movement animates only transform and opacity. Nothing
 transitions while the theme switches. Keyboard-initiated actions never animate:
 focus moves, row navigation, shortcuts, Escape and Dialogs opened from the
@@ -292,7 +304,8 @@ Marketing imagery is not silently converted into everyday input or table styling
   recovery, empty data, busy state and successful completion.
 - Check motion with the reduced-motion preference on and off: the press scale or
   the recipe's opt-out, Dialog enter and exit with its scrim, and no motion on
-  keyboard-initiated actions or theme switches.
+  keyboard-initiated actions or theme switches. Hover-only effects must not
+  appear with a touch pointer.
 - Check 320, 390, 768 and 1440px widths, nested scopes and portalled dialogs.
   Inspect focus visibility under forced colors and focused fields on a real phone.
 - Measure every actual foreground/background pair, including hover, pressed,
