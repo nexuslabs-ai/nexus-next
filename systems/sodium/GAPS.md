@@ -866,7 +866,11 @@ the rewrite departs from those recipes or from the spec's prose.
   `DialogHandoffKeepsScrim` covers it. When one action closes a nested dialog
   and its parent, the dialog after the parent is closing too. The parent keeps
   its dim and the nested scrim stays transparent, so the stack fades as one.
-  `NestedStackClosesTogether` covers it.
+  `NestedStackClosesTogether` covers it. Closing the new dialog within 120ms of
+  a handoff, or chaining three dialogs inside one 120ms window, leaves the same
+  elements as a stack closing together. The earlier fading panel then dims, and
+  the later scrim draws nothing. No role, aria or data-state selector tells the
+  two apart, and only code can act inside that window.
 - **Closing only the parent.** Closing a parent while its nested dialog stays
   open is not supported. Radix unmounts the nested dialog with its parent
   anyway, so a caller closes the nested dialog in the same action. If it does

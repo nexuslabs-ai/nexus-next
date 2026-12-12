@@ -805,18 +805,24 @@ export const PanelGeometry: Story = {
   },
 };
 
-/** Resolves with a dialog panel's fade when the named animation starts. */
-function panelFade(name: 'nx-fade-in' | 'nx-fade-out') {
-  return new Promise<{
-    duration: string;
-    easing: string;
-    properties: string[];
-  }>((resolve) => {
+type PanelFade = { duration: string; easing: string; properties: string[] };
+
+/**
+ * Runs `action` and resolves with the named fade a dialog panel in `portal`
+ * starts. The listener lives on the story's own portal element and is removed
+ * once the fade starts or the action fails.
+ */
+async function panelFade(
+  portal: Element,
+  name: 'nx-fade-in' | 'nx-fade-out',
+  action: () => Promise<unknown>
+) {
+  let stopListening = () => {};
+  const started = new Promise<PanelFade>((resolve) => {
     function record(event: AnimationEvent) {
       const panel = event.target as HTMLElement;
       if (event.animationName !== name) return;
       if (panel.getAttribute('role') !== 'dialog') return;
-      document.removeEventListener('animationstart', record);
       const style = getComputedStyle(panel);
       const frames = panel
         .getAnimations()
@@ -838,8 +844,16 @@ function panelFade(name: 'nx-fade-in' | 'nx-fade-out') {
         ].filter((key) => !timing.has(key)),
       });
     }
-    document.addEventListener('animationstart', record);
+    portal.addEventListener('animationstart', record as EventListener);
+    stopListening = () =>
+      portal.removeEventListener('animationstart', record as EventListener);
   });
+  try {
+    await action();
+    return await started;
+  } finally {
+    stopListening();
+  }
 }
 
 /** The panel fades in over 160ms and out over 120ms, and never scales. */
@@ -856,11 +870,16 @@ export const FadeWithoutScale: Story = {
     </Dialog>
   ),
   play: async ({ canvasElement }) => {
-    const opening = panelFade('nx-fade-in');
-    await userEvent.click(
-      within(canvasElement).getByRole('button', { name: 'Open fading dialog' })
+    const portal = document.querySelector('[data-nx-portal]') as Element;
+    await expect(portal).not.toBeNull();
+    const opening = await panelFade(portal, 'nx-fade-in', () =>
+      userEvent.click(
+        within(canvasElement).getByRole('button', {
+          name: 'Open fading dialog',
+        })
+      )
     );
-    await expect(await opening).toEqual({
+    await expect(opening).toEqual({
       duration: '0.16s',
       easing: 'cubic-bezier(0.2, 0.8, 0.2, 1)',
       properties: ['opacity'],
@@ -868,9 +887,10 @@ export const FadeWithoutScale: Story = {
     const dialog = await within(document.body).findByRole('dialog');
     await expect(getComputedStyle(dialog).scale).toBe('none');
 
-    const closing = panelFade('nx-fade-out');
-    await userEvent.keyboard('{Escape}');
-    await expect(await closing).toEqual({
+    const closing = await panelFade(portal, 'nx-fade-out', () =>
+      userEvent.keyboard('{Escape}')
+    );
+    await expect(closing).toEqual({
       duration: '0.12s',
       easing: 'cubic-bezier(0.4, 0, 1, 1)',
       properties: ['opacity'],
