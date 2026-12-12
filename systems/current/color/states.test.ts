@@ -69,7 +69,10 @@ describe('ladderProblems', () => {
 
   it('throws on an order that does not match the steps', () => {
     const map = { rest: '#66d8ee', hover: '#47c8e2', pressed: '#29b5d2' };
-    const short = { ...ladder, order: { light: ['darker'], dark: ['darker'] } };
+    const short = {
+      ...ladder,
+      order: { light: ['darker'], dark: ['darker'] },
+    } as const;
     expect(() => ladderProblems(map, [short], 'light')).toThrow(
       /1 light directions for 3 steps/
     );
