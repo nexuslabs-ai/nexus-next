@@ -945,3 +945,42 @@ ports Sodium's named exports, Radix primitives and props. `close-icon.tsx` and
 - **Deferred stories.** The field scope stories arrived with Input. The six
   that need Dialog arrived with Dialog. Carbon has no `popover` color, so their
   probes read `--nx-color-container`, the Dialog panel's fill.
+
+## Lab
+
+- **Widths.** The layout check runs 320, 390, 768, 1280 and 1440px, each at
+  100% and 200% text. That is 10 runs. The recipe names 320, 390, 768 and
+  1440px. The floor's 1280px stays, because it is the desktop reference width
+  where the two-column gallery first shows.
+- **What a run checks.** Horizontal page scroll, any `[data-slot]` element
+  whose text is wider than its box, any box that leaves the viewport or ends
+  past its parent control, a text field under 96px wide, and a Dialog taller
+  than the viewport. Each Dialog is opened, in both modes.
+- **No clipping.** Carbon truncates nothing, so the check has no ellipsis
+  exemption. Cut text fails like any other overflow.
+- **Two measuring choices.** An element with no text is not tested for text
+  overflow. Its 44px hit area is an invisible pseudo-element that widens
+  `scrollWidth`. The Dialog close button is held to the Dialog panel, not to
+  its own cell, because it hangs into the header padding on purpose.
+- **Counts.** Each run prints the `[data-slot]` elements it measured and the
+  Dialogs it opened, and fails when either is zero.
+- **Rendered classes.** Each run collects every `nx:` class on every rendered
+  element, with each Dialog open. It collects every class in every selector in
+  `document.styleSheets`, walking into `@media`, `@layer`, `@container`,
+  `@supports` and nested rules, and unescapes them. A class with no rule fails.
+  The markers `nx:group`, `nx:group/*`, `nx:peer` and `nx:peer/*` are exempt.
+  This catches a class built at runtime, which the source scan cannot see.
+- **Forced colors.** Once per mode at 1280x800 and 100% text, the check
+  emulates `forcedColors: 'active'` and presses Tab through that mode's panel.
+  Each focused element must show a solid outline, 2px wide, at a 2px offset.
+  For a control inside an InputGroup, the check reads the shell's outline.
+  A Dialog is opened with the keyboard, so its focus ring shows, and Tab
+  continues until the close button is reached.
+- **Focus kinds.** A kind is `data-slot` plus `data-variant`, or `input-group`
+  for a control inside the shell. The check requires the eight Button variants,
+  the four Input variants, `input-group`, `input-group-button ghost` and
+  `dialog-close-button ghost`. It fails with any kind it never reached and
+  prints the kinds it checked.
+- **Mode.** `?mode=` sets the lab page's own mode and defaults to dark. The
+  gallery always shows dark first and light second, at the brand in
+  `brand.config.ts`.

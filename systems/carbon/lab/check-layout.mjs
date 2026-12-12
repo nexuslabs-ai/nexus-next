@@ -1,0 +1,440 @@
+// Opens the built lab gallery at five widths (320, 390, 768, 1280 and 1440px),
+// each at 100% and 200% text. Each run fails on horizontal page scroll, text
+// that overflows or is clipped by its control, a field under 96px wide, a dialog
+// taller than the viewport, or an `nx:` class on a rendered element that no
+// stylesheet rule selects. Nothing truncates, so there is no ellipsis exemption.
+// Each run also prints how many elements it measured and how many dialogs it
+// opened, and fails when either is zero.
+// A second pass emulates forced colors at 1280x800 for each mode. It tabs
+// through the gallery and checks that every focused control shows a solid 2px
+// outline at a 2px offset, and that every Button variant, Input variant,
+// InputGroup shell, InputGroup button and the Dialog close were each reached.
+// The lab's layout script builds the lab, then runs this check.
+import { createReadStream, existsSync, statSync } from 'node:fs';
+import { createServer } from 'node:http';
+import { extname, join, normalize, sep } from 'node:path';
+import { chromium } from 'playwright';
+
+const root = join(import.meta.dirname, 'dist');
+if (!existsSync(join(root, 'index.html'))) {
+  console.error('No lab build found. Build the lab first.');
+  process.exit(1);
+}
+
+const types = {
+  '.html': 'text/html',
+  '.js': 'text/javascript',
+  '.css': 'text/css',
+  '.woff2': 'font/woff2',
+  '.woff': 'font/woff',
+  '.ttf': 'font/ttf',
+  '.svg': 'image/svg+xml',
+};
+
+const server = createServer((request, response) => {
+  const path = normalize(new URL(request.url, 'http://x').pathname);
+  let file = join(root, path === '/' ? 'index.html' : path);
+  if (
+    !file.startsWith(root + sep) ||
+    !existsSync(file) ||
+    statSync(file).isDirectory()
+  ) {
+    response.writeHead(404).end();
+    return;
+  }
+  response.writeHead(200, {
+    'content-type': types[extname(file)] ?? 'application/octet-stream',
+  });
+  createReadStream(file).pipe(response);
+});
+await new Promise((resolve) => server.listen(0, '127.0.0.1', resolve));
+const origin = `http://127.0.0.1:${server.address().port}`;
+
+const viewports = [
+  { width: 320, height: 640 },
+  { width: 390, height: 844 },
+  { width: 768, height: 1024 },
+  { width: 1280, height: 800 },
+  { width: 1440, height: 900 },
+];
+const textSizes = ['100', '200'];
+const modes = ['dark', 'light'];
+
+const MIN_FIELD_WIDTH = 96;
+const MARKER = /^nx:(?:group|peer)(?:\/.*)?$/;
+
+/**
+ * Overflow rule: a rendered `[data-slot]` element fails when its content is
+ * wider than its box (`scrollWidth > clientWidth + 1`). That covers a control
+ * (button, card) and each text part (label, title, description). Inline
+ * elements report 0 for both and are skipped, and so are text fields, which
+ * scroll a long value by design (a field squeezed off the page is caught by the
+ * page scroll check). Nothing is exempt for truncating: Carbon wraps, so cut
+ * text is a failure. Every element's box must also stay inside the viewport and
+ * inside the box of its parent `[data-slot]` control, on both the left and
+ * right edges. While a dialog is open, only the dialog is searched.
+ *
+ * Squeezed-field rule: every rendered input and textarea must be at least
+ * MIN_FIELD_WIDTH (96px) wide, so a field never shrinks to an unusable sliver.
+ * A dialog must also fit the viewport height; a long body scrolls inside it.
+ *
+ * Returns the failures and the number of `[data-slot]` elements it measured.
+ */
+function findOverflows(minFieldWidth) {
+  const failures = [];
+  let measured = 0;
+  const scope = document.querySelector('[role=dialog]') ?? document;
+  for (const el of scope.querySelectorAll('[data-slot]')) {
+    if (el.matches('input, textarea')) {
+      measured++;
+      if (el.clientWidth > 0 && el.clientWidth < minFieldWidth) {
+        failures.push(
+          `${el.getAttribute('data-slot')} "${el.getAttribute('aria-label')}" is ${el.clientWidth}px wide, under the ${minFieldWidth}px floor`
+        );
+      }
+      continue;
+    }
+    if (el.clientWidth === 0) continue;
+    measured++;
+    const box = el.getBoundingClientRect();
+    // The dialog close button hangs into the header padding on purpose, so it
+    // is held to the dialog panel, not to its own cell.
+    const parent = el.parentElement?.closest(
+      el.matches('[data-slot=dialog-close-button]')
+        ? '[data-slot=dialog-content]'
+        : '[data-slot]'
+    );
+    const parentBox = parent?.getBoundingClientRect();
+    const name = `${el.getAttribute('data-slot')} "${(el.textContent || '').trim().slice(0, 40)}"`;
+    if (box.right > window.innerWidth + 1 || box.left < -1) {
+      failures.push(
+        `${name} box ${Math.round(box.left)}-${Math.round(box.right)}px leaves the ${window.innerWidth}px viewport`
+      );
+    }
+    if (
+      parentBox &&
+      (box.right > parentBox.right + 1 || box.left < parentBox.left - 1)
+    ) {
+      failures.push(
+        `${name} box ${Math.round(box.left)}-${Math.round(box.right)}px is outside its control's ${Math.round(parentBox.left)}-${Math.round(parentBox.right)}px`
+      );
+    }
+    // An icon-only control has no text to clip. Its 44px hit area is an
+    // invisible pseudo-element that makes scrollWidth exceed the box.
+    const text = (el.textContent || '').trim();
+    if (text !== '' && el.scrollWidth > el.clientWidth + 1) {
+      failures.push(
+        `${el.getAttribute('data-slot')} "${text.slice(0, 40)}" content ${el.scrollWidth}px > box ${el.clientWidth}px`
+      );
+    }
+  }
+  const dialog = document.querySelector('[role=dialog]');
+  if (
+    dialog &&
+    dialog.getBoundingClientRect().bottom > window.innerHeight + 1
+  ) {
+    failures.push(`dialog taller than the viewport (${window.innerHeight}px)`);
+  }
+  return { failures, measured };
+}
+
+const pageOverflow = () => {
+  const { scrollWidth, clientWidth } = document.documentElement;
+  return scrollWidth > clientWidth
+    ? [`page scrolls horizontally: ${scrollWidth}px > ${clientWidth}px`]
+    : [];
+};
+
+/** Every `nx:` class on a rendered element. */
+const renderedClasses = () => {
+  const found = new Set();
+  for (const el of document.querySelectorAll('*')) {
+    for (const name of (el.getAttribute('class') ?? '').split(/\s+/)) {
+      if (name.startsWith('nx:')) found.add(name);
+    }
+  }
+  return [...found];
+};
+
+/**
+ * Every class name in any selector of any stylesheet, unescaped. Walks into
+ * `@media`, `@layer`, `@container` and `@supports` blocks and nested rules.
+ */
+const selectedClasses = () => {
+  const selected = new Set();
+  const unescape = (text) =>
+    text.replace(/\\(?:([0-9a-fA-F]{1,6})\s?|(.))/g, (_, hex, char) =>
+      hex ? String.fromCodePoint(parseInt(hex, 16)) : char
+    );
+  const visit = (rules) => {
+    for (const rule of rules) {
+      if (rule.selectorText) {
+        for (const [, name] of rule.selectorText.matchAll(
+          /\.((?:\\.|[\w-])+)/g
+        )) {
+          selected.add(unescape(name));
+        }
+      }
+      if (rule.cssRules) visit(rule.cssRules);
+    }
+  };
+  for (const sheet of document.styleSheets) visit(sheet.cssRules);
+  return [...selected];
+};
+
+function watchPage(page, failures) {
+  page.on('pageerror', (error) =>
+    failures.push(`page error: ${error.message}`)
+  );
+  page.on('console', (message) => {
+    if (message.type() === 'error') {
+      failures.push(`console error: ${message.text()}`);
+    }
+  });
+  page.on('requestfailed', (request) =>
+    failures.push(`request failed: ${request.url()}`)
+  );
+  page.on('response', (response) => {
+    if (response.status() >= 400) {
+      failures.push(`HTTP ${response.status()}: ${response.url()}`);
+    }
+  });
+}
+
+async function openDialog(page, trigger, { byKeyboard = false } = {}) {
+  await trigger.scrollIntoViewIfNeeded();
+  if (byKeyboard) {
+    // Keyboard modality is what makes :focus-visible match the dialog's focus.
+    await trigger.focus();
+    await page.keyboard.press('Enter');
+  } else {
+    await trigger.click();
+  }
+  const dialog = page.getByRole('dialog');
+  await dialog.waitFor();
+  await dialog.and(page.locator('[data-state=open]')).waitFor();
+  await dialog.evaluate((el) =>
+    Promise.all(el.getAnimations().map((a) => a.finished))
+  );
+  return dialog;
+}
+
+async function checkRun(browser, viewport, text) {
+  const page = await browser.newPage({ viewport });
+  const failures = [];
+  const classes = new Set();
+  let elements = 0;
+  let dialogs = 0;
+  watchPage(page, failures);
+
+  async function measure(label) {
+    const { failures: found, measured } = await page.evaluate(
+      findOverflows,
+      MIN_FIELD_WIDTH
+    );
+    elements += measured;
+    for (const name of await page.evaluate(renderedClasses)) classes.add(name);
+    failures.push(
+      ...[...(await page.evaluate(pageOverflow)), ...found].map(
+        (message) => `${label}${message}`
+      )
+    );
+  }
+
+  try {
+    await page.goto(`${origin}/?text=${text}`);
+    await page.evaluate(() => document.fonts.ready);
+    await measure('');
+
+    // Each dialog, open, in both scopes.
+    for (const mode of modes) {
+      const triggers = page.locator(`[data-lab-mode=${mode}] button`, {
+        hasText: /^Open .* dialog$/,
+      });
+      for (let i = 0; i < (await triggers.count()); i++) {
+        const trigger = triggers.nth(i);
+        const name = await trigger.innerText();
+        const dialog = await openDialog(page, trigger);
+        dialogs++;
+        await measure(`${mode} ${name}: `);
+        await page.keyboard.press('Escape');
+        await dialog.waitFor({ state: 'detached' });
+      }
+    }
+
+    const selected = new Set(await page.evaluate(selectedClasses));
+    const missing = [...classes].filter(
+      (name) => !selected.has(name) && !MARKER.test(name)
+    );
+    failures.push(...missing.map((name) => `class "${name}" has no rule`));
+    if (classes.size === 0) failures.push('no nx: classes rendered');
+    if (elements === 0) failures.push('no elements measured');
+    if (dialogs === 0) failures.push('no dialogs opened');
+  } finally {
+    await page.close();
+  }
+  return { failures, elements, dialogs, classes: classes.size };
+}
+
+const EXPECTED_OUTLINE = { style: 'solid', width: '2px', offset: '2px' };
+
+const requiredKinds = [
+  ...[
+    'default',
+    'secondary',
+    'outline',
+    'ghost',
+    'destructive',
+    'error',
+    'dashed',
+    'link',
+  ].map((variant) => `button ${variant}`),
+  ...['bordered', 'borderless', 'ghost', 'mono'].map(
+    (variant) => `input ${variant}`
+  ),
+  'input-group',
+  'input-group-button ghost',
+  'dialog-close-button ghost',
+];
+
+/** The focused element's kind and the outline of the box that shows its focus. */
+function readFocus() {
+  const el = document.activeElement;
+  if (!el || el === document.body) return null;
+  const slot = el.getAttribute('data-slot') ?? el.tagName.toLowerCase();
+  const variant = el.getAttribute('data-variant');
+  const inGroup = slot === 'input-group-control';
+  const outlined = inGroup ? el.closest('[data-slot=input-group]') : el;
+  const style = getComputedStyle(outlined);
+  return {
+    kind: inGroup ? 'input-group' : variant ? `${slot} ${variant}` : slot,
+    mode: el.closest('[data-lab-mode]')?.getAttribute('data-lab-mode') ?? null,
+    label: el.getAttribute('aria-label') ?? (el.textContent || '').trim(),
+    outline: {
+      style: style.outlineStyle,
+      width: style.outlineWidth,
+      offset: style.outlineOffset,
+    },
+  };
+}
+
+async function checkForcedColors(browser, mode) {
+  const page = await browser.newPage({
+    viewport: { width: 1280, height: 800 },
+  });
+  const failures = [];
+  const seen = new Set();
+  watchPage(page, failures);
+
+  async function record() {
+    const focus = await page.evaluate(readFocus);
+    if (!focus) return null;
+    seen.add(focus.kind);
+    for (const key of Object.keys(EXPECTED_OUTLINE)) {
+      if (focus.outline[key] !== EXPECTED_OUTLINE[key]) {
+        failures.push(
+          `${focus.kind} "${focus.label.slice(0, 30)}" outline ${key} is ${focus.outline[key]}, not ${EXPECTED_OUTLINE[key]}`
+        );
+      }
+    }
+    return focus;
+  }
+
+  try {
+    await page.emulateMedia({ forcedColors: 'active' });
+    await page.goto(`${origin}/?text=100`);
+    await page.evaluate(() => document.fonts.ready);
+    const panel = page.locator(`[data-lab-mode=${mode}]`);
+    await panel.locator('button:not(:disabled)').first().focus();
+
+    // Tab through this mode's panel, until focus leaves it.
+    let tabs = 0;
+    for (let guard = 0; guard < 1000; guard++) {
+      const focus = await record();
+      if (!focus || focus.mode !== mode) break;
+      tabs++;
+      await page.keyboard.press('Tab');
+    }
+
+    // Open one dialog so its close button is reached.
+    const trigger = panel.locator('button', {
+      hasText: /^Open default dialog$/,
+    });
+    const dialog = await openDialog(page, trigger, { byKeyboard: true });
+    for (let guard = 0; guard < 10; guard++) {
+      await record();
+      if (seen.has('dialog-close-button ghost')) break;
+      await page.keyboard.press('Tab');
+    }
+    await page.keyboard.press('Escape');
+    await dialog.waitFor({ state: 'detached' });
+
+    const missing = requiredKinds.filter((kind) => !seen.has(kind));
+    if (missing.length > 0) {
+      failures.push(`focus kinds never reached: ${missing.join(', ')}`);
+    }
+    if (tabs === 0) failures.push('no element received focus');
+  } finally {
+    await page.close();
+  }
+  return { failures, kinds: [...seen].sort() };
+}
+
+let failed = false;
+let browser;
+try {
+  browser = await chromium.launch({ headless: true });
+  for (const viewport of viewports) {
+    for (const text of textSizes) {
+      const label = `${viewport.width}x${viewport.height} at ${text}% text`;
+      let run;
+      try {
+        run = await checkRun(browser, viewport, text);
+      } catch (error) {
+        run = {
+          failures: [`run aborted: ${error.message.split('\n')[0]}`],
+        };
+      }
+      if (run.failures.length === 0) {
+        console.log(
+          `PASS ${label} (${run.elements} elements, ${run.dialogs} dialogs)`
+        );
+        console.log(`  rendered classes: ${run.classes}, all have rules`);
+        continue;
+      }
+      failed = true;
+      console.log(`FAIL ${label}`);
+      for (const failure of [...new Set(run.failures)]) {
+        console.log(`  ${failure}`);
+      }
+    }
+  }
+  for (const mode of modes) {
+    let result;
+    try {
+      result = await checkForcedColors(browser, mode);
+    } catch (error) {
+      result = {
+        failures: [`run aborted: ${error.message.split('\n')[0]}`],
+      };
+    }
+    if (result.failures.length === 0) {
+      console.log(`PASS forced colors ${mode} (${result.kinds.length} kinds)`);
+      console.log(`  kinds checked: ${result.kinds.join(', ')}`);
+      continue;
+    }
+    failed = true;
+    console.log(`FAIL forced colors ${mode}`);
+    for (const failure of [...new Set(result.failures)]) {
+      console.log(`  ${failure}`);
+    }
+    if (result.kinds) console.log(`  kinds seen: ${result.kinds.join(', ')}`);
+  }
+} catch (error) {
+  failed = true;
+  console.log(`FAIL setup: ${error.message.split('\n')[0]}`);
+} finally {
+  await browser?.close();
+  server.close();
+}
+process.exit(failed ? 1 : 0);
