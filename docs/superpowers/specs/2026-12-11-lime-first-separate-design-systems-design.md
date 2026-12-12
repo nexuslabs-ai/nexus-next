@@ -305,7 +305,8 @@ Once Lime works on its own:
 
 - React 19 only. Everything stays local, and nothing is published (`pilot-scope.md`).
 - Pre-production: no backward compatibility and no shims (`project-stage.md`).
-- No environment branching. `prefers-color-scheme` is the only exception
+- No environment branching. The exceptions are `prefers-color-scheme` and
+  `@media (hover: hover) and (pointer: fine)` around hover-only effects
   (`no-environment-branching.md`).
 - Stories are the component tests. No snapshot tests (`testing.md`,
   `testing-react.md`).
