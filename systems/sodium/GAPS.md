@@ -592,7 +592,10 @@ the rewrite departs from those recipes or from the spec's prose.
   passed as a child still cuts it. The cut follows the rendered part, not
   `data-end-icon`. With `asChild` no icon slot renders, though `data-end-icon`
   is still set as Lime sets it, so the end padding stays equal to the start.
-- **Button group size.** The source Button inherited its size from an enclosing
+  `:last-child` skips text, so a lone SVG before a text label also counts as
+  trailing and cuts the end padding, as it does in the source. Put a leading
+  glyph in `startIcon`.
+- **Button group size.** Today's Button inherited its size from an enclosing
   ButtonGroup when no `size` was set. This system has no ButtonGroup, so the
   inheritance is dropped and `size` defaults to `default`. A component that
   wants a different size passes it explicitly.

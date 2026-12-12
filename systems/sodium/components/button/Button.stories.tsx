@@ -449,6 +449,9 @@ export const PendingMark: Story = {
     await expect(getComputedStyle(pending).color).toBe(
       getComputedStyle(rest).color
     );
+    await expect(getComputedStyle(pending).borderColor).toBe(
+      getComputedStyle(rest).borderColor
+    );
   },
 };
 
