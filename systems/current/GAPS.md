@@ -601,6 +601,34 @@ attributes and capture guards. Only its classes change. Each variant sets the
   runner (`!dev`, `!autodocs`). A press is a real click held down for 300ms,
   read while the Button matches `:active`.
 
+## Input
+
+`components/input/input.tsx` keeps Sodium's behavior, anatomy and data
+attributes. Its classes change, and `mono` becomes a variant.
+
+- **Variant prop.** Sodium's `mono` boolean is `variant="mono"`, as the recipe
+  lists four variants: `bordered` (the default), `borderless`, `ghost` and
+  `mono`. Each sets `--nx-field-fill` and `--nx-field-edge` at rest. Sodium's
+  `inputMonoClasses` export is gone. `data-variant` joins `data-slot` and
+  `data-size`.
+- **Borderless and ghost boundaries.** Borderless keeps the field fill and a
+  transparent edge. Ghost has a transparent fill and a transparent edge. Both
+  keep the 1px border box, so a state that draws an edge, such as focus or
+  invalid, does not move the text. Hover, focus, invalid, read-only and
+  disabled paint over both as they do over bordered. A ghost field therefore
+  gains the field fill on focus, and the `muted` fill when read-only.
+- **Mono.** Mono is bordered with the code font on the field, so the value and
+  placeholder change family. A label or error beside the field is a separate
+  element and keeps the body font. The recipe gives the code font the same
+  16/24 size as the body, and it follows the code text size preference.
+- **Text size.** Every size and variant sets `font` to body or code (16/24).
+  Only height (40, 48, 56) and inset (14, 20, 24) change with size.
+- **Read-only.** `muted` fill with the normal text color, no hover change, and
+  the field stays focusable. The focus edge and outline show once focused.
+- **Label, hint and error.** Input stays a bare field. Stories and the lab
+  compose a visible label, a hint and an error around it, linked with
+  `aria-describedby`. The error names the correction.
+
 ## Open items
 
 - **DM Sans glyph coverage and fallback layout.** Not checked. The recipe asks

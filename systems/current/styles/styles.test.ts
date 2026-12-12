@@ -1,10 +1,4 @@
-import {
-  existsSync,
-  globSync,
-  readdirSync,
-  readFileSync,
-  statSync,
-} from 'node:fs';
+import { globSync, readdirSync, readFileSync, statSync } from 'node:fs';
 import { basename, dirname, join, relative } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { describe, expect, it } from 'vitest';
@@ -114,13 +108,6 @@ function filesMatching(pattern: RegExp, globs: string[]): string[] {
   );
 }
 
-// Variables declared by folders this system does not have yet, by folder: the
-// Input classes set their slots. Each folder must not exist. Whoever creates one
-// removes its names.
-const declaredInMissingFolders: Record<string, string[]> = {
-  'components/input': ['--nx-field-height', '--nx-field-inset'],
-};
-
 describe('styles', () => {
   it('every referenced variable is declared', () => {
     const globs = [
@@ -132,21 +119,7 @@ describe('styles', () => {
     const declared = declaredVariables(globs);
     const referenced = referencedVariables(globs);
     expect(referenced.size, 'referenced variables').toBeGreaterThan(0);
-    for (const folder of Object.keys(declaredInMissingFolders)) {
-      expect(
-        existsSync(join(root, folder)),
-        `${folder} exists: scan it and remove its names`
-      ).toBe(false);
-    }
-    const pending = new Set(Object.values(declaredInMissingFolders).flat());
-    expect(
-      [...referenced].filter(
-        (name) => !declared.has(name) && !pending.has(name)
-      )
-    ).toEqual([]);
-    expect(
-      [...pending].filter((name) => declared.has(name) || !referenced.has(name))
-    ).toEqual([]);
+    expect([...referenced].filter((name) => !declared.has(name))).toEqual([]);
   });
 
   it('flags a system name in an identifier and ignores it in prose', () => {
