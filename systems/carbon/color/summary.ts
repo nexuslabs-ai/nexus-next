@@ -149,6 +149,11 @@ export function movesMarkdown(moves: ColorMove[], compared: number): string {
     move.distance.toFixed(4),
   ]);
   const header = ['Brand', 'Mode', 'Token', 'Reference', 'From', 'To', 'ΔE'];
-  const tokens = Object.keys(rules.light).length;
+  const perMode = MODES.map((mode) => Object.keys(rules[mode]).length);
+  const tokens = perMode[0];
+  if (perMode.some((count) => count !== tokens) || compared !== comparedCount())
+    throw new Error(
+      `summary: compared ${compared} colors, but ${perMode.join(' and ')} tokens × ${MODES.length} modes × ${brands.length} brands do not match`
+    );
   return `${table(header, rows, [6])}\n\nCompared ${compared} colors (${tokens} tokens × ${MODES.length} modes × ${brands.length} brands); ${moves.length} differ by 0.02 or more.`;
 }

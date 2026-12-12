@@ -58,6 +58,7 @@ Compared 256 colors (32 tokens × 2 modes × 4 brands); 25 differ by 0.02 or mor
 | `link-foreground`, `control-border`         | New color names                                                                         | The recipe's link and control-edge roles have no existing nxds name.        |
 | `primary-ramp-300`, `primary-ramp-200`      | Two ladder-step tokens that the dark brand tints mix                                    | A mix of the two keeps hue and chroma, with no engine change.               |
 | `error-subtle-hover`, `error-subtle-active` | Fills for the `error` Button: mix 90 and 80 of `error-subtle` toward `error-background` | The floor needs a visible hover and pressed fill. The recipe has one fill.  |
+| `link` Button fills                         | Hover `background-hover`, pressed `background-active`                                   | The floor needs a visible hover and pressed fill. The recipe has none.      |
 | `--nx-typography-font-field-mono`           | The field role in mono, on the ui scale                                                 | The mono Input changes only the text family. The recipe gives no mono size. |
 | `--nx-typography-font-code`                 | Identifiers at 14/20px in mono, on the code scale                                       | The recipe names a mono family for identifiers but no size.                 |
 | `--nx-underline-width`                      | `1px` at rest                                                                           | The recipe gives the link underline's hover and pressed widths only.        |
@@ -290,8 +291,8 @@ from `packages/tailwind/`.
 Values live in `values.ts`. `values.test.ts` reads each one from
 `spec/CARBON.md`: the Geometry and motion table, the Typography paragraph and
 one recipe phrase per other value. It fails when a value drifts from the
-recipe, when a recipe phrase stops matching, or when a value with no recipe
-source or gap entry appears.
+recipe, when a recipe phrase stops matching, or when a value not in the listed gap values
+appears.
 
 - **Type roles.** Each role is a `font` shorthand: the weight, then size and
   line height in rem times `var(--nx-ui-scale)`, then the family. The recipe's
@@ -362,15 +363,15 @@ Pairs live in `color/pairs.ts`. Light and dark use the same 45 pairs.
 ### Colors the fixer moves
 
 For coral the fixer moves two text colors in light mode and four in dark mode.
-No fill, edge or state moves, so every Button and field state keeps the color
-its rule gives it. The table gives the pair that moves each color.
+No fill, field edge, focus outline or state moves, so every Button and field
+state keeps the color its rule gives it. The table gives the pair that moves each color.
 
 | Token                     | Mode  | Pair that moves it                                                                            |
 | ------------------------- | ----- | --------------------------------------------------------------------------------------------- |
 | `muted-foreground`        | light | descriptions on `muted`, body                                                                 |
 | `error-subtle-foreground` | light | error messages on `muted`, body, and the `error` Button label on its pressed fill, ui         |
 | `muted-foreground`        | dark  | descriptions on each surface, body, and placeholder text on the hovered and invalid field, ui |
-| `error-subtle-foreground` | dark  | error messages on each surface, body                                                          |
+| `error-subtle-foreground` | dark  | error messages on each surface, body, and the `error` Button label on its pressed fill, ui    |
 | `error-foreground`        | dark  | the destructive Button label on its pressed fill, ui                                          |
 | `link-foreground`         | dark  | the link label on the pressed fill, ui                                                        |
 
@@ -416,3 +417,54 @@ The lowest ratios after the fixer, across all four brands and both modes:
 - **Lowest ui ratio by brand.** Coral 5.28:1, navy 5.47:1, blue 4.71:1 and
   violet 4.75:1, each in light mode.
 - **Brands dropped.** None. Every listed brand reaches 4.5:1 on every text pair.
+
+## States
+
+`color/states.ts` checks every Button and Input state for every brand in both
+modes. `generate.mjs --check` prints the count of state pairs per brand and
+fails on any miss.
+
+- **Distance.** Neighbouring states stay at least 0.02 apart in OKLab.
+  Neighbours are rest–hover, hover–pressed and rest–pressed. Keyboard
+  activation goes straight from rest to pressed, so rest–pressed counts. Input
+  rows have no pressed state, so they check rest–hover only.
+- **Order.** Each row lists its states from lightest to darkest, per mode, in
+  OKLCH lightness. The orders come from the recipe palette. Button error and
+  Button link take the order of the neutral hover and pressed fills.
+- **Transparent rests.** The outline, ghost, dashed and link Buttons and the
+  ghost Input have no fill at rest. Each is measured on `background`,
+  `container` and `muted`, and a failure names the surface.
+- **Rows.** One row per control and variant, so a failure names the variant.
+
+| Control                             | Rest                               | Hover                      | Pressed                     | Light order          | Dark order           |
+| ----------------------------------- | ---------------------------------- | -------------------------- | --------------------------- | -------------------- | -------------------- |
+| Button default                      | `primary-background`               | `primary-background-hover` | `primary-background-active` | rest, hover, pressed | hover, rest, pressed |
+| Button secondary                    | `muted`                            | `background-hover`         | `background-active`         | rest, hover, pressed | pressed, hover, rest |
+| Button outline, ghost, dashed, link | `background`, `container`, `muted` | `background-hover`         | `background-active`         | rest, hover, pressed | pressed, hover, rest |
+| Button destructive                  | `error-background`                 | `error-background-hover`   | `error-background-active`   | rest, hover, pressed | hover, rest, pressed |
+| Button error                        | `error-subtle`                     | `error-subtle-hover`       | `error-subtle-active`       | rest, hover, pressed | pressed, hover, rest |
+| Input bordered, borderless, mono    | `control-background`               | `background-hover`         | none                        | rest, hover          | hover, rest          |
+| Input ghost                         | `background`, `container`, `muted` | `background-hover`         | none                        | rest, hover          | hover, rest          |
+
+- **Error and link floor conflicts.** The recipe keeps one fill for the
+  `error` Button and no fill for the link Button, and thickens an edge or
+  underline instead. The floor needs visibly different hover and pressed fills
+  for every variant, and the floor wins. `error` gains `error-subtle-hover` and
+  `error-subtle-active`, and keeps its 2px and 3px inset edges. Link gains the
+  neutral `background-hover` and `background-active` fills, and keeps its 2px
+  and 3px underlines.
+- **Starting colors pass.** No rule had to move for this check. The fixer moves
+  no fill, so every state keeps its rule color.
+
+The tightest distance per row for coral, with its mode and pair. The other
+brands differ by at most 0.002 in every row.
+
+| Control                             | Distance | Mode and pair               |
+| ----------------------------------- | -------: | --------------------------- |
+| Button default                      |    0.032 | dark rest–pressed           |
+| Button secondary                    |    0.022 | light rest–hover            |
+| Button outline, ghost, dashed, link |    0.022 | light rest–hover on `muted` |
+| Button destructive                  |    0.049 | dark rest–hover             |
+| Button error                        |    0.049 | light rest–hover            |
+| Input bordered, borderless, mono    |    0.078 | light rest–hover            |
+| Input ghost                         |    0.022 | light rest–hover on `muted` |

@@ -1,7 +1,7 @@
 import type { Values } from '../values.ts';
 
 import { fixColors } from './engine/fix.ts';
-import { compositeOver, wcagRatio } from './engine/measure.ts';
+import { compositeOver, isOpaque, wcagRatio } from './engine/measure.ts';
 import { evaluateRules, lockedTokens } from './engine/rules.ts';
 import type { Mode, Pair, TokenMap } from './engine/types.ts';
 import { pairs } from './pairs.ts';
@@ -23,24 +23,34 @@ function color(map: TokenMap, name: string): string {
   return value;
 }
 
+/** `color`, but throws when the token is translucent: WCAG measures opaque colors only. */
+function opaque(map: TokenMap, name: string, pair: TextPair): string {
+  const value = color(map, name);
+  if (!isOpaque(value))
+    throw new Error(
+      `palette: ${pair.fg} on ${stopsOf(pair).join(', ')} needs an opaque '${name}', got '${value}'`
+    );
+  return value;
+}
+
 function stopsOf(pair: TextPair): readonly string[] {
   return typeof pair.bg === 'string' ? [pair.bg] : pair.bg;
 }
 
 /** Worst WCAG ratio of the pair's text across its stops, each with the pair's layers painted over it. */
 export function textRatio(map: TokenMap, pair: TextPair): number {
-  const fg = color(map, pair.fg);
+  const fg = opaque(map, pair.fg, pair);
   const layers = (pair.layers ?? []).map((name) => color(map, name));
   return Math.min(
     ...stopsOf(pair).map((stop) =>
-      wcagRatio(fg, compositeOver(color(map, stop), layers))
+      wcagRatio(fg, compositeOver(opaque(map, stop, pair), layers))
     )
   );
 }
 
 /** Throws for the first text pair under 4.5:1. The ratio is rounded down, so a near miss never prints as 4.50. */
-export function checkTextRatio(map: TokenMap, pairs: readonly Pair[]): void {
-  for (const pair of pairs) {
+export function checkTextRatio(map: TokenMap, list: readonly Pair[]): void {
+  for (const pair of list) {
     if (pair.kind !== 'text') continue;
     const ratio = textRatio(map, pair);
     if (ratio >= TEXT_RATIO) continue;

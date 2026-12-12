@@ -4,6 +4,7 @@ import { chosenBrand } from './brand.config.ts';
 import { brands } from './color/brands.ts';
 import { pairs } from './color/pairs.ts';
 import { generateMode, generatePalette, tokensCss } from './color/palette.ts';
+import { checkStates } from './color/states.ts';
 import { colorMoves, comparedCount, movesMarkdown } from './color/summary.ts';
 import { values } from './values.ts';
 
@@ -48,16 +49,27 @@ if (!process.argv.includes('--check')) {
 
 let failed = false;
 for (const { name, value } of brands) {
+  const palette = {};
   const modes = ['light', 'dark'].map((mode) => {
     try {
-      generateMode(value, mode);
+      palette[mode] = generateMode(value, mode);
       return `${mode} ok`;
     } catch (error) {
       failed = true;
       return `${mode} FAILED (${error.message})`;
     }
   });
+  const result = palette.light && palette.dark ? checkStates(palette) : null;
+  if (result) {
+    modes.push(
+      result.failures.length === 0
+        ? `states ok (${result.checked} state pairs)`
+        : `states FAILED (${result.failures.length} of ${result.checked} state pairs)`
+    );
+    if (result.failures.length > 0) failed = true;
+  }
   print(`${name} ${value}: ${modes.join(', ')}`);
+  for (const line of result?.failures ?? []) print(`  ${line}`);
 }
 if (failed) process.exit(1);
 

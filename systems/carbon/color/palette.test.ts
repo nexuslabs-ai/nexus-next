@@ -43,6 +43,23 @@ describe('generatePalette', () => {
     );
   });
 
+  it('checks all 45 pairs in each mode', () => {
+    expect(pairs.light).toHaveLength(45);
+    expect(pairs.dark).toHaveLength(45);
+  });
+
+  it('refuses a translucent text color or stop', () => {
+    const pair = { kind: 'text', fg: 'fg', bg: 'bg', tier: 'ui' } as const;
+    expect(() =>
+      textRatio({ fg: 'rgba(0,0,0,0.5)', bg: '#ffffff' }, pair)
+    ).toThrow(
+      /palette: fg on bg needs an opaque 'fg', got 'rgba\(0,0,0,0\.5\)'/
+    );
+    expect(() =>
+      textRatio({ fg: '#000000', bg: 'rgba(255,255,255,0.5)' }, pair)
+    ).toThrow(/needs an opaque 'bg'/);
+  });
+
   it('fails a text pair that clears APCA but sits under 4.5:1', () => {
     // #777777 on white: APCA Lc 71 clears ui 60, WCAG is 4.478:1.
     const map = { fg: '#777777', bg: '#ffffff' };
