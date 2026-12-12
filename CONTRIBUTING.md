@@ -47,21 +47,25 @@ engine, generator, scope, fonts, Storybook and lab. It imports nothing from
 `packages/`, `apps/` or another system. See each system's `spec/` and `GAPS.md`.
 New systems follow `docs/recipe-template.md`.
 
-| Command (one system)                 | Scope                                                                                                                              |
-| ------------------------------------ | ---------------------------------------------------------------------------------------------------------------------------------- |
-| `pnpm -F ./systems/<name> generate`  | Write `styles/tokens.css` for the brand color in `brand.config.ts`                                                                 |
-| `pnpm -F ./systems/<name> check`     | Generate every listed brand color, check text and edge contrast, and check that `tokens.css` is fresh                              |
-| `pnpm -F ./systems/<name> lab`       | Run the system's lab                                                                                                               |
-| `pnpm -F ./systems/<name> lab:build` | Build the lab into `lab/dist`                                                                                                      |
-| `pnpm -F ./systems/<name> layout`    | Build the lab, then check its layout at phone and desktop widths and at 200% text                                                  |
-| `pnpm -F ./systems/<name> test`      | The system's stories (`components/*/`, `scope/`), as the Vitest project named after its folder. Unit tests run in `pnpm test:unit` |
+| Command (one system)                 | Scope                                                                                                                   |
+| ------------------------------------ | ----------------------------------------------------------------------------------------------------------------------- |
+| `pnpm -F ./systems/<name> generate`  | Write `styles/tokens.css` for the brand color in `brand.config.ts`                                                      |
+| `pnpm -F ./systems/<name> check`     | Generate every listed brand color, check text and edge contrast, and check that `tokens.css` is fresh                   |
+| `pnpm -F ./systems/<name> lab`       | Run the system's lab                                                                                                    |
+| `pnpm -F ./systems/<name> lab:build` | Build the lab into `lab/dist`                                                                                           |
+| `pnpm -F ./systems/<name> layout`    | Build the lab, then check its layout at phone and desktop widths and at 200% text                                       |
+| `pnpm -F ./systems/<name> test`      | The system's stories (`components/*/`, `scope/`), run by its own `vitest.config.ts`. Unit tests run in `pnpm test:unit` |
 
 To add a system, create `systems/<name>/` with a package named
 `@nexus-next/<name>` and nine scripts: `generate`, `check`, `lab`, `lab:build`,
 `layout`, `test`, `typecheck`, `storybook` and `build-storybook`. Give its
-`storybook` script its own port. Root config finds the folder, so no shared file
-changes. `node scripts/check-systems.mjs`, run by `pnpm test:unit`, checks the
-scripts and the port, and that its color engine is identical to every other copy.
+`storybook` script its own port. In the same step, add `vitest.config.ts` (copy
+Lime's three lines), `.storybook/main.ts` and `.storybook/vitest.setup.ts`. Each
+system runs its stories with its own Vitest config, so it is the only browser
+project in the run, and the root config does not change. `node
+scripts/check-systems.mjs`, run by `pnpm test:unit`, checks the scripts, those
+three files and the port, and that its color engine is identical to every other
+copy.
 
 `pnpm build`, `pnpm lint`, `pnpm typecheck` and `pnpm test` include every
 system. The Phase 6 evidence in `docs/phase-6` is history.

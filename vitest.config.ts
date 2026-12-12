@@ -3,8 +3,6 @@ import { playwright } from '@vitest/browser-playwright';
 import path from 'path';
 import { defineConfig } from 'vitest/config';
 
-import { storybookPort, systems } from './scripts/systems.mjs';
-
 // The nxds packages resolve from source. System projects take none of these.
 const packageAliases = [
   {
@@ -74,34 +72,6 @@ export default defineConfig({
           ],
         },
       },
-      // One project per design system: its own Storybook, real browser via
-      // Playwright. The project is named after the system's folder.
-      ...systems.map((system) => ({
-        extends: true,
-        plugins: [
-          storybookTest({
-            configDir: path.resolve(__dirname, `systems/${system}/.storybook`),
-            storybookScript: `pnpm --filter @nexus-next/${system} storybook --no-open`,
-            storybookUrl: `http://localhost:${storybookPort(system)}`,
-          }),
-        ],
-        root: path.resolve(__dirname, `systems/${system}`),
-        test: {
-          name: system,
-          browser: {
-            enabled: true,
-            provider: playwright(),
-            headless: true,
-            instances: [{ browser: 'chromium' as const }],
-          },
-          setupFiles: [
-            path.resolve(
-              __dirname,
-              `systems/${system}/.storybook/vitest.setup.ts`
-            ),
-          ],
-        },
-      })),
     ],
 
     // Reporter configuration
@@ -112,8 +82,10 @@ export default defineConfig({
 
     // Fail loudly if a project collects zero tests. A 0-collection in the
     // storybook project was silently green for months (root/path mismatch);
-    // every project now collects (unit, storybook and each system), so a future 0
-    // is a real bug.
+    // both projects now collect (unit, storybook), so a future 0 is a real bug.
+    // Each design system runs its stories with its own Vitest config (see
+    // scripts/system-vitest.mjs): Vitest's browser mode scans one browser
+    // project's files, so each system must be the only browser project.
     passWithNoTests: false,
   },
 });
