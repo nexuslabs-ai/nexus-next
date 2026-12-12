@@ -16,8 +16,8 @@ Then read `.claude/rules/code-quality.md` and the relevant domain rules.
 - Lime and Sodium are separate design systems in `systems/lime/` and `systems/sodium/` (see the design in `docs/superpowers/specs/`). `docs/phase-6` is history.
 - The shared packages select no look. `packages/core`, `packages/react` and `packages/tailwind` are plain nxds reference code. Each system's Button, Input, InputGroup, Card and Dialog live in `systems/<name>/components/`.
 - Use `pnpm build`, `pnpm typecheck`, `pnpm lint`, and `pnpm test`.
-  For Lime, use `pnpm lime:check`, `pnpm lime:lab`, and `pnpm test:lime`.
-  For Sodium, use `pnpm sodium:check`, `pnpm sodium:lab`, and `pnpm test:sodium`.
+  For one system, use `pnpm -F ./systems/<name> check`, `lab` or `test`.
+  `pnpm systems <task>` runs a task in every system.
   The default checks target the active pilot; broader commands are in CONTRIBUTING.md.
 - Component tests live in stories. Read `.claude/rules/testing.md` and
   `.claude/rules/testing-react.md` before changing checks.

@@ -15,7 +15,7 @@ Each system's colors are generated from one brand color picked from a fixed list
 Exact source colors are not a target for either system: the contrast fixer may
 change them. This reverses the earlier rule that Sodium's exact colors stay
 unchanged. The generator fixes Phase 5's remaining contrast misses (the `error`
-Button variant is removed). `pnpm sodium:check` and `pnpm test:unit` prove them.
+Button variant is removed). `pnpm -F ./systems/sodium check` and `pnpm test:unit` prove them.
 `docs/phase-6` stays as history.
 Synthetic or rollout work still requires separate authorization and a new chat.
 
@@ -81,6 +81,6 @@ measure the listed pairs. None proves correct prose interpretation or role
 selection. Rendered states and keyboard checks remain required. Phases 0–5
 evidence (`docs/phase-0` to `docs/phase-5`) is the history of Sodium in the shared
 packages; keep Phase 5's open real-iPhone check explicit. Lime evidence is
-`systems/lime/GAPS.md`, `pnpm lime:check`, `pnpm test:lime` and
-`systems/lime/lab/check-layout.mjs`. Sodium evidence is `systems/sodium/GAPS.md`,
-`pnpm sodium:check`, `pnpm test:sodium` and `systems/sodium/lab/check-layout.mjs`.
+`systems/lime/GAPS.md` and its `check`, `test` and `layout` scripts. Sodium
+evidence is `systems/sodium/GAPS.md` and the same three scripts. Run one with
+`pnpm -F ./systems/<name> <script>`.

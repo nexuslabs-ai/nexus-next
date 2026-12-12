@@ -23,25 +23,19 @@ pnpm lint
 pnpm test
 ```
 
-Lime commands:
+Commands for one system run in its folder. Replace `lime` with any folder in
+`systems/`:
 
 ```sh
-pnpm lime:generate   # write Lime's tokens for the chosen brand color
-pnpm lime:check      # check every listed brand color
-pnpm lime:lab        # run Lime's lab
-pnpm lime:layout     # build Lime's lab and check its layout
-pnpm test:lime       # run Lime's stories; its unit tests run in test:unit
+pnpm -F ./systems/lime generate   # write its tokens for the chosen brand color
+pnpm -F ./systems/lime check      # check every listed brand color
+pnpm -F ./systems/lime lab        # run its lab
+pnpm -F ./systems/lime layout     # build its lab and check its layout
+pnpm -F ./systems/lime test       # run its stories; unit tests run in test:unit
 ```
 
-Sodium commands:
-
-```sh
-pnpm sodium:generate # write Sodium's tokens for the chosen brand color
-pnpm sodium:check    # check every listed brand color
-pnpm sodium:lab      # run Sodium's lab
-pnpm sodium:layout   # build Sodium's lab and check its layout
-pnpm test:sodium     # run Sodium's stories; its unit tests run in test:unit
-```
+`pnpm systems <task>` runs one task in every system, for example
+`pnpm systems check`.
 
 See [CONTRIBUTING.md](CONTRIBUTING.md) for check scope and broader commands,
 [the implementation plan](docs/plans/SODIUM-IMPLEMENTATION-PLAN.md),

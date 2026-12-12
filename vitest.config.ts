@@ -3,6 +3,8 @@ import { playwright } from '@vitest/browser-playwright';
 import path from 'path';
 import { defineConfig } from 'vitest/config';
 
+import { storybookPort, systems } from './scripts/systems.mjs';
+
 // The nxds packages resolve from source. System projects take none of these.
 const packageAliases = [
   {
@@ -31,8 +33,7 @@ export default defineConfig({
             'packages/core/src/lib/*.test.ts',
             'packages/react/src/lib/utils.test.ts',
             'packages/eslint-plugin/__tests__/*.test.js',
-            'systems/lime/**/*.test.ts',
-            'systems/sodium/**/*.test.ts',
+            'systems/*/**/*.test.ts',
           ],
         },
       },
@@ -73,59 +74,34 @@ export default defineConfig({
           ],
         },
       },
-      // Lime's stories - its own Storybook, real browser via Playwright
-      {
+      // One project per design system: its own Storybook, real browser via
+      // Playwright. The project is named after the system's folder.
+      ...systems.map((system) => ({
         extends: true,
         plugins: [
           storybookTest({
-            configDir: path.resolve(__dirname, 'systems/lime/.storybook'),
-            storybookScript:
-              'pnpm --filter @nexus-next/lime storybook --no-open',
-            storybookUrl: 'http://localhost:6007',
+            configDir: path.resolve(__dirname, `systems/${system}/.storybook`),
+            storybookScript: `pnpm --filter @nexus-next/${system} storybook --no-open`,
+            storybookUrl: `http://localhost:${storybookPort(system)}`,
           }),
         ],
-        root: path.resolve(__dirname, 'systems/lime'),
+        root: path.resolve(__dirname, `systems/${system}`),
         test: {
-          name: 'lime',
+          name: system,
           browser: {
             enabled: true,
             provider: playwright(),
             headless: true,
-            instances: [{ browser: 'chromium' }],
-          },
-          setupFiles: [
-            path.resolve(__dirname, 'systems/lime/.storybook/vitest.setup.ts'),
-          ],
-        },
-      },
-      // Sodium's stories - its own Storybook, real browser via Playwright
-      {
-        extends: true,
-        plugins: [
-          storybookTest({
-            configDir: path.resolve(__dirname, 'systems/sodium/.storybook'),
-            storybookScript:
-              'pnpm --filter @nexus-next/sodium storybook --no-open',
-            storybookUrl: 'http://localhost:6008',
-          }),
-        ],
-        root: path.resolve(__dirname, 'systems/sodium'),
-        test: {
-          name: 'sodium',
-          browser: {
-            enabled: true,
-            provider: playwright(),
-            headless: true,
-            instances: [{ browser: 'chromium' }],
+            instances: [{ browser: 'chromium' as const }],
           },
           setupFiles: [
             path.resolve(
               __dirname,
-              'systems/sodium/.storybook/vitest.setup.ts'
+              `systems/${system}/.storybook/vitest.setup.ts`
             ),
           ],
         },
-      },
+      })),
     ],
 
     // Reporter configuration
@@ -136,8 +112,8 @@ export default defineConfig({
 
     // Fail loudly if a project collects zero tests. A 0-collection in the
     // storybook project was silently green for months (root/path mismatch);
-    // every project now collects (unit, storybook, lime, sodium), so a future 0 is a
-    // real bug.
+    // every project now collects (unit, storybook and each system), so a future 0
+    // is a real bug.
     passWithNoTests: false,
   },
 });

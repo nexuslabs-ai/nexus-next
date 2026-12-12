@@ -5,7 +5,7 @@
 
 Each system's components follow the same patterns in
 `systems/<system>/components/<name>/` (`<name>.tsx` plus `<Name>.stories.tsx`), run
-by the system's Vitest project (`pnpm test:lime`, `pnpm test:sodium`). System
+by the system's Vitest project (`pnpm -F ./systems/<name> test`). System
 stories import from `storybook/test` and are wrapped in `SystemScope` by the
 system's own Storybook preview. The `@nxds/react` stories below are reference and
 run only under `pnpm test:storybook`.
@@ -191,12 +191,11 @@ A11y is automatic. Every story is checked against axe-core rules via `addon-a11y
 ## Running Tests
 
 ```bash
-# Run all tests (unit, both systems' stories and layout checks)
+# Run all tests (unit, every system's stories and layout checks)
 pnpm test
 
 # Run one system's stories
-pnpm test:lime
-pnpm test:sodium
+pnpm -F ./systems/lime test
 
 # Run the retained @nxds/react stories
 pnpm test:storybook

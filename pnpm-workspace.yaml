@@ -5,8 +5,7 @@ packages:
   - 'packages/react'
   - 'packages/tailwind'
   - 'packages/eslint-plugin'
-  - 'systems/lime'
-  - 'systems/sodium'
+  - 'systems/*'
 
 onlyBuiltDependencies:
   - esbuild
