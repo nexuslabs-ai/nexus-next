@@ -69,8 +69,6 @@ const pairList: readonly Pair<ColorToken>[] = [
   ...SURFACES.map((bg) => text('foreground', bg, 'body')),
   // Card and Dialog descriptions.
   ...SURFACES.map((bg) => text('muted-foreground', bg, 'body')),
-  // Card and Dialog metadata.
-  ...SURFACES.map((bg) => text('muted-foreground-subtle', bg, 'incidental')),
   // Error messages, which take a field description's place.
   ...SURFACES.map((bg) => text('error-subtle-foreground', bg, 'body')),
   // Field value, then the placeholder and InputGroup addon text, which share
@@ -78,7 +76,8 @@ const pairList: readonly Pair<ColorToken>[] = [
   ...FIELD_FILLS.map((bg) => text('foreground', bg, 'body')),
   ...FIELD_FILLS.map((bg) => text('muted-foreground-subtle', bg, 'ui')),
   // Resting, hovered, focused and invalid field edges and the focus outline on
-  // each surface, then the invalid edge on the field's own fill.
+  // each surface, then the invalid edge on the field's own fill and an
+  // InputGroup button's focus outline on the focused field.
   ...SURFACES.flatMap((bg) => [
     edge('control-border', bg),
     edge('control-border-hover', bg),
@@ -87,6 +86,7 @@ const pairList: readonly Pair<ColorToken>[] = [
     edge('focus-default', bg),
   ]),
   edge('error-border', 'control-background'),
+  edge('focus-default', 'control-background-focus'),
 ];
 
 /** Every text and edge pair the components render. Disabled controls are exempt. */

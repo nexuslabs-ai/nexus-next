@@ -205,7 +205,6 @@ below. Names marked **new** are not existing nxds names.
 | `--type-label-lg`, `-label`, `-label-sm`                | `--nx-typography-font-label-lg`, `-label`, `-label-sm`          | **new** |
 | `--type-code` at the UI scale                           | `--nx-typography-font-header`                                   | **new** |
 | `--type-code`, `--type-code-sm`                         | `--nx-typography-font-code`, `-code-sm`                         | **new** |
-| `--tracking-body`                                       | `--nx-typography-letterspacing-normal`                          |         |
 | `--tracking-label-lg`, `-label`, `-label-sm`            | `--nx-typography-letterspacing-label-lg`, `-label`, `-label-sm` | **new** |
 | `--measure-hint`                                        | `--nx-typography-measure-hint`                                  | **new** |
 | `--control-sm`, `--control`, `--control-lg`             | `--nx-control-height-sm`, `-md`, `-lg`                          | **new** |
@@ -239,8 +238,7 @@ below. Names marked **new** are not existing nxds names.
   80ms, state 120ms, overlay 160ms, light 240ms, glow 320ms) map onto it in
   order, as Lime's do. nxds's `moderate` is 240ms too. `--ease-out` decelerates
   like nxds's `ease-enter`, and `--ease-in` accelerates like `ease-exit`.
-  `--tracking-body` is 0, which is nxds's `letterspacing-normal`. `--line-width`
-  is nxds's default 1px border.
+  `--line-width` is nxds's default 1px border.
 - **New value names.** Each keeps an nxds family prefix where one fits
   (`typography`, `control`, `layout`, `radius`, `motion`). Control heights,
   overlay widths, the focus width and the focus offset reuse Lime's names. Icon
@@ -275,10 +273,11 @@ Sodium recipes read (`packages/react/src/components/*/looks/` and
   `--field-edge` fails 3:1. See "Resting field edge".
 - **Type:** `--type-display`, `--type-title`, `--type-heading`,
   `--type-heading-sm`, `--type-figure`, `--type-micro`, `--tracking-display`,
-  `--tracking-title` and `--tracking-heading`. `--weight-normal` is the 400 in
-  each font shorthand. `--mono-scale` (0.85) sizes mono set inside sans text.
-  No part sets mono inside sans: the InputGroup keycap inherits its addon's mono
-  label type.
+  `--tracking-title`, `--tracking-heading` and `--tracking-body`.
+  `--tracking-body` is 0, the browser's default, so no part needs to set it.
+  `--weight-normal` is the 400 in each font shorthand. `--mono-scale` (0.85)
+  sizes mono set inside sans text. No part sets mono inside sans: the InputGroup
+  keycap inherits its addon's mono label type.
 - **Space:** `--space-0-5` to `--space-10` and `--inset`. The components use
   these lengths but write them in their own classes, as Lime's components do.
 - **Sizes and lines:** `--row`, `--row-sm`, `--marker`, `--cap`, `--rail`,
@@ -294,9 +293,10 @@ Sodium recipes read (`packages/react/src/components/*/looks/` and
 
 Pairs live in `color/pairs.ts`. Light and dark use the same list.
 
-- **Tiers.** Button labels are ui (60). Body text, Card and Dialog descriptions,
-  field values and error messages are body (75). Metadata is incidental (45).
-  These follow `docs/phase-5/CONTRAST.md` and Lime's tiers.
+- **Tiers.** Button labels are ui (60). Body text, Card and Dialog descriptions
+  and metadata, field values and error messages are body (75). No text is
+  incidental: metadata uses `muted-foreground`, so its pairs are the
+  description pairs. These follow `docs/phase-5/CONTRAST.md` and Lime's tiers.
 - **Lit labels are measured twice.** The primary and secondary labels are
   checked on their rest, hover and held fills. Rest and hover are checked again
   under the part of their light that reaches the label. Held turns the light
@@ -344,6 +344,10 @@ Pairs live in `color/pairs.ts`. Light and dark use the same list.
   (`error-border`) and the focus outline are checked on `background`,
   `container` and `popover`. Dialogs hold fields on `popover`. The invalid edge
   is also checked on the field's own fill.
+- **Focus outline inside a field.** An InputGroup button's outline sits over
+  the focused group fill, so `focus-default` is also checked on
+  `control-background-focus`. It passes as generated: the lowest is navy dark at
+  3.22:1.
 - **Edges that are not checked.** Card and Dialog borders, hairlines, halos and
   rings are decorative. A Button's edge is a filled button's own edge, which is
   not checked. The dark `primary-border` and `primary-border-hover` stay the
@@ -391,8 +395,7 @@ color its rule gives it.
 
 - **Placeholder and addon text.** After the fix, dark `muted-foreground-subtle`
   reads at Lc 61.42 on the resting field fill, 60.31 on hover and 61.72 while
-  typed in. As Card and Dialog metadata it reads at 60.98–61.72, above its
-  incidental floor. In light mode it already passes: Lc 73.38, 77.56 and 78.20.
+  typed in. In light mode it already passes: Lc 73.38, 77.56 and 78.20.
 - **Text stays in order.** Dark `foreground`, `muted-foreground` and
   `muted-foreground-subtle` sit at lightness 0.964, 0.850 and 0.772.
 - **The destructive label passes with room.** The error-message pairs (body)
@@ -836,7 +839,7 @@ the rewrite departs from those recipes or from the spec's prose.
   Descriptions and metadata wrap with `overflow-wrap: anywhere`.
 - **Text colors.** The title inherits `foreground` from the panel. The
   description and metadata use `muted-foreground`, the spec's text-2. Lime's
-  metadata uses `muted-foreground-subtle`. Both colors have body pairs on
+  metadata uses `muted-foreground-subtle`. `muted-foreground` has body pairs on
   `popover`, so no pair was added.
 - **Footer.** The footer is a wrapping row with its metadata at the start and
   its actions at the end, as Card's footer is. Lime stacks the actions in a

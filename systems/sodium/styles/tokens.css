@@ -59,7 +59,6 @@
   --nx-typography-font-header: 400 calc(13px * var(--nx-ui-scale))/calc(20px * var(--nx-ui-scale)) var(--nx-typography-family-font-mono);
   --nx-typography-font-code: 400 calc(13px * var(--nx-code-scale))/calc(20px * var(--nx-code-scale)) var(--nx-typography-family-font-mono);
   --nx-typography-font-code-sm: 400 calc(12px * var(--nx-code-scale))/calc(16px * var(--nx-code-scale)) var(--nx-typography-family-font-mono);
-  --nx-typography-letterspacing-normal: 0em;
   --nx-typography-letterspacing-label-lg: 0.04em;
   --nx-typography-letterspacing-label: 0.05em;
   --nx-typography-letterspacing-label-sm: 0.06em;

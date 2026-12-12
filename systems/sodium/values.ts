@@ -31,7 +31,6 @@ const shared = {
   '--nx-typography-font-header': font(13, 20, MONO, UI_SCALE),
   '--nx-typography-font-code': font(13, 20, MONO, CODE_SCALE),
   '--nx-typography-font-code-sm': font(12, 16, MONO, CODE_SCALE),
-  '--nx-typography-letterspacing-normal': '0em',
   '--nx-typography-letterspacing-label-lg': '0.04em',
   '--nx-typography-letterspacing-label': '0.05em',
   '--nx-typography-letterspacing-label-sm': '0.06em',
