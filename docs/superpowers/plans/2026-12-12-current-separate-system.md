@@ -4,7 +4,7 @@
 
 **Goal:** Build Current as a self-contained design system in `systems/current/`, from the authored recipe `recipes/CURRENT.md`, that passes the shared acceptance floor plus the recipe's own blocking additions.
 
-**Architecture:** Current copies Sodium's layout file for file: its own color engine copy, rule table, pairs, generator, style blocks, scope and preferences, fonts, Storybook, five components and lab. It imports nothing from `packages/*`, `apps/*` or another system. Behavior and anatomy come from Sodium's reviewed component files. The look comes from the recipe's tables. The engine stays byte-identical to every other system's copy. Two floor checks sit on top of it in Current's own files: WCAG AA beside APCA for every text pair, and a state check that keeps rest, hover and pressed apart and in the recipe's order. How WCAG AA reaches the fixer waits on the main session (Task 2). The recipe's proving flow is one working screen in the lab, with a story that walks it.
+**Architecture:** Current copies Sodium's layout file for file: its own color engine copy, rule table, pairs, generator, style blocks, scope and preferences, fonts, Storybook, five components and lab. It imports nothing from `packages/*`, `apps/*` or another system. Behavior and anatomy come from Sodium's reviewed component files. The look comes from the recipe's tables. The engine stays byte-identical to every other system's copy. Two floor checks sit on top of it in Current's own files: WCAG AA beside APCA for every text pair, and a state check that keeps rest, hover and pressed apart and in the recipe's order. The fixer stays APCA-only (the user ruled "not now" on an engine change), so WCAG AA is measured after it and a brand color that fails leaves the list. The recipe's proving flow is one working screen in the lab, with a story that walks it.
 
 **Tech Stack:** React 19, Tailwind CSS 4.3 (`nx:` prefix), Radix Dialog and Slot, class-variance-authority, tailwind-merge, clsx, culori 4, apca-w3, Storybook 10 with Vitest 4 browser tests (Playwright), Vite 7, pnpm workspaces.
 
@@ -22,7 +22,7 @@
 - **Layout.** File names and folders match `systems/sodium/`. A Current file that does Sodium's job has Sodium's path. The only new files are the ones the floor, the recipe or the main session's process adds: `color/states.ts`, `color/states.test.ts`, `color/recipe.ts`, `color/summary.ts`, `lab/course-overview.tsx`, `lab/course-fixture.ts`, `lab/course-art.tsx`, `lab/CourseOverview.stories.tsx`. Nothing new goes in `color/engine/`.
 - **No system name in an identifier.** No custom property, `@utility`, `@keyframes`, `@property`, `data-slot` value, story title, brand name or token name contains `current`, `lime` or `sodium`. "current" is an English word: prose, the CSS keyword `currentColor`, Tailwind's own `*-current` utilities and the `aria-current` attribute are fine. Lab state values use `completed`, `active` and `upcoming`, never `current`.
 - **Color names.** Color variables are `--nx-color-<role>-<part>-<state>`. Task 3's names table is binding. Non-color names reuse Sodium's or Lime's name for the same role, otherwise an nxds family prefix with a descriptive suffix. Every name that is not an existing nxds name goes in `GAPS.md`. Existing names are in `packages/core/src/lib/token-registry.ts` (read only; never import it).
-- **Text contrast.** Every text pair meets its APCA floor (body 75, ui 60, incidental 45) **and** a WCAG 2 ratio of 4.5:1, for every listed brand in both modes. A tier is never lowered. Large text gets no 3:1 relief: every text pair uses 4.5:1. Disabled text is exempt.
+- **Text contrast.** Every text pair meets its APCA floor (body 75, ui 60, incidental 45) **and** a WCAG 2 ratio of 4.5:1, for every listed brand in both modes. The engine's fixer moves colors for APCA only; WCAG is measured after it, in Current's own code. A brand color whose pairs can't reach 4.5:1 leaves the list, unless a rule is rewritten so its starting colors pass. If the lowest-tier text pairs can't reach 4.5:1 at all, the `GAPS.md` summary says so, with every dropped brand color and why. A tier is never lowered. Large text gets no 3:1 relief: every text pair uses 4.5:1. Disabled text is exempt.
 - **Non-text contrast.** Control-identifying edges, focus outlines and the pending arc reach 3:1 against the surface next to them. Decorative lines, Card edges and filled buttons against the page are not checked.
 - **States.** Rest, hover and pressed paints are at least 0.02 apart in OKLab (culori `differenceEuclidean('oklab')`) between neighbours, after the fixer, for every ladder in Task 4 and every listed brand. Where the recipe gives distinct values, the lighter/darker direction between neighbours matches the recipe's own values in that mode. A ladder failure fails generation, so the brand leaves the list.
 - **Brand.** The picked brand color never moves: light `primary-background` equals the brand exactly. Colors derived from it may move, and so may fixed grays and status colors. Exact recipe colors are not a goal. When the fixer would flatten or invert a ladder, rewrite the rule so its starting colors already pass. If a brand still fails, swap it for one that fits the constraints and record the swap.
@@ -44,7 +44,7 @@ The user approved the plan as written on 12 December 2026, with both recommendat
 1. **`error` and `link` Button states.** The recipe gives `error` one fill in all three states (only the inset edge grows) and `link` no fill (only the underline grows). The floor's States check needs neighbours 0.02 apart, and the floor wins a conflict. **Recommended:** keep the recipe's edges and underlines, and add the smallest color step the check needs. `error` hover and pressed fills step from the danger wash toward the danger color (`error-subtle-hover`, `error-subtle-active`, both existing nxds names). `link` has no fill, so its ink steps from the link color toward the body text color (`primary-subtle-foreground-hover`, `-active`, new names). The recipe states no direction for either, so the check enforces distance only. Both go in `GAPS.md` under "Recipe and floor conflicts".
 2. **DM Sans font files.** Nothing on this machine has DM Sans. **Recommended:** download the Latin-subset `woff2` files for weights 400 and 600 and the OFL licence text from the `@fontsource/dm-sans` package on the npm registry (`dm-sans-latin-400-normal.woff2`, `dm-sans-latin-600-normal.woff2`, `LICENSE`), roughly 10–20 KB per font file, and copy them into `systems/current/fonts/`. Task 5 reports the exact sizes before committing. Without approval, Task 5 falls back to `system-ui` and records the missing font as an open item.
 
-Task 2 also waits on the main session: WCAG AA inside the fixer is an engine change, and the engine must stay identical across systems.
+**Engine path (decided).** WCAG AA inside the fixer would be an engine change in every copy. The user ruled "not now" on 12 December 2026, so this round takes path B: no engine change, and WCAG is checked after the fixer (Task 2). The user may revisit the engine option later.
 
 ## Calls made without explicit approval
 
@@ -88,7 +88,7 @@ Every task reviewer gets this list with the task. These bugs reached late review
 
 **Files:**
 - Create: `systems/current/package.json`, `systems/current/tsconfig.json`
-- Copy byte for byte: every file in `systems/sodium/color/engine/` → `systems/current/color/engine/`
+- Copy byte for byte: every file in `systems/sodium/color/engine/` → `systems/current/color/engine/`; `systems/sodium/.storybook/{main.ts,vitest.setup.ts}` → `systems/current/.storybook/` (root Vitest builds a story project for every system folder and fails every run until these two exist)
 - Move: `git mv recipes/CURRENT.md systems/current/spec/CURRENT.md`
 - Modify: `systems/lime/styles/styles.test.ts`, `systems/sodium/styles/styles.test.ts`, `pnpm-lock.yaml` (from `pnpm install`)
 
@@ -157,12 +157,7 @@ git commit -m "feat(current): add Current workspace package with its own color e
 
 ### Task 2: State ladders and WCAG AA text, outside the engine
 
-**Blocked until the main session rules on WCAG AA in the fixer.** The engine's fixer moves colors only until APCA passes. Making it also move colors until WCAG 4.5:1 passes is an engine change, and every copy must stay identical. The two paths:
-
-- **A (recommended to the main session).** One engine change in every copy, landed on `main` by the main session: `fixColors` and `passes` take an optional text-ratio floor that is off by default, so Lime's and Sodium's tokens stay byte-identical. Current rebases and passes `4.5`.
-- **B.** No engine change. The fixer stays APCA-only. Current checks WCAG after the fixer, and a brand whose rules leave a pair under 4.5:1 leaves the list, unless a rule is rewritten so its starting colors pass.
-
-This task is written for B, the part that holds either way. Under A, Step 3's `textRatioProblems` becomes a call into the engine instead.
+The engine's fixer moves colors only until APCA passes. The user ruled "not now" on teaching it WCAG, so this task measures WCAG AA after the fixer, in Current's own code (path B). A text pair the fixer leaves under 4.5:1 fails generation, and its brand color leaves the list unless a rule is rewritten so its starting colors pass. Non-text 3:1 needs nothing new: the engine's edge pairs already use WCAG 3:1.
 
 **Files:**
 - Create: `systems/current/color/states.ts`
@@ -504,7 +499,7 @@ git commit -m "feat(current): add Current style blocks with each state written o
 ### Task 6: Scope, preferences and Storybook
 
 **Files:**
-- Copy: `systems/sodium/scope/{scope.tsx,portal-context.ts,preferences.ts,preferences.css}` → `systems/current/scope/`; `systems/sodium/.storybook/{main.ts,preview.tsx,preview.css,vitest.setup.ts}` → `systems/current/.storybook/`
+- Copy: `systems/sodium/scope/{scope.tsx,portal-context.ts,preferences.ts,preferences.css}` → `systems/current/scope/`; `systems/sodium/.storybook/{preview.tsx,preview.css}` → `systems/current/.storybook/` (`main.ts` and `vitest.setup.ts` arrived in Task 1)
 - Modify: `systems/current/GAPS.md`. The root Vitest config already makes the `current` story project from the folder and reads port 6010 from the `storybook` script.
 - Test: `systems/current/scope/Scope.stories.tsx`
 
