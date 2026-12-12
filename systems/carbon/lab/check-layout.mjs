@@ -66,13 +66,15 @@ const MARKER = /^nx:(?:group|peer)(?:\/.*)?$/;
 /**
  * Overflow rule: a rendered `[data-slot]` element fails when its content is
  * wider than its box (`scrollWidth > clientWidth + 1`). That covers a control
- * (button, card) and each text part (label, title, description). Inline
- * elements report 0 for both and are skipped, and so are text fields, which
- * scroll a long value by design (a field squeezed off the page is caught by the
- * page scroll check). Nothing is exempt for truncating: labels wrap, so cut
- * text is a failure. Every element's box must also stay inside the viewport and
- * inside the box of its parent `[data-slot]` control, on both the left and
- * right edges. While a dialog is open, only the dialog is searched.
+ * (button, card) and each text part (label, title, description). Elements
+ * that are not rendered are skipped, and so are inline elements, which report 0
+ * for both. An element squeezed to 0px is still measured. Text fields skip this
+ * rule, because they scroll a long value by design (a field squeezed off the
+ * page is caught by the page scroll check). Nothing is exempt for truncating:
+ * labels wrap, so cut text is a failure. Every element's box must also stay
+ * inside the viewport and inside the box of its parent `[data-slot]` control,
+ * on both the left and right edges. While a dialog is open, only the dialog is
+ * searched.
  *
  * Vertical rule: a part with text also fails when its content is taller than its
  * box, unless it scrolls on purpose. A part with no text fails when a child
@@ -93,7 +95,12 @@ function findOverflows(minFieldWidth) {
     elements.unshift(scope);
   }
   for (const el of elements) {
-    if (el.clientWidth === 0) continue;
+    if (
+      el.getClientRects().length === 0 ||
+      getComputedStyle(el).display === 'inline'
+    ) {
+      continue;
+    }
     measured++;
     const slot = el.getAttribute('data-slot');
     const isField = el.matches('input, textarea');
