@@ -8,7 +8,7 @@ import { cva } from 'class-variance-authority';
 import { cn } from '../../lib/cn.ts';
 
 const cardVariants = cva(
-  'nx:group/card nx:flex nx:flex-col nx:box-border nx:[min-width:0] nx:[overflow:clip] nx:[background:var(--nx-color-container)] nx:[border:var(--nx-borderwidth-default)_solid_var(--nx-color-border-default)] nx:[border-radius:var(--nx-radius-card)] nx:[box-shadow:none] nx:[color:var(--nx-color-foreground)] nx:[font:var(--nx-typography-font-body)]',
+  'nx:group/card nx:flex nx:flex-col nx:box-border nx:[min-width:0] nx:[--nx-card-inner-radius:calc(var(--nx-radius-card)_-_var(--nx-borderwidth-default))] nx:[&>:first-child]:[border-top-left-radius:var(--nx-card-inner-radius)] nx:[&>:first-child]:[border-top-right-radius:var(--nx-card-inner-radius)] nx:[&>:last-child]:[border-bottom-left-radius:var(--nx-card-inner-radius)] nx:[&>:last-child]:[border-bottom-right-radius:var(--nx-card-inner-radius)] nx:[background:var(--nx-color-container)] nx:[border:var(--nx-borderwidth-default)_solid_var(--nx-color-border-default)] nx:[border-radius:var(--nx-radius-card)] nx:[box-shadow:none] nx:[color:var(--nx-color-foreground)] nx:[font:var(--nx-typography-font-body)]',
   {
     variants: {
       variant: { frame: '', panel: '' },

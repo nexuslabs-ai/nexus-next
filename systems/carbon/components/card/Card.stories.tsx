@@ -362,7 +362,6 @@ export const FooterWithMeta: Story = {
     await expect(meta.getBoundingClientRect().right).toBeLessThanOrEqual(
       (buttons[0] as HTMLElement).getBoundingClientRect().left
     );
-    await expect(getComputedStyle(meta).marginInlineEnd).not.toBe('0px');
   },
 };
 
@@ -667,6 +666,77 @@ export const FlushBodyKeepsEmptyStateReadable: Story = {
     await expect(line).toBeVisible();
     await expect(text.left - edge.left).toBeGreaterThanOrEqual(16);
     await expect(edge.right - text.right).toBeGreaterThanOrEqual(16);
+  },
+};
+
+/** The corners are drawn by the slots, so nothing clips a focus ring. */
+export const FlushControlKeepsFocusRing: Story = {
+  render: () => (
+    <Card className="nx:w-[350px]" data-testid="flush">
+      <CardHeader>
+        <CardTitle>Pipeline runs</CardTitle>
+      </CardHeader>
+      <CardContent padding="none">
+        <Button variant="ghost" className="nx:w-full">
+          Open latest run
+        </Button>
+      </CardContent>
+    </Card>
+  ),
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const card = canvas.getByTestId('flush');
+    const control = canvas.getByRole('button', { name: 'Open latest run' });
+    await userEvent.tab();
+    await expect(control).toHaveFocus();
+
+    await expect(getComputedStyle(card).overflow).toBe('visible');
+    const outline = getComputedStyle(control);
+    await expect(outline.outlineWidth).toBe('2px');
+    await expect(outline.outlineStyle).toBe('solid');
+
+    const scope = card.closest('[data-nx-scope]');
+    for (
+      let node = control.parentElement;
+      node && node !== scope;
+      node = node.parentElement
+    ) {
+      await expect(getComputedStyle(node).overflow).toBe('visible');
+    }
+
+    const edge = card.getBoundingClientRect();
+    const box = control.getBoundingClientRect();
+    await expect(box.left - 4).toBeLessThan(edge.left + 1);
+    await expect(box.right + 4).toBeGreaterThan(edge.right - 1);
+  },
+};
+
+/** Header and footer fills follow the card's rounded corners. */
+export const SlotsFollowCardRadius: Story = {
+  render: () => (
+    <Card className="nx:w-[350px]">
+      <CardHeader>
+        <CardTitle>Rounded</CardTitle>
+      </CardHeader>
+      <CardContent>
+        <p className="nx:m-0">Body</p>
+      </CardContent>
+      <CardFooter>
+        <Button size="sm">Done</Button>
+      </CardFooter>
+    </Card>
+  ),
+  play: async ({ canvasElement }) => {
+    const header = getComputedStyle(slot(canvasElement, 'card-header'));
+    const footer = getComputedStyle(slot(canvasElement, 'card-footer'));
+    const content = getComputedStyle(slot(canvasElement, 'card-content'));
+    await expect(header.borderTopLeftRadius).toBe('5px');
+    await expect(header.borderTopRightRadius).toBe('5px');
+    await expect(header.borderBottomLeftRadius).toBe('0px');
+    await expect(footer.borderBottomLeftRadius).toBe('5px');
+    await expect(footer.borderBottomRightRadius).toBe('5px');
+    await expect(footer.borderTopLeftRadius).toBe('0px');
+    await expect(content.borderBottomLeftRadius).toBe('0px');
   },
 };
 

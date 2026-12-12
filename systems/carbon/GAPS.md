@@ -729,9 +729,11 @@ exports, with `variant` as `frame` or `panel` and `padding` as `default` or
   `container`, the same as a frame's. The Card itself is `container` for both
   variants, so only the content slot changes. The recipe does not say which
   slots take the muted fill, so this is the agent's reading.
-- **Clipped corners.** The Card clips its painting to the 6px radius, so the
-  header and footer fills follow the rounded corners. It clips paint only.
-  Content still grows the Card.
+- **Corners.** The Card does not clip. The first child takes the top corners and
+  the last child takes the bottom corners, each at the card radius minus the 1px
+  edge, so fills sit inside the border. This covers the header, footer, a
+  panel's body and a media block. Focus rings are never clipped, even for a
+  control that touches the card edge in a flush body.
 - **Header actions.** The header wraps. When the title and actions cannot share
   a row, the actions move under the title and sit at the end. The recipe says to
   stack them if they cannot fit. No container query is needed.
