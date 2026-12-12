@@ -388,17 +388,34 @@ const draws = (outline) =>
   outline.width !== '0px' &&
   outline.color !== 'rgba(0, 0, 0, 0)';
 
+/** A drawn, solid, 2px outline at `offset`. */
+const passesOutline = (outline, offset) =>
+  Boolean(outline) &&
+  draws(outline) &&
+  outline.style === 'solid' &&
+  outline.width === '2px' &&
+  outline.offset === offset;
+
+const describe = (outline) =>
+  outline
+    ? `${outline.style} ${outline.width} ${outline.color} at ${outline.offset}`
+    : 'missing';
+
+/**
+ * A stop passes when it, or its InputGroup, draws the outline. A text control
+ * in a group must show the group's outline, the field's focus indicator,
+ * whatever outline it draws itself.
+ */
 function focusFailure(stop) {
   const offset = INSET_FOCUS_SLOTS.has(stop.slot) ? '-2px' : '2px';
-  const passes = (outline) =>
-    outline &&
-    draws(outline) &&
-    outline.style === 'solid' &&
-    outline.width === '2px' &&
-    outline.offset === offset;
-  if (passes(stop.own) || passes(stop.group)) return null;
-  const shown = stop.group ?? stop.own;
-  return `${stop.name} outline is ${shown.style} ${shown.width} ${shown.color} at ${shown.offset}, not solid 2px at ${offset}`;
+  if (stop.grouped) {
+    if (passesOutline(stop.group, offset)) return null;
+    return `${stop.name} group outline is ${describe(stop.group)}, not solid 2px at ${offset}`;
+  }
+  if (passesOutline(stop.own, offset) || passesOutline(stop.group, offset)) {
+    return null;
+  }
+  return `${stop.name} outline is ${describe(stop.group ?? stop.own)}, not solid 2px at ${offset}`;
 }
 
 /** Presses Tab from the current focus until focus repeats or leaves the page. */
@@ -467,32 +484,33 @@ async function checkFocus(browser, target) {
         if (failure) failures.push(`${label}: ${failure}`);
       }
       const grouped = stops.filter((stop) => stop.grouped);
-      const doubled = grouped.filter((stop) => draws(stop.own));
       if (grouped.length === 0) failures.push(`${label}: no grouped fields`);
+      const ringed = grouped.filter((stop) => passesOutline(stop.group, '2px'));
       summary[label] = {
         stops: stops.length,
         dialogStops,
         grouped: grouped.length,
-        doubled: doubled.length,
+        ringed: ringed.length,
+        ownOutline: grouped.filter((stop) => draws(stop.own)).length,
+        doubled: ringed.filter((stop) => draws(stop.own)).length,
       };
     } finally {
       await page.close();
     }
   }
   // The group draws the field's one outline. R7 keeps the control's hidden
-  // outline, which forced colors may paint, so only normal colors fail on two.
-  if (summary.normal?.doubled > 0) {
+  // outline, which forced colors may paint, so only normal colors fail on it.
+  if (summary.normal?.ownOutline > 0) {
     failures.push(
-      `normal: ${summary.normal.doubled} grouped text controls draw their own outline inside the group's`
+      `normal: ${summary.normal.ownOutline} grouped text controls draw their own outline`
     );
   }
   return { failures, summary };
 }
 
-const outlines = ({ grouped, doubled }) =>
-  doubled === 0
-    ? `${grouped} grouped text controls draw 1 outline (the group's)`
-    : `${doubled} of ${grouped} grouped text controls draw 2 outlines (the group's and the control's)`;
+/** Both outlines are measured: the group's, and the control's own. */
+const outlines = ({ grouped, ringed, ownOutline, doubled }) =>
+  `${ringed} of ${grouped} grouped text controls draw the group's outline, ${ownOutline} their own; ${doubled} show both (2 outlines)`;
 
 let failed = false;
 let browser;
