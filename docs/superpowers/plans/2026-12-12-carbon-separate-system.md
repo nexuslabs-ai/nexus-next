@@ -72,7 +72,7 @@ It imports nothing from `packages/*`, `apps/*` or another system. Folder layout 
 - Stories are the component tests. No snapshot tests. Scripts get no tests of their own.
 - Pre-production: no shims, no backward compatibility, delete instead of deprecate.
 - The docs MCP server is down. Verify every library API against installed code in `node_modules`. macOS has no `timeout` command.
-- **Story tests and `@nxds/core`.** A fresh worktree has no build of `@nxds/core`, and the shared Vitest config still scans the old nxds stories. If Carbon's story tests fail with "Failed to resolve entry for package @nxds/core", run `pnpm --filter @nxds/core build` once in the worktree. Never import from `@nxds/*` to work around it. Main is fixing both this and the Storybook-file crash on `main`. When Main says they've landed, rebase.
+- **Story tests run through Carbon's own `vitest.config.ts`** (main PR #10). It is the three-line copy of Lime's, calling `systemVitestConfig` from `scripts/system-vitest.mjs`. Run them with `pnpm -F ./systems/carbon test [path filter]`, for example `pnpm -F ./systems/carbon test components/button`. Unit tests (`*.test.ts`) still run in the root unit project: `pnpm vitest run --project=unit systems/carbon`. `node scripts/check-systems.mjs` requires `vitest.config.ts`, `.storybook/main.ts` and `.storybook/vitest.setup.ts`, the nine scripts and port 6009. Never import from `@nxds/*`.
 - Use `.agents/skills/modern-web-guidance/SKILL.md` for container queries, focus and dialog decisions. Repo policy (`.claude/rules/no-environment-branching.md`) wins where they differ.
 - **`GAPS.md`** opens with a one-screen summary (Task 2 starts it, Task 3 generates its color table, Task 14 completes it). After the summary, every gap the agent fills gets one entry: what was missing, what was chosen, and why. Use Sodium's headings and entry style. Each task adds its own section.
 - **Reviews.** Each task's reviewer gets the Reviewer checklist below, as well as the task.
@@ -144,7 +144,7 @@ These follow from the recipe, the floor and the task. Each goes into `GAPS.md`.
 "lab": "vite --config lab/vite.config.ts",
 "lab:build": "vite build --config lab/vite.config.ts",
 "layout": "pnpm lab:build && node lab/check-layout.mjs",
-"test": "vitest run --config ../../vitest.config.ts --project carbon"
+"test": "vitest run"
 ```
 
 - [ ] **Step 1: Create the package and watch the system check fail**
@@ -748,7 +748,7 @@ git commit -m "feat(carbon): add Carbon style blocks with each state written onc
 
 **Interfaces:**
 - Produces Sodium's signatures: `SystemScope({ mode, preferences?, className?, children })`, `usePortalContainer()`, `type Preferences` and `scopePreferences(raw)`.
-- The root Vitest config already makes a `carbon` story project from `.storybook/` on port 6009. Task 1's `test` script runs it.
+- Carbon's own `vitest.config.ts` (added after Task 3 for main's PR #10) makes the story project from `.storybook/` on port 6009. The `test` script, `vitest run`, runs it.
 
 - [ ] **Step 1: Port the stories**
 
@@ -822,7 +822,7 @@ Start from `systems/sodium/components/button/Button.stories.tsx`. Keep every beh
 
 - [ ] **Step 2: Run them and confirm they fail**
 
-Run: `pnpm vitest run --project=carbon components/button`
+Run: `pnpm -F ./systems/carbon test components/button`
 Expected: FAIL, missing `./button`.
 
 - [ ] **Step 3: Implement `Button` in one file**
@@ -831,7 +831,7 @@ Copy Sodium's `button.tsx` for behavior and anatomy, and replace its classes wit
 
 - [ ] **Step 4: Run the stories and confirm they pass**
 
-Run: `pnpm vitest run --project=carbon components/button && pnpm vitest run --project=unit systems/carbon/styles && pnpm lint`
+Run: `pnpm -F ./systems/carbon test components/button && pnpm vitest run --project=unit systems/carbon/styles && pnpm lint`
 Expected: all PASS, including the axe scan on every story.
 
 - [ ] **Step 5: Commit**
@@ -863,9 +863,9 @@ Port the stories from Sodium's `Input.stories.tsx`. Replace `Mono` with four var
 - `FieldTextIsSixteenPx`: `fontSize` is 16px at every size.
 - `HoverFill`: uses `vitest/browser` real pointer hover, as Sodium's ruling R16 did.
 
-- [ ] **Step 2: Run them and confirm they fail.** Run: `pnpm vitest run --project=carbon components/input`. Expected: FAIL.
+- [ ] **Step 2: Run them and confirm they fail.** Run: `pnpm -F ./systems/carbon test components/input`. Expected: FAIL.
 - [ ] **Step 3: Implement `Input`** from Sodium's file with `field`, `field-input` and the variant slots. Add a `GAPS.md` "Input" section covering ghost's missing edge, mono as a variant, the focus edge per variant, read-only, and file inputs.
-- [ ] **Step 4: Run the stories and confirm they pass.** Run: `pnpm vitest run --project=carbon components/input scope && pnpm lint`. Expected: PASS.
+- [ ] **Step 4: Run the stories and confirm they pass.** Run: `pnpm -F ./systems/carbon test components/input scope && pnpm lint`. Expected: PASS.
 - [ ] **Step 5: Commit**
 
 ```bash
@@ -895,9 +895,9 @@ git commit -m "feat(carbon): add Carbon Input"
   - `HintBelowShell`: a hint linked with `aria-describedby` renders below the shell, not inside it.
 
   Keep the keyboard, invalid, disabled and read-only stories.
-- [ ] **Step 2: Run them and confirm they fail.** Run: `pnpm vitest run --project=carbon components/input-group`. Expected: FAIL.
+- [ ] **Step 2: Run them and confirm they fail.** Run: `pnpm -F ./systems/carbon test components/input-group`. Expected: FAIL.
 - [ ] **Step 3: Implement it** from Sodium's file. The group is a `field` with `flex-wrap`. The addon is `flex: 0 1 auto` with `overflow-wrap: anywhere`. The input is `flex: 1 1 96px`, with `min-width` 96px. Internal Buttons sit `--nx-input-group-inset` from the shell and never take `hit-area`. Add a `GAPS.md` "InputGroup" section: the whole component, the reading of "wrap outside" as "onto its own row inside the shell", the Copy button's size and the variant on the group.
-- [ ] **Step 4: Run the stories and confirm they pass.** Run: `pnpm vitest run --project=carbon components/input-group && pnpm lint`. Expected: PASS.
+- [ ] **Step 4: Run the stories and confirm they pass.** Run: `pnpm -F ./systems/carbon test components/input-group && pnpm lint`. Expected: PASS.
 - [ ] **Step 5: Commit**
 
 ```bash
@@ -934,9 +934,9 @@ git commit -m "feat(carbon): add Carbon InputGroup"
   - `LongTitleWraps`: a long title wraps and the header grows; nothing is cut off.
 
   Keep `NamedRegion` and `DefaultSemantics`. A static Card has no tab stop and no pointer cursor.
-- [ ] **Step 2: Run them and confirm they fail.** Run: `pnpm vitest run --project=carbon components/card`. Expected: FAIL.
+- [ ] **Step 2: Run them and confirm they fail.** Run: `pnpm -F ./systems/carbon test components/card`. Expected: FAIL.
 - [ ] **Step 3: Implement it** from Sodium's file with Carbon's classes. Add a `GAPS.md` "Card" section covering the header height, panel header and footer fills, row padding and footer padding.
-- [ ] **Step 4: Run the stories and confirm they pass.** Run: `pnpm vitest run --project=carbon components/card && pnpm lint`. Expected: PASS.
+- [ ] **Step 4: Run the stories and confirm they pass.** Run: `pnpm -F ./systems/carbon test components/card && pnpm lint`. Expected: PASS.
 - [ ] **Step 5: Commit**
 
 ```bash
@@ -973,7 +973,7 @@ git commit -m "feat(carbon): add Carbon Card"
   - `FooterStacksUnder480`.
   - `CloseOnTitleRow`.
   - `EscapeDoesNotSubmit`: Escape closes and the form's submit handler is not called.
-- [ ] **Step 2: Run them and confirm they fail.** Run: `pnpm vitest run --project=carbon components/dialog`. Expected: FAIL.
+- [ ] **Step 2: Run them and confirm they fail.** Run: `pnpm -F ./systems/carbon test components/dialog`. Expected: FAIL.
 - [ ] **Step 3: Implement it** from Sodium's three files with Carbon's classes. Add a `GAPS.md` "Dialog" section covering the title type, close size, scrim, motion values and nested-dialog dimming.
 - [ ] **Step 4: Run the stories and confirm they pass.** Run: `pnpm -F ./systems/carbon test && pnpm vitest run --project=unit systems/carbon && pnpm lint`. Expected: PASS.
 - [ ] **Step 5: Commit**
@@ -1091,9 +1091,9 @@ git commit -m "feat(carbon): add Carbon lab, layout check and forced-colors focu
 - `NarrowNavigation`: `page.viewport(390, 844)` from `vitest/browser`. The trigger shows, the rail does not, and the trigger toggles `aria-expanded`. Restore the viewport after.
 - `LightMode`: `globals: { mode: 'light' }`, the axe scan, and one full save.
 
-- [ ] **Step 2: Run them and confirm they fail.** Run: `pnpm vitest run --project=carbon lab`. Expected: FAIL, missing `./runs-screen`.
+- [ ] **Step 2: Run them and confirm they fail.** Run: `pnpm -F ./systems/carbon test lab`. Expected: FAIL, missing `./runs-screen`.
 - [ ] **Step 3: Implement `runs.ts`, `runs-screen.tsx` and the lab wiring.** Extract multi-line handlers into named functions (`@nxds/no-multi-statement-jsx-handler`). Use Radix's `onEscapeKeyDown` and `onInteractOutside` with `preventDefault` for the pending and unsaved cases, checked against the installed `@radix-ui/react-dialog`. Use only tokens and component props for the look. The strip's status washes use the status tokens in plain elements, never by restyling a component.
-- [ ] **Step 4: Run the stories and the layout check.** Run: `pnpm vitest run --project=carbon lab && pnpm -F ./systems/carbon layout && pnpm lint && pnpm -F ./systems/carbon typecheck`. Expected: PASS, and the layout check also prints passing lines for the screen at every width and text size in both modes.
+- [ ] **Step 4: Run the stories and the layout check.** Run: `pnpm -F ./systems/carbon test lab && pnpm -F ./systems/carbon layout && pnpm lint && pnpm -F ./systems/carbon typecheck`. Expected: PASS, and the layout check also prints passing lines for the screen at every width and text size in both modes.
 - [ ] **Step 5: Record and commit.** Add a `GAPS.md` "Proving flow" section covering:
   - the fixture
   - the pending text status, which shows whatever the motion preference (one appearance)
