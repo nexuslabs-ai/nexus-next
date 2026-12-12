@@ -67,7 +67,7 @@ For motion, state each value in this table.
 | Movement properties | The properties movement animates. |
 | Easing roles | A curve for entering, leaving, moving on screen, and color and border changes. |
 | Dialog enter and exit | Both durations, and how the exit relates to the entrance. |
-| Dialog entrance | Opacity alone, or opacity with a rise or a scale, with its size. |
+| Dialog entrance | Opacity alone, or opacity with a translation or a scale, with its size. |
 | Scrim | Whether the scrim shares the Dialog's timing. |
 | Overlays | The start scale, origin and timing of Select, Menu and Popover. |
 | Press feedback | The pressed scale and curve, the variants and inputs it covers, or that the system has none. |

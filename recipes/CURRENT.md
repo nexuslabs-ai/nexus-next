@@ -275,8 +275,8 @@ durations.
 A Dialog enters on the enter curve and exits on the exit curve. The exit lasts
 70–80% of the enter duration and reverses the entrance.
 
-The entrance is opacity alone, opacity with a rise of at most 4px, or opacity
-with a scale from 0.97. The Dialog never starts from scale(0) and stays
+The entrance is opacity alone, opacity with a translation of at most 4px, or
+opacity with a scale from 0.97. The Dialog never starts from scale(0) and stays
 centered. Its scrim fades on the same durations and curves.
 
 When a system adds Select, Menu or Popover, each one scales from 0.97 with
