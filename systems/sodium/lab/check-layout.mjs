@@ -1,6 +1,6 @@
 // Opens the built lab at phone and desktop widths, at 100% and 200% text, and
 // fails on horizontal page scroll or text that overflows its control.
-// `pnpm sodium-system:layout` builds the lab, then runs this check.
+// The lab's layout script builds the lab, then runs this check.
 import { createReadStream, existsSync, statSync } from 'node:fs';
 import { createServer } from 'node:http';
 import { extname, join, normalize, sep } from 'node:path';
@@ -8,7 +8,7 @@ import { chromium } from 'playwright';
 
 const root = join(import.meta.dirname, 'dist');
 if (!existsSync(join(root, 'index.html'))) {
-  console.error('No lab build found. Run `pnpm sodium-system:layout`.');
+  console.error('No lab build found. Build the lab first.');
   process.exit(1);
 }
 
@@ -55,7 +55,11 @@ const MIN_FIELD_WIDTH = 96;
  * (button, card) and each text part (label, title, description). Inline
  * elements report 0 for both and are skipped, and so are text fields, which
  * scroll a long value by design (a field squeezed off the page is caught by the
- * page scroll check). While a dialog is open, only the dialog is searched.
+ * page scroll check). An element with `text-overflow: ellipsis`, `nowrap` and
+ * hidden or clipped overflow is exempt: its text is cut inside its own box.
+ * Every element's box must also stay inside the viewport and inside the box of
+ * its parent `[data-slot]` control, on both the left and right edges. While a
+ * dialog is open, only the dialog is searched.
  *
  * Squeezed-field rule: every rendered input and textarea must be at least
  * MIN_FIELD_WIDTH (96px) wide, so a field never shrinks to an unusable sliver.
@@ -83,9 +87,12 @@ function findOverflows(minFieldWidth) {
         `${name} box ${Math.round(box.left)}-${Math.round(box.right)}px leaves the ${window.innerWidth}px viewport`
       );
     }
-    if (parentBox && box.right > parentBox.right + 1) {
+    if (
+      parentBox &&
+      (box.right > parentBox.right + 1 || box.left < parentBox.left - 1)
+    ) {
       failures.push(
-        `${name} box ends at ${Math.round(box.right)}px, past its control's ${Math.round(parentBox.right)}px`
+        `${name} box ${Math.round(box.left)}-${Math.round(box.right)}px is outside its control's ${Math.round(parentBox.left)}-${Math.round(parentBox.right)}px`
       );
     }
     // Ellipsis truncation is intended: the text is cut inside its own box.
