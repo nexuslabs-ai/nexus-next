@@ -8,7 +8,7 @@ import { usePortalContainer } from './portal-context.ts';
 import { SystemScope } from './scope.tsx';
 
 const meta = {
-  title: 'Scope',
+  title: 'Foundations/Scope',
   component: SystemScope,
   // These stories render their own scopes, so the preview's scope stays out.
   parameters: { systemScope: false },
@@ -55,6 +55,12 @@ function ScopeSamples() {
       <button type="button">Scoped action</button>
       <PortalProbe>
         <p>Portal text</p>
+        <span
+          data-probe="portal-motion"
+          className="nx:[transition:color_var(--nx-motion-duration-fast)] nx:before:content-[''] nx:before:[transition:opacity_var(--nx-motion-duration-fast)]"
+        >
+          Portal motion
+        </span>
       </PortalProbe>
     </>
   );
@@ -203,6 +209,13 @@ export const Preferences: Story = {
     const portalText = await within(document.body).findByText('Portal text');
     await expect(getComputedStyle(portalText).fontSize).toBe('30px');
     await expect(token(portalText, '--nx-ui-scale')).toBe('2');
+    const portalMotion = document.querySelector(
+      '[data-probe="portal-motion"]'
+    ) as Element;
+    await expect(getComputedStyle(portalMotion).transitionDuration).toBe('0s');
+    await expect(
+      getComputedStyle(portalMotion, '::before').transitionDuration
+    ).toBe('0s');
     await expect(
       token(portalText, '--nx-preference-animation-play-state')
     ).toBe('paused');
@@ -256,6 +269,15 @@ export const NestedPreferenceIsolation: Story = {
     await expect(host).not.toHaveClass('dark');
     await expect(host).toHaveAttribute('data-reduce-motion', 'false');
     await expect(getComputedStyle(portalText).fontSize).toBe('15px');
+    const portalMotion = document.querySelector(
+      '[data-probe="portal-motion"]'
+    ) as Element;
+    await expect(getComputedStyle(portalMotion).transitionDuration).toBe(
+      '0.12s'
+    );
+    await expect(
+      getComputedStyle(portalMotion, '::before').transitionDuration
+    ).toBe('0.12s');
     await expect(token(portalText, '--nx-color-background')).toBe(
       token(inner, '--nx-color-background')
     );
