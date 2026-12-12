@@ -89,9 +89,11 @@ text-size preference. Content must grow rather than clip.
 | Card padding / row gap | 16 / 12px |
 | Dialog widths | 384 / 560 / 720px |
 | Dialog header, body, footer padding | 20px each |
-| State duration and curve | 120ms, cubic-bezier(0.2, 0, 0, 1) |
-| Dialog enter / exit | 160ms ease-out, cubic-bezier(0.2, 0, 0, 1) / 120ms ease-in, cubic-bezier(0.4, 0, 1, 1) |
+| State duration | 120ms |
+| Dialog enter / exit | 160ms / 120ms; opacity with a 4px rise, centered |
+| Easing by role | enter cubic-bezier(0.2, 0, 0, 1); exit cubic-bezier(0.4, 0, 1, 1); move cubic-bezier(0.65, 0, 0.35, 1); color and border `ease`, cubic-bezier(0.25, 0.1, 0.25, 1) |
 | Press scale | 0.96 while pressed, 150ms ease-out; no opt-out |
+| Hover-only effects | `@media (hover: hover) and (pointer: fine)` |
 
 Use the spacing scale and preference rules below. A label wrapping to two lines
 increases height. Small controls do not justify small editable text. Provide
@@ -223,7 +225,9 @@ This recipe lists small/default/large heights and horizontal padding in order.
 Keep icon glyphs at 16/20/20px and icon-label gaps at 8px. Icon-only controls are
 square at the corresponding minimum height; allow growth for text preferences.
 All field text is at least 16px in every size, deliberately authored to avoid
-depending on a pointer-specific font rule.
+depending on a pointer-specific font rule. Render text with
+`-webkit-font-smoothing: antialiased` and `-moz-osx-font-smoothing: grayscale`,
+and subset font files to the characters the system needs.
 
 Use 4/8/12/16/24/32/48/64px spacing. Component arrangement responds to its container;
 page-shell navigation responds to the viewport. At 320px, no page-level horizontal
@@ -236,14 +240,22 @@ Cap height at `calc(100svh - 64px)`. Below a 480px dialog container width, stack
 footer actions at full width. Preserve reading and keyboard order.
 Use browser-default scrollbars. Light and dark values are explicit, not mechanical
 inversion. Honor explicit text-size and reduced-motion preferences. No authored
-OS, browser, pointer, support, forced-colors or reduced-motion queries.
+OS, browser, support, forced-colors or reduced-motion queries. The one authored
+pointer query is `@media (hover: hover) and (pointer: fine)`: effects that exist
+only on hover, such as a Card lift, row hover or a shadow-layer fade, sit behind
+it. Tailwind v4's `hover:` variant supplies only the `(hover: hover)` half, so
+each recipe's geometry table says which form its system uses.
 
-Each recipe's geometry table states its state duration and curve for colors and
-borders, and separate Dialog enter and exit durations and curves. A Dialog
-enters with an ease-out and exits with an ease-in, 20–30% faster than it enters,
-using opacity and a translation of at most 4px; its scrim fades on the same
-durations and curves. Transitions name their properties and never use
-`transition: all`: state changes transition color, background-color and
+Easing follows four roles, and each recipe's geometry table gives its own curve
+for each: ease-out for things entering, ease-in for things leaving, ease-in-out
+for elements moving while on screen, and `ease` for color and border changes.
+The table also states the state duration and the Dialog's enter and exit
+durations. A Dialog enters on the ease-out and exits on the ease-in, 20–30%
+faster than it enters, with opacity and either a rise of at most 4px or a scale
+from 0.97; it never starts from scale(0) and stays centered. Its scrim fades on
+the same durations and curves. When a system adds Select, Menu or Popover, they
+scale from their trigger, with `transform-origin` at the trigger; modals stay
+centered. Transitions name their properties and never use `transition: all`: state changes transition color, background-color and
 border-color, and movement animates only transform and opacity. Nothing
 transitions while the theme switches. Keyboard-initiated actions never animate:
 focus moves, row navigation, shortcuts, Escape and Dialogs opened from the
@@ -274,7 +286,8 @@ Marketing imagery is not silently converted into everyday input or table styling
   recovery, empty data, busy state and successful completion.
 - Check motion with the reduced-motion preference on and off: the press scale or
   the recipe's opt-out, Dialog enter and exit with its scrim, and no motion on
-  keyboard-initiated actions or theme switches.
+  keyboard-initiated actions or theme switches. Hover-only effects must not
+  appear with a touch pointer.
 - Check 320, 390, 768 and 1440px widths, nested scopes and portalled dialogs.
   Inspect focus visibility under forced colors and focused fields on a real phone.
 - Measure every actual foreground/background pair, including hover, pressed,

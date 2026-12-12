@@ -49,18 +49,24 @@ Then state each of these:
 ## Typography
 
 List the font families, weights and sizes. Give the text roles and which
-component part uses each. Name the license file that covers each font.
+component part uses each. Name the license file that covers each font. Fonts
+are subset to the characters the system needs and rendered with antialiased
+smoothing.
 
 ## Fixed values
 
 List every non-color value: radius, spacing, borders, shadows, motion, and
 effects. State each exactly. Put the full list in Appendix A.
 
-For motion, state the state-change duration and curve, and the Dialog's enter and
-exit durations and curves: the Dialog enters with an ease-out and exits with an
-ease-in, 20–30% faster, with its scrim on the same timing. State whether the
-system opts out of the 0.96 press scale; opt out only for dense, high-frequency
-screens, and then for every Button in the system.
+For motion, state the state-change duration; the Dialog's enter and exit
+durations, with the exit 20–30% faster, and whether it enters with a rise of at
+most 4px or a scale from 0.97; and a curve for each easing role: ease-out for
+entering, ease-in for leaving, ease-in-out for moving on screen and `ease` for
+color and border changes. The scrim shares the Dialog's timing. State whether
+the system opts out of the 0.96 press scale; opt out only for dense,
+high-frequency screens, and then for every Button in the system. State which form
+gates hover-only effects: `@media (hover: hover) and (pointer: fine)`, or
+Tailwind v4's `hover:` variant, which supplies only `(hover: hover)`.
 
 ## Components
 
@@ -75,7 +81,8 @@ One subsection per component, in this order. Use the same sub-headings in each.
   Transitions name their properties, never `all`. Focus outlines appear
   instantly, and keyboard-initiated changes never animate.
 - **Behavior notes.** Anything the system adds to the shared behavior, such as
-  an entry animation.
+  an entry animation. Overlays anchored to a trigger, such as Select, Menu and
+  Popover, scale from that trigger; modals stay centered.
 
 ## Scope and preferences
 
