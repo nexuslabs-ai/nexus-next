@@ -23,7 +23,7 @@ It imports nothing from `packages/*`, `apps/*` or another system. Folder layout 
 
 ## Global Constraints
 
-- Work on branch `claude/carbon-system-a76314` in `/Users/temp/code/nexus-next/.claude/worktrees/carbon-system-a76314`, rebased onto `main` at `d6881886` (the folder-based root config). Never touch `main`. Don't push or open a pull request until the user asks (Task 15). Stage only the files a task names. Never `git add -A` or `git add .`.
+- Work on branch `claude/carbon-system-a76314` in `/Users/temp/code/nexus-next/.claude/worktrees/carbon-system-a76314`, rebased onto `main` at `372fcad6` (the folder-based root config and per-system Vitest). Never touch `main`. Don't push or open a pull request until the user asks (Task 19). Stage only the files a task names. Never `git add -A` or `git add .`.
 - **No edits to shared root files or shared docs.** The root config finds systems by folder through `scripts/systems.mjs`.
   - Don't edit the root `package.json`, `vitest.config.ts`, `eslint.config.js`, `pnpm-workspace.yaml`, `.prettierignore`, `scripts/`, `AGENTS.md`, `README.md`, `CONTRIBUTING.md`, `docs/` outside this plan, or `.claude/`.
   - The one root file Carbon changes is `pnpm-lock.yaml`, through `pnpm install`. Commit it in the task that changed dependencies.
@@ -32,7 +32,7 @@ It imports nothing from `packages/*`, `apps/*` or another system. Folder layout 
 - **The engine stays byte-identical.** Every file in `systems/carbon/color/engine/` is a byte-for-byte copy of `systems/sodium/color/engine/`, tests included, and is never edited. `scripts/check-systems.mjs` enforces this for non-test files. If an engine change seems necessary, stop and message the Main session, because it has to reach every system's copy.
 - **No silent passes.** Every check prints what it checked, with counts, such as `checked 64 pairs × 2 modes × 4 brands` or `scanned 31 files`. It fails when it checked nothing. A failed file read fails the check; never catch an error and carry on. This covers the generator's `--check`, the states check, the summary, the layout check, the style scans, the used-classes checks and the proving-flow stories.
 - Nothing under `systems/carbon/` imports from `packages/*`, `apps/*`, `systems/lime/` or `systems/sodium/`. Copy a file instead. Repo tooling stays shared.
-- Folder layout and file names match `systems/sodium/`. A Carbon file that does the same job as a Sodium file has the same path. Carbon-only files are `color/recipe.ts`, `color/states.ts`, `color/summary.ts`, `lab/runs.ts`, `lab/runs-screen.tsx` and `lab/RunsScreen.stories.tsx`.
+- Folder layout and file names match `systems/sodium/`. A Carbon file that does the same job as a Sodium file has the same path. Carbon-only files are `color/recipe.ts`, `color/states.ts`, `color/summary.ts` and `lab/runs.ts`. The proving screen lives in `lab/screen.tsx` with `lab/Screen.stories.tsx`, like Sodium's and Current's screens.
 - No system name in any token, class, utility, keyframe, brand or story identifier. CSS variables use `--nx-`. Tailwind classes use `nx:`. The words "carbon", "lime" and "sodium" do not appear in `styles/`, `components/`, `scope/`, `lib/` or `lab/`.
 - Color variables are `--nx-color-<role>-<part>-<state>`. The names table in Task 2 and the value names in Task 3 are binding. Each name that is not an existing nxds name (`packages/core/src/lib/token-registry.ts`) goes in `GAPS.md`.
 - **Text contrast.** Every text pair passes its APCA floor (body 75, ui 60, incidental 45) and WCAG 4.5:1, for every listed brand in both modes.
@@ -74,8 +74,9 @@ It imports nothing from `packages/*`, `apps/*` or another system. Folder layout 
 - The docs MCP server is down. Verify every library API against installed code in `node_modules`. macOS has no `timeout` command.
 - **Story tests run through Carbon's own `vitest.config.ts`** (main PR #10). It is the three-line copy of Lime's, calling `systemVitestConfig` from `scripts/system-vitest.mjs`. Run them with `pnpm -F ./systems/carbon test [path filter]`, for example `pnpm -F ./systems/carbon test components/button`. Unit tests (`*.test.ts`) still run in the root unit project: `pnpm vitest run --project=unit systems/carbon`. `node scripts/check-systems.mjs` requires `vitest.config.ts`, `.storybook/main.ts` and `.storybook/vitest.setup.ts`, the nine scripts and port 6009. Never import from `@nxds/*`.
 - Use `.agents/skills/modern-web-guidance/SKILL.md` for container queries, focus and dialog decisions. Repo policy (`.claude/rules/no-environment-branching.md`) wins where they differ.
-- **`GAPS.md`** opens with a one-screen summary (Task 2 starts it, Task 3 generates its color table, Task 14 completes it). After the summary, every gap the agent fills gets one entry: what was missing, what was chosen, and why. Use Sodium's headings and entry style. Each task adds its own section.
+- **`GAPS.md`** opens with a one-screen summary (Task 2 starts it, Task 3 generates its color table, Task 18 completes it). After the summary, every gap the agent fills gets one entry: what was missing, what was chosen, and why. Use Sodium's headings and entry style. Each task adds its own section.
 - **Reviews.** Each task's reviewer gets the Reviewer checklist below, as well as the task.
+- **Design-polish rounds (Tasks 14–17).** The emil skills are guidance. Project rules, the recipe's stated values, the color floors and the brand's exactness win over them. Phone fixes are code-level only. Never copy skill text into the repo; cite skills by name. See "Tasks 14–17" for the full precedence.
 
 ## Review Focus
 
@@ -995,7 +996,7 @@ git commit -m "feat(carbon): add Carbon Dialog"
 **Interfaces:**
 - Consumes: every component (Tasks 7–11), `SystemScope` (Task 6), `chosenBrand` (Task 2)
 - Produces:
-  - `main.tsx` reads `?screen=` (`gallery` by default, `runs` from Task 13), `?mode=` (`dark` by default) and `?text=` (`100` or `200`).
+  - `main.tsx` reads `?mode=` (`dark` by default) and `?text=` (`100` or `200`). Task 13 adds `?view=screen`, as Sodium's `main.tsx` does.
   - `check-layout.mjs` runs through Task 1's `layout` script and exits 0 or 1.
 
 - [ ] **Step 1: Build the gallery**
@@ -1048,8 +1049,12 @@ git commit -m "feat(carbon): add Carbon lab, layout check and forced-colors focu
 ### Task 13: Proving screen and flow
 
 **Files:**
-- Create: `systems/carbon/lab/runs.ts`, `systems/carbon/lab/runs-screen.tsx`, `systems/carbon/lab/RunsScreen.stories.tsx`
-- Modify: `systems/carbon/lab/main.tsx` (`?screen=runs` renders `RunsScreen` in `SystemScope` at `?mode=`, with a fake server that resolves after 600ms), `systems/carbon/lab/check-layout.mjs` (also runs the screen in both modes at every width and text size: open the first run's dialog, check it, press Escape; below 768px, open the navigation trigger and check it. Each screen run prints its element and dialog counts and fails at zero), `systems/carbon/GAPS.md`
+- Create: `systems/carbon/lab/runs.ts` (fixture), `systems/carbon/lab/screen.tsx`, `systems/carbon/lab/Screen.stories.tsx`. This was decided by the user on 13 December 2026: it follows Sodium's `lab/screen.tsx` on `main`, as Current's does.
+- Modify:
+  - `systems/carbon/lab/main.tsx` renders `view === 'screen' ? <Screen /> : <Gallery />` from `?view=`, exactly as Sodium's does. It drops Task 12's `?screen=` parameter and keeps `?mode=` and `?text=`.
+  - `systems/carbon/lab/gallery.tsx` gets a "Screen" link in its header, as Sodium's has.
+  - `systems/carbon/lab/check-layout.mjs` loads the screen at `?view=screen`. It runs the screen in both modes at every width and text size: open the first run's dialog, check it, and press Escape. Below 768px it also opens the navigation trigger and checks it. Each screen run prints its element and dialog counts, and fails at zero.
+  - `systems/carbon/GAPS.md`.
 
 **Interfaces:**
 - Consumes: Button, Input, Card, Dialog, `SystemScope`
@@ -1057,7 +1062,8 @@ git commit -m "feat(carbon): add Carbon lab, layout check and forced-colors focu
   - `type RunState = 'passed' | 'running' | 'failed'`
   - `type Run = { id: string; label: string; state: RunState; elapsed: string }`
   - `fixtureRuns: readonly Run[]`: six runs with mono identifiers such as `run-8f3a2c`, all three states, and one long label. The same data serves every mode and width.
-  - `RunsScreen({ runs, onSaveLabel }: { runs: readonly Run[]; onSaveLabel: (id: string, label: string) => Promise<void> })`
+  - `RunsScreen({ runs, onSaveLabel }: { runs: readonly Run[]; onSaveLabel: (id: string, label: string) => Promise<void> })`: the content component the stories render, in `lab/screen.tsx`
+  - `Screen()` in the same file: the lab page. A "Screen options" group with light/dark and larger-text toggles sits around one `SystemScope`, using the fixture and the lab's fake save, which resolves after 600ms. It follows Sodium's `Screen()`. `?mode=` and `?text=` set its starting options for the layout check.
 
 **The flow (binding).** Project diagnostics → filter a run list → open a run → edit its label in a Dialog → submit → show the saved result in the same row.
 - **Shell:** the page title "Project diagnostics" uses the heading type. At 768px and above, a navigation rail. Below 768px (`nx:md:`), a Button named "Navigation" with `aria-expanded` and `aria-controls` replaces the rail.
@@ -1079,7 +1085,7 @@ git commit -m "feat(carbon): add Carbon lab, layout check and forced-colors focu
 
 - [ ] **Step 1: Write the failing stories**
 
-`RunsScreen.stories.tsx` uses a `deferred()` helper, so each story decides when the save settles. Every story first asserts the number of rows it expects, so a screen that renders nothing fails.
+`Screen.stories.tsx` uses a `deferred()` helper, so each story decides when the save settles. Every story first asserts the number of rows it expects, so a screen that renders nothing fails.
 - `NoRuns`
 - `NoFilterMatches`: type `zzz`, see the message, then Clear filter brings back six rows.
 - `EditWithPointer`: filter, click Open, clear the label and type a new one, click Save. Check `aria-busy` and "Saving label…", then resolve. The Dialog is gone, the row shows the label, the status says `Saved…`, and focus is on that row's Open.
@@ -1091,8 +1097,8 @@ git commit -m "feat(carbon): add Carbon lab, layout check and forced-colors focu
 - `NarrowNavigation`: `page.viewport(390, 844)` from `vitest/browser`. The trigger shows, the rail does not, and the trigger toggles `aria-expanded`. Restore the viewport after.
 - `LightMode`: `globals: { mode: 'light' }`, the axe scan, and one full save.
 
-- [ ] **Step 2: Run them and confirm they fail.** Run: `pnpm -F ./systems/carbon test lab`. Expected: FAIL, missing `./runs-screen`.
-- [ ] **Step 3: Implement `runs.ts`, `runs-screen.tsx` and the lab wiring.** Extract multi-line handlers into named functions (`@nxds/no-multi-statement-jsx-handler`). Use Radix's `onEscapeKeyDown` and `onInteractOutside` with `preventDefault` for the pending and unsaved cases, checked against the installed `@radix-ui/react-dialog`. Use only tokens and component props for the look. The strip's status washes use the status tokens in plain elements, never by restyling a component.
+- [ ] **Step 2: Run them and confirm they fail.** Run: `pnpm -F ./systems/carbon test lab`. Expected: FAIL, missing `./screen`.
+- [ ] **Step 3: Implement `runs.ts`, `screen.tsx` and the lab wiring.** Extract multi-line handlers into named functions (`@nxds/no-multi-statement-jsx-handler`). Use Radix's `onEscapeKeyDown` and `onInteractOutside` with `preventDefault` for the pending and unsaved cases, checked against the installed `@radix-ui/react-dialog`. Use only tokens and component props for the look. The strip's status washes use the status tokens in plain elements, never by restyling a component.
 - [ ] **Step 4: Run the stories and the layout check.** Run: `pnpm -F ./systems/carbon test lab && pnpm -F ./systems/carbon layout && pnpm lint && pnpm -F ./systems/carbon typecheck`. Expected: PASS, and the layout check also prints passing lines for the screen at every width and text size in both modes.
 - [ ] **Step 5: Record and commit.** Add a `GAPS.md` "Proving flow" section covering:
   - the fixture
@@ -1109,7 +1115,57 @@ git commit -m "feat(carbon): add the proving flow screen and its interaction sto
 
 ---
 
-### Task 14: Full gate, `GAPS.md` summary and separation
+### Tasks 14–17: Design-polish rounds (added 13 December 2026 at the user's request)
+
+The user asked for four polish rounds using Emil Kowalski's design-engineering skills, relayed by the Main session. They run after the proving flow (Task 13), so they also cover the proving screen, and before the full gate (Task 18), so `GAPS.md` and the final review cover them. `emil-design-eng` is the overall lens in every round.
+
+**Skills.** Each skill is read directly from `~/.claude/skills/<name>/SKILL.md`, plus its `references/` folder where one exists.
+
+| Round | Task | Skills |
+| --- | --- | --- |
+| 1. Foundation: layout, type, color, depth | 14 | `emil-design-foundations`, `emil-typography`, `emil-color`, `emil-surfaces` |
+| 2. Building the interface: components, forms, motion, design system | 15 | `emil-component-design`, `emil-forms-and-inputs`, `emil-interaction-details`, `emil-animate`, `emil-choreograph`, `emil-find-animation-opportunities`, `emil-remove-animations`, `emil-improve-animations`, `emil-review-animations`, `emil-design-system-review`, `emil-kitchen-sink` (judge the existing lab gallery with it; no second page) |
+| 3. Refining and reviewing: fast, accessible, phone, pre-ship | 16 | `emil-performance`, `emil-fix-layout-shift`, `emil-touch-and-accessibility`, `emil-mobile-native`, `emil-break-ui`, `emil-interrupt-ui`, `emil-ui-polish`, `emil-ui-review`, `emil-prep-for-prod` (lanes: accessibility, performance, mobile, forms, states, motion, theming, content; no marketing or SEO) |
+| 4. Cleaning up after the agent | 17 | `emil-unslop-design`, `emil-unslop-writing` (story copy, lab copy, `GAPS.md`, comments) |
+
+Skipped on purpose, because they don't apply to a web component system: `emil-animate-expo`, `emil-gestures`, `emil-apple-design`, `emil-ask-sonner`, `emil-ask-lapse`, `emil-ask-emil`, `emil-design-system-setup`, `emil-prototype`, `emil-get-creative`, `emil-product-thinking`, `emil-pick-ui-library`, `emil-build-a-tool`, `emil-borrow-a-brain`, `emil-package-my-work`, `emil-writing-skills` and `emil-learn-taste`. The three vocabulary glossaries are reference only.
+
+**Precedence (binding).** The skills are guidance. These win:
+1. **Project rules win over any skill advice.**
+   - `no-environment-branching.md` applies: no `prefers-reduced-motion`, no hand-written hover or pointer media queries, and no `forced-colors` or `@supports` queries. Reduced motion stays the explicit preference in the scope. Tailwind's plain `hover:` variant already guards sticky hover on touch.
+   - `testing.md` applies: stories are tests, and there are no snapshots.
+   - `component-owned-styling.md` and `pilot-scope.md` apply as before.
+2. **The recipe wins on any value it states.** Skills fill what the recipe leaves open and fix real defects: accessibility, broken or missing states, layout shift, overflow and interruptible motion. Every change that leaves the recipe or fills a gap gets a `GAPS.md` entry that names the skill as the reason.
+3. **Color.** The brand color stays exact. The contrast floors stay: APCA tiers, 3:1 edges and WCAG 4.5:1 text. `pnpm -F ./systems/carbon check` still passes for every listed brand.
+4. **Phone.** Code-level fixes only (`emil-mobile-native`). No real-device checks; those stay open.
+5. **Licensing.** The skills are paid, licensed content, and this repo is public. Never copy skill text into the repo: not into code, comments, stories or `GAPS.md`. Cite a skill by name only.
+
+**Each round is one task:**
+
+**Files:** whatever the surviving findings touch, inside `systems/carbon/` only (`styles/`, `components/`, `scope/`, `lab/`, `color/rules.ts` when a color finding survives, `values.ts` only to fill a gap the recipe leaves open, and `GAPS.md`). The engine and shared root files are never edited.
+
+- [ ] **Step 1: Audit, read-only.** Read the round's skills and `emil-design-eng`. Then audit Carbon's components, styles, stories, lab, proving screen and `GAPS.md` against them, without editing anything. Write the findings to the round's audit file in the plan workspace (`.superpowers/sdd/2026-12-12-carbon-separate-system/polish-<round>-audit.md`, never in the repo). Each finding gets an id, the skill, the file and line, what is wrong, and the proposed fix.
+- [ ] **Step 2: Triage.** For each finding, rule **fix** or **reject**, and name the precedence rule that rejects it. Record each ruling in the audit file. A finding that duplicates something an earlier task already settled is rejected, citing that task.
+- [ ] **Step 3: Fix what survives, with proof.** Write a failing story or check first for each fix that changes behavior or appearance, then make it pass. Add a `GAPS.md` entry for each departure from the recipe or each filled gap, naming the skill. Add a row to the summary's invented table where the change invents a value or part.
+- [ ] **Step 4: Run the checks.** Run each of these:
+  - `pnpm -F ./systems/carbon check`
+  - `pnpm vitest run --project=unit systems/carbon`
+  - `pnpm -F ./systems/carbon test`
+  - `pnpm -F ./systems/carbon layout`
+  - `pnpm lint`
+  - `pnpm -F ./systems/carbon typecheck`
+  - `node scripts/check-systems.mjs`
+
+  All must pass.
+- [ ] **Step 5: Record and commit.**
+  - Add a line to `GAPS.md`'s "Design polish" section, which the first round creates: the round, the skills, and how many findings it produced, fixed and rejected, with the rule behind each rejection group.
+  - Commit with the message `refactor(carbon): design polish round <N> — <theme>`.
+
+**Review.** The usual task review applies. The reviewer also gets the audit file and checks three things: every rejection names a precedence rule, every fix has its proof, and no skill text entered the repo.
+
+---
+
+### Task 18: Full gate, `GAPS.md` summary and separation
 
 **Files:**
 - Modify: `systems/carbon/GAPS.md` (finish the summary and the open items)
@@ -1161,7 +1217,7 @@ git commit -m "docs(carbon): finish Carbon's gap summary and open items"
 
 ---
 
-### Task 15: Pull request (only when the user asks)
+### Task 19: Pull request (only when the user asks)
 
 **Files:** none. This task follows `.claude/rules/github.md`.
 
