@@ -1,0 +1,70 @@
+/* Rest paints the --nx-field-* slots, which default to a bordered field at the
+   default size. Each later rule overrides the one before it: hover, then
+   focus, read-only, invalid and disabled, which share one specificity. A text
+   control inside the box inherits the slots. */
+@utility field {
+  --nx-field-fill: var(--nx-color-control-background);
+  --nx-field-edge: var(--nx-color-control-border);
+  --nx-field-edge-focus: var(--nx-color-focus-default);
+  --nx-field-height: var(--nx-control-height-md);
+  --nx-field-inset: var(--nx-control-inset-md);
+  --nx-field-text: var(--nx-color-foreground);
+  box-sizing: border-box;
+  width: 100%;
+  min-width: 0;
+  min-height: max(var(--nx-field-height), calc(1lh + 8px));
+  margin: 0;
+  padding: 0 var(--nx-field-inset);
+  border: var(--nx-borderwidth-default) solid var(--nx-field-edge);
+  border-radius: var(--nx-radius-control);
+  background-color: var(--nx-field-fill);
+  color: var(--nx-field-text);
+  transition-property: background-color, border-color, color;
+  transition-duration: var(--nx-motion-duration-state);
+  transition-timing-function: var(--nx-motion-ease-standard);
+  -webkit-tap-highlight-color: transparent;
+  @variant hover {
+    --nx-field-fill: var(--nx-color-background-hover);
+  }
+  /* A group draws the outline only for its text control, so a button inside
+     it keeps its own outline alone. */
+  &:is(:focus-visible, :has(:is(input, textarea):focus-visible)) {
+    --nx-field-fill: var(--nx-color-control-background);
+    --nx-field-edge: var(--nx-field-edge-focus);
+    outline: var(--nx-borderwidth-focus) solid var(--nx-color-focus-default);
+    outline-offset: var(--nx-focus-offset);
+  }
+  & :is(input, textarea):focus-visible {
+    outline: none;
+  }
+  &:is([readonly], :has(:is(input, textarea)[readonly])) {
+    --nx-field-fill: var(--nx-color-muted);
+  }
+  &:is([aria-invalid='true'], :has(:is(input, textarea)[aria-invalid='true'])) {
+    --nx-field-fill: var(--nx-color-error-subtle);
+    --nx-field-edge: var(--nx-color-error-border);
+  }
+  &:is(:disabled, :has(:is(input, textarea):disabled)) {
+    --nx-field-fill: var(--nx-color-muted);
+    --nx-field-edge: var(--nx-color-border-default);
+    --nx-field-text: var(--nx-color-muted-foreground);
+    cursor: not-allowed;
+  }
+  /* Paints over the browser's autofill fill. */
+  &:autofill,
+  & :autofill {
+    box-shadow: inset 0 0 0 1000px var(--nx-field-fill);
+  }
+}
+
+/* The text control: the field itself, or the bare input inside a field box. */
+@utility field-input {
+  &::placeholder {
+    color: var(--nx-color-muted-foreground);
+    opacity: 1;
+  }
+  &:autofill {
+    -webkit-text-fill-color: var(--nx-field-text);
+    caret-color: var(--nx-field-text);
+  }
+}

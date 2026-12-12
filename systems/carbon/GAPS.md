@@ -65,6 +65,11 @@ Compared 256 colors (32 tokens × 2 modes × 4 brands); 25 differ by 0.02 or mor
 | `--nx-layout-header-height`                 | `56px`: Card padding, a title line, padding                                             | The recipe gives no Card header height.                                     |
 | `--nx-motion-duration-pending`              | `800ms`, one turn of the pending arc                                                    | The recipe gives no arc speed.                                              |
 | `--nx-z-index-modal`                        | `50`                                                                                    | The recipe gives no stacking order for the Dialog.                          |
+| Hit area                                    | A centred `::after`, at least 44px square, outside the layout                           | The recipe asks for 44px hit areas and gives no way to draw them.           |
+| Pending arc                                 | A 16px ring with a 2px stroke and its top quarter clear, one linear turn per 800ms      | The recipe gives a 16px arc and no stroke, gap or speed.                    |
+| Button block padding                        | `4px` above and below the label                                                         | The recipe gives heights and side padding only. A wrapped label needs room. |
+| Field text room                             | `min-height` of one line plus 8px, or the size's height if taller                       | The recipe says fields grow with text and gives no rule.                    |
+| Dialog motion                               | Rise 4px while fading in, sink 4px while fading out                                     | The recipe gives the duration and a 4px limit but no direction.             |
 
 ### Brands dropped for contrast
 
@@ -468,3 +473,131 @@ brands differ by at most 0.002 in every row.
 | Button error                        |    0.049 | light rest–hover            |
 | Input bordered, borderless, mono    |    0.078 | light rest–hover            |
 | Input ghost                         |    0.022 | light rest–hover on `muted` |
+
+## Styles
+
+The style blocks are `styles/button.css`, `styles/field.css` and
+`styles/dialog.css`. Each state is written once, in a block. Each entry names a
+gap the recipe leaves.
+
+- **One rule per state.** `button-state` paints the `--nx-button-*` slots at
+  rest. One hover rule, one pressed rule and one disabled and pending rule
+  follow it. The three share one specificity, so the later rule wins. Disabled
+  and pending therefore override hover and pressed with no guard. `field` works
+  the same way.
+- **Slot defaults.** `button-state` gives every slot a default, which draws the
+  ghost Button. `field` defaults to a bordered field at the default size. A
+  variant or size class sets only the slots that differ. Tailwind emits a class
+  that sets only custom properties after every utility that sets a real
+  property. So a variant's slot always overrides the default.
+- **Inset edges.** Hover and pressed draw an inset `box-shadow` in the edge
+  color, `--nx-button-inset-hover` and `--nx-button-inset-press` wide. The edge
+  itself stays 1px, so the label never moves. The error Button sets 1px and 2px
+  for its 2px and 3px edges. Every other variant keeps 0px.
+- **Underline.** `button-state` sets the underline width from
+  `--nx-button-underline`, `-hover` and `-press`. They default to the recipe's
+  link widths of 1, 2 and 3px, at a 3px offset. Only the link Button draws the
+  line, with `nx:underline`. `button-base` clears it, so a Button rendered as a
+  link has no browser underline.
+- **Disabled and pending.** Both take the `muted` fill, `muted-foreground` text
+  and a solid `border-default` edge, with no inset and no opacity. This holds
+  for every variant, ghost and link included. The dashed edge turns solid, so
+  every disabled Button looks the same. The underline returns to its resting
+  width. The pending arc is `muted-foreground` on `muted`, a pair in "Contrast
+  pairs".
+- **Cursors.** `button-base` sets `not-allowed` when disabled and `progress`
+  when pending. At rest the cursor is the browser's, unless the scope's pointer
+  cursor preference is on.
+- **Button motion.** Colors, edges and `box-shadow` change over
+  `--nx-motion-duration-state` with `--nx-motion-ease-standard`. The underline
+  width changes at once. Nothing scales, glows or carries a gradient.
+- **Button focus.** `button-base` draws a 2px `focus-default` outline at a 2px
+  offset on `:focus-visible`. It is set unconditionally, so forced colors keep
+  it. No focus is drawn with `box-shadow`, and `styles.test.ts` checks that.
+- **Label geometry.** `button-base` pads 4px above and below the label. A
+  wrapped label stays clear of the edge, and the small Button still fits 36px.
+  The label breaks anywhere when it must, and the Button grows taller. Nothing
+  truncates. A Button may shrink in a row, so its label wraps before the row
+  overflows.
+- **Hit area.** `hit-area` draws a `::after` centred on the control, at least
+  `--nx-hit-area-min` (44px) on each side. It is absolutely positioned, so the
+  layout does not change. It cannot stop a neighbour overlapping it. The
+  component's spacing does that.
+- **Pending arc.** `pending-arc` draws a 16px ring with a 2px `currentColor`
+  stroke. Its top quarter is clear. It turns once per
+  `--nx-motion-duration-pending`, at a linear pace. It is centred in the
+  nearest positioned box, so the label keeps its place at opacity 0. The
+  component sets that opacity, because a block never selects a component's
+  parts. The play state reads `--nx-preference-animation-play-state`, so the
+  reduced motion preference leaves the arc still.
+- **Field precedence.** Hover, focus, read-only, invalid and disabled follow in
+  that order. Focus, read-only, invalid and disabled share one specificity, and
+  hover sits below them. So disabled wins over invalid, invalid over read-only,
+  read-only over focus, and focus over hover. Hover changes only the fill, and
+  every later state sets the fill. So hover never shows on a focused,
+  read-only, invalid or disabled field.
+- **Read-only.** The recipe leaves read-only out of the precedence. A read-only
+  field takes the `muted` fill and keeps its text color. It stays focusable.
+  Focused, it keeps the `muted` fill and takes the focus edge and outline.
+  Invalid comes after it, so an invalid read-only field still shows the error.
+- **Field focus.** Focus restores `control-background`, so a ghost field fills
+  when focused. The edge takes `--nx-field-edge-focus`. The outline is 2px
+  `focus-default` at a 2px offset, outside the edge. Invalid changes the edge
+  and fill but not the outline, so invalid and focused show together.
+- **Group focus.** A field box with a text control inside draws focus only
+  when that control matches `:focus-visible`. A Button inside the group keeps
+  its own outline, and the box draws none. A text control inside a field box
+  draws no outline of its own, because the box draws it.
+- **Field height.** `field` sets
+  `min-height: max(var(--nx-field-height), calc(1lh + 8px))`. A one-line field
+  is its size's height at the default text size. With larger text it grows and
+  keeps 4px above and below the line.
+- **Placeholder.** `field-input` paints the placeholder in `muted-foreground`
+  at full opacity, the placeholder pair in "Contrast pairs". A disabled field's
+  placeholder keeps that color.
+- **Autofill.** `field` paints over the browser's autofill fill with an inset
+  shadow in the current fill. `field-input` sets the autofilled text and caret
+  to the field's text color, because the browser forces its own. The shadow is
+  paint, not a focus halo.
+- **Dialog presence.** `dialog-presence` and `scrim-presence` keep Sodium's
+  handoff and nested dialog logic. The scrim keeps its fill while one dialog
+  hands off to the next. A dialog hidden by a modal above it dims its own
+  panel, border and corners included, and the scrim above it draws nothing.
+- **Dialog motion.** The panel fades in over `--nx-motion-duration-overlay`
+  while rising 4px (`--nx-motion-distance-overlay`). It fades out while sinking
+  4px. The scrim fades over the same 160ms. Every overlay motion uses
+  `--nx-motion-ease-standard`. The panel moves with `transform`, so a
+  `translate` that centres it is kept. Each keyframe gives only its start or
+  its end, and the element's own value is the other.
+- **Reduced motion.** No block queries the system. The scope's reduced motion
+  preference sets transition and animation durations to zero.
+- **New names.** Utilities: `button-base`, `button-state`, `hit-area`,
+  `pending-arc`, `field`, `field-input`, `dialog-presence` and
+  `scrim-presence`. Keyframes: `nx-arc`, `nx-dialog-in`, `nx-dialog-out`,
+  `nx-fade-in` and `nx-fade-out`. Variables: the eleven `--nx-button-*` slots,
+  the five `--nx-field-*` slots and `--nx-field-text`, which the disabled state
+  sets.
+
+## Fonts
+
+- **Sources.** Inter comes from the local `@fontsource-variable/inter` 5.3.0
+  package (`files/inter-latin-wght-normal.woff2`). IBM Plex Mono comes from
+  `@fontsource/ibm-plex-mono` 5.3.2 (`files/ibm-plex-mono-latin-400-normal.woff2`),
+  fetched with `npm pack`. Each file ships with its SIL OFL 1.1 notice.
+  `fonts/manifest.json` gives each file's package, version, path and SHA-256
+  hash. The system serves only these local files, so a page makes no external
+  font request.
+- **Variable Inter.** Inter is one variable file with a weight axis from 100 to 900. `fonts.css` declares `font-weight: 100 900`, so the 400, 500 and 600
+  roles all come from it.
+- **Mono weight.** IBM Plex Mono is bundled at 400 only. Every mono role in the
+  recipe is 400.
+- **Latin subset.** Both files are the latin subset. It covers ASCII, Latin-1
+  and common punctuation such as `…`, `—`, `−`, `×`, `↑` and `↓`. It lacks `→`,
+  `←`, `✓`, `✕`, `⌘` and `▸`, which fall back to another font. So arrows,
+  checks and close marks are SVG icons, not text. Reading each file's character
+  map confirmed both lists.
+- **Family names.** The faces are named `Inter` and `IBM Plex Mono`, the first
+  names in the stacks in `values.ts`. A copy installed on the machine does not
+  replace them.
+- **No unicode-range.** Each family has one file, so `fonts.css` declares no
+  `unicode-range`. A character outside the subset falls back glyph by glyph.

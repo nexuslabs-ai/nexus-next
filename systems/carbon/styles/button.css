@@ -1,0 +1,109 @@
+/* The edge is always 1px wide, so no state moves the label. */
+@utility button-base {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--nx-control-gap);
+  box-sizing: border-box;
+  max-width: 100%;
+  margin: 0;
+  padding-block: 4px;
+  border-width: var(--nx-borderwidth-default);
+  border-radius: var(--nx-radius-control);
+  font: var(--nx-typography-font-label);
+  text-align: center;
+  text-decoration-line: none;
+  overflow-wrap: anywhere;
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-tap-highlight-color: transparent;
+  &:focus-visible {
+    outline: var(--nx-borderwidth-focus) solid var(--nx-color-focus-default);
+    outline-offset: var(--nx-focus-offset);
+  }
+  &:is(:disabled, [aria-disabled='true']) {
+    cursor: not-allowed;
+  }
+  &[aria-busy='true'] {
+    cursor: progress;
+  }
+}
+
+/* Rest paints the --nx-button-* slots, which default to a ghost Button. Each
+   later rule overrides the one before it at the same specificity: hover, then
+   pressed, then disabled and pending. */
+@utility button-state {
+  --nx-button-fill: transparent;
+  --nx-button-fill-hover: var(--nx-color-background-hover);
+  --nx-button-fill-press: var(--nx-color-background-active);
+  --nx-button-text: var(--nx-color-foreground);
+  --nx-button-edge: transparent;
+  --nx-button-edge-style: solid;
+  --nx-button-inset-hover: 0px;
+  --nx-button-inset-press: 0px;
+  --nx-button-underline: var(--nx-underline-width);
+  --nx-button-underline-hover: var(--nx-underline-width-hover);
+  --nx-button-underline-press: var(--nx-underline-width-press);
+  background-color: var(--nx-button-fill);
+  color: var(--nx-button-text);
+  border-style: var(--nx-button-edge-style);
+  border-color: var(--nx-button-edge);
+  box-shadow: inset 0 0 0 0 var(--nx-button-edge);
+  text-decoration-thickness: var(--nx-button-underline);
+  text-underline-offset: var(--nx-underline-offset);
+  transition-property: background-color, color, border-color, box-shadow;
+  transition-duration: var(--nx-motion-duration-state);
+  transition-timing-function: var(--nx-motion-ease-standard);
+  @variant hover {
+    background-color: var(--nx-button-fill-hover);
+    box-shadow: inset 0 0 0 var(--nx-button-inset-hover) var(--nx-button-edge);
+    text-decoration-thickness: var(--nx-button-underline-hover);
+  }
+  &:active {
+    background-color: var(--nx-button-fill-press);
+    box-shadow: inset 0 0 0 var(--nx-button-inset-press) var(--nx-button-edge);
+    text-decoration-thickness: var(--nx-button-underline-press);
+  }
+  &:is(:disabled, [aria-disabled='true'], [aria-busy='true']) {
+    background-color: var(--nx-color-muted);
+    color: var(--nx-color-muted-foreground);
+    border-style: solid;
+    border-color: var(--nx-color-border-default);
+    box-shadow: none;
+    text-decoration-thickness: var(--nx-button-underline);
+  }
+}
+
+/* Centred on the control, at least 44px square. It takes no layout space. */
+@utility hit-area {
+  &::after {
+    content: '';
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: max(100%, var(--nx-hit-area-min));
+    height: max(100%, var(--nx-hit-area-min));
+    translate: -50% -50%;
+  }
+}
+
+/* A ring with its top quarter clear, centred in the nearest positioned box. */
+@utility pending-arc {
+  position: absolute;
+  inset: 0;
+  box-sizing: border-box;
+  width: var(--nx-pending-size);
+  height: var(--nx-pending-size);
+  margin: auto;
+  border: 2px solid currentColor;
+  border-top-color: transparent;
+  border-radius: 50%;
+  animation: nx-arc var(--nx-motion-duration-pending) linear infinite;
+  animation-play-state: var(--nx-preference-animation-play-state);
+}
+@keyframes nx-arc {
+  to {
+    rotate: 1turn;
+  }
+}

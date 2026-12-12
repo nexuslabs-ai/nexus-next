@@ -6,3 +6,10 @@
   --color-*: initial;
 }
 @source '../components';
+@source '../scope';
+
+@import './tokens.css';
+@import './fonts.css';
+@import './button.css';
+@import './field.css';
+@import './dialog.css';

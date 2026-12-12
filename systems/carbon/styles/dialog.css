@@ -1,0 +1,73 @@
+/* A modal dialog opened above this one makes Radix hide every other element in
+   the portal with aria-hidden, this panel included. A hidden panel dims under a
+   scrim-colored layer, border included, in place of a second page scrim, while
+   it is open or while a dialog after it is closing with it. A closing panel
+   hidden by a dialog that is opening (a handoff) does not dim. The panel moves
+   with `transform`, so it keeps any `translate` that centres it. */
+@utility dialog-presence {
+  &[data-state='open'] {
+    animation: nx-dialog-in var(--nx-motion-duration-overlay)
+      var(--nx-motion-ease-standard);
+  }
+  &[data-state='closed'] {
+    animation: nx-dialog-out var(--nx-motion-duration-overlay)
+      var(--nx-motion-ease-standard) forwards;
+  }
+  &::after {
+    content: '';
+    position: absolute;
+    inset: calc(var(--nx-borderwidth-default) * -1);
+    border-radius: inherit;
+    background: var(--nx-color-overlay);
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity var(--nx-motion-duration-overlay)
+      var(--nx-motion-ease-standard);
+  }
+  &[data-state='open'][aria-hidden='true']::after,
+  &[aria-hidden='true']:has(~ [role='dialog'][data-state='closed'])::after {
+    opacity: 1;
+  }
+}
+/* A scrim that follows a dialog hidden by a modal above it draws nothing: that
+   dialog dims its own panel, and the page keeps the first scrim. The hidden
+   dialog must be open, or the scrim closing with it, so a scrim opening as a
+   closing dialog fades out (a handoff) keeps its fill. */
+@utility scrim-presence {
+  background: var(--nx-color-overlay);
+  &[data-state='open'] {
+    animation: nx-fade-in var(--nx-motion-duration-overlay)
+      var(--nx-motion-ease-standard);
+  }
+  &[data-state='closed'] {
+    animation: nx-fade-out var(--nx-motion-duration-overlay)
+      var(--nx-motion-ease-standard) forwards;
+  }
+  [role='dialog'][data-state='open'][aria-hidden='true'] ~ &,
+  [role='dialog'][aria-hidden='true'] ~ &[data-state='closed'] {
+    background: transparent;
+  }
+}
+/* Each animation runs from or to the element's own values. */
+@keyframes nx-dialog-in {
+  from {
+    opacity: 0;
+    transform: translateY(var(--nx-motion-distance-overlay));
+  }
+}
+@keyframes nx-dialog-out {
+  to {
+    opacity: 0;
+    transform: translateY(var(--nx-motion-distance-overlay));
+  }
+}
+@keyframes nx-fade-in {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes nx-fade-out {
+  to {
+    opacity: 0;
+  }
+}
