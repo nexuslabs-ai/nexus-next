@@ -4,6 +4,7 @@ const config: StorybookConfig = {
   stories: [
     '../components/**/*.stories.@(ts|tsx)',
     '../scope/**/*.stories.@(ts|tsx)',
+    '../lab/**/*.stories.@(ts|tsx)',
   ],
   addons: [
     '@storybook/addon-docs',

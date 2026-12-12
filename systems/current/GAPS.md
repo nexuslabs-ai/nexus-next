@@ -529,6 +529,22 @@ names a place where a block departs from the recipe or from Sodium.
   `nx-fade-out`. Variables: the thirteen `--nx-button-*` slots, the four
   `--nx-field-*` slots, and `--nx-field-text` and `--nx-field-text-subtle`.
 
+## Scope
+
+The scope, preferences, portal context and Storybook preview copy Sodium's.
+Three things differ.
+
+- **Default text sizes.** `uiFontSize` and `codeFontSize` both default to 16,
+  the recipe's body and field size, so the scales are 1 at the default and 2
+  at 200% text (32). The clamp stays 8 to 32, so 32 is allowed. Sodium's
+  defaults are 14 and 12.
+- **Scope text.** The scope carries `foreground` and
+  `--nx-typography-font-body`, which is DM Sans at 16px.
+- **Stories.** Stories that render a Button, an Input or a Dialog wait for
+  those components. Button and Input geometry go to Tasks 7 and 8, and the
+  Dialog portal stories go to Task 11. Storybook also loads `../lab/**`
+  stories, which exist from Task 12.
+
 ## Open items
 
 - **DM Sans glyph coverage and fallback layout.** Not checked. The recipe asks

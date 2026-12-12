@@ -18,7 +18,12 @@ const systemNames = readdirSync(join(root, '..'), { withFileTypes: true })
   .filter((entry) => entry.isDirectory())
   .map((entry) => entry.name);
 
-const nameGlobs = ['styles/**/*.css', 'lib/**/*', 'color/brands.ts'];
+const nameGlobs = [
+  'styles/**/*.css',
+  'lib/**/*',
+  'scope/**/*',
+  'color/brands.ts',
+];
 
 /** The files the globs match, relative to the system, without build output. A glob's top folder must exist. */
 function filesIn(globs: string[]): string[] {
@@ -109,15 +114,9 @@ function filesMatching(pattern: RegExp, globs: string[]): string[] {
 }
 
 // Variables declared by folders this system does not have yet, by folder: the
-// scope sets the text scales and the motion preference, and Button and Input
-// classes set their slots. Each folder must not exist. Whoever creates one adds
+// Button and Input classes set their slots. Each folder must not exist. Whoever creates one adds
 // it to the scan and removes its names.
 const declaredInMissingFolders: Record<string, string[]> = {
-  scope: [
-    '--nx-ui-scale',
-    '--nx-code-scale',
-    '--nx-preference-animation-play-state',
-  ],
   'components/button': [
     '--nx-button-fill',
     '--nx-button-fill-hover',
@@ -138,7 +137,7 @@ const declaredInMissingFolders: Record<string, string[]> = {
 
 describe('styles', () => {
   it('every referenced variable is declared', () => {
-    const globs = ['styles/*.css', 'lib/**/*'];
+    const globs = ['styles/*.css', 'lib/**/*', 'scope/**/*'];
     const declared = declaredVariables(globs);
     const referenced = referencedVariables(globs);
     expect(referenced.size, 'referenced variables').toBeGreaterThan(0);
