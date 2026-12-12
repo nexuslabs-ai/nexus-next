@@ -112,7 +112,7 @@ foundation token and are derived on the same scales: surface-hover is the
 midpoint of well and the next neutral step, surface-pressed is that next step,
 action-pressed is one step past action-hover, and danger-hover and
 danger-pressed are one and two steps past danger. Where a midpoint sat too close
-to its neighbours, surface-hover and surface-pressed use whole steps instead.
+to its neighbors, surface-hover and surface-pressed use whole steps instead.
 Authored gaps and acceptance also records every contrast measurement.
 
 Proposed brand list: harbor teal #0B6E69 first. The brand color drives action,
@@ -137,12 +137,16 @@ text-size preference. Content must grow rather than clip.
 | Card padding / row gap | 16 / 14px |
 | Dialog widths | 400 / 520 / 640px |
 | Dialog header, body, footer padding | 24px each |
-| State / Dialog duration | 120 / 200ms |
+| State / Dialog duration | 120 / 200ms; the Dialog leaves in 140ms |
 | Table row height, compact / comfortable | 36 / 44px; comfortable is the default |
 | Status radius | 999px (pill) |
 | Line / control-edge / focus width | 1 / 1 / 2px |
 | Resting / floating / overlay shadow | Light 0 1px 2px rgba(36,33,30,0.06) / 0 6px 20px rgba(36,33,30,0.12) / 0 16px 40px rgba(36,33,30,0.18); dark 0 1px 2px rgba(0,0,0,0.4) / 0 6px 20px rgba(0,0,0,0.45) / 0 16px 40px rgba(0,0,0,0.55) |
 | Easing | cubic-bezier(0.2, 0.8, 0.2, 1) |
+| Press | Pressed fills show at once on pointer-down and ease back over 120ms on release |
+| Pending | The arc turns once every 700ms, linear, beside a plain status line ("Uploading invoice.pdf") |
+| Resolving an item | The item fades and rises 4px over 200ms, then the gap closes over 200ms, so the next item slides up rather than jumping |
+| Card hover | An interactive card lifts from the resting to the floating shadow over 120ms; it never moves or scales |
 | Icons | Lucide 0.469.0, 2px stroke, round caps |
 
 Use the spacing scale and preference rules below. A label wrapping to two lines
@@ -151,11 +155,11 @@ at least 44px hit areas for standalone compact icon actions without overlap.
 
 ## Five component recipes
 
-- **Button:** 8px corners. Default is harbor teal with a white label; secondary sits on surface with the control edge. Buttons are never pills, because pills mean status. Labels say exactly what happens ("Upload invoice", "Rebook to dock 6").
+- **Button:** 8px corners. Default is harbor teal with a white label; secondary sits on surface with the control edge. Buttons are never pills, because pills mean status. Labels say exactly what happens ("Upload invoice", "Rebook to dock 6"). Press darkens the fill at once and eases back over 120ms on release.
 - **Input:** an 8px field with a label above and a hint below written as a plain sentence. Errors say what happened and how to fix it. Field text is 16px.
 - **InputGroup:** a received-quantity field with the expected amount as trailing text ("of 8 pallets expected"). The adornment is not focusable, and the error names the expected amount when the value exceeds it.
-- **Card:** the needs-you item: a 12px panel with the resting shadow, an icon in a soft status circle, a plain sentence of what happened, one default action and a marigold "Yours" chip when it is assigned to the viewer. Summary cards use the same frame without the chip.
-- **Dialog:** a 12px panel with the floating shadow. The title is the question being decided ("Rebook shipment 20418?"), the description is a full sentence, and the footer holds a secondary "Keep current slot" and the named default action. Scrim rgba(36,33,30,0.4) light, rgba(0,0,0,0.6) dark. Entry is a 200ms fade with a 4px rise.
+- **Card:** the needs-you item: a 12px panel with the resting shadow, an icon in a soft status circle, a plain sentence of what happened, one default action and a marigold "Yours" chip when it is assigned to the viewer. Summary cards use the same frame without the chip. An interactive card lifts to the floating shadow on hover; it never moves or scales.
+- **Dialog:** a 12px panel with the floating shadow. The title is the question being decided ("Rebook shipment 20418?"), the description is a full sentence, and the footer holds a secondary "Keep current slot" and the named default action. Scrim rgba(36,33,30,0.4) light, rgba(0,0,0,0.6) dark. It enters with a 200ms fade and a 4px rise on the recipe's ease-out and leaves faster, over 140ms, with opacity only. It stays centered and never scales.
 
 All Button and Input variants, sizes, focus, invalid, pending and disabled
 treatments are defined by the component rules below plus these values. Use the explicit
@@ -167,7 +171,7 @@ A needs-you note under a teal header band. The band greets the person, names the
 
 ## Proving screen and flow
 
-Needs-you note → open the customs hold → upload the invoice in Dialog → the file is too large → choose another file → submit → confirm in plain words and fold the item away. Cover nothing needing the person, an upload failure that keeps their choice, a pending upload and a tablet-width pass.
+Needs-you note → open the customs hold → upload the invoice in Dialog → the file is too large → choose another file → submit → confirm in plain words and fade the item away while its gap closes. Cover nothing needing the person, an upload failure that keeps their choice, a pending upload and a tablet-width pass.
 
 Use the same fixture data across light/dark and width comparisons. This is a
 proposed implementation exercise, not a flow observed end-to-end in either tool.
@@ -182,9 +186,11 @@ Reject marigold for warnings, promotions or general highlights; error codes with
 
 The dark theme, the derived roles (surface-hover, surface-pressed, action-pressed, danger-hover, danger-pressed), the large control size, control padding, Dialog widths, padding and scrim, the InputGroup and Dialog anatomy, all plain-language copy and the proving flow are authored. The foundation used 15px field text and breakpoints at 600, 960 and 1440px; this recipe raises editable text to 16px and adopts the 768px navigation rule below. The foundation's Select, Table, Badge and Toast are outside the five components and need separate component work. This recipe's easing replaces the shared ease in the motion rule below.
 
+Motion was reviewed with the emil-design-eng skill (Emil Kowalski's design-engineering guidance) and kept gentle, so people see where things go. The Dialog enters over 200ms with a 4px rise and leaves faster, over 140ms, with opacity only; it stays centered and never scales. Press darkens the fill at once and eases back over 120ms. Resolving an item fades it and closes its gap, so the next item slides up rather than jumping. Interactive cards lift to the floating shadow on hover and never move or scale. The pending arc turns every 700ms beside a plain status line. No color changed, so the contrast results below still stand.
+
 Changed from the published foundation to meet this repository's floors, each by moving along its own scale. Light: muted moves from stone 600 to 700 (#635D54 to #4B4640; Lc 72.3 on the page), danger from red 700 to 800 (#B3261E to #821711) with hover 800 to 900 and pressed 900 to 950 (Lc 70.8), and link from teal 700 to 800 (#0B6E69 to #00524E; Lc 70 on the page), so links are one step darker than the action. surface-hover moves from the midpoint of stone 50 and stone 100 to stone 200 (#F4F2F0 to #E1DDD6) and surface-pressed from stone 100 to 300 (#F0EEEA to #C9C3B9), because the old fills were 0.013–0.014 apart in OKLab, under the 0.02 floor. Dark: muted moves from stone 300 to 200 (#C9C3B9 to #E1DDD6; Lc 65–70). Danger moves from red 300 to 200 (#FFABA1 to #FFCDC6), with hover 200 to 100 and pressed 100 to 50, because danger text was Lc 63.5–68; one danger role serves text, the invalid edge and the destructive fill, with a red-950 label. Link moves from teal 300 to 200 (#79D8CC to #ABE9E1; Lc 71–72), success from green 300 to 200 (#8ED8A9 to #B7E9C8; Lc 71), warning from marigold 300 to 200 (#F5B700 to #FFD47E; Lc 67), info from blue 300 to 200 (#A8C4FF to #CADBFF; Lc 68.4) and nav text from stone 300 to 200 (#C9C3B9 to #E1DDD6; Lc 69.9). The dark control-edge moves from stone 500 to 400 (#7F786D to #A39C90), because it was 2.95:1 on the well.
 
-Measured on the hex values above with the generator's APCA 0.0.98G-4g formula (the apca-w3 constants that `systems/lime/color/engine/measure.ts` uses) and the WCAG 2 ratio. Each mode has 60 checks. 27 body pairs need Lc 75 and 4.5:1: text, muted and danger on page, surface, well and field; danger and text on danger-wash; link on page and surface; success and warning on their wash and on surface; text on selected and accent-wash; and the local nav, current nav, inverse, info and header text. Ten ui pairs need Lc 60 and 4.5:1: text on surface-hover and surface-pressed, muted on surface-hover, on-action and on-danger on rest, hover and pressed, and on-accent on accent, because accent fills carry only short bold labels. Fourteen edges need 3:1: control-edge, focus and the invalid danger edge on page, surface, well and field, the danger edge on danger-wash, and focus on selected. Nine rest/hover/pressed neighbours need an OKLab distance of 0.02: action, danger and the surface states, including hover against page, surface, well and field. No text uses the incidental tier. All 120 checks pass. The lowest results are body Lc 77.8 (light success on success-wash), ui Lc 60.04 (dark on-action on action, a pass with almost no margin; teal 300 is the next step if the generator moves it), text 6.09:1, edge 3.77:1 and state distance 0.035. These are document measurements of authored values; the system's own check runs later on generated colors.
+Measured on the hex values above with the generator's APCA 0.0.98G-4g formula (the apca-w3 constants that `systems/lime/color/engine/measure.ts` uses) and the WCAG 2 ratio. Each mode has 60 checks. 27 body pairs need Lc 75 and 4.5:1: text, muted and danger on page, surface, well and field; danger and text on danger-wash; link on page and surface; success and warning on their wash and on surface; text on selected and accent-wash; and the local nav, current nav, inverse, info and header text. Ten ui pairs need Lc 60 and 4.5:1: text on surface-hover and surface-pressed, muted on surface-hover, on-action and on-danger on rest, hover and pressed, and on-accent on accent, because accent fills carry only short bold labels. Fourteen edges need 3:1: control-edge, focus and the invalid danger edge on page, surface, well and field, the danger edge on danger-wash, and focus on selected. Nine rest/hover/pressed neighbors need an OKLab distance of 0.02: action, danger and the surface states, including hover against page, surface, well and field. No text uses the incidental tier. All 120 checks pass. The lowest results are body Lc 77.8 (light success on success-wash), ui Lc 60.04 (dark on-action on action, a pass with almost no margin; teal 300 is the next step if the generator moves it), text 6.09:1, edge 3.77:1 and state distance 0.035. These are document measurements of authored values; the system's own check runs later on generated colors.
 
 Brand and accent fills: harbor teal #0B6E69 takes white at Lc 85.2 (6.09:1), and ink reaches only Lc 21. Marigold #F5B700 is the one fill where no text reaches the body floor: white is Lc 37.2 and ink Lc 67.7. The recipe handles it by putting only the short bold "Yours" label and the needs-you count on marigold, in ink, checked at the ui tier; body text about ownership sits beside the chip on surface, never on it.
 
