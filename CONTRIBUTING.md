@@ -22,10 +22,10 @@ This is a local React 19 pilot, not a release of the original Nexus packages.
 Focused passing checks do not imply every retained component or reference app has
 been validated. No Vue/React 18/parity, old website or deployment check is claimed.
 
-Active workspaces: core, react, tailwind, eslint-plugin, identity-lab, systems/lime. The docs site,
-examples, catalog, source-model, CLI and old agent distribution package stay as
-reference outside the workspace. Workflows that published or deployed the old
-project are removed. No remote is configured, per the user's explicit choice.
+Active workspaces: core, react, tailwind, eslint-plugin, identity-lab, systems/lime
+and systems/sodium. The inherited docs website, examples, CLI and install catalog
+are removed. The source-model and old agent distribution package remain historical
+reference outside the workspace. Old publishing and deployment workflows are removed. No remote is configured, per the user's explicit choice.
 
 Read AGENTS.md and `.claude/rules/pilot-scope.md` first. Rules are agent-neutral;
 the `.claude/rules` directory remains the familiar location for shared guidance.

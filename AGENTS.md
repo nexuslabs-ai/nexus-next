@@ -23,6 +23,7 @@ Then read `.claude/rules/code-quality.md` and the relevant domain rules.
   `systems/sodium/spec/SODIUM.md` specifies Sodium.
   `systems/lime/spec/LIME.md` specifies Lime; `systems/lime/GAPS.md` lists every gap the agent filled.
 
-`apps/docs`, the other inactive apps/packages, and old docs/plans are reference
-material. Their release, website and framework obligations do not govern this pilot.
+The inherited docs website, examples, CLI and install catalog are removed.
+Other inactive packages and old docs/plans are historical reference; their release
+and framework obligations do not govern this pilot.
 The absent inherited RTK.md reference is not a setup requirement.

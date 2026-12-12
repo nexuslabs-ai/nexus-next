@@ -47,7 +47,7 @@ const systemTailwindClasses = systems.map((system) =>
 
 const radiusBaseConsumer = String.raw`/rounded(?:-[a-z]{1,2})?-base\b|radius-base/`;
 const radiusBaseMessage =
-  'Only Button consumes --nx-radius-base (rounded-base). Use another radius token, or update apps/docs/content/theming/overrides.mdx if this component should follow the base override.';
+  'Only Button consumes --nx-radius-base (rounded-base). Use another radius token, or document an intentional change to this component rule.';
 
 export default tseslint.config(
   // Global ignores
@@ -67,18 +67,12 @@ export default tseslint.config(
       '**/build/**',
       '**/out/**',
       '**/.wrangler/**',
-      // Standalone consumer examples — self-contained repos with their own
-      // toolchains, outside this workspace. Not linted by the monorepo config.
-      'examples/**',
-      'apps/docs/**',
-      'packages/catalog/**',
+      // Retained historical packages outside the active workspace.
       'packages/source-model/**',
-      'packages/cli/**',
       'packages/claude-design/**',
       // Untracked git worktree copies (full-repo clones) under .claude — never lint them.
       '**/.claude/worktrees/**',
-      // Each system's pinned spec and upstream sources; its spec.test.ts
-      // checks their hashes.
+      // System specifications are prose, not linted source.
       ...systemSources('spec/**'),
     ],
   },
@@ -413,70 +407,6 @@ export default tseslint.config(
       ],
     },
   })),
-
-  {
-    files: ['apps/docs/**/*.{ts,tsx,js,mjs}'],
-    rules: {
-      'no-restricted-imports': [
-        'error',
-        {
-          patterns: [
-            {
-              group: ['@/*'],
-              message:
-                '`@/` resolves to packages/react/src for the generated, paste-ready docs code only — import @nxds/react here.',
-            },
-          ],
-        },
-      ],
-    },
-  },
-
-  {
-    // The playground previews the reader's icon library, which only the
-    // components built from source can draw (see apps/docs/next.config.ts).
-    files: [
-      'apps/docs/app/_lib/switchable-icons.tsx',
-      'apps/docs/app/_workspace/sampler.tsx',
-    ],
-    rules: { 'no-restricted-imports': 'off' },
-  },
-
-  {
-    files: ['apps/docs/app/_pages/patterns/**/*.tsx'],
-    rules: {
-      'no-restricted-imports': [
-        'error',
-        {
-          patterns: [
-            {
-              regex: '^@/(?!patterns/)',
-              message:
-                'A pattern page imports its examples from `@/patterns/`, which @nxds/react does not export — import components from @nxds/react.',
-            },
-          ],
-        },
-      ],
-    },
-  },
-
-  {
-    files: ['apps/docs/app/_workspace/product/**/*.{ts,tsx}'],
-    rules: {
-      'no-restricted-imports': [
-        'error',
-        {
-          patterns: [
-            {
-              regex: '^@/(?!blocks/jobs/backfill/)',
-              message:
-                'The product preview imports the backfill source block; import shared components from @nxds/react.',
-            },
-          ],
-        },
-      ],
-    },
-  },
 
   // Tests and stories assert known fixture invariants (queried elements, seeded
   // array indices), so non-null assertions are idiomatic there. Keep the rule

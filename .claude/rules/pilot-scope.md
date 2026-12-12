@@ -19,7 +19,7 @@ Synthetic or rollout work still requires separate authorization and a new chat.
 ## Scope
 
 React 19 is the only framework. Active workspaces are core, react, tailwind,
-eslint-plugin, identity-lab and `systems/lime`. Other retained source is historical
+eslint-plugin, identity-lab, `systems/lime` and `systems/sodium`. Other retained source is historical
 reference.
 Vue, React 18 and cross-framework parity are removed. No website build, package
 publication, deployment or old CLI distribution is part of this pilot. Packages

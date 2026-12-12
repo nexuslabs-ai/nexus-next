@@ -45,7 +45,7 @@ pnpm test:lime       # run Lime's stories; its unit tests run in test:unit
 
 See [CONTRIBUTING.md](CONTRIBUTING.md) for check scope and broader commands,
 [the implementation plan](docs/plans/SODIUM-IMPLEMENTATION-PLAN.md),
-[the recipe](recipes/SODIUM.md), and
+[the recipe](systems/sodium/spec/SODIUM.md), and
 [Phase 0 evidence](docs/phase-0/README.md), and
 [Phase 1 evidence](docs/phase-1/README.md), and
 [Phase 2 evidence](docs/phase-2/README.md), and
@@ -57,6 +57,7 @@ See [AUTHORING.md](AUTHORING.md) for the authoring workflow and local packaging,
 [Lime's spec](systems/lime/spec/LIME.md) and [gap list](systems/lime/GAPS.md).
 [Phase 6](docs/phase-6/README.md) is the history of the first Lime proof.
 
+The inherited docs website, examples, CLI and install catalog have been removed.
 The original project's history and tags are retained. The source branch tips are
 archived under `refs/archive/nexus/`. The first new commit imports selected authored
 uncommitted work and evidence. This repository has no remote and no deployment.
