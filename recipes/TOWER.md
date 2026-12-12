@@ -8,7 +8,7 @@ requirements. All exact values below are local proposals, not source CSS.
 
 Logistics control towers, dispatch, fleet and yard operations. Keep a live picture of many moving things quiet until one of them needs a decision, then make that decision unmistakable.
 
-Use a dark slate console by default, condensed signage type, square 2px geometry and 28px rows. Colour only ever means status, plan or selection: chrome stays slate and actions are monochrome, so a red lamp is the loudest thing on screen. Light is an authored alternative with the same hierarchy.
+Use a dark slate console by default, condensed signage type, square 2px geometry and 28px rows. Color only ever means status, plan or selection: chrome stays slate and actions are monochrome, so a red lamp is the loudest thing on screen. Light is an authored alternative with the same hierarchy.
 
 - Refero: not available when this recipe was prepared; there is no style record.
 - Mobbin: [Deputy schedule with a live status legend](https://mobbin.com/screens/fa53831a-00a8-4442-b4e1-82cc1d259ca6), [Felt map with an entity popover](https://mobbin.com/screens/58a17ddb-ae85-48cf-96d8-aa8c632517d7) and [Expensify inline hold reason](https://mobbin.com/screens/12345ff2-c224-44e5-991a-40687977ea94).
@@ -25,11 +25,12 @@ reference record for this recipe.
 
 | Decision | Evidence | Adaptation and role |
 | --- | --- | --- |
-| Colour only for status; monochrome actions | Category research: blue chrome and colour-only pills across the reference set | Slate chrome and ink or white actions; status lamps own the colour |
+| Color only for status; monochrome actions | Category research: blue chrome and color-only pills across the reference set | Slate chrome and ink or white actions; status lamps own the color |
 | Exceptions rail beside the live table | project44 exception management; Expensify screenshot | Each exception carries a reason, owner, deadline and one action; the map becomes a view, not the home |
-| Status as shape, word and colour | Deputy screenshot | Lamp glyphs ▲ ■ ◆ ● ○ beside words; planned versus actual is outline versus fill |
+| Status as shape, word and color | Deputy screenshot | Lamp glyphs ▲ ■ ◆ ● ○ beside words; planned versus actual is outline versus fill |
 | Condensed signage type and 28px rows | Samsara platform experience; Felt screenshot | Barlow Semi Condensed fits more columns; comfortable 36px rows stay available |
 | Keyboard-first row actions | Component rules below | Authored behavior; the screenshots show no keyboard model |
+| Condensed type, 28px rows and lamp glyphs set Tower apart from Carbon and Ledger | `recipes/CARBON.md` and `recipes/LEDGER.md` | Tower shares Carbon's dark ruled console and blur-free rectangular Dialog, and Ledger's monochrome ink action. Barlow Semi Condensed, 28px default rows and the ▲ ■ ◆ ● ○ lamps are what make it Tower; a build that loses any of the three drifts toward Carbon or Ledger |
 
 ## Foundations
 
@@ -42,7 +43,7 @@ checks every listed brand in both modes. Exact colors may change to meet contras
 The component rules below define
 how each interactive state consumes these roles. Place success/warning/danger text
 on its matching wash and include a visible label/icon. Do not reuse status colors
-as course categories, series colors or decoration.
+as carrier categories, series colors or decoration.
 
 | Role | Light | Dark |
 | --- | --- | --- |
@@ -67,7 +68,7 @@ as course categories, series colors or decoration.
 | danger-hover | #5D150E | #FFE6E3 |
 | danger-pressed | #3E100B | #FFF4F2 |
 | danger-wash | #FFF4F2 | #3E100B |
-| success | #176B3A | #AEECC4 |
+| success | #005529 | #AEECC4 |
 | success-wash | #EDFBF1 | #042A13 |
 | warning | #693800 | #F8D69B |
 | warning-wash | #FEF6E8 | #381802 |
@@ -80,45 +81,53 @@ its GAPS.md when it is built.
 
 | Role | Light | Dark | Use |
 | --- | --- | --- | --- |
-| accent | #1A5FBF | #7CC4FF | Plan, selection and focus emphasis |
+| accent | #1A5FBF | #7CC4FF | Plan and selection emphasis |
 | on-accent | #FFFFFF | #111715 | Text on accent fills |
 | accent-wash | #F0F8FF | #0C2141 | Soft accent background |
 | selected | #F0F8FF | #0C2141 | Selected rows and items |
-| info | #1A5FBF | #BBE0FF | Information text and icons |
+| info | #0E438B | #BBE0FF | Information text and icons |
 | info-wash | #F0F8FF | #0C2141 | Information wash |
 | nav | #1A2220 | #111715 | Navigation background |
-| nav-text | #E1E8E5 | #E1E8E5 | Navigation items |
+| nav-text | #E1E8E5 | #E1E8E5 | Navigation items, and focus on the nav |
 | nav-active | #35433F | #26312E | Current navigation item |
-| nav-active-text | #FFFFFF | #F1F5F3 | Text of the current navigation item |
+| nav-active-text | #FFFFFF | #F1F5F3 | Text of the current navigation item, and focus on it |
 | header | #FFFFFF | #1A2220 | Page header band |
-| header-text | #111715 | #E1E8E5 | Text on the header band |
-| inverse | #1A2220 | #E1E8E5 | Toast and tooltip fill |
-| on-inverse | #F1F5F3 | #111715 | Text on the inverse fill |
+| header-text | #111715 | #E1E8E5 | Text on the header band, and focus on it |
 
 Accent is plan blue: selection and planned (not actual) data, such as an
-outlined dock slot. Focus is a neutral ring in the text color, so it never reads
-as plan or status. Accent fills carry only short bold labels. Info shares the
-same hue. Status colors never appear on chrome, charts or badges that do not
-report a status.
+outlined dock slot. Accent fills carry only short bold labels. Info uses the same
+hue. Status colors never appear on chrome, charts or badges that do not report a
+status.
 
-Values trace to the foundation's semantic tokens, apart from the moves listed
-in Authored gaps and acceptance: page is `color.bg.canvas`, surface and field
-are `color.bg.surface`, well is `color.bg.subtle`, line is `color.border.default`,
-control-edge is `color.border.strong`, action, on-action and action-hover are
-`color.primary.default`, `color.text.on-primary` and `color.primary.hover`, link
-and focus are `color.text.link` and `color.border.focus`, and each status role is
-that status's `text`, `bg`, `solid` or `on-solid` token. Five roles have no
-foundation token and are derived on the same scales: surface-hover is the
-midpoint of well and the next neutral step, surface-pressed is that next step,
-action-pressed is one step past action-hover, and danger-hover and
-danger-pressed are one and two steps past danger. Where a midpoint sat too close
-to its neighbors, surface-hover and surface-pressed use whole steps instead.
-Authored gaps and acceptance also records every contrast measurement.
+Focus is a 2px outline in the text role of the fill it sits on: text on page,
+surface, well, field and selected rows, nav-text on the nav and nav-active-text on
+the current nav item. Each of those edges is in the pair table below.
 
-Proposed brand list: plan blue #1A5FBF first. The brand color drives accent, link
-and selected. The slate neutrals and the monochrome action stay fixed colors.
-This is a deliberate tension with the one-brand-color generator: Tower's identity
-is that actions carry no brand color, so the brand shows only in plan and focus.
+Where each role comes from:
+
+| Role | Source |
+| --- | --- |
+| page | `color.bg.canvas` |
+| surface, field | `color.bg.surface` |
+| well | `color.bg.subtle` |
+| line | `color.border.default` |
+| control-edge | `color.border.strong` |
+| text, muted, link | `color.text.default`, `color.text.muted`, `color.text.link` |
+| action, on-action, action-hover | `color.primary.default`, `color.text.on-primary`, `color.primary.hover` |
+| focus | The text role of the fill it sits on, not `color.border.focus` |
+| Status roles | Each status's `text`, `bg`, `solid` and `on-solid` tokens |
+| surface-hover | Derived: the midpoint of well and the next neutral step, or that whole step where the midpoint sat too close to its neighbors |
+| surface-pressed | Derived: the next neutral step, or the midpoint of the next two steps where a whole step was too dark for text |
+| action-pressed | Derived: one step past action-hover |
+| danger-hover, danger-pressed | Derived: one and two steps past danger |
+
+Values that moved from these sources are listed under Authored gaps and acceptance.
+
+Proposed brand list: plan blue #1A5FBF first. The brand color drives accent,
+info, link and selected. The slate neutrals and the monochrome action stay fixed
+colors. This is a deliberate tension with the one-brand-color generator: Tower's
+identity is that actions carry no brand color, so the brand shows only in plan,
+links and selection.
 
 ### Typography
 
@@ -141,19 +150,18 @@ text-size preference. Content must grow rather than clip.
 | State duration | 100ms |
 | Dialog enter / exit | 200ms / 150ms; opacity with a 4px rise, centered |
 | Easing by role | enter cubic-bezier(0.2, 0, 0, 1); exit cubic-bezier(0.4, 0, 1, 1); move cubic-bezier(0.65, 0, 0.35, 1); color and border `ease`, cubic-bezier(0.25, 0.1, 0.25, 1) |
-| Press scale | Opted out: Tower is a dense, high-frequency console where the same row actions repeat hundreds of times a shift, so the pressed fill, shown at once, is the press feedback |
-| Hover-only effects | `@media (hover: hover) and (pointer: fine)` |
-| Table row height, compact / comfortable | 28 / 36px; compact is the default |
+| Press scale | Opted out: Tower is a dense, high-frequency console where the same row actions repeat hundreds of times a shift, so the pressed fill is the press feedback |
+| Hover-only effects | None. Row, Button and Card hover change only fills, written with the plain `hover:` variant. A hover-only effect added later goes behind `@media (hover: hover) and (pointer: fine)`, written as an authored media query |
+| Table row height, compact / comfortable | 28 / 36px; compact is the default. Tables are native page markup, not one of the five components |
 | Status radius | 2px |
 | Line / control-edge / focus width | 1 / 1 / 2px |
 | Floating / overlay shadow | Three layers each. Light 0 1px 2px rgba(17,23,21,0.08), 0 4px 8px rgba(17,23,21,0.08), 0 12px 24px rgba(17,23,21,0.12) / 0 2px 4px rgba(17,23,21,0.08), 0 8px 16px rgba(17,23,21,0.12), 0 24px 48px rgba(17,23,21,0.18); dark the same offsets at rgba(0,0,0,0.4), 0.3 and 0.4 / 0.4, 0.4 and 0.5. Panels use borders, never shadows |
-| Hover and selection | Row hover and keyboard row selection change instantly; button and field colors take 100ms |
+| Hover and selection | Row hover and keyboard row selection change at once; button and field colors take 100ms |
 | Interaction states | Hover, selected and current states change color, never font weight, so text never reflows |
-| Press | The pressed fill shows at once on pointer-down, Enter or Space and returns over 100ms; the action fires on release, so dragging away cancels. Nothing scales |
-| Hit areas | Compact 28px controls extend their hit area to 40px with a pseudo-element wherever it does not overlap a neighbor |
+| Press | A pointer press shows the pressed fill at once and returns it over 100ms. The action fires on release, so dragging away cancels. Enter and Space show and clear the pressed fill at once, and activation follows the native button: Enter on key down, Space on key up. Nothing scales |
+| Hit areas | Controls have at least a 40px hit area and standalone icon actions 44px, for every input type. Compact 28px controls extend theirs with a pseudo-element wherever it does not overlap a neighbor |
 | Pending | The arc turns once every 600ms, linear |
-| Changed value | One background highlight that fades over 1200ms. It is a one-shot keyframe, so a second change restarts it from full |
-| Tooltips | Icon-only actions show their name after 400ms; while one tooltip is open, the next opens at once with no animation |
+| Changed value | A change that arrives from live data, such as a new ETA from a carrier feed, gets one background highlight that fades over 1200ms as a one-shot keyframe. A second change restarts it from full. A change the person makes, by pointer or keyboard, shows at once with no highlight. Reduced motion shows the highlight without the fade and clears it after 1200ms |
 | Icons | Lucide 0.469.0, 1.75px stroke, square caps, miter joins |
 
 Use the spacing scale and preference rules below. A label wrapping to two lines
@@ -162,11 +170,11 @@ at least 44px hit areas for standalone compact icon actions without overlap.
 
 ## Five component recipes
 
-- **Button:** a square 2px rectangle with a 1px reserved edge and no shadow. Default is the monochrome action: slate ink in light, panel white in dark. Color enters only through destructive and error. Labels are a verb and an object ("Rebook dock"); a leading 16px icon is optional. Shortcut hints sit beside row actions in muted text, never inside the button's accessible name. Press feedback is the pressed fill, shown at once: never a scale, ripple or glow.
-- **Input:** a 1px control edge on the field fill, label above in muted 12px at 600, hint or error below. Quantities and times are tabular and end-aligned; free text stays start-aligned. Editable text is 16px even on compact screens.
+- **Button:** a square 2px rectangle with a 1px reserved edge and no shadow. Default is the monochrome action: slate ink in light, panel white in dark. Color enters only through destructive and error. Labels are a verb and an object ("Rebook dock"); a leading 16px icon is optional. Shortcut hints sit beside row actions in muted text, never inside the button's accessible name. Press feedback is the pressed fill: never a scale, ripple or glow.
+- **Input:** a 1px control edge on the field fill, a label above in muted 13/18px at 600, and a hint or error below. Quantities and times are tabular and end-aligned; free text stays start-aligned. Editable text is 16px even on compact screens.
 - **InputGroup:** a time field with the site's zone as trailing text ("16:40", then "PST") and an optional trailing ghost "Now" action. The zone is never part of the editable value and is not focusable. A dock or site code may lead as muted text.
-- **Card:** a ruled 2px panel, flat, for board tiles and summaries, never wrapped around a table. The header holds the ID and a status lamp, body rows are divided, the footer holds owner and time. An interactive card opens through its ID link, not a link around the whole card; on a hover-capable pointer, hovering it adds the well fill, never a shadow or a lift.
-- **Dialog:** a rectangular raised panel with a 1px line edge and the floating shadow; title and close on one row, description below, a body comparing the current and proposed slot, and a footer with Cancel (ghost) and the named action (default). Scrim rgba(0,0,0,0.6) in both themes. No background blur. Opened with the pointer, it and its scrim fade in over 200ms, the panel rising 4px, and leave over 150ms with opacity only; opened with Enter or closed with Escape, it appears and disappears at once. It stays centered and never scales.
+- **Card:** a ruled 2px panel, flat, for board tiles and summaries, never wrapped around a table. The header holds the ID and a status lamp, body rows are divided, and the footer holds owner and time. An interactive card opens through its ID link, not a link around the whole card. Hovering it adds the well fill, never a shadow or a lift.
+- **Dialog:** a rectangular raised panel with a 1px line edge and the floating shadow. Title and close share one row, with the description below, a body comparing the current and proposed slot, and a footer with Cancel (ghost) and the named action (default). Scrim rgba(0,0,0,0.6) in both themes, with no background blur. Opened with the pointer, it and its scrim fade in over 200ms on the enter curve, the panel rising 4px, and leave over 150ms on the exit curve. Opened with Enter or closed with Escape, it appears and disappears at once. It stays centered and never scales.
 
 All Button and Input variants, sizes, focus, invalid, pending and disabled
 treatments are defined by the component rules below plus these values. Use the explicit
@@ -178,7 +186,7 @@ An exceptions rail beside the live shipment table. Each open exception shows a l
 
 ## Proving screen and flow
 
-Inbound today → move to the exceptions rail with the keyboard → open the late shipment → rebook it in Dialog (choose a dock, confirm the zoned time) → submit → confirm with an undo offer and update the row in place with one highlight. Cover no open exceptions, a dock that is already taken, a pending save and a keyboard-only pass (J and K to move, Enter to open, A to assign) in which nothing animates.
+Inbound today → move to the exceptions rail with the keyboard → open the late shipment → rebook it in Dialog (choose a dock, confirm the zoned time) → submit → the row updates in place and shows an inline confirmation with an Undo button, which stays until the next row action. Cover no open exceptions, a dock that is already taken, a pending save and a keyboard-only pass (J and K to move, Enter to open, A to assign) in which nothing animates.
 
 Use the same fixture data across light/dark and width comparisons. This is a
 proposed implementation exercise, not a flow observed end-to-end in either tool.
@@ -191,15 +199,151 @@ Reject color used for chrome, branding or chart series in status hues; looping a
 
 ## Authored gaps and acceptance
 
-The light theme, the derived roles (surface-hover, surface-pressed, action-pressed, danger-hover, danger-pressed), the large control size, control padding, Dialog widths, padding and scrim, the InputGroup and Dialog anatomy, keyboard shortcuts and the proving flow are authored. The foundation used 13px field text and breakpoints at 600, 960 and 1440px; this recipe raises editable text to 16px and adopts the 768px navigation rule below, keeping 960 and 1440px for side-panel behavior. The foundation's Select, Table, Badge and Toast are outside the five components and need separate component work; the proving flow's undo confirmation depends on that Toast.
+Authored in this recipe, with no source in the published foundation:
 
-Look and feel were reviewed with the ask-emil skills, in sequence: emil-design-foundations, then emil-animations and emil-ui-polish. Focus moves from blue 600 / 300 (#0071D9 / #7CC4FF) to a neutral ring in the text color (slate 950 / 50), because colored focus rings clash and Tower's blue already means plan. Only one primary Button shows at a time in the exceptions rail. Cards open through a link rather than a link around the card. Floating and overlay shadows are layered. State changes take 100ms, inside the 100–150ms band; the pointer-opened Dialog and its scrim take 200ms in and 150ms out, while keyboard-driven steps never animate. Press shows at once, fires on release and never changes weight or scale. Compact controls extend to 40px hit areas, and the changed-value highlight is a one-shot keyframe. The focus change was measured again in the checks below.
+- The light theme.
+- The derived roles surface-hover, surface-pressed, action-pressed, danger-hover and danger-pressed.
+- The large control size, control padding, and the Dialog widths, padding and scrim.
+- The InputGroup and Dialog anatomy, the keyboard shortcuts, the inline row confirmation and the proving flow.
 
-Changed from the published foundation to meet this repository's floors, each by moving along its own scale. Light: muted moves from slate 600 to 700 (#465751 to #35433F); it was Lc 72 on the well. Danger moves from red 700 to 800 (#B42318 to #83140C), with hover 800 to 900 and pressed 900 to 950; danger text was Lc 66.3 on the well and 74.3 on the page. Link moves from blue 700 to 800 (#1A5FBF to #0E438B; Lc 73.4 on the page), warning from amber 700 to 800 (#8C5A00 to #693800; Lc 74.1 on its wash) and nav text from slate 200 to 100 (#C3D0CB to #E1E8E5; Lc 74.1). Dark: muted was Lc 52–56 and slate 200 still reached only Lc 71–74, so text moves from slate 100 to 50 (#E1E8E5 to #F1F5F3) and muted from slate 300 to 100 (#9DB0A9 to #E1E8E5), one step below text. Danger moves from red 300 to 200 (#FFABA0 to #FFCDC6), with hover 200 to 100 and pressed 100 to 50, because danger text was Lc 64–68; one danger role serves text, the invalid edge and the destructive fill, with a red-950 label. Link moves from blue 300 to 200 (#7CC4FF to #BBE0FF; Lc 65–66), success from green 300 to 200 (#7FDBA3 to #AEECC4; Lc 71), warning from amber 300 to 200 (#FFC145 to #F8D69B; Lc 73), info from blue 300 to 200 (#7CC4FF to #BBE0FF; Lc 64.7) and nav text from slate 300 to 100 (#9DB0A9 to #E1E8E5; Lc 56.3). Action hover moves from slate 200 to 100 (#C3D0CB to #E1E8E5) and pressed from slate 300 to 200 (#9DB0A9 to #C3D0CB), because the slate-950 label on slate 300 was Lc 57.8.
+Deviations from the published foundation:
 
-Measured on the hex values above with the generator's APCA 0.0.98G-4g formula (the apca-w3 constants that `systems/lime/color/engine/measure.ts` uses) and the WCAG 2 ratio. Each mode has 61 checks. 27 body pairs need Lc 75 and 4.5:1: text, muted and danger on page, surface, well and field; danger and text on danger-wash; link on page and surface; success and warning on their wash and on surface; text on selected and accent-wash; and the local nav, current nav, inverse, info and header text. Ten ui pairs need Lc 60 and 4.5:1: text on surface-hover and surface-pressed, muted on surface-hover, on-action and on-danger on rest, hover and pressed, and on-accent on accent, because accent fills carry only short bold labels. Fifteen edges need 3:1: control-edge, focus and the invalid danger edge on page, surface, well and field, the danger edge on danger-wash, focus on selected, and the plan-blue accent mark on surface. Nine rest/hover/pressed neighbors need an OKLab distance of 0.02: action, danger and the surface states, including hover against page, surface, well and field. No text uses the incidental tier. All 122 checks pass. The lowest results are body Lc 75.1 (light info on info-wash), ui Lc 67.3 (dark on-accent on accent), text 5.7:1, edge 3.76:1 and state distance 0.033. These are document measurements of authored values; the system's own check runs later on generated colors.
+- Editable text is 16px; the foundation used 13px.
+- Navigation follows the 768px rule below, with 960 and 1440px kept for side-panel behavior; the foundation used 600, 960 and 1440px.
+- The inverse and on-inverse roles are dropped: they served only the Toast and tooltip, which are not among the five components.
+- The foundation's Select, Table, Badge and Toast are not among the five components. Tables are native page markup, and the proving flow confirms inline instead of with a Toast.
+- These colors moved to meet the contrast floors or the focus rule:
 
-Brand and accent fills: plan blue #1A5FBF takes white at Lc 85.1 (6.12:1), and ink reaches only Lc 22.9, so nothing dark sits on it; Tower's default Button stays monochrome and never uses the brand fill. The dark accent #7CC4FF carries only short bold labels in slate 950, at Lc 67.3.
+| Role | Mode | Was | Now | Why |
+| --- | --- | --- | --- | --- |
+| muted | light | slate 600 #465751 | slate 700 #35433F | Lc 72 on the well |
+| link | light | blue 700 #1A5FBF | blue 800 #0E438B | Lc 73.4 on the page |
+| focus | light | blue 600 #0071D9 | slate 950 #111715 | Focus takes the text role of its fill, never a brand color |
+| danger | light | red 700 #B42318 | red 800 #83140C | Lc 66.3 on the well |
+| danger-hover | light | red 800 #83140C | red 900 #5D150E | Follows danger, one step past it |
+| danger-pressed | light | red 900 #5D150E | red 950 #3E100B | Follows danger, two steps past it |
+| success | light | green 700 #176B3A | green 800 #005529 | Lc 67.5 on the well |
+| warning | light | amber 700 #8C5A00 | amber 800 #693800 | Lc 74.1 on its wash |
+| info | light | blue 700 #1A5FBF | blue 800 #0E438B | Lc 65.4 on the well |
+| nav-text | light | slate 200 #C3D0CB | slate 100 #E1E8E5 | Lc 74.1 on the nav |
+| text | dark | slate 100 #E1E8E5 | slate 50 #F1F5F3 | Keeps text above muted, which moves to slate 100 |
+| muted | dark | slate 300 #9DB0A9 | slate 100 #E1E8E5 | Lc 52–56; slate 200 measured Lc 71.4–75.4, under 75 on surface and well |
+| action-hover | dark | slate 200 #C3D0CB | slate 100 #E1E8E5 | Keeps pressed one step past hover |
+| action-pressed | dark | slate 300 #9DB0A9 | slate 200 #C3D0CB | The slate 950 label on slate 300 was Lc 57.8 |
+| link | dark | blue 300 #7CC4FF | blue 200 #BBE0FF | Lc 65–66 |
+| focus | dark | blue 300 #7CC4FF | slate 50 #F1F5F3 | Focus takes the text role of its fill, never a brand color |
+| danger | dark | red 300 #FFABA0 | red 200 #FFCDC6 | Lc 64–68 |
+| danger-hover | dark | red 200 #FFCDC6 | red 100 #FFE6E3 | Follows danger, one step past it |
+| danger-pressed | dark | red 100 #FFE6E3 | red 50 #FFF4F2 | Follows danger, two steps past it |
+| success | dark | green 300 #7FDBA3 | green 200 #AEECC4 | Lc 71 |
+| warning | dark | amber 300 #FFC145 | amber 200 #F8D69B | Lc 73 |
+| info | dark | blue 300 #7CC4FF | blue 200 #BBE0FF | Lc 64.7 on its wash |
+| nav-text | dark | slate 300 #9DB0A9 | slate 100 #E1E8E5 | Lc 56.3 on the nav |
+
+Brand and accent fills:
+
+- Plan blue #1A5FBF takes white at Lc 85.1 (6.12:1); ink reaches only Lc 22.9. The default Button stays monochrome and never uses the brand fill.
+- The dark accent #7CC4FF carries only short bold labels in slate 950, at Lc 67.3, so it is measured at the ui tier.
+
+Contrast pairs, measured on the hex values above with the APCA 0.0.98G-4g constants that `systems/lime/color/engine/measure.ts` uses and the WCAG 2 ratio. Body text needs Lc 75 and 4.5:1, ui text Lc 60 and 4.5:1, edges 3:1, and neighboring rest, hover and pressed fills an OKLab distance of 0.02. All 95 pairs pass in light and in dark.
+
+| Pair | Needs | Light | Dark |
+| --- | --- | --- | --- |
+| text on page | Lc 75, 4.5:1 | Lc 98.3, 16.50:1 | Lc 99.8, 16.50:1 |
+| muted on page | Lc 75, 4.5:1 | Lc 87.5, 9.43:1 | Lc 91.0, 14.58:1 |
+| link on page | Lc 75, 4.5:1 | Lc 85.1, 8.70:1 | Lc 84.1, 13.15:1 |
+| danger on page | Lc 75, 4.5:1 | Lc 85.4, 9.22:1 | Lc 82.4, 12.79:1 |
+| success on page | Lc 75, 4.5:1 | Lc 83.6, 8.19:1 | Lc 85.8, 13.48:1 |
+| warning on page | Lc 75, 4.5:1 | Lc 85.5, 8.81:1 | Lc 83.6, 13.03:1 |
+| info on page | Lc 75, 4.5:1 | Lc 85.1, 8.70:1 | Lc 84.1, 13.15:1 |
+| text on surface | Lc 75, 4.5:1 | Lc 104.8, 18.15:1 | Lc 98.5, 14.76:1 |
+| muted on surface | Lc 75, 4.5:1 | Lc 94.1, 10.37:1 | Lc 89.7, 13.05:1 |
+| link on surface | Lc 75, 4.5:1 | Lc 91.6, 9.57:1 | Lc 82.9, 11.77:1 |
+| danger on surface | Lc 75, 4.5:1 | Lc 91.9, 10.14:1 | Lc 81.1, 11.44:1 |
+| success on surface | Lc 75, 4.5:1 | Lc 90.1, 9.01:1 | Lc 84.5, 12.06:1 |
+| warning on surface | Lc 75, 4.5:1 | Lc 92.1, 9.69:1 | Lc 82.3, 11.66:1 |
+| info on surface | Lc 75, 4.5:1 | Lc 91.6, 9.57:1 | Lc 82.9, 11.77:1 |
+| text on well | Lc 75, 4.5:1 | Lc 90.3, 14.58:1 | Lc 95.8, 12.23:1 |
+| muted on well | Lc 75, 4.5:1 | Lc 79.5, 8.33:1 | Lc 87.0, 10.81:1 |
+| link on well | Lc 75, 4.5:1 | Lc 77.0, 7.69:1 | Lc 80.2, 9.75:1 |
+| danger on well | Lc 75, 4.5:1 | Lc 77.3, 8.15:1 | Lc 78.4, 9.48:1 |
+| success on well | Lc 75, 4.5:1 | Lc 75.6, 7.24:1 | Lc 81.8, 9.99:1 |
+| warning on well | Lc 75, 4.5:1 | Lc 77.5, 7.79:1 | Lc 79.7, 9.66:1 |
+| info on well | Lc 75, 4.5:1 | Lc 77.0, 7.69:1 | Lc 80.2, 9.75:1 |
+| text on field | Lc 75, 4.5:1 | Lc 104.8, 18.15:1 | Lc 98.5, 14.76:1 |
+| muted on field | Lc 75, 4.5:1 | Lc 94.1, 10.37:1 | Lc 89.7, 13.05:1 |
+| link on field | Lc 75, 4.5:1 | Lc 91.6, 9.57:1 | Lc 82.9, 11.77:1 |
+| danger on field | Lc 75, 4.5:1 | Lc 91.9, 10.14:1 | Lc 81.1, 11.44:1 |
+| success on field | Lc 75, 4.5:1 | Lc 90.1, 9.01:1 | Lc 84.5, 12.06:1 |
+| warning on field | Lc 75, 4.5:1 | Lc 92.1, 9.69:1 | Lc 82.3, 11.66:1 |
+| info on field | Lc 75, 4.5:1 | Lc 91.6, 9.57:1 | Lc 82.9, 11.77:1 |
+| text on selected | Lc 75, 4.5:1 | Lc 100.0, 16.92:1 | Lc 98.2, 14.58:1 |
+| muted on selected | Lc 75, 4.5:1 | Lc 89.2, 9.66:1 | Lc 89.4, 12.89:1 |
+| link on selected | Lc 75, 4.5:1 | Lc 86.7, 8.92:1 | Lc 82.6, 11.62:1 |
+| danger on selected | Lc 75, 4.5:1 | Lc 87.1, 9.46:1 | Lc 80.8, 11.30:1 |
+| success on selected | Lc 75, 4.5:1 | Lc 85.3, 8.40:1 | Lc 84.2, 11.91:1 |
+| warning on selected | Lc 75, 4.5:1 | Lc 87.2, 9.04:1 | Lc 82.0, 11.52:1 |
+| info on selected | Lc 75, 4.5:1 | Lc 86.7, 8.92:1 | Lc 82.6, 11.62:1 |
+| text on surface-hover | Lc 60, 4.5:1 | Lc 83.0, 12.94:1 | Lc 93.5, 10.76:1 |
+| muted on surface-hover | Lc 60, 4.5:1 | Lc 72.2, 7.39:1 | Lc 84.7, 9.51:1 |
+| link on surface-hover | Lc 60, 4.5:1 | Lc 69.7, 6.82:1 | Lc 77.9, 8.58:1 |
+| danger on surface-hover | Lc 60, 4.5:1 | Lc 70.1, 7.23:1 | Lc 76.1, 8.34:1 |
+| success on surface-hover | Lc 60, 4.5:1 | Lc 68.3, 6.42:1 | Lc 79.5, 8.79:1 |
+| warning on surface-hover | Lc 60, 4.5:1 | Lc 70.2, 6.91:1 | Lc 77.3, 8.50:1 |
+| info on surface-hover | Lc 60, 4.5:1 | Lc 69.7, 6.82:1 | Lc 77.9, 8.58:1 |
+| text on surface-pressed | Lc 60, 4.5:1 | Lc 75.9, 11.41:1 | Lc 90.8, 9.43:1 |
+| muted on surface-pressed | Lc 60, 4.5:1 | Lc 65.1, 6.52:1 | Lc 82.1, 8.33:1 |
+| link on surface-pressed | Lc 60, 4.5:1 | Lc 62.6, 6.02:1 | Lc 75.2, 7.51:1 |
+| danger on surface-pressed | Lc 60, 4.5:1 | Lc 62.9, 6.38:1 | Lc 73.5, 7.30:1 |
+| success on surface-pressed | Lc 60, 4.5:1 | Lc 61.1, 5.66:1 | Lc 76.9, 7.70:1 |
+| warning on surface-pressed | Lc 60, 4.5:1 | Lc 63.1, 6.10:1 | Lc 74.7, 7.44:1 |
+| info on surface-pressed | Lc 60, 4.5:1 | Lc 62.6, 6.02:1 | Lc 75.2, 7.51:1 |
+| success on success-wash | Lc 75, 4.5:1 | Lc 85.6, 8.44:1 | Lc 83.8, 11.59:1 |
+| text on success-wash | Lc 75, 4.5:1 | Lc 100.3, 17.00:1 | Lc 97.8, 14.19:1 |
+| warning on warning-wash | Lc 75, 4.5:1 | Lc 87.1, 9.03:1 | Lc 82.0, 11.61:1 |
+| text on warning-wash | Lc 75, 4.5:1 | Lc 99.9, 16.90:1 | Lc 98.2, 14.69:1 |
+| danger on danger-wash | Lc 75, 4.5:1 | Lc 86.7, 9.41:1 | Lc 80.8, 11.53:1 |
+| text on danger-wash | Lc 75, 4.5:1 | Lc 99.6, 16.83:1 | Lc 98.2, 14.87:1 |
+| info on info-wash | Lc 75, 4.5:1 | Lc 86.7, 8.92:1 | Lc 82.6, 11.62:1 |
+| text on info-wash | Lc 75, 4.5:1 | Lc 100.0, 16.92:1 | Lc 98.2, 14.58:1 |
+| text on accent-wash | Lc 75, 4.5:1 | Lc 100.0, 16.92:1 | Lc 98.2, 14.58:1 |
+| on-action on action | Lc 60, 4.5:1 | Lc 105.7, 16.23:1 | Lc 98.3, 16.50:1 |
+| on-action on action-hover | Lc 60, 4.5:1 | Lc 98.1, 10.37:1 | Lc 90.3, 14.58:1 |
+| on-action on action-pressed | Lc 60, 4.5:1 | Lc 91.4, 7.66:1 | Lc 75.9, 11.41:1 |
+| on-danger on danger | Lc 60, 4.5:1 | Lc 96.2, 10.14:1 | Lc 80.3, 11.53:1 |
+| on-danger on danger-hover | Lc 60, 4.5:1 | Lc 102.1, 13.30:1 | Lc 91.2, 13.77:1 |
+| on-danger on danger-pressed | Lc 60, 4.5:1 | Lc 105.4, 16.36:1 | Lc 97.6, 15.17:1 |
+| on-accent on accent (short bold labels only) | Lc 60, 4.5:1 | Lc 85.1, 6.12:1 | Lc 67.3, 9.68:1 |
+| nav-text on nav | Lc 75, 4.5:1 | Lc 89.7, 13.05:1 | Lc 91.0, 14.58:1 |
+| nav-active-text on nav-active | Lc 75, 4.5:1 | Lc 98.1, 10.37:1 | Lc 95.8, 12.23:1 |
+| header-text on header | Lc 75, 4.5:1 | Lc 104.8, 18.15:1 | Lc 89.7, 13.05:1 |
+| control-edge on page | 3:1 | 4.87:1 | 5.08:1 |
+| focus on page | 3:1 | 16.50:1 | 16.50:1 |
+| danger on page (invalid edge) | 3:1 | 9.22:1 | 12.79:1 |
+| control-edge on surface | 3:1 | 5.36:1 | 4.54:1 |
+| focus on surface | 3:1 | 18.15:1 | 14.76:1 |
+| danger on surface (invalid edge) | 3:1 | 10.14:1 | 11.44:1 |
+| control-edge on well | 3:1 | 4.31:1 | 3.76:1 |
+| focus on well | 3:1 | 14.58:1 | 12.23:1 |
+| danger on well (invalid edge) | 3:1 | 8.15:1 | 9.48:1 |
+| control-edge on field | 3:1 | 5.36:1 | 4.54:1 |
+| focus on field | 3:1 | 18.15:1 | 14.76:1 |
+| danger on field (invalid edge) | 3:1 | 10.14:1 | 11.44:1 |
+| danger on danger-wash (invalid edge on its fill) | 3:1 | 9.41:1 | 11.53:1 |
+| focus on selected | 3:1 | 16.92:1 | 14.58:1 |
+| nav-text on nav (focus on nav) | 3:1 | 13.05:1 | 14.58:1 |
+| nav-active-text on nav-active (focus on current nav) | 3:1 | 10.37:1 | 12.23:1 |
+| header-text on header (focus on header band) | 3:1 | 18.15:1 | 13.05:1 |
+| accent on surface (plan mark) | 3:1 | 6.12:1 | 8.66:1 |
+| action → action-hover | 0.02 OKLab | 0.126 | 0.042 |
+| action-hover → action-pressed | 0.02 OKLab | 0.071 | 0.079 |
+| danger → danger-hover | 0.02 OKLab | 0.085 | 0.062 |
+| danger-hover → danger-pressed | 0.02 OKLab | 0.076 | 0.035 |
+| well → surface-hover | 0.02 OKLab | 0.039 | 0.034 |
+| surface-hover → surface-pressed | 0.02 OKLab | 0.040 | 0.033 |
+| surface → surface-hover | 0.02 OKLab | 0.115 | 0.093 |
+| page → surface-hover | 0.02 OKLab | 0.081 | 0.139 |
+| field → surface-hover | 0.02 OKLab | 0.115 | 0.093 |
 
 Apply every item in Implementation acceptance below.
 Before accepting this system, render the five components together and compare
@@ -262,11 +406,15 @@ specification gap, not permission to borrow Sodium or Lime values.
 | link | transparent + link, underline | underline 2px | underline 3px |
 
 Keep edge space reserved so state changes do not move text. Link uses body-sized
-text with a 3px underline offset. No variant gains a gradient or glow. Every
-variant except link scales to 0.96 while pressed, as a 150ms ease-out transition
-of `scale` only; reduced motion removes it. A recipe for dense, high-frequency
-screens may opt out in its geometry table, and then no Button in that system
-scales.
+text with a 3px underline offset. No variant gains a gradient or glow.
+
+Every variant except link scales to 0.96 while a pointer presses it
+(`:active:not(:focus-visible)`). The scale runs for 150ms on the recipe's enter
+curve and releases over 150ms on the same curve.
+
+Keyboard activation shows the pressed fill at once, with no scale. Reduced
+motion removes the scale. A recipe for dense, high-frequency screens may opt out
+in its geometry table, and then no Button in that system scales.
 
 Inputs support bordered, borderless, ghost and mono. Bordered uses field fill and
 control-edge; borderless uses the same fill without an edge; ghost uses transparent
@@ -281,10 +429,14 @@ click state unless explicitly interactive.
 Disabled and pending override hover/pressed: well fill, muted text, line edge,
 no opacity on the whole component. Use disabled semantics, not color alone.
 Focus remains visible when applicable and is never replaced by a hover treatment.
-Use a 2px focus outline with 2px offset in the focus role, which defaults to the
-text color, not a brand color; retain an unconditional outline path that can
-survive forced colors. Focus outlines appear instantly. Verify it in a rendered
-browser.
+
+Use a 2px focus outline with a 2px offset. The outline takes the text role of
+the fill it sits on, never a brand color. That role is `text` on page, surface,
+well and field, and the inverse, nav or header text role on those fills.
+
+Focus edges and outlines appear at once, with no transition. Keep an
+unconditional outline path that survives forced colors. Verify the forced-colors
+outline in a rendered browser.
 
 ## Size, layout and preference rules
 
@@ -294,9 +446,15 @@ This recipe lists small/default/large heights and horizontal padding in order.
 Keep icon glyphs at 16/20/20px and icon-label gaps at 8px. Icon-only controls are
 square at the corresponding minimum height; allow growth for text preferences.
 All field text is at least 16px in every size, deliberately authored to avoid
-depending on a pointer-specific font rule. Render text with
-`-webkit-font-smoothing: antialiased` and `-moz-osx-font-smoothing: grayscale`,
-and subset font files to the characters the system needs.
+depending on a pointer-specific font rule.
+
+Fonts render with `-webkit-font-smoothing: antialiased` and
+`-moz-osx-font-smoothing: grayscale`. The system keeps its scope's
+font-smoothing preference and defaults it to on.
+
+Subset font files to U+0000–017F (Basic Latin to Latin Extended-A), U+2000–206F
+(General Punctuation) and U+20A0–20CF (Currency Symbols). Add any symbol the
+system's own text uses, such as key-hint glyphs.
 
 Use 4/8/12/16/24/32/48/64px spacing. Component arrangement responds to its container;
 page-shell navigation responds to the viewport. At 320px, no page-level horizontal
@@ -309,37 +467,60 @@ Cap height at `calc(100svh - 64px)`. Below a 480px dialog container width, stack
 footer actions at full width. Preserve reading and keyboard order.
 Use browser-default scrollbars. Light and dark values are explicit, not mechanical
 inversion. Honor explicit text-size and reduced-motion preferences. No authored
-OS, browser, support, forced-colors or reduced-motion queries. The one authored
-pointer query is `@media (hover: hover) and (pointer: fine)`: effects that exist
-only on hover, such as a Card lift, row hover or a shadow-layer fade, sit behind
-it. Tailwind v4's `hover:` variant supplies only the `(hover: hover)` half, so
-each recipe's geometry table says which form its system uses.
+OS, browser, support, forced-colors or reduced-motion queries.
 
-Easing follows four roles, and each recipe's geometry table gives its own curve
-for each: ease-out for things entering, ease-in for things leaving, ease-in-out
-for elements moving while on screen, and `ease` for color and border changes.
+The one authored pointer query is `@media (hover: hover) and (pointer: fine)`.
+It wraps hover-only effects (effects beyond the hover state fill, such as a
+lift, a shadow layer or revealed actions). Hover-column fills use the plain
+`hover:` variant.
+
+Tailwind v4's `hover:` variant supplies only the `(hover: hover)` half, so it
+doesn't gate a hover-only effect alone. Each recipe's geometry table says how
+its system writes the full query, as an authored media query or a custom
+variant.
+
+Easing follows four roles: ease-out for things entering, ease-in for things
+leaving, ease-in-out for elements moving on screen, and `ease` for color and
+border changes. Each recipe's geometry table gives its own curve for each role.
 The table also states the state duration and the Dialog's enter and exit
-durations. A Dialog enters on the ease-out and exits on the ease-in, 20–30%
-faster than it enters, with opacity and either a rise of at most 4px or a scale
-from 0.97; it never starts from scale(0) and stays centered. Its scrim fades on
-the same durations and curves. When a system adds Select, Menu or Popover, they
-scale from their trigger, with `transform-origin` at the trigger; modals stay
-centered. Transitions name their properties and never use `transition: all`:
-state changes transition color, background-color and border-color, and movement
-animates only transform and opacity. Nothing transitions while the theme
-switches. Keyboard-initiated actions never animate: focus moves, row navigation,
-shortcuts, Escape and Dialogs opened from the keyboard change at once. Reduced
-motion sets transitions/entry motion to zero and shows a static pending glyph
-with a text status. Never animate numbers or rearrange content on hover.
+durations.
+
+A Dialog enters on the enter curve and exits on the exit curve. The exit lasts
+70–80% of the enter duration and reverses the entrance.
+
+The entrance is opacity alone, opacity with a translation of at most 4px, or
+opacity with a scale from 0.97. The Dialog never starts from scale(0) and stays
+centered. Its scrim fades on the same durations and curves.
+
+When a system adds Select, Menu or Popover, each one scales from 0.97 with
+opacity, with `transform-origin` at its trigger. It uses the Dialog's enter and
+exit durations and curves. Modals stay centered.
+
+Transitions name their properties and never use `transition: all`. State changes
+transition only color, background-color and border-color, never `outline-color`.
+Movement animates only transform, translate, scale and opacity.
+
+Keyboard-initiated actions never animate. Focus moves, row navigation,
+shortcuts, Escape and Dialogs opened from the keyboard change at once. A Dialog
+opened from the keyboard is one whose opening event was a keyboard event or a
+click with `detail` 0.
+
+That check reads the interaction, like `:focus-visible`, not the user's device
+or browser, so it isn't environment branching.
+
+Reduced motion sets transitions/entry motion to zero and shows a static pending
+glyph with a text status. Nothing transitions while the theme switches. Never
+animate numbers or rearrange content on hover.
 
 ## Guidance and evidence limits
 
 Reviewed bundled guide:
 [Light-dismiss a dialog](../.agents/skills/modern-web-guidance/guides/ui-behaviors/light-dismiss-a-dialog.md).
 It highlights accessible naming, modal focus and dismissal. Its native
-`closedby` and feature-detection fallback do not govern these proposals:
-pilot policy retains established Dialog behavior and prohibits environment
-branches. Verification here is prose review only; future implementation must
+`closedby` and feature-detection fallback do not govern these proposals: pilot
+policy retains established Dialog behavior and prohibits environment branches
+other than `@media (hover: hover) and (pointer: fine)` around hover-only
+effects. Verification here is prose review only; future implementation must
 check keyboard and dismissal behavior, not merely cite the guide.
 
 Reference screenshots show visible states only. They do not establish keyboard
@@ -353,16 +534,18 @@ Marketing imagery is not silently converted into everyday input or table styling
   leading/trailing icons, pending, read-only, invalid and 200% text.
 - Exercise the named sample flow with mouse and keyboard; include failed submission,
   recovery, empty data, busy state and successful completion.
-- Check motion with the reduced-motion preference on and off: the press scale or
-  the recipe's opt-out, Dialog enter and exit with its scrim, and no motion on
-  keyboard-initiated actions or theme switches. Hover-only effects must not
-  appear with a touch pointer.
+- Check motion with the reduced-motion preference on and off. Cover the press
+  scale or the recipe's opt-out, and Dialog enter and exit with its scrim.
+  Keyboard-initiated actions and theme switches must not animate.
+- Check hover-only effects with emulated `hover: none` and `pointer: coarse`.
+  They must not appear.
 - Check 320, 390, 768 and 1440px widths, nested scopes and portalled dialogs.
   Inspect focus visibility under forced colors and focused fields on a real phone.
 - Measure every actual foreground/background pair, including hover, pressed,
-  placeholder, tinted error and overlay controls. Target WCAG AA text and
-  non-text contrast and the repository's applicable APCA gate. Record failures;
-  these proposed palettes have not passed either gate.
+  placeholder, tinted error and overlay controls, and the focus outline on each
+  fill it sits on. Target WCAG AA text and non-text contrast and the
+  repository's applicable APCA gate. Record failures; these proposed palettes
+  have not passed either gate.
 - Record any altered values and unmapped requirements in the system's GAPS.md.
   Retain source provenance separately from implementation and acceptance evidence.
 - Run the current repository's applicable lint, typecheck, build and story-based
