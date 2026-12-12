@@ -9,17 +9,66 @@ under their own headings.
 
 ### Colors that differ from the recipe
 
+`generate.mjs` writes this table. It lists every generated color 0.02 or more
+in OKLab from its reference. For coral the reference is the recipe value. For
+the other brands a brand-derived color is compared with its rule output,
+because the recipe gives it no value. A token with no recipe role is compared
+with its rule output too. "Colors the fixer moves" gives the pair behind each
+coral row.
+
 <!-- generated:color-moves:start -->
+
+| Brand  | Mode  | Token                       | Reference | From      | To                             |     ΔE |
+| ------ | ----- | --------------------------- | --------- | --------- | ------------------------------ | -----: |
+| coral  | light | `error-subtle-foreground`   | recipe    | `#a62535` | `oklch(0.4402 0.1641 19.726)`  | 0.0395 |
+| coral  | light | `muted-foreground`          | recipe    | `#536173` | `oklch(0.4501 0.0338 254.824)` | 0.0375 |
+| coral  | dark  | `error-foreground`          | recipe    | `#351019` | `oklch(0.1353 0.0542 7.854)`   | 0.1014 |
+| coral  | dark  | `error-subtle-foreground`   | recipe    | `#ffacb4` | `oklch(0.8652 0.0734 13.095)`  | 0.0457 |
+| coral  | dark  | `muted-foreground`          | recipe    | `#acb8c8` | `oklch(0.8579 0.0264 255.586)` | 0.0796 |
+| coral  | dark  | `primary-background`        | recipe    | `#ff9687` | `#ffa193`                      | 0.0252 |
+| coral  | dark  | `primary-background-active` | recipe    | `#f78373` | `#ff9384`                      | 0.0403 |
+| coral  | dark  | `primary-background-hover`  | recipe    | `#ffab9e` | `#ffb5a9`                      | 0.0238 |
+| coral  | dark  | `primary-foreground`        | recipe    | `#27120e` | `#2c0805`                      | 0.0270 |
+| navy   | light | `error-subtle-foreground`   | recipe    | `#a62535` | `oklch(0.4402 0.1641 19.726)`  | 0.0395 |
+| navy   | light | `muted-foreground`          | recipe    | `#536173` | `oklch(0.4501 0.0338 254.824)` | 0.0375 |
+| navy   | dark  | `error-foreground`          | recipe    | `#351019` | `oklch(0.1353 0.0542 7.854)`   | 0.1014 |
+| navy   | dark  | `error-subtle-foreground`   | recipe    | `#ffacb4` | `oklch(0.8652 0.0734 13.095)`  | 0.0457 |
+| navy   | dark  | `muted-foreground`          | recipe    | `#acb8c8` | `oklch(0.8579 0.0264 255.586)` | 0.0796 |
+| blue   | light | `error-subtle-foreground`   | recipe    | `#a62535` | `oklch(0.4402 0.1641 19.726)`  | 0.0395 |
+| blue   | light | `link-foreground`           | rule      | `#215bd8` | `oklch(0.4875 0.2013 262.741)` | 0.0262 |
+| blue   | light | `muted-foreground`          | recipe    | `#536173` | `oklch(0.4501 0.0338 254.824)` | 0.0375 |
+| blue   | dark  | `error-foreground`          | recipe    | `#351019` | `oklch(0.1353 0.0542 7.854)`   | 0.1014 |
+| blue   | dark  | `error-subtle-foreground`   | recipe    | `#ffacb4` | `oklch(0.8652 0.0734 13.095)`  | 0.0457 |
+| blue   | dark  | `muted-foreground`          | recipe    | `#acb8c8` | `oklch(0.8579 0.0264 255.586)` | 0.0796 |
+| violet | light | `error-subtle-foreground`   | recipe    | `#a62535` | `oklch(0.4402 0.1641 19.726)`  | 0.0395 |
+| violet | light | `muted-foreground`          | recipe    | `#536173` | `oklch(0.4501 0.0338 254.824)` | 0.0375 |
+| violet | dark  | `error-foreground`          | recipe    | `#351019` | `oklch(0.1353 0.0542 7.854)`   | 0.1014 |
+| violet | dark  | `error-subtle-foreground`   | recipe    | `#ffacb4` | `oklch(0.8652 0.0734 13.095)`  | 0.0457 |
+| violet | dark  | `muted-foreground`          | recipe    | `#acb8c8` | `oklch(0.8579 0.0264 255.586)` | 0.0796 |
+
+Compared 256 colors (32 tokens × 2 modes × 4 brands); 25 differ by 0.02 or more.
+
 <!-- generated:color-moves:end -->
 
 ### Parts and values the agent invented
 
-| Item                                        | Choice                                                                                  | Why                                                                        |
-| ------------------------------------------- | --------------------------------------------------------------------------------------- | -------------------------------------------------------------------------- |
-| Brand list                                  | coral `#a7352a`, navy `#1e3a8a`, blue `#2563eb`, violet `#7c3aed`                       | The recipe gives one action color and no list.                             |
-| `link-foreground`, `control-border`         | New color names                                                                         | The recipe's link and control-edge roles have no existing nxds name.       |
-| `primary-ramp-300`, `primary-ramp-200`      | Two ladder-step tokens that the dark brand tints mix                                    | A mix of the two keeps hue and chroma, with no engine change.              |
-| `error-subtle-hover`, `error-subtle-active` | Fills for the `error` Button: mix 90 and 80 of `error-subtle` toward `error-background` | The floor needs a visible hover and pressed fill; the recipe has one fill. |
+| Item                                        | Choice                                                                                  | Why                                                                         |
+| ------------------------------------------- | --------------------------------------------------------------------------------------- | --------------------------------------------------------------------------- |
+| Brand list                                  | coral `#a7352a`, navy `#1e3a8a`, blue `#2563eb`, violet `#7c3aed`                       | The recipe gives one action color and no list.                              |
+| `link-foreground`, `control-border`         | New color names                                                                         | The recipe's link and control-edge roles have no existing nxds name.        |
+| `primary-ramp-300`, `primary-ramp-200`      | Two ladder-step tokens that the dark brand tints mix                                    | A mix of the two keeps hue and chroma, with no engine change.               |
+| `error-subtle-hover`, `error-subtle-active` | Fills for the `error` Button: mix 90 and 80 of `error-subtle` toward `error-background` | The floor needs a visible hover and pressed fill. The recipe has one fill.  |
+| `--nx-typography-font-field-mono`           | The field role in mono, on the ui scale                                                 | The mono Input changes only the text family. The recipe gives no mono size. |
+| `--nx-typography-font-code`                 | Identifiers at 14/20px in mono, on the code scale                                       | The recipe names a mono family for identifiers but no size.                 |
+| `--nx-underline-width`                      | `1px` at rest                                                                           | The recipe gives the link underline's hover and pressed widths only.        |
+| `--nx-layout-header-height`                 | `56px`: Card padding, a title line, padding                                             | The recipe gives no Card header height.                                     |
+| `--nx-motion-duration-pending`              | `800ms`, one turn of the pending arc                                                    | The recipe gives no arc speed.                                              |
+| `--nx-z-index-modal`                        | `50`                                                                                    | The recipe gives no stacking order for the Dialog.                          |
+
+### Brands dropped for contrast
+
+None. Every listed brand reaches its APCA floors and WCAG 4.5:1 on every text
+pair, in both modes. See "WCAG AA".
 
 ### Recipe items not met or open
 
@@ -57,9 +106,10 @@ stays too, so the widths are 320, 390, 768, 1280 and 1440px.
 The recipe's dark action colors are tints of its light action. Mixing the brand
 with white loses chroma: for coral the dark action lands ΔE 0.06 from the
 recipe. Mixing ladder steps 300 and 200 keeps hue and chroma, and hits a set
-lightness within ΔE 0.003 for every listed brand. So `primary-ramp-300` and
-`primary-ramp-200` carry the two steps, and the dark action tokens mix them.
-The engine stays untouched. The tokens are emitted, but no component reads them.
+lightness within about ΔE 0.003 for every listed brand. So `primary-ramp-300`
+and `primary-ramp-200` carry the two steps, and the dark action tokens mix
+them. The engine stays untouched. The tokens are emitted, but no component
+reads them.
 
 For coral, the five dark mixes land at OKLCH lightness 0.800 (action, amount
 66), 0.840 (hover, 29), 0.774 (pressed, 91), 0.816 (link, 51) and 0.862 (focus,
@@ -158,3 +208,211 @@ the brand does not tint them.
   one before, over the 0.03 minimum.
 - **Light action states.** Hover, pressed, link and focus mix the brand with
   black at 90, 80, 94 and 94. Each is within ΔE 0.0023 of the recipe.
+
+## Token names
+
+Colors are emitted as `--nx-color-<name>` and every other value under the name
+below. Names marked **new** are not existing nxds names. Existing color names
+come from `packages/core/src/lib/token-registry.ts`, and other existing names
+from `packages/tailwind/`.
+
+| Recipe role or value                           | Emitted as                                                                                     | New     |
+| ---------------------------------------------- | ---------------------------------------------------------------------------------------------- | ------- |
+| `page`                                         | `--nx-color-background`                                                                        |         |
+| `surface`                                      | `--nx-color-container`                                                                         |         |
+| `well`                                         | `--nx-color-muted`                                                                             |         |
+| `field`                                        | `--nx-color-control-background`                                                                |         |
+| `surface-hover`, `surface-pressed`             | `--nx-color-background-hover`, `-active`                                                       |         |
+| `text`                                         | `--nx-color-foreground`                                                                        |         |
+| `muted`                                        | `--nx-color-muted-foreground`                                                                  |         |
+| `line`                                         | `--nx-color-border-default`                                                                    |         |
+| `control-edge`                                 | `--nx-color-control-border`                                                                    | **new** |
+| `action`                                       | `--nx-color-primary-background`                                                                |         |
+| `on-action`                                    | `--nx-color-primary-foreground`                                                                |         |
+| `action-hover`, `action-pressed`               | `--nx-color-primary-background-hover`, `-active`                                               |         |
+| `link`                                         | `--nx-color-link-foreground`                                                                   | **new** |
+| `focus`                                        | `--nx-color-focus-default`                                                                     |         |
+| `danger`                                       | `--nx-color-error-background`, `--nx-color-error-subtle-foreground`, `--nx-color-error-border` |         |
+| `on-danger`                                    | `--nx-color-error-foreground`                                                                  |         |
+| `danger-hover`, `danger-pressed`               | `--nx-color-error-background-hover`, `-active`                                                 |         |
+| `danger-wash`                                  | `--nx-color-error-subtle`                                                                      |         |
+| `success`, `success-wash`                      | `--nx-color-success-subtle-foreground`, `--nx-color-success-subtle`                            |         |
+| `warning`, `warning-wash`                      | `--nx-color-warning-subtle-foreground`, `--nx-color-warning-subtle`                            |         |
+| Dialog scrim                                   | `--nx-color-overlay`                                                                           |         |
+| (none; `error` Button hover and pressed fills) | `--nx-color-error-subtle-hover`, `-active`                                                     |         |
+| (none; brand ladder steps 300 and 200)         | `--nx-color-primary-ramp-300`, `-200`                                                          | **new** |
+| UI family                                      | `--nx-typography-family-font-sans`                                                             |         |
+| Mono family                                    | `--nx-typography-family-font-mono`                                                             |         |
+| body, labels and buttons, card title           | `--nx-typography-font-body`, `-label`, `-title`                                                | **new** |
+| page title and its tracking                    | `--nx-typography-font-heading`, `--nx-typography-letterspacing-heading`                        | **new** |
+| field values                                   | `--nx-typography-font-field`                                                                   | **new** |
+| metadata and its tracking                      | `--nx-typography-font-caption`, `--nx-typography-letterspacing-caption`                        | **new** |
+| (none; mono field values)                      | `--nx-typography-font-field-mono`                                                              | **new** |
+| (none; identifiers)                            | `--nx-typography-font-code`                                                                    | **new** |
+| control heights                                | `--nx-control-height-sm`, `-md`, `-lg`                                                         | **new** |
+| control horizontal padding                     | `--nx-control-inset-sm`, `-md`, `-lg`                                                          | **new** |
+| icon glyphs and the icon-label gap             | `--nx-icon-size-sm`, `-md`, `-lg`, `--nx-control-gap`                                          | **new** |
+| control, Card and Dialog radius                | `--nx-radius-control`, `-card`, `-overlay`                                                     | **new** |
+| Card padding and row gap                       | `--nx-card-padding`, `--nx-card-gap`                                                           | **new** |
+| (none; Card header)                            | `--nx-layout-header-height`                                                                    | **new** |
+| Dialog widths                                  | `--nx-overlay-width-sm`, `-md`, `-lg`                                                          | **new** |
+| Dialog header, body and footer padding         | `--nx-overlay-padding`                                                                         | **new** |
+| Dialog side gutters and height cap             | `--nx-overlay-gutter`, `--nx-overlay-max-height`                                               | **new** |
+| Dialog shadow                                  | `--nx-shadow-overlay`                                                                          | **new** |
+| 1px edge                                       | `--nx-borderwidth-default`                                                                     |         |
+| focus outline width and offset                 | `--nx-borderwidth-focus`, `--nx-focus-offset`                                                  | **new** |
+| hit areas                                      | `--nx-hit-area-min`                                                                            | **new** |
+| InputGroup inset                               | `--nx-input-group-inset`                                                                       | **new** |
+| pending arc                                    | `--nx-pending-size`                                                                            | **new** |
+| (none; link underline at rest)                 | `--nx-underline-width`                                                                         | **new** |
+| link underline on hover and pressed, offset    | `--nx-underline-width-hover`, `-press`, `--nx-underline-offset`                                | **new** |
+| state and Dialog durations                     | `--nx-motion-duration-state`, `-overlay`                                                       | **new** |
+| (none; one turn of the pending arc)            | `--nx-motion-duration-pending`                                                                 | **new** |
+| ease                                           | `--nx-motion-ease-standard`                                                                    | **new** |
+| Dialog translation                             | `--nx-motion-distance-overlay`                                                                 | **new** |
+| (none; Dialog stacking)                        | `--nx-z-index-modal`                                                                           |         |
+
+- **New color names.** `control-border` and `link-foreground` keep an nxds
+  family and part, as the summary says. `primary-ramp-300` and
+  `primary-ramp-200` name the brand ladder's steps.
+- **Names by job.** nxds's duration scale runs from faster to slower, and its
+  radius scale runs by size. The recipe gives two durations by job and one
+  radius per part. So Carbon names them by job too: `state` and `overlay`
+  durations, and `control`, `card` and `overlay` radii. The one ease is
+  `standard`.
+- **Value names.** Each keeps an nxds family prefix where one fits
+  (`typography`, `control`, `radius`, `overlay`, `motion`, `layout`). Icon
+  sizes, hit areas, the pending arc and the link underline have no nxds family,
+  so they take a plain descriptive name.
+
+## Fixed values
+
+Values live in `values.ts`. `values.test.ts` reads each one from
+`spec/CARBON.md`: the Geometry and motion table, the Typography paragraph and
+one recipe phrase per other value. It fails when a value drifts from the
+recipe, when a recipe phrase stops matching, or when a value with no recipe
+source or gap entry appears.
+
+- **Type roles.** Each role is a `font` shorthand: the weight, then size and
+  line height in rem times `var(--nx-ui-scale)`, then the family. The recipe's
+  px become rem at 16px. The scope sets the scale, so the text-size preference
+  grows every role.
+- **Field weight.** The recipe gives field values a size but no weight. They
+  take body's 400.
+- **Mono family.** The value quotes `"IBM Plex Mono"`, because the name has
+  spaces. The recipe writes it bare. The test compares the two without quotes.
+- **Dialog shadow.** The recipe writes the color as `rgba(0,0,0,0.28)`. The
+  value writes the same color as `rgb(0 0 0 / 0.28)`. The test compares the
+  parsed colors.
+- **Gap values.** The recipe does not give these six:
+  - `--nx-typography-font-field-mono` is the field role in mono, on the ui
+    scale. The recipe's mono Input changes only the editable text family, so it
+    keeps the field size.
+  - `--nx-typography-font-code` sets identifiers at 14/20px in mono, on
+    `var(--nx-code-scale)`. The recipe names a mono family for identifiers but
+    no size. Body's size keeps identifiers on the body line.
+  - `--nx-underline-width` is `1px` at rest. The recipe gives the link's hover
+    and pressed widths only. 1px is the system's edge width.
+  - `--nx-layout-header-height` is `56px`. A Card header is padding, a title
+    line and padding: 16 + 24 + 16. The test derives it from the recipe.
+  - `--nx-motion-duration-pending` is `800ms`, one turn of the pending arc. The
+    recipe gives no speed. One turn under a second reads as steady work.
+  - `--nx-z-index-modal` is `50`, the existing nxds modal layer. The recipe
+    gives no stacking order.
+
+## Contrast pairs
+
+Pairs live in `color/pairs.ts`. Light and dark use the same 45 pairs.
+
+- **Surfaces.** Text and edges are checked on `background`, `container` and
+  `muted`: the page, a frame Card or Dialog, and a panel Card.
+- **Tiers.** Body text, descriptions, hints, metadata, error messages and field
+  values are body (75). Button labels, placeholder and InputGroup prefix text
+  and status labels are ui (60). No text is incidental. Metadata uses
+  `muted-foreground`, so its pairs are the description pairs.
+- **Buttons.** The default, destructive and `error` Buttons are checked on their
+  rest, hover and pressed fills. Secondary, outline, ghost and dashed labels
+  are `foreground`. At rest the body pairs cover them. On hover and pressed they
+  are checked on `background-hover` and `background-active`. The link label is
+  checked on each surface and on the same two fills, which the floor gives it.
+- **Fields.** The value is checked at body on the field at rest
+  (`control-background`), on hover (`background-hover`) and invalid
+  (`error-subtle`). Placeholder and InputGroup prefix text share
+  `muted-foreground`, checked at ui on the same three fills. A read-only field
+  sits on `muted`, so the body pairs on `muted` cover its text.
+- **Status labels.** The success and warning labels are checked on their washes
+  at ui. The error label is the `error` Button's resting pair.
+- **WCAG 4.5:1.** Every text pair also needs WCAG 4.5:1, whatever its tier. No
+  pair uses the 3:1 large-text allowance. See "WCAG AA".
+- **Exempt text.** Disabled controls are inactive, so their text is not
+  checked, as WCAG exempts inactive components. A pending Button hides its
+  label behind the arc, and the arc is checked as an edge. A focused Button
+  only adds an outline, so its resting pairs cover it.
+- **Edges.** The resting field edge (`control-border`), the focus outline
+  (`focus-default`) and the invalid edge (`error-border`) reach 3:1 on each
+  surface. The outline and dashed Buttons draw the same `control-border`. The
+  focus outline is also checked on `control-background`, for an InputGroup
+  button inside the shell. The invalid edge is also checked on `error-subtle`,
+  the invalid field's own fill. The pending arc (`muted-foreground`) is checked
+  on `muted`, the pending fill.
+- **Edges that are not checked.** Card and Dialog borders, dividers and the
+  secondary Button's `border-default` edge are decorative. Filled Buttons are
+  not checked against the page.
+
+### Colors the fixer moves
+
+For coral the fixer moves two text colors in light mode and four in dark mode.
+No fill, edge or state moves, so every Button and field state keeps the color
+its rule gives it. The table gives the pair that moves each color.
+
+| Token                     | Mode  | Pair that moves it                                                                            |
+| ------------------------- | ----- | --------------------------------------------------------------------------------------------- |
+| `muted-foreground`        | light | descriptions on `muted`, body                                                                 |
+| `error-subtle-foreground` | light | error messages on `muted`, body, and the `error` Button label on its pressed fill, ui         |
+| `muted-foreground`        | dark  | descriptions on each surface, body, and placeholder text on the hovered and invalid field, ui |
+| `error-subtle-foreground` | dark  | error messages on each surface, body                                                          |
+| `error-foreground`        | dark  | the destructive Button label on its pressed fill, ui                                          |
+| `link-foreground`         | dark  | the link label on the pressed fill, ui                                                        |
+
+- **Rows that are not fixer moves.** Coral's four dark `primary-*` rows are
+  rule choices. "Dark brand tints" and "Dark pressed action" explain them. Dark
+  `link-foreground` moves by less than 0.02, so the summary leaves it out.
+- **Text stays in order.** Dark `foreground` and `muted-foreground` sit at OKLCH
+  lightness 0.956 and 0.858. In light mode they sit at 0.240 and 0.450.
+- **Danger text parts from its edge.** The recipe gives one danger color to
+  `error-background`, `error-subtle-foreground` and `error-border`. Only the
+  text moves. In dark mode the error message is paler than the invalid edge
+  and the destructive fill. In light mode it is darker.
+- **Other brands.** The grays and status colors are fixed, so the same five
+  text moves happen for every brand. Besides them, blue's light
+  `link-foreground` moves for the link label on the pressed fill. Violet's
+  moves for the same pair by less than 0.02. Navy's stays at its rule output.
+
+### WCAG AA
+
+- **How it is measured.** `checkTextRatio` in `color/palette.ts` runs after the
+  fixer. It takes each text pair's worst WCAG 2 ratio across its stops, with
+  any layers painted over them. It throws for the first pair under 4.5:1 and
+  prints the ratio rounded down to two decimals, as the fixer's own errors do.
+  `pnpm -F ./systems/carbon check` and `color/palette.test.ts` run it for every
+  listed brand in both modes.
+- **The fixer moves nothing for WCAG.** The engine stays shared and untouched.
+  A WCAG miss is fixed by changing a Carbon rule. A brand whose pairs still
+  miss leaves the list.
+- **Before the fixer.** One rule output misses 4.5:1: blue's light
+  `link-foreground` on `background-active`, at 4.20:1. It also misses ui 60, so
+  the fixer moves it for APCA, and it passes WCAG after. Measured with the
+  recipe's own colors, no pair misses 4.5:1.
+
+The lowest ratios after the fixer, across all four brands and both modes:
+
+| Tier               | Floor | Lowest | Pair                                                |
+| ------------------ | ----- | ------ | --------------------------------------------------- |
+| body (Lc 75)       | 4.5:1 | 6.32:1 | light `muted-foreground` on `muted`, every brand    |
+| ui (Lc 60)         | 4.5:1 | 4.71:1 | blue light `link-foreground` on `background-active` |
+| incidental (Lc 45) | 4.5:1 | none   | no pair is incidental                               |
+| edges              | 3:1   | 3.46:1 | light `control-border` on `muted`, every brand      |
+
+- **Lowest ui ratio by brand.** Coral 5.28:1, navy 5.47:1, blue 4.71:1 and
+  violet 4.75:1, each in light mode.
+- **Brands dropped.** None. Every listed brand reaches 4.5:1 on every text pair.
