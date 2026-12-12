@@ -535,12 +535,15 @@ export const FrameGeometry: Story = {
   play: async ({ canvasElement }) => {
     await document.fonts.ready;
     const canvas = within(canvasElement);
-    const header = canvas.getByText('Pipeline runs')
-      .parentElement as HTMLElement;
+    const header = canvas
+      .getByText('Pipeline runs')
+      .closest<HTMLElement>('[data-slot="card-header"]') as HTMLElement;
     const headerStyle = getComputedStyle(header);
-    await expect(header.getBoundingClientRect().height).toBeGreaterThanOrEqual(
-      38
-    );
+    await expect(header.getBoundingClientRect().height).toBe(38);
+    const titleOnlyHeader = canvas
+      .getByTestId('title-only')
+      .querySelector<HTMLElement>('[data-slot="card-header"]') as HTMLElement;
+    await expect(titleOnlyHeader.getBoundingClientRect().height).toBe(38);
     await expect(headerStyle.paddingLeft).toBe('12px');
     await expect(headerStyle.paddingRight).toBe('12px');
     await expect(headerStyle.columnGap).toBe('12px');
