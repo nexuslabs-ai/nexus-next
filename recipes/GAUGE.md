@@ -74,7 +74,7 @@ accepted. Thin structural dividers are not substitutes for control-edge or focus
 
 **Rules and brand list.** The brand drives only the action roles and the selection marker; link comes from fixed cobalt and focus is the text color. The brand ladder is an 11-step OKLCH ladder (50–950), generated as the published page does, with the brand color pinned at step 300. In both modes, action is the brand color itself, action-hover is step 200 (lighter) and action-pressed is step 400 (darker). on-action is the more readable of ink #0F1217 and white on each action fill. The action edge is the more readable of ink and the fill itself against surface: ink in light, because yellow on white is 1.45:1, and the fill in dark. The brand does not tint the greys: graphite is a fixed cool ladder. Cobalt (accent and info), green (success), orange (warning) and red (danger) are fixed. The brand list, in order, is Signal yellow #FFD21F, Lime #C5F04A and Aqua #5CE1E6. All three take an ink label and an ink light-mode edge. A listed brand must be light enough that ink reaches Lc 60 on its step 400, keep its OKLCH hue at least 30° from cobalt, green, orange and red, and pass every pair in Authored gaps and acceptance in both modes. Signal pink #FF9AD5 and amber #FFB547 were checked and left off: ink on their pressed step reaches only Lc 51 and 56.
 
-**Local roles.** These stay local to the system and add no template keys. Accent and info are cobalt: mark #2050FF / #759EFF, wash #F3F7FF / #03115F and text #143BD9 / #C5D8FF. Selected rows use the cobalt wash with text, and the row cursor is a 2px ink inset outline in the focus color. Nav is graphite in both modes: sidebar #0F1217, current item #292C32 with a 2px action-colored inset marker, item text #DBDFE5 and current text #FFFFFF. action-edge is #0F1217 / #FFD21F. Inverse surfaces use #14171C / #F5F7FB with #FFFFFF / #0F1217 text.
+**Local roles.** These stay local to the system and add no template keys. Accent and info are cobalt: mark #2050FF / #759EFF, wash #F3F7FF / #03115F and text #143BD9 / #C5D8FF. Selected rows use the cobalt wash with text, and the row cursor is a 2px ink inset outline in the focus color. Nav is graphite in both modes: sidebar #0F1217, current item #292C32 with a 2px action-colored inset marker, item text #DBDFE5 and current text #FFFFFF. action-edge is #0F1217 / #FFD21F. Inverse surfaces use #14171C / #F5F7FB with #FFFFFF / #0F1217 text. On the graphite nav fill the focus outline uses the nav item text, #DBDFE5, and on inverse surfaces the inverse text.
 
 ### Typography
 
@@ -98,7 +98,7 @@ text-size preference. Content must grow rather than clip.
 | Dialog enter / exit                               | 150ms / 110ms when opened with the pointer; opacity with a 4px rise, centered                                                                                                                            |
 | Easing by role                                    | enter cubic-bezier(0, 0, 0, 1); exit cubic-bezier(0.5, 0, 1, 1); move cubic-bezier(0.65, 0, 0.35, 1); color and border `ease`, cubic-bezier(0.25, 0.1, 0.25, 1)                                          |
 | Press scale                                       | Opted out: no Button scales. Gauge is for dense tables and toolbars used hundreds of times a day, so press feedback is the pressed fill alone.                                                           |
-| Hover-only effects                                | `@media (hover: hover) and (pointer: fine)`: row hover                                                                                                                                                   |
+| Hover-only effects                                | `@media (hover: hover) and (pointer: fine)`, authored, for any hover-only effect. Gauge has none: row hover is a fill and uses plain `hover:`.                                                           |
 | Table rows (data / compact default / comfortable) | 24 / 28 / 36px                                                                                                                                                                                           |
 | Dialog motion                                     | Opened from a shortcut (A, N, ⌘K) or closed with Escape: no motion. Opened with the pointer: opacity with a 4px rise in and a 4px drop out; the scrim shares the timing.                                 |
 | State changes                                     | Buttons and fields transition background-color, border-color and color, so a release mid-press glides back. Row hover, the row cursor, selection, keyboard activation and J/K movement change instantly. |
@@ -211,11 +211,15 @@ specification gap, not permission to borrow Sodium or Lime values.
 | link | transparent + link, underline | underline 2px | underline 3px |
 
 Keep edge space reserved so state changes do not move text. Link uses body-sized
-text with a 3px underline offset. No variant gains a gradient or glow. Every
-variant except link scales to 0.96 while pressed, as a 150ms ease-out transition
-of `scale` only; reduced motion removes it. A recipe for dense, high-frequency
-screens may opt out in its geometry table, and then no Button in that system
-scales.
+text with a 3px underline offset. No variant gains a gradient or glow.
+
+Every variant except link scales to 0.96 while a pointer presses it
+(`:active:not(:focus-visible)`). The scale runs for 150ms on the recipe's enter
+curve and releases over 150ms on the same curve.
+
+Keyboard activation shows the pressed fill at once, with no scale. Reduced
+motion removes the scale. A recipe for dense, high-frequency screens may opt out
+in its geometry table, and then no Button in that system scales.
 
 Inputs support bordered, borderless, ghost and mono. Bordered uses field fill and
 control-edge; borderless uses the same fill without an edge; ghost uses transparent
@@ -230,10 +234,14 @@ click state unless explicitly interactive.
 Disabled and pending override hover/pressed: well fill, muted text, line edge,
 no opacity on the whole component. Use disabled semantics, not color alone.
 Focus remains visible when applicable and is never replaced by a hover treatment.
-Use a 2px focus outline with 2px offset in the focus role, which defaults to the
-text color, not a brand color; retain an unconditional outline path that can
-survive forced colors. Focus outlines appear instantly. Verify it in a rendered
-browser.
+
+Use a 2px focus outline with a 2px offset. The outline takes the text role of
+the fill it sits on, never a brand color. That role is `text` on page, surface,
+well and field, and the inverse, nav or header text role on those fills.
+
+Focus edges and outlines appear at once, with no transition. Keep an
+unconditional outline path that survives forced colors. Verify the forced-colors
+outline in a rendered browser.
 
 ## Size, layout and preference rules
 
@@ -243,9 +251,15 @@ This recipe lists small/default/large heights and horizontal padding in order.
 Keep icon glyphs at 16/20/20px and icon-label gaps at 8px. Icon-only controls are
 square at the corresponding minimum height; allow growth for text preferences.
 All field text is at least 16px in every size, deliberately authored to avoid
-depending on a pointer-specific font rule. Render text with
-`-webkit-font-smoothing: antialiased` and `-moz-osx-font-smoothing: grayscale`,
-and subset font files to the characters the system needs.
+depending on a pointer-specific font rule.
+
+Fonts render with `-webkit-font-smoothing: antialiased` and
+`-moz-osx-font-smoothing: grayscale`. The system keeps its scope's
+font-smoothing preference and defaults it to on.
+
+Subset font files to U+0000–017F (Basic Latin to Latin Extended-A), U+2000–206F
+(General Punctuation) and U+20A0–20CF (Currency Symbols). Add any symbol the
+system's own text uses, such as key-hint glyphs.
 
 Use 4/8/12/16/24/32/48/64px spacing. Component arrangement responds to its container;
 page-shell navigation responds to the viewport. At 320px, no page-level horizontal
@@ -258,37 +272,60 @@ Cap height at `calc(100svh - 64px)`. Below a 480px dialog container width, stack
 footer actions at full width. Preserve reading and keyboard order.
 Use browser-default scrollbars. Light and dark values are explicit, not mechanical
 inversion. Honor explicit text-size and reduced-motion preferences. No authored
-OS, browser, support, forced-colors or reduced-motion queries. The one authored
-pointer query is `@media (hover: hover) and (pointer: fine)`: effects that exist
-only on hover, such as a Card lift, row hover or a shadow-layer fade, sit behind
-it. Tailwind v4's `hover:` variant supplies only the `(hover: hover)` half, so
-each recipe's geometry table says which form its system uses.
+OS, browser, support, forced-colors or reduced-motion queries.
 
-Easing follows four roles, and each recipe's geometry table gives its own curve
-for each: ease-out for things entering, ease-in for things leaving, ease-in-out
-for elements moving while on screen, and `ease` for color and border changes.
+The one authored pointer query is `@media (hover: hover) and (pointer: fine)`.
+It wraps hover-only effects (effects beyond the hover state fill, such as a
+lift, a shadow layer or revealed actions). Hover-column fills use the plain
+`hover:` variant.
+
+Tailwind v4's `hover:` variant supplies only the `(hover: hover)` half, so it
+doesn't gate a hover-only effect alone. Each recipe's geometry table says how
+its system writes the full query, as an authored media query or a custom
+variant.
+
+Easing follows four roles: ease-out for things entering, ease-in for things
+leaving, ease-in-out for elements moving on screen, and `ease` for color and
+border changes. Each recipe's geometry table gives its own curve for each role.
 The table also states the state duration and the Dialog's enter and exit
-durations. A Dialog enters on the ease-out and exits on the ease-in, 20–30%
-faster than it enters, with opacity and either a rise of at most 4px or a scale
-from 0.97; it never starts from scale(0) and stays centered. Its scrim fades on
-the same durations and curves. When a system adds Select, Menu or Popover, they
-scale from their trigger, with `transform-origin` at the trigger; modals stay
-centered. Transitions name their properties and never use `transition: all`:
-state changes transition color, background-color and border-color, and movement
-animates only transform and opacity. Nothing transitions while the theme
-switches. Keyboard-initiated actions never animate: focus moves, row navigation,
-shortcuts, Escape and Dialogs opened from the keyboard change at once. Reduced
-motion sets transitions/entry motion to zero and shows a static pending glyph
-with a text status. Never animate numbers or rearrange content on hover.
+durations.
+
+A Dialog enters on the enter curve and exits on the exit curve. The exit lasts
+70–80% of the enter duration and reverses the entrance.
+
+The entrance is opacity alone, opacity with a translation of at most 4px, or
+opacity with a scale from 0.97. The Dialog never starts from scale(0) and stays
+centered. Its scrim fades on the same durations and curves.
+
+When a system adds Select, Menu or Popover, each one scales from 0.97 with
+opacity, with `transform-origin` at its trigger. It uses the Dialog's enter and
+exit durations and curves. Modals stay centered.
+
+Transitions name their properties and never use `transition: all`. State changes
+transition only color, background-color and border-color, never `outline-color`.
+Movement animates only transform, translate, scale and opacity.
+
+Keyboard-initiated actions never animate. Focus moves, row navigation,
+shortcuts, Escape and Dialogs opened from the keyboard change at once. A Dialog
+opened from the keyboard is one whose opening event was a keyboard event or a
+click with `detail` 0.
+
+That check reads the interaction, like `:focus-visible`, not the user's device
+or browser, so it isn't environment branching.
+
+Reduced motion sets transitions/entry motion to zero and shows a static pending
+glyph with a text status. Nothing transitions while the theme switches. Never
+animate numbers or rearrange content on hover.
 
 ## Guidance and evidence limits
 
 Reviewed bundled guide:
 [Light-dismiss a dialog](../.agents/skills/modern-web-guidance/guides/ui-behaviors/light-dismiss-a-dialog.md).
 It highlights accessible naming, modal focus and dismissal. Its native
-`closedby` and feature-detection fallback do not govern these proposals:
-pilot policy retains established Dialog behavior and prohibits environment
-branches. Verification here is prose review only; future implementation must
+`closedby` and feature-detection fallback do not govern these proposals: pilot
+policy retains established Dialog behavior and prohibits environment branches
+other than `@media (hover: hover) and (pointer: fine)` around hover-only
+effects. Verification here is prose review only; future implementation must
 check keyboard and dismissal behavior, not merely cite the guide.
 
 Reference screenshots show visible states only. They do not establish keyboard
@@ -302,16 +339,18 @@ Marketing imagery is not silently converted into everyday input or table styling
   leading/trailing icons, pending, read-only, invalid and 200% text.
 - Exercise the named sample flow with mouse and keyboard; include failed submission,
   recovery, empty data, busy state and successful completion.
-- Check motion with the reduced-motion preference on and off: the press scale or
-  the recipe's opt-out, Dialog enter and exit with its scrim, and no motion on
-  keyboard-initiated actions or theme switches. Hover-only effects must not
-  appear with a touch pointer.
+- Check motion with the reduced-motion preference on and off. Cover the press
+  scale or the recipe's opt-out, and Dialog enter and exit with its scrim.
+  Keyboard-initiated actions and theme switches must not animate.
+- Check hover-only effects with emulated `hover: none` and `pointer: coarse`.
+  They must not appear.
 - Check 320, 390, 768 and 1440px widths, nested scopes and portalled dialogs.
   Inspect focus visibility under forced colors and focused fields on a real phone.
 - Measure every actual foreground/background pair, including hover, pressed,
-  placeholder, tinted error and overlay controls. Target WCAG AA text and
-  non-text contrast and the repository's applicable APCA gate. Record failures;
-  these proposed palettes have not passed either gate.
+  placeholder, tinted error and overlay controls, and the focus outline on each
+  fill it sits on. Target WCAG AA text and non-text contrast and the
+  repository's applicable APCA gate. Record failures; these proposed palettes
+  have not passed either gate.
 - Record any altered values and unmapped requirements in the system's GAPS.md.
   Retain source provenance separately from implementation and acceptance evidence.
 - Run the current repository's applicable lint, typecheck, build and story-based
