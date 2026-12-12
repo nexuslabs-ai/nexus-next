@@ -34,7 +34,10 @@
     "lime:check": "node systems/lime/generate.mjs --check",
     "lime:lab": "pnpm --filter @nexus-next/lime lab",
     "lime:lab:build": "pnpm --filter @nexus-next/lime lab:build",
-    "lime:layout": "pnpm lime:lab:build && node systems/lime/lab/check-layout.mjs"
+    "lime:layout": "pnpm lime:lab:build && node systems/lime/lab/check-layout.mjs",
+    "sodium-system:lab": "pnpm --filter @nexus-next/sodium lab",
+    "sodium-system:lab:build": "pnpm --filter @nexus-next/sodium lab:build",
+    "sodium-system:layout": "pnpm sodium-system:lab:build && node systems/sodium/lab/check-layout.mjs"
   },
   "devDependencies": {
     "@changesets/cli": "^2.31.0",
