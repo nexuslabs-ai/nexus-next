@@ -5,34 +5,23 @@
   "license": "MIT",
   "type": "module",
   "scripts": {
-    "build": "pnpm lime:check && pnpm sodium:check && pnpm lime:lab:build && pnpm sodium:lab:build",
+    "build": "pnpm systems check && pnpm systems lab:build",
     "build:packages": "pnpm --filter @nxds/core build && pnpm --filter @nxds/react build",
-    "typecheck": "pnpm --filter @nexus-next/lime typecheck && pnpm --filter @nexus-next/sodium typecheck",
+    "typecheck": "pnpm systems typecheck",
     "typecheck:packages": "pnpm --filter @nxds/core typecheck && pnpm --filter @nxds/react typecheck",
-    "lint": "eslint vitest.config.ts eslint.config.js --max-warnings 0 packages/eslint-plugin/src/rules/no-component-appearance-overrides.js packages/eslint-plugin/__tests__/no-component-appearance-overrides.test.js packages/eslint-plugin/src/index.js systems/lime systems/sodium",
+    "lint": "eslint vitest.config.ts eslint.config.js --max-warnings 0 packages/eslint-plugin/src/rules/no-component-appearance-overrides.js packages/eslint-plugin/__tests__/no-component-appearance-overrides.test.js packages/eslint-plugin/src/index.js systems scripts/systems.mjs scripts/check-systems.mjs",
     "lint:packages": "eslint packages/core packages/react packages/eslint-plugin --max-warnings 0",
-    "test": "pnpm test:unit && pnpm test:lime && pnpm test:sodium && pnpm lime:layout && pnpm sodium:layout",
-    "test:unit": "pnpm lime:check && pnpm sodium:check && vitest run --project=unit",
-    "test:lime": "vitest run --project=lime",
-    "test:sodium": "vitest run --project=sodium",
+    "test": "pnpm test:unit && pnpm systems test && pnpm systems layout",
+    "test:unit": "node scripts/check-systems.mjs && pnpm systems check && vitest run --project=unit",
     "test:storybook": "vitest run --project=storybook",
     "storybook": "pnpm --filter @nxds/react storybook",
     "build-storybook": "pnpm --filter @nxds/react build-storybook",
     "tokens:tailwind": "pnpm --filter @nxds/core generate:scales && turbo run build:tailwind --filter=@nxds/core && cp packages/core/dist/tailwind/* packages/tailwind/",
     "audit:contrast": "vitest run --project=unit packages/core/src/lib/derive-theme.test.ts packages/core/src/lib/contrast.test.ts -t \"legibility invariant\"",
-    "format": "prettier --write systems/lime systems/sodium AGENTS.md README.md CONTRIBUTING.md .claude/rules/pilot-scope.md",
-    "format:check": "prettier --check systems/lime systems/sodium AGENTS.md README.md CONTRIBUTING.md .claude/rules/pilot-scope.md",
+    "format": "prettier --write systems scripts/systems.mjs scripts/check-systems.mjs AGENTS.md README.md CONTRIBUTING.md .claude/rules/pilot-scope.md",
+    "format:check": "prettier --check systems scripts/systems.mjs scripts/check-systems.mjs AGENTS.md README.md CONTRIBUTING.md .claude/rules/pilot-scope.md",
     "prepare": "husky",
-    "lime:generate": "node systems/lime/generate.mjs",
-    "lime:check": "node systems/lime/generate.mjs --check",
-    "lime:lab": "pnpm --filter @nexus-next/lime lab",
-    "lime:lab:build": "pnpm --filter @nexus-next/lime lab:build",
-    "lime:layout": "pnpm lime:lab:build && node systems/lime/lab/check-layout.mjs",
-    "sodium:generate": "node systems/sodium/generate.mjs",
-    "sodium:check": "node systems/sodium/generate.mjs --check",
-    "sodium:lab": "pnpm --filter @nexus-next/sodium lab",
-    "sodium:lab:build": "pnpm --filter @nexus-next/sodium lab:build",
-    "sodium:layout": "pnpm sodium:lab:build && node systems/sodium/lab/check-layout.mjs"
+    "systems": "pnpm --filter \"./systems/*\" --fail-if-no-match --workspace-concurrency=1 run"
   },
   "devDependencies": {
     "@changesets/cli": "^2.31.0",
@@ -74,15 +63,15 @@
     "node": ">=22.18.0"
   },
   "lint-staged": {
-    "{packages/core,packages/react,packages/eslint-plugin,systems/lime,systems/sodium}/**/*.{ts,tsx,js,jsx,mjs}": [
-      "eslint --fix",
-      "prettier --write"
-    ],
     "{eslint.config.js,vitest.config.ts}": [
       "eslint --fix",
       "prettier --write"
     ],
     "{AGENTS.md,README.md,CONTRIBUTING.md,package.json,pnpm-workspace.yaml}": [
+      "prettier --write"
+    ],
+    "{packages/core,packages/react,packages/eslint-plugin,systems,scripts}/**/*.{ts,tsx,js,jsx,mjs}": [
+      "eslint --fix",
       "prettier --write"
     ]
   },

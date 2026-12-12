@@ -15,6 +15,8 @@ import * as jsoncParser from 'jsonc-eslint-parser';
 import path from 'node:path';
 import tseslint from 'typescript-eslint';
 
+import { systems } from './scripts/systems.mjs';
+
 function repoPath(relativePath) {
   return path.join(import.meta.dirname, relativePath);
 }
@@ -24,8 +26,6 @@ function reactSources(...globs) {
 }
 
 // Design systems under systems/ share these rules; each owns its own files.
-const systems = ['lime', 'sodium'];
-
 function systemSources(...globs) {
   return systems.flatMap((system) =>
     globs.map((glob) => `systems/${system}/${glob}`)

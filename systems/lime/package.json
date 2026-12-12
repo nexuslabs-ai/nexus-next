@@ -4,11 +4,15 @@
   "private": true,
   "type": "module",
   "scripts": {
+    "generate": "node generate.mjs",
+    "check": "node generate.mjs --check",
     "typecheck": "tsc --noEmit -p tsconfig.json",
     "storybook": "storybook dev -p 6007",
     "build-storybook": "storybook build",
     "lab": "vite --config lab/vite.config.ts",
-    "lab:build": "vite build --config lab/vite.config.ts"
+    "lab:build": "vite build --config lab/vite.config.ts",
+    "layout": "pnpm lab:build && node lab/check-layout.mjs",
+    "test": "vitest run --config ../../vitest.config.ts --project lime"
   },
   "dependencies": {
     "@radix-ui/react-dialog": "^1.1.15",

@@ -101,11 +101,10 @@ expect(() => adjustContrast('not-a-color')).toThrow(
 ## Running Tests
 
 ```bash
-pnpm test               # Unit suites, both systems' stories and layout checks
+pnpm test               # Unit suites, every system's stories and layout checks
 pnpm test:unit          # Systems' checks, core engine, cn merge, ESLint rules
 pnpm test:storybook     # Retained nxds React 19 stories in a real browser
-pnpm test:lime          # Lime system stories
-pnpm test:sodium        # Sodium system stories
+pnpm -F ./systems/lime test   # One system's stories
 ```
 
 Build core before inspecting its emitted package types.

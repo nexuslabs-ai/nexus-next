@@ -3,18 +3,19 @@
 Use Node >=22.18.0 and pnpm 10.12.1. Install from the committed lockfile.
 This is a local React 19 pilot, not a release of the original Nexus packages.
 
-| Command                   | Scope                                                                         |
-| ------------------------- | ----------------------------------------------------------------------------- |
-| `pnpm build`              | Both systems' contrast and token checks, then both production labs            |
-| `pnpm typecheck`          | Both systems: components, stories, scope, color engine and labs               |
-| `pnpm lint`               | Both systems, the configuration and the appearance rule                       |
-| `pnpm test:unit`          | Both systems' checks, their unit tests, and the core, merging and lint suites |
-| `pnpm test`               | Unit suites, both systems' stories (`lime`, `sodium`) and both layout checks  |
-| `pnpm typecheck:packages` | Whole retained core and React packages                                        |
-| `pnpm lint:packages`      | Whole retained core, React and ESLint plugin packages                         |
-| `pnpm build:packages`     | Core and React library distribution builds                                    |
-| `pnpm test:storybook`     | All retained React 19 nxds stories                                            |
-| `pnpm storybook`          | React Storybook for the retained nxds components                              |
+| Command                   | Scope                                                                                                 |
+| ------------------------- | ----------------------------------------------------------------------------------------------------- |
+| `pnpm build`              | Every system's contrast and token checks, then every production lab                                   |
+| `pnpm typecheck`          | Every system: components, stories, scope, color engine and labs                                       |
+| `pnpm lint`               | Every system, the configuration and the appearance rule                                               |
+| `pnpm test:unit`          | The systems wiring check, every system's checks and unit tests, and the core, merging and lint suites |
+| `pnpm test`               | Unit suites, then every system's stories and layout check                                             |
+| `pnpm systems <task>`     | Run one task in every system, one system at a time                                                    |
+| `pnpm typecheck:packages` | Whole retained core and React packages                                                                |
+| `pnpm lint:packages`      | Whole retained core, React and ESLint plugin packages                                                 |
+| `pnpm build:packages`     | Core and React library distribution builds                                                            |
+| `pnpm test:storybook`     | All retained React 19 nxds stories                                                                    |
+| `pnpm storybook`          | React Storybook for the retained nxds components                                                      |
 
 Focused passing checks do not imply every retained component or reference app has
 been validated. No Vue/React 18/parity, old website or deployment check is claimed.
@@ -46,20 +47,21 @@ engine, generator, scope, fonts, Storybook and lab. It imports nothing from
 `packages/`, `apps/` or another system. See each system's `spec/` and `GAPS.md`.
 New systems follow `docs/recipe-template.md`.
 
-| Command                 | Scope                                                                                                                                      |
-| ----------------------- | ------------------------------------------------------------------------------------------------------------------------------------------ |
-| `pnpm lime:generate`    | Write `systems/lime/styles/tokens.css` for the brand color in `systems/lime/brand.config.ts`                                               |
-| `pnpm lime:check`       | Generate every listed brand color, check text and edge contrast, and check that `tokens.css` is fresh                                      |
-| `pnpm lime:lab`         | Run Lime's lab                                                                                                                             |
-| `pnpm lime:lab:build`   | Build Lime's lab into `systems/lime/lab/dist`                                                                                              |
-| `pnpm lime:layout`      | Build Lime's lab, then check its layout at phone and desktop widths and at 200% text                                                       |
-| `pnpm test:lime`        | Lime's stories (`systems/lime/components/*/`, `systems/lime/scope/`), as Vitest project `lime`. Unit tests run in `pnpm test:unit`         |
-| `pnpm sodium:generate`  | Write `systems/sodium/styles/tokens.css` for the brand color in `systems/sodium/brand.config.ts`                                           |
-| `pnpm sodium:check`     | Generate every listed brand color, check text and edge contrast, and check that `tokens.css` is fresh                                      |
-| `pnpm sodium:lab`       | Run Sodium's lab                                                                                                                           |
-| `pnpm sodium:lab:build` | Build Sodium's lab into `systems/sodium/lab/dist`                                                                                          |
-| `pnpm sodium:layout`    | Build Sodium's lab, then check its layout at phone and desktop widths and at 200% text                                                     |
-| `pnpm test:sodium`      | Sodium's stories (`systems/sodium/components/*/`, `systems/sodium/scope/`), as Vitest project `sodium`. Unit tests run in `pnpm test:unit` |
+| Command (one system)                 | Scope                                                                                                                              |
+| ------------------------------------ | ---------------------------------------------------------------------------------------------------------------------------------- |
+| `pnpm -F ./systems/<name> generate`  | Write `styles/tokens.css` for the brand color in `brand.config.ts`                                                                 |
+| `pnpm -F ./systems/<name> check`     | Generate every listed brand color, check text and edge contrast, and check that `tokens.css` is fresh                              |
+| `pnpm -F ./systems/<name> lab`       | Run the system's lab                                                                                                               |
+| `pnpm -F ./systems/<name> lab:build` | Build the lab into `lab/dist`                                                                                                      |
+| `pnpm -F ./systems/<name> layout`    | Build the lab, then check its layout at phone and desktop widths and at 200% text                                                  |
+| `pnpm -F ./systems/<name> test`      | The system's stories (`components/*/`, `scope/`), as the Vitest project named after its folder. Unit tests run in `pnpm test:unit` |
 
-`pnpm build`, `pnpm lint`, `pnpm typecheck` and `pnpm test` include both
-systems. The Phase 6 evidence in `docs/phase-6` is history.
+To add a system, create `systems/<name>/` with a package named
+`@nexus-next/<name>` and nine scripts: `generate`, `check`, `lab`, `lab:build`,
+`layout`, `test`, `typecheck`, `storybook` and `build-storybook`. Give its
+`storybook` script its own port. Root config finds the folder, so no shared file
+changes. `node scripts/check-systems.mjs`, run by `pnpm test:unit`, checks the
+scripts and the port, and that its color engine is identical to every other copy.
+
+`pnpm build`, `pnpm lint`, `pnpm typecheck` and `pnpm test` include every
+system. The Phase 6 evidence in `docs/phase-6` is history.

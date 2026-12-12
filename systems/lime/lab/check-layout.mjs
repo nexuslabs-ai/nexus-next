@@ -1,6 +1,6 @@
 // Opens the built lab at phone and desktop widths, at 100% and 200% text, and
 // fails on horizontal page scroll or text that overflows its control.
-// `pnpm lime:layout` builds the lab, then runs this check.
+// The lab's layout script builds the lab, then runs this check.
 import { createReadStream, existsSync, statSync } from 'node:fs';
 import { createServer } from 'node:http';
 import { extname, join, normalize, sep } from 'node:path';
@@ -8,7 +8,7 @@ import { chromium } from 'playwright';
 
 const root = join(import.meta.dirname, 'dist');
 if (!existsSync(join(root, 'index.html'))) {
-  console.error('No lab build found. Run `pnpm lime:layout`.');
+  console.error('No lab build found. Run `pnpm -F ./systems/lime layout`.');
   process.exit(1);
 }
 

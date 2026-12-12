@@ -653,7 +653,7 @@ the rewrite departs from those recipes or from the spec's prose.
 - **Hover evidence.** Storybook's `userEvent` sends synthetic events, which
   never set `:hover`. `ReadOnlyNoHoverLift` hovers with Vitest's browser
   `userEvent`, which moves the real pointer. The story is tagged `!dev` and
-  `!autodocs`, so it runs only under `pnpm test:sodium`.
+  `!autodocs`, so it runs only under `pnpm -F ./systems/sodium test`.
 
 ## InputGroup
 
@@ -753,7 +753,7 @@ the rewrite departs from those recipes or from the spec's prose.
   `data-variant` are dropped, as for Input.
 - **Hover evidence.** `ReadOnlyNoHoverLift` and `ControlFollowsGroupFill` hover
   an addon with Vitest's browser `userEvent`. They run only under
-  `pnpm test:sodium`.
+  `pnpm -F ./systems/sodium test`.
 - **New names.** The variable `--nx-field-glyph` and the Tailwind group name
   `input-group`, which the addon reads to take the `label` type beside a large
   control.
