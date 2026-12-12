@@ -103,7 +103,12 @@ text-size preference. Content must grow rather than clip.
 | Dialog widths | 400 / 520 / 680px |
 | Dialog header, body, footer padding | 24px each |
 | Dialog scrim / shadow | rgba(13,20,22,0.40) light, rgba(0,0,0,0.60) dark / 0 20px 48px rgba(23,32,36,0.18) |
-| State / Dialog duration | 120 / 280ms |
+| State / Dialog duration | 120 / 240ms |
+| Dialog exit duration | 160ms |
+| Dialog entry | from opacity 0, 4px lower and scale 0.98 to rest; origin center |
+| Press and hover timing | pressed color applies at once; hover and release ease back over 120ms |
+| Transitioned properties | background-color, border-color, color, opacity, transform; never all |
+| Pending arc | one turn every 800ms, linear |
 
 Use the spacing scale and preference rules below. A label wrapping to two lines
 increases height. Small controls do not justify small editable text. Provide
@@ -117,6 +122,8 @@ at least 44px hit areas for standalone compact icon actions without overlap.
 - **Card:** 12px panel, 24px padding, soft shadow on the light page and stepped surfaces in dark. An overview Card shows a quiet label, the figure in Newsreader 30/36px and one supporting line with sign and period. A transaction-list Card uses flush rows with 16px horizontal and 12px vertical padding, at least 44px tall. The needs-you Card uses accent-wash with an `accent` marker and one named action per item.
 - **Dialog:** a 16px panel with 24px padding. The title restates the amount and payee; the description names the source account, the payment date and the cancellation cut-off. Footer: Cancel, then the named action (Approve payment).
 
+Motion is calm but never slow. Buttons and fields change color only (hover over 120ms, pressed at once), so a hover that sticks after a tap on a touch screen is harmless. The focus outline appears with no transition. The Dialog rises 4px and settles from 0.98 scale over 240ms, then leaves in 160ms. An approved item in the needs-you Card fades out over 160ms; the list then closes the gap without animating height. Summary figures never count or roll.
+
 All Button and Input variants, sizes, focus, invalid, pending and disabled
 treatments are defined by the component rules below plus these values. Use the explicit
 mapping rather than inventing a visually unrelated variant.
@@ -127,7 +134,7 @@ The overview leads with four summary Cards (cash with a 30-day line, bills due i
 
 ## Proving screen and flow
 
-Overview → open the approvals item → review the Pallet & Crate Ltd bill → Approve payment in Dialog → the result is announced outside the button and the item leaves the needs-you strip. Cover nothing waiting, an approval pending, a returned debit whose retry fails and then succeeds, and a long payee name. The fixture moves no real money.
+Overview → open the approvals item → review the Pallet & Crate Ltd bill → Approve payment in Dialog → the result is announced outside the button and the item leaves the needs-you strip. Cover nothing waiting, an approval pending, a returned debit whose retry fails and then succeeds, and a long payee name. The fixture moves no real money. Step through the Dialog entry and exit at reduced speed in the browser's animation inspector: it scales from its center and leaves faster than it arrives.
 
 Use the same fixture data across light/dark and width comparisons. This is a
 proposed implementation exercise, not a flow observed end-to-end in either tool.
@@ -136,11 +143,11 @@ this recipe specifies a more specific threshold.
 
 ## Rejects
 
-Reject red or green tints on summary Cards to show change, abbreviated amounts in tables, row actions that appear only on hover, the serif in tables or fields, and illustrations in empty states. Red is for errors only, never for money out.
+Reject red or green tints on summary Cards to show change, abbreviated amounts in tables, row actions that appear only on hover, the serif in tables or fields, and illustrations in empty states. Red is for errors only, never for money out. Reject bounce or overshoot, entry from scale 0, any motion over 300ms and transitions on `all`.
 
 ## Authored gaps and acceptance
 
-Exact tokens, state colors, the needs-you composition, the approval flow and every error and pending state are authored. Adapted from the exploration's foundation: muted and link text were darkened to reach APCA body 75; the dark default Button became pale teal with a dark label because the mid-teal fill gave its label only Lc 46; pressed states were added; Card padding moved from 20 to 24px to stay on the spacing scale.
+Exact tokens, state colors, the needs-you composition, the approval flow and every error and pending state are authored. Adapted from the exploration's foundation: muted and link text were darkened to reach APCA body 75; the dark default Button became pale teal with a dark label because the mid-teal fill gave its label only Lc 46; pressed states were added; Card padding moved from 20 to 24px to stay on the spacing scale. Look and feel review (emil-design-eng skill): the Dialog now enters in 240ms and leaves in 160ms (was 280ms both ways), because interface motion stays under 300ms and exits should be quicker than entries; it enters from 0.98 scale and 4px lower rather than from nothing; pressed color applies at once for immediate feedback, since the shared rules forbid a press scale; transitions name their properties; the pending arc turns every 800ms; a resolved needs-you item fades before its gap closes. Colors are unchanged.
 
 Apply every item in Implementation acceptance below.
 Before accepting this system, render the five components together and compare

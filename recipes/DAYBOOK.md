@@ -103,7 +103,12 @@ text-size preference. Content must grow rather than clip.
 | Dialog widths | 400 / 520 / 680px |
 | Dialog header, body, footer padding | 24px each |
 | Dialog scrim / shadow | rgba(33,28,25,0.40) light, rgba(0,0,0,0.64) dark / 0 24px 56px rgba(33,28,25,0.20) |
-| State / Dialog duration | 100 / 260ms |
+| State / Dialog duration | 100 / 220ms |
+| Dialog exit duration | 150ms |
+| Dialog entry | from opacity 0, 4px lower and scale 0.96 to rest; origin center; no overshoot |
+| Press and hover timing | pressed fill applies at once; hover and release ease back over 100ms; capsules never lift or scale on hover |
+| Transitioned properties | background-color, border-color, color, opacity, transform; never all |
+| Pending arc | one turn every 700ms, linear, centered in the capsule at its resting width |
 
 Use the spacing scale and preference rules below. A label wrapping to two lines
 increases height. Small controls do not justify small editable text. Provide
@@ -117,6 +122,8 @@ at least 44px hit areas for standalone compact icon actions without overlap.
 - **Card:** 20px panel with 24px padding, a 1px line edge and a faint shadow in light. The headline Card holds a quiet label, the display figure, a one-sentence summary and a 14-day bar strip (filled bars for actual days, outlined for projected, an ink bar for today). Activity rows are at least 36px with 24px horizontal padding; money in is plum with a plus sign.
 - **Dialog:** a 20px panel with 24px padding. The title asks the whole question with payee, amount and date; the description names the source account and the cut-off. Footer: Go back, then the Button carrying the amount.
 
+Motion is confident, quick and never bouncy. The Dialog arrives with the most presence of the three (from 0.96 scale and 4px lower over 220ms) and leaves in 150ms. Capsule hover changes the fill only, so it reads the same on a touch screen, where hover can stick after a tap. The pay Button keeps its width while pending. The headline figure, the summary sentence and the 14-day strip have no entrance animation: the home is opened many times a day, and figures never move.
+
 All Button and Input variants, sizes, focus, invalid, pending and disabled
 treatments are defined by the component rules below plus these values. Use the explicit
 mapping rather than inventing a visually unrelated variant.
@@ -127,7 +134,7 @@ A number-first home. The cash figure in display type, one plain sentence under i
 
 ## Proving screen and flow
 
-Home → needs-you → open the Pallet & Crate bill → Pay $9,870.50 in Dialog → the result is announced outside the button and the summary sentence updates. Cover no bills yet, a busy pay action, a bounced debit with Fix bank details, and a long vendor name. The fixture moves no real money.
+Home → needs-you → open the Pallet & Crate bill → Pay $9,870.50 in Dialog → the result is announced outside the button and the summary sentence updates. Cover no bills yet, a busy pay action, a bounced debit with Fix bank details, and a long vendor name. The fixture moves no real money. After paying, the summary sentence and figure update in place, without counting.
 
 Use the same fixture data across light/dark and width comparisons. This is a
 proposed implementation exercise, not a flow observed end-to-end in either tool.
@@ -136,11 +143,11 @@ this recipe specifies a more specific threshold.
 
 ## Rejects
 
-Reject the brand tangerine behind text, tangerine for warnings or decoration, greetings or illustrations in place of the figure, exclamation marks in messages, pill-shaped text fields and more than one default Button per view.
+Reject the brand tangerine behind text, tangerine for warnings or decoration, greetings or illustrations in place of the figure, exclamation marks in messages, pill-shaped text fields and more than one default Button per view. Reject bounce or overshoot on money moments, entrance animation on the home figures, capsules that lift on hover and transitions on `all`.
 
 ## Authored gaps and acceptance
 
-Exact tokens, state colors, the number-first composition, the summary sentence pattern and every error and pending state are authored. Adapted from the exploration's foundation: the default Button fill moved from the brand tangerine to a lighter step (#FFA36A) because ink on the brand value reached only APCA Lc 45; the brand value stays exact for the mark; pressed states were added; control heights moved from 38 to 40px to stay on the 4px grid.
+Exact tokens, state colors, the number-first composition, the summary sentence pattern and every error and pending state are authored. Adapted from the exploration's foundation: the default Button fill moved from the brand tangerine to a lighter step (#FFA36A) because ink on the brand value reached only APCA Lc 45; the brand value stays exact for the mark; pressed states were added; control heights moved from 38 to 40px to stay on the 4px grid. Look and feel review (emil-design-eng skill): the Dialog now enters in 220ms and leaves in 150ms (was 260ms both ways), from 0.96 scale with no overshoot, replacing the exploration's overshoot curve for payment confirmations, because bounce reads as playful where money should feel certain; pressed fills apply at once; capsule hover changes color only; the headline figure and strip have no entrance motion; transitions name their properties; the pending arc turns every 700ms. Colors are unchanged.
 
 Apply every item in Implementation acceptance below.
 Before accepting this system, render the five components together and compare

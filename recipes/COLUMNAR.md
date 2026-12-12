@@ -103,7 +103,13 @@ text-size preference. Content must grow rather than clip.
 | Dialog widths | 400 / 560 / 720px |
 | Dialog header, body, footer padding | 16px each |
 | Dialog scrim / shadow | rgba(15,15,14,0.32) light, rgba(0,0,0,0.60) dark / 0 0 0 1px text, 0 18px 36px rgba(28,28,26,0.16) |
-| State / Dialog duration | 80 / 180ms |
+| State / Dialog duration | 80 / 140ms |
+| Dialog exit duration | 100ms |
+| Dialog entry | opacity only, no movement; none at all when opened from the keyboard |
+| Keyboard-initiated changes | no transition: row focus, rail open and close, selection, a Dialog opened by a shortcut |
+| Press and hover timing | pressed color applies at once; Button hover eases over 80ms; table-row hover has no transition |
+| Transitioned properties | background-color, border-color, color, opacity; never all, never transform |
+| Pending arc | one turn every 600ms, linear |
 
 Use the spacing scale and preference rules below. A label wrapping to two lines
 increases height. Small controls do not justify small editable text. Provide
@@ -117,6 +123,8 @@ at least 44px hit areas for standalone compact icon actions without overlap.
 - **Card:** a sheet with no radius, a 1px line edge, no shadow and 16px padding. The figure strip is one Card divided by 1px vertical rules, each cell a label, a key figure and a change line. A ledger-table Card has a 1px text-color rule under its header, 28px rows, and a totals row under a 3px double rule.
 - **Dialog:** a 4px panel with a 1px text-color edge, 16px padding and a shadow. The title carries the count and total (Approve 3 payments, 34,005.50?); the description names the debited account and the cut-off with its time zone. Footer: Cancel, then the action repeating the count.
 
+Motion is the fastest of the three and silent under the keyboard. Anything a shortcut opens (the rail, a Dialog, a menu) appears in its final state; a Dialog opened by pointer fades in over 140ms and out over 100ms without moving. Row hover and row focus change instantly, because people move through hundreds of rows a day. Pressed fills apply at once. Totals and the needs-you count update in place without animation.
+
 All Button and Input variants, sizes, focus, invalid, pending and disabled
 treatments are defined by the component rules below plus these values. Use the explicit
 mapping rather than inventing a visually unrelated variant.
@@ -127,7 +135,7 @@ A ledger table with a detail rail. Selecting a row opens a 340px rail beside the
 
 ## Proving screen and flow
 
-Ledger → move with the keyboard to a foreign-currency wire → open the rail and read the conversion → select three payments → approve them in Dialog → the totals row and the needs-you count update. Cover no unreconciled items, an approval pending, an approval refused after the cut-off, a long counterparty and a mixed-currency table. The fixture moves no real money.
+Ledger → move with the keyboard to a foreign-currency wire → open the rail and read the conversion → select three payments → approve them in Dialog → the totals row and the needs-you count update. Cover no unreconciled items, an approval pending, an approval refused after the cut-off, a long counterparty and a mixed-currency table. The fixture moves no real money. Confirm that J, K, A, E, Enter and Escape produce no animation frames.
 
 Use the same fixture data across light/dark and width comparisons. This is a
 proposed implementation exercise, not a flow observed end-to-end in either tool.
@@ -136,11 +144,11 @@ this recipe specifies a more specific threshold.
 
 ## Rejects
 
-Reject shadows on panels, centered numbers, magenta for decoration or charts, type below 13px to fit one more column, zebra striping that competes with the rules, and amounts without a currency when a table mixes currencies.
+Reject shadows on panels, centered numbers, magenta for decoration or charts, type below 13px to fit one more column, zebra striping that competes with the rules, and amounts without a currency when a table mixes currencies. Reject animation on anything a shortcut triggers, sliding rails, scale on any element and transitions on `all`.
 
 ## Authored gaps and acceptance
 
-Exact tokens, state colors, the rail composition, keyboard shortcuts and every error and pending state are authored. Adapted from the exploration's foundation: field text rose from 13–14px to 16px under the shared field rule while table cells stay 13px; control heights became 30/36/44px; dark danger was lightened to reach APCA ui 60; pressed states were added, with light hover lightening the ink and pressed going to black.
+Exact tokens, state colors, the rail composition, keyboard shortcuts and every error and pending state are authored. Adapted from the exploration's foundation: field text rose from 13–14px to 16px under the shared field rule while table cells stay 13px; control heights became 30/36/44px; dark danger was lightened to reach APCA ui 60; pressed states were added, with light hover lightening the ink and pressed going to black. Look and feel review (emil-design-eng skill): the Dialog now fades in over 140ms and out over 100ms with no movement (was 180ms), and everything a keyboard shortcut opens appears without animation, because actions repeated hundreds of times a day must not wait on motion; table-row hover lost its transition for the same reason; pressed color applies at once; transitions name their properties; the pending arc turns every 600ms. Colors are unchanged.
 
 Apply every item in Implementation acceptance below.
 Before accepting this system, render the five components together and compare
