@@ -58,7 +58,15 @@ export function ladderProblems(
   if (ladders.length === 0) throw new Error('states: no ladders to check');
   const problems: string[] = [];
   for (const ladder of ladders) {
+    if (ladder.steps.length < 2) {
+      throw new Error(`states: ladder '${ladder.name}' needs at least 2 steps`);
+    }
     const directions = ladder.order?.[mode];
+    if (directions && directions.length !== ladder.steps.length - 1) {
+      throw new Error(
+        `states: ladder '${ladder.name}' has ${directions.length} ${mode} directions for ${ladder.steps.length} steps`
+      );
+    }
     ladder.steps.slice(1).forEach((next, i) => {
       const from = ladder.steps[i] as string;
       const owner = `${ladder.name} ${mode}`;

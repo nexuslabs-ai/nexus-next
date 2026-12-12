@@ -66,6 +66,24 @@ describe('ladderProblems', () => {
     ).toThrow(/opaque/);
     expect(() => ladderProblems({}, [], 'light')).toThrow(/no ladders/);
   });
+
+  it('throws on an order that does not match the steps', () => {
+    const map = { rest: '#66d8ee', hover: '#47c8e2', pressed: '#29b5d2' };
+    const short = { ...ladder, order: { light: ['darker'], dark: ['darker'] } };
+    expect(() => ladderProblems(map, [short], 'light')).toThrow(
+      /1 light directions for 3 steps/
+    );
+  });
+
+  it('throws on a ladder with fewer than 2 steps', () => {
+    expect(() =>
+      ladderProblems(
+        { a: '#000000' },
+        [{ name: 'solo', steps: ['a'] }],
+        'light'
+      )
+    ).toThrow(/at least 2 steps/);
+  });
 });
 
 describe('textRatioProblems', () => {
