@@ -132,16 +132,63 @@ Reject decorative gradients behind amounts, low-contrast gray balances, pill-sha
 
 Light workspace synthesis, exact tokens, field behavior, note editing, the 960px detail transition and all error/pending states are authored. The source's opacity-based button states are replaced with opaque local state colors for predictable contrast.
 
-Changed to meet this repository's contrast floors, each by moving along its own scale at the same hue (OKLCH lightness in brackets). Light: muted moves one step darker, #556273 → #4C5868 (L 0.49 → 0.46); it was Lc 71.4 on the well and 74.97 on the page. Danger moves darker, #A62535 → #992130 (L 0.48 → 0.45), because danger text was Lc 73.8 on the well and 74.3 on danger-wash; its hover #8D1D2B and pressed #741724 stay. Dark: muted moves lighter, toward text, #AEBCCC → #CCD5E0 (L 0.79 → 0.87); it was Lc 60.9–64.6 on page, surface, well and field and Lc 57.5 on surface-hover, and it still sits 19 Lc below text on the surface. Danger moves one step lighter, #FFACB4 → #FFCACF (L 0.83 → 0.89), because danger text was Lc 65.6–69.3 on page, surface, well and field and 66.6 on danger-wash. Hover stays above rest, #FFC1C7 → #FDDBDE, and pressed takes the old rest value, #F7909C → #FFACB4, because the on-danger label was Lc 57.8 on the old pressed fill. Link moves lighter, #A8C9FF → #BBD5FF (L 0.83 → 0.87), from Lc 68.4–72.2 on page, surface and well. Success moves lighter, #9BE1B8 → #A0E7BE (L 0.85 → 0.87), from Lc 73.5 on success-wash. The danger and success values match Carbon's and Current's before and after these moves.
+These roles moved along their own scale, at the same hue, to meet the floors below.
 
-Measured on the hex values in the table above with APCA 0.0.98G-4g (the apca-w3 constants that `systems/lime/color/engine/measure.ts` uses) and the WCAG 2 ratio. Each mode has 53 checks. Twenty-one body pairs need Lc 75 and 4.5:1: text, muted and danger on page, surface, well and field; danger and text on danger-wash; link on page, surface and well; success and warning on their wash and on surface. Ten ui pairs need Lc 60 and 4.5:1: text on surface-hover and surface-pressed, muted on surface-hover, the muted placeholder on an invalid field's danger-wash, and on-action and on-danger on rest, hover and pressed. Thirteen edges need 3:1: control-edge, focus and the invalid danger edge on page, surface, well and field, and the danger edge on danger-wash. Nine rest/hover/pressed neighbors need an OKLab distance of 0.02: action, danger and the surface states, including hover against page, surface, well and field. No text uses the incidental tier. All 106 checks pass. The lowest results are body Lc 75.5 (light muted on well), ui Lc 68.7 (dark on-danger on pressed), text 5.77:1, edge 3.48:1 (light control-edge on well) and state distance 0.028 (light danger to hover). These are document measurements of authored values; the system's own check runs later on generated colors.
+| Role | Mode | Old | New | OKLCH L | Failed before |
+| --- | --- | --- | --- | --- | --- |
+| muted | light | #556273 | #4C5868 | 0.49 → 0.46 | Lc 74.97 on page, Lc 71.4 on well. |
+| danger | light | #A62535 | #992130 | 0.48 → 0.45 | Lc 73.8 on well, Lc 74.3 on danger-wash. |
+| muted | dark | #AEBCCC | #CCD5E0 | 0.79 → 0.87 | Lc 64.6 on page, Lc 63.2 on surface, Lc 60.9 on well, Lc 63.7 on field, Lc 57.5 on surface-hover. |
+| link | dark | #A8C9FF | #BBD5FF | 0.83 → 0.87 | Lc 72.2 on page, Lc 70.7 on surface, Lc 68.4 on well. |
+| danger | dark | #FFACB4 | #FFCACF | 0.83 → 0.89 | Lc 69.3 on page, Lc 67.8 on surface, Lc 65.6 on well, Lc 68.4 on field, Lc 66.6 on danger-wash. |
+| danger-hover | dark | #FFC1C7 | #FDDBDE | 0.87 → 0.92 | Passed. Moves to stay one step above the new rest fill. |
+| danger-pressed | dark | #F7909C | #FFACB4 | 0.77 → 0.83 | on-danger at Lc 57.8. Takes the old rest value. |
+| success | dark | #9BE1B8 | #A0E7BE | 0.85 → 0.87 | Lc 73.5 on success-wash. |
+
+Dark muted stays 19 Lc below text on the surface.
+
+The danger moves also repaint the destructive Button fill. In light mode that fill darkens from L 0.48 to 0.45. In dark mode its chroma drops from 0.098 to 0.061, and its hover from 0.072 to 0.038.
+
+The dark destructive fill now sits 0.084 from the default Button fill in OKLab, down from 0.153.
+
+Each mode has 53 checks, measured on the hex values in Semantic colors. APCA uses the 0.0.98G-4g constants, as `systems/lime/color/engine/measure.ts` does. Ratios are WCAG 2 contrast ratios.
+
+| Tier | Floor | Foreground | On |
+| --- | --- | --- | --- |
+| Body | Lc 75 and 4.5:1 | text, muted, danger | page, surface, well, field |
+| Body | Lc 75 and 4.5:1 | text, danger | danger-wash |
+| Body | Lc 75 and 4.5:1 | link | page, surface, well |
+| Body | Lc 75 and 4.5:1 | success, warning | its own wash |
+| UI | Lc 60 and 4.5:1 | text | surface-hover, surface-pressed |
+| UI | Lc 60 and 4.5:1 | muted, also the placeholder | surface-hover, danger-wash |
+| UI | Lc 60 and 4.5:1 | on-action | action, action-hover, action-pressed |
+| UI | Lc 60 and 4.5:1 | on-danger | danger, danger-hover, danger-pressed |
+| Edge | 3:1 | control-edge, danger | page, surface, well, field |
+| Edge | 3:1 | danger | danger-wash |
+| Edge | 3:1 | focus | page, surface, well, field, surface-hover, danger-wash |
+| State step | 0.02 OKLab | action-hover | action, action-pressed |
+| State step | 0.02 OKLab | danger-hover | danger, danger-pressed |
+| State step | 0.02 OKLab | surface-hover | page, surface, well, field, surface-pressed |
+
+Success and warning text sit only on their own wash, as Semantic colors requires. On the well, light warning Lc 74.9 falls below the body floor.
+
+| Check | Floor | Lowest in light | Lowest in dark |
+| --- | --- | --- | --- |
+| Body text | Lc 75 | Lc 75.5, muted on well | Lc 75.6, link on well |
+| UI text | Lc 60 | Lc 70.1, muted on surface-hover | Lc 68.7, on-danger on danger-pressed |
+| Text ratio | 4.5:1 | 5.77:1, muted on surface-hover | 7.67:1, muted on surface-hover |
+| Edge | 3:1 | 3.48:1, control-edge on well | 4.39:1, control-edge on well |
+| State step | 0.02 | 0.028, danger to danger-hover | 0.041, danger to danger-hover |
+| Checks passing | Every check | 53 of 53 | 53 of 53 |
+
+These are document measurements of authored values. Both gates in Implementation acceptance are the system's own check, which runs on its generated colors.
 
 Apply every item in Implementation acceptance below.
 Before accepting this system, render the five components together and compare
 against this reference lock. Preserve the direction's geometry, density and
 hierarchy while fixing accessibility defects; record the changes in its GAPS.md.
-No source behavior, runtime compatibility, contrast pass or phone acceptance is
-claimed by this recipe.
+No source behavior, runtime compatibility, pass of the system's contrast check
+or phone acceptance is claimed by this recipe.
 
 ## Architecture and ownership
 
