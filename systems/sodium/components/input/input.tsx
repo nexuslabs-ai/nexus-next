@@ -44,7 +44,6 @@ function Input({
       type={type}
       data-slot="input"
       data-size={size}
-      data-mono={mono || undefined}
       className={cn(
         inputVariants({ size }),
         mono && monoClasses[size],

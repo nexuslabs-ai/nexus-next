@@ -625,8 +625,7 @@ the rewrite departs from those recipes or from the spec's prose.
   `code`, as today's recipe does. The value keeps its case and tracking, because
   the code roles carry neither. Mono text follows the code text size
   (`codeFontSize`), not the UI text size, and so does the field's `1lh + 8px`
-  height floor. `data-mono` is set while `mono` is on, as today's Input sets it.
-  No rule here selects on it.
+  height floor.
 - **No `variant` prop.** Today's `variant` chose bordered, borderless or ghost.
   The spec defines only the bordered field, so the prop and `data-variant` are
   gone.

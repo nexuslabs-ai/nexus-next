@@ -67,6 +67,17 @@ function fieldLook(element: Element) {
   };
 }
 
+/** A color token from the element's scope, as the browser computes it. */
+function scopeColor(element: Element, name: string) {
+  const scope = element.closest('[data-nx-scope]') as HTMLElement;
+  const probe = document.createElement('span');
+  probe.style.color = getComputedStyle(scope).getPropertyValue(name);
+  scope.append(probe);
+  const color = getComputedStyle(probe).color;
+  probe.remove();
+  return color;
+}
+
 export const TypeEmail: Story = {
   tags: ['docs'],
   args: { type: 'email', placeholder: 'email@example.com' },
@@ -99,7 +110,6 @@ export const Mono: Story = {
   play: async ({ canvasElement }) => {
     const input = within(canvasElement).getByRole('textbox');
     const style = getComputedStyle(input);
-    await expect(input).toHaveAttribute('data-mono', 'true');
     await expect(style.fontFamily.startsWith('"Commit Mono"')).toBe(true);
     await expect(style.textTransform).toBe('none');
     await expect(input).toHaveValue('a1b2c3d');
@@ -128,8 +138,8 @@ export const Invalid: Story = {
   play: async ({ canvasElement }) => {
     const input = within(canvasElement).getByRole('textbox');
     await expect(input).toHaveAttribute('aria-invalid', 'true');
-    await expect(getComputedStyle(input).borderTopColor).not.toBe(
-      getComputedStyle(document.body).color
+    await expect(getComputedStyle(input).borderTopColor).toBe(
+      scopeColor(input, '--nx-color-error-border')
     );
   },
 };
@@ -465,7 +475,6 @@ export const WithDataAttributes: Story = {
     const input = within(canvasElement).getByRole('textbox');
     await expect(input).toHaveAttribute('data-slot', 'input');
     await expect(input).toHaveAttribute('data-size', 'lg');
-    await expect(input).not.toHaveAttribute('data-mono');
   },
 };
 
