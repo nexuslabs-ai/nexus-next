@@ -49,21 +49,21 @@ as course categories, series colors or decoration.
 | surface-hover | #E2E6EC | #303B49 |
 | surface-pressed | #D4DBE4 | #3B4858 |
 | text | #18212D | #F0F3F7 |
-| muted | #556273 | #AEBCCC |
+| muted | #4C5868 | #CCD5E0 |
 | line | #D7DEE7 | #3C4756 |
 | control-edge | #728095 | #8393A8 |
 | action | #202C3B | #E5EBF3 |
 | on-action | #FFFFFF | #17202C |
 | action-hover | #344359 | #FFFFFF |
 | action-pressed | #101B29 | #CED8E5 |
-| link | #214F9D | #A8C9FF |
+| link | #214F9D | #BBD5FF |
 | focus | #18212D | #F0F3F7 |
-| danger | #A62535 | #FFACB4 |
+| danger | #992130 | #FFCACF |
 | on-danger | #FFFFFF | #351019 |
-| danger-hover | #8D1D2B | #FFC1C7 |
-| danger-pressed | #741724 | #F7909C |
+| danger-hover | #8D1D2B | #FDDBDE |
+| danger-pressed | #741724 | #FFACB4 |
 | danger-wash | #FCECEF | #3C1E27 |
-| success | #17623D | #9BE1B8 |
+| success | #17623D | #A0E7BE |
 | success-wash | #E6F4EC | #17382B |
 | warning | #785000 | #F4D28E |
 | warning-wash | #FFF3D8 | #3B301A |
@@ -131,6 +131,10 @@ Reject decorative gradients behind amounts, low-contrast gray balances, pill-sha
 ## Authored gaps and acceptance
 
 Light workspace synthesis, exact tokens, field behavior, note editing, the 960px detail transition and all error/pending states are authored. The source's opacity-based button states are replaced with opaque local state colors for predictable contrast.
+
+Changed to meet this repository's contrast floors, each by moving along its own scale at the same hue (OKLCH lightness in brackets). Light: muted moves one step darker, #556273 → #4C5868 (L 0.49 → 0.46); it was Lc 71.4 on the well and 74.97 on the page. Danger moves darker, #A62535 → #992130 (L 0.48 → 0.45), because danger text was Lc 73.8 on the well and 74.3 on danger-wash; its hover #8D1D2B and pressed #741724 stay. Dark: muted moves lighter, toward text, #AEBCCC → #CCD5E0 (L 0.79 → 0.87); it was Lc 60.9–64.6 on page, surface, well and field and Lc 57.5 on surface-hover, and it still sits 19 Lc below text on the surface. Danger moves one step lighter, #FFACB4 → #FFCACF (L 0.83 → 0.89), because danger text was Lc 65.6–69.3 on page, surface, well and field and 66.6 on danger-wash. Hover stays above rest, #FFC1C7 → #FDDBDE, and pressed takes the old rest value, #F7909C → #FFACB4, because the on-danger label was Lc 57.8 on the old pressed fill. Link moves lighter, #A8C9FF → #BBD5FF (L 0.83 → 0.87), from Lc 68.4–72.2 on page, surface and well. Success moves lighter, #9BE1B8 → #A0E7BE (L 0.85 → 0.87), from Lc 73.5 on success-wash. The danger and success values match Carbon's and Current's before and after these moves.
+
+Measured on the hex values in the table above with APCA 0.0.98G-4g (the apca-w3 constants that `systems/lime/color/engine/measure.ts` uses) and the WCAG 2 ratio. Each mode has 53 checks. Twenty-one body pairs need Lc 75 and 4.5:1: text, muted and danger on page, surface, well and field; danger and text on danger-wash; link on page, surface and well; success and warning on their wash and on surface. Ten ui pairs need Lc 60 and 4.5:1: text on surface-hover and surface-pressed, muted on surface-hover, the muted placeholder on an invalid field's danger-wash, and on-action and on-danger on rest, hover and pressed. Thirteen edges need 3:1: control-edge, focus and the invalid danger edge on page, surface, well and field, and the danger edge on danger-wash. Nine rest/hover/pressed neighbors need an OKLab distance of 0.02: action, danger and the surface states, including hover against page, surface, well and field. No text uses the incidental tier. All 106 checks pass. The lowest results are body Lc 75.5 (light muted on well), ui Lc 68.7 (dark on-danger on pressed), text 5.77:1, edge 3.48:1 (light control-edge on well) and state distance 0.028 (light danger to hover). These are document measurements of authored values; the system's own check runs later on generated colors.
 
 Apply every item in Implementation acceptance below.
 Before accepting this system, render the five components together and compare

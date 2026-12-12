@@ -49,21 +49,21 @@ as course categories, series colors or decoration.
 | surface-hover | #E1E6ED | #2B313B |
 | surface-pressed | #D3DAE4 | #343D49 |
 | text | #18202A | #EDF1F5 |
-| muted | #536173 | #ACB8C8 |
+| muted | #485565 | #C9D2DC |
 | line | #D7DDE5 | #343B46 |
 | control-edge | #737F8E | #7F8B9C |
 | action | #A7352A | #FF9687 |
 | on-action | #FFFFFF | #27120E |
 | action-hover | #912C23 | #FFAB9E |
-| action-pressed | #7B251E | #F78373 |
-| link | #9B3026 | #FFAA9B |
+| action-pressed | #7B251E | #FEBAAF |
+| link | #912C23 | #FFC3B7 |
 | focus | #18202A | #EDF1F5 |
-| danger | #A62535 | #FFACB4 |
+| danger | #992130 | #FFCACF |
 | on-danger | #FFFFFF | #351019 |
-| danger-hover | #8D1D2B | #FFC1C7 |
-| danger-pressed | #741724 | #F7909C |
+| danger-hover | #8D1D2B | #FDDBDE |
+| danger-pressed | #741724 | #FFACB4 |
 | danger-wash | #FCECEF | #3C1E27 |
-| success | #17623D | #9BE1B8 |
+| success | #17623D | #A0E7BE |
 | success-wash | #E6F4EC | #17382B |
 | warning | #785000 | #F4D28E |
 | warning-wash | #FFF3D8 | #3B301A |
@@ -131,6 +131,10 @@ Reject glossy black surfaces, purple ambient glows, marketing-size headings insi
 ## Authored gaps and acceptance
 
 Light theme, all exact local colors, field anatomy, control dimensions, focus, invalid/disabled/pending states and mobile arrangements are authored. Neither screenshot provides a complete editing flow.
+
+Changed to meet this repository's contrast floors, each by moving along its own scale at the same hue (OKLCH lightness in brackets). Light: muted moves one step darker, #536173 → #485565 (L 0.49 → 0.45); it was Lc 70.6 on the well. Danger moves darker, #A62535 → #992130 (L 0.48 → 0.45), because danger text was Lc 72.5 on the well and 74.3 on danger-wash; its hover #8D1D2B and pressed #741724 stay. Link moves to the action scale's hover step, #9B3026 → #912C23 (L 0.47 → 0.45); it was Lc 73.8 on the well. Dark: muted moves lighter, toward text, #ACB8C8 → #C9D2DC (L 0.78 → 0.86); it was Lc 60.3–62.8 on page, surface, well and field, Lc 58.1 on surface-hover and Lc 59.9 as a placeholder on danger-wash, and it still sits 19 Lc below text on the surface. Danger moves one step lighter, #FFACB4 → #FFCACF (L 0.83 → 0.89), because danger text was Lc 67.0–69.5 on page, surface, well and field and 66.6 on danger-wash. Hover stays above rest, #FFC1C7 → #FDDBDE, and pressed takes the old rest value, #F7909C → #FFACB4, because the on-danger label was Lc 57.8 on the old pressed fill. Link moves lighter on the coral scale, #FFAA9B → #FFC3B7 (L 0.82 → 0.87), from Lc 65.4–67.9 on page, surface and well. Action pressed moves from one step below rest to one step above hover, #F78373 → #FEBAAF (L 0.74 → 0.85), because the on-action label was Lc 54.0 on it. That label reaches only Lc 61.4 on the rest fill, so no pressed fill darker than rest can pass; rest #FF9687 and hover #FFAB9E stay. Success moves lighter, #9BE1B8 → #A0E7BE (L 0.85 → 0.87), from Lc 73.5 on success-wash. The danger and success values match Ledger's and Current's before and after these moves.
+
+Measured on the hex values in the table above with APCA 0.0.98G-4g (the apca-w3 constants that `systems/lime/color/engine/measure.ts` uses) and the WCAG 2 ratio. Each mode has 53 checks. Twenty-one body pairs need Lc 75 and 4.5:1: text, muted and danger on page, surface, well and field; danger and text on danger-wash; link on page, surface and well; success and warning on their wash and on surface. Ten ui pairs need Lc 60 and 4.5:1: text on surface-hover and surface-pressed, muted on surface-hover, the muted placeholder on an invalid field's danger-wash, and on-action and on-danger on rest, hover and pressed. Thirteen edges need 3:1: control-edge, focus and the invalid danger edge on page, surface, well and field, and the danger edge on danger-wash. Nine rest/hover/pressed neighbors need an OKLab distance of 0.02: action, danger and the surface states, including hover against page, surface, well and field. No text uses the incidental tier. All 106 checks pass. The lowest results are body Lc 75.5 (light muted on well), ui Lc 61.4 (dark on-action on the rest action fill, unchanged), text 6.06:1, edge 3.47:1 (light control-edge on well) and state distance 0.022 (light well to surface-hover, unchanged). These are document measurements of authored values; the system's own check runs later on generated colors.
 
 Apply every item in Implementation acceptance below.
 Before accepting this system, render the five components together and compare
