@@ -9,7 +9,7 @@ import { sodiumSpecHash } from './spec-hash';
 
 const read = (path: string) =>
   readFileSync(resolve(process.cwd(), path), 'utf8');
-const spec = read('recipes/SODIUM.md');
+const spec = read('systems/sodium/spec/SODIUM.md');
 const appendix =
   spec.split('## Appendix A —')[1]?.split('## Appendix B —')[0] ?? '';
 const rows = [
@@ -36,7 +36,7 @@ describe('Sodium source ledger', () => {
   });
   it('agrees with the pinned source evidence, including inherited dark values', () => {
     const evidence = JSON.parse(
-      read('recipes/sources/sodium/foundations.json')
+      read('systems/sodium/spec/sources/foundations.json')
     );
     for (const mode of ['light', 'dark'] as const) {
       for (const [key, value] of Object.entries(sodiumFoundations[mode])) {

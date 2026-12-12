@@ -8,7 +8,10 @@ import {
 } from '../src/looks/sodium/bindings.ts';
 
 const root = new URL('../../../', import.meta.url);
-const spec = readFileSync(new URL('recipes/SODIUM.md', root), 'utf8');
+const spec = readFileSync(
+  new URL('systems/sodium/spec/SODIUM.md', root),
+  'utf8'
+);
 const appendix = spec.split('## Appendix A —')[1].split('## Appendix B —')[0];
 const rows = [
   ...appendix.matchAll(/^\| `(--[^`]+)` \| `([^`]+)` \| `([^`]+)` \|$/gm),

@@ -23,8 +23,19 @@ function reactSources(...globs) {
   return globs.map((glob) => `packages/react/${glob}`);
 }
 
-const limeComponents = 'systems/lime/components/**/*.{ts,tsx}';
-const limeScope = 'systems/lime/scope/**/*.{ts,tsx}';
+// Design systems under systems/ share these rules; each owns its own files.
+const systems = ['lime', 'sodium'];
+
+function systemSources(...globs) {
+  return systems.flatMap((system) =>
+    globs.map((glob) => `systems/${system}/${glob}`)
+  );
+}
+
+const systemComponents = systemSources('components/**/*.{ts,tsx}');
+const systemScopes = systemSources('scope/**/*.{ts,tsx}');
+const systemLabs = systemSources('lab/**/*.{ts,tsx}');
+const systemLayoutChecks = systemSources('lab/check-layout.mjs');
 
 const limeTailwindClasses = nxdsTailwindClassesConfig({
   files: ['systems/lime/**/*.{ts,tsx}'],
@@ -73,9 +84,9 @@ export default tseslint.config(
       'packages/claude-design/**',
       // Untracked git worktree copies (full-repo clones) under .claude — never lint them.
       '**/.claude/worktrees/**',
-      // Lime's pinned spec and upstream sources; systems/lime/spec.test.ts
+      // Each system's pinned spec and upstream sources; its spec.test.ts
       // checks their hashes.
-      'systems/lime/spec/**',
+      ...systemSources('spec/**'),
     ],
   },
 
@@ -167,7 +178,7 @@ export default tseslint.config(
         'src/components/sheet/sheet.tsx',
         'src/components/table/table.tsx'
       ),
-      'systems/lime/components/dialog/dialog.tsx',
+      ...systemSources('components/dialog/dialog.tsx'),
     ],
     rules: { 'jsx-a11y/no-noninteractive-tabindex': 'off' },
   },
@@ -277,7 +288,7 @@ export default tseslint.config(
 
   // CLI scripts - allow console.log for user output
   {
-    files: ['**/scripts/**/*.{js,mjs,ts}', 'systems/lime/lab/check-layout.mjs'],
+    files: ['**/scripts/**/*.{js,mjs,ts}', ...systemLayoutChecks],
     rules: {
       'no-console': 'off',
     },
@@ -285,7 +296,7 @@ export default tseslint.config(
 
   // The layout check passes functions to page.evaluate, which runs them in the browser.
   {
-    files: ['systems/lime/lab/check-layout.mjs'],
+    files: systemLayoutChecks,
     languageOptions: {
       globals: {
         ...globals.browser,
@@ -297,8 +308,8 @@ export default tseslint.config(
   {
     files: [
       ...reactSources('src/components/**/*.{ts,tsx}'),
-      limeComponents,
-      limeScope,
+      ...systemComponents,
+      ...systemScopes,
     ],
     rules: {
       '@typescript-eslint/no-empty-object-type': [
@@ -317,9 +328,9 @@ export default tseslint.config(
     files: [
       ...reactSources('src/**/*.{ts,tsx}'),
       'apps/**/*.{ts,tsx}',
-      limeComponents,
-      limeScope,
-      'systems/lime/lab/**/*.{ts,tsx}',
+      ...systemComponents,
+      ...systemScopes,
+      ...systemLabs,
     ],
     ...nxdsComponentConfig(),
   },
@@ -328,7 +339,7 @@ export default tseslint.config(
     files: [
       'apps/identity-lab/**/*.{ts,tsx}',
       'packages/react/src/patterns/pipeline-settings/pipeline-settings.tsx',
-      'systems/lime/lab/**/*.{ts,tsx}',
+      ...systemLabs,
     ],
     rules: { '@nxds/no-component-appearance-overrides': 'error' },
   },
@@ -336,7 +347,11 @@ export default tseslint.config(
   // The docs read defaults from code and examples from docs stories, so the
   // published source carries no `@default` or `@example` copies of them.
   {
-    files: [...reactSources('src/**/*.{ts,tsx}'), limeComponents, limeScope],
+    files: [
+      ...reactSources('src/**/*.{ts,tsx}'),
+      ...systemComponents,
+      ...systemScopes,
+    ],
     rules: { '@nxds/no-jsdoc-data-tags': 'error' },
   },
 
@@ -387,9 +402,9 @@ export default tseslint.config(
   },
 
   // A design system under systems/ is self-contained: it shares repo tooling
-  // but never imports the nxds packages or an app.
-  {
-    files: ['systems/**/*.{js,jsx,mjs,ts,tsx}'],
+  // but never imports the nxds packages, an app or another system.
+  ...systems.map((system) => ({
+    files: [`systems/${system}/**/*.{js,jsx,mjs,ts,tsx}`],
     rules: {
       'no-restricted-imports': [
         'error',
@@ -404,11 +419,15 @@ export default tseslint.config(
               message:
                 'A design system does not import from packages/ or apps/.',
             },
+            {
+              regex: `(?:^|/)(?:${systems.filter((other) => other !== system).join('|')})/`,
+              message: 'A design system does not import another system.',
+            },
           ],
         },
       ],
     },
-  },
+  })),
 
   {
     files: ['apps/docs/**/*.{ts,tsx,js,mjs}'],

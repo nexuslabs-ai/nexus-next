@@ -10,7 +10,7 @@ const read = (path: string) =>
   readFileSync(resolve(process.cwd(), path), 'utf8');
 const foundationCss = read('packages/tailwind/looks/sodium.css');
 const evidence = JSON.parse(
-  read('recipes/sources/sodium/foundations.json')
+  read('systems/sodium/spec/sources/foundations.json')
 ) as Record<string, Record<string, string>>;
 const sodiumFoundations = {
   light: evidence.light ?? {},

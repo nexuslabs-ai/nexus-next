@@ -46,6 +46,7 @@ export default defineConfig({
             'packages/react/src/lib/utils.test.ts',
             'packages/eslint-plugin/__tests__/*.test.js',
             'systems/lime/**/*.test.ts',
+            'systems/sodium/**/*.test.ts',
           ],
         },
       },
