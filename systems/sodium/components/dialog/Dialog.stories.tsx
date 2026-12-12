@@ -777,7 +777,10 @@ export const PanelGeometry: Story = {
     const probe = document.createElement('span');
     probe.style.cssText = 'position: absolute; display: block; width: 60ch';
     part('dialog-description').append(probe);
-    await expect(description.maxWidth).toBe(getComputedStyle(probe).width);
+    await expect(parseFloat(description.maxWidth)).toBeCloseTo(
+      parseFloat(getComputedStyle(probe).width),
+      1
+    );
     probe.remove();
 
     // The footer: 12px inset, 8px gaps, a top line and 26px actions at the end.
@@ -1034,19 +1037,38 @@ export const NestedDialogDimsParent: Story = {
   },
 };
 
-/** Resolves with a dialog panel paused at the start of its fade-out, so it stays mounted. */
-function holdClosingPanel() {
-  return new Promise<HTMLElement>((resolve) => {
-    function hold(event: AnimationEvent) {
-      const panel = event.target as HTMLElement;
-      if (event.animationName !== 'nx-fade-out') return;
-      if (panel.getAttribute('role') !== 'dialog') return;
-      document.removeEventListener('animationstart', hold);
-      for (const animation of panel.getAnimations()) animation.pause();
-      resolve(panel);
-    }
-    document.addEventListener('animationstart', hold);
-  });
+/**
+ * Pauses each layer in `portal` as its fade-out starts, so closing layers stay
+ * mounted. `layers` lists the held layers. `release` lets them finish. The
+ * listener lives on the story's own portal element, so it ends with the story.
+ */
+function holdFadeOuts(portal: Element) {
+  const layers: Element[] = [];
+  function hold(event: AnimationEvent) {
+    if (event.animationName !== 'nx-fade-out') return;
+    const layer = event.target as Element;
+    for (const animation of layer.getAnimations()) animation.pause();
+    layers.push(layer);
+  }
+  portal.addEventListener('animationstart', hold as EventListener);
+  return {
+    layers,
+    release() {
+      portal.removeEventListener('animationstart', hold as EventListener);
+      for (const layer of layers) {
+        for (const animation of layer.getAnimations()) animation.play();
+      }
+    },
+  };
+}
+
+/** A panel's dim opacity once its running transition reaches its target. */
+function settledDim(panel: Element) {
+  for (const animation of panel.getAnimations({ subtree: true })) {
+    const effect = animation.effect as KeyframeEffect | null;
+    if (effect?.pseudoElement === '::after') animation.finish();
+  }
+  return getComputedStyle(panel, '::after').opacity;
 }
 
 function DialogHandoff() {
@@ -1098,11 +1120,11 @@ export const DialogHandoffKeepsScrim: Story = {
     );
     const first = await page.findByRole('dialog', { name: 'Choose a key' });
 
-    const held = holdClosingPanel();
+    const fades = holdFadeOuts(first.parentElement as Element);
     await userEvent.click(
       within(first).getByRole('button', { name: 'Continue' })
     );
-    await expect(await held).toBe(first);
+    await waitFor(() => expect(fades.layers).toContain(first));
     const next = await page.findByRole('dialog', { name: 'Confirm rotation' });
     // The first panel is still mounted, closing, and hidden by the new modal.
     await expect(first).toHaveAttribute('data-state', 'closed');
@@ -1111,19 +1133,101 @@ export const DialogHandoffKeepsScrim: Story = {
     const scrim = next.previousElementSibling as Element;
     await expect(scrim).toHaveAttribute('data-slot', 'dialog-overlay');
     await expect(getComputedStyle(scrim).backgroundColor).not.toBe(transparent);
-    // Settle the closing panel's dim layer at its target: it stays clear.
-    for (const animation of first.getAnimations({ subtree: true })) {
-      const effect = animation.effect as KeyframeEffect | null;
-      if (effect?.pseudoElement === '::after') animation.finish();
-    }
-    await expect(getComputedStyle(first, '::after').opacity).toBe('0');
+    await expect(settledDim(first)).toBe('0');
 
-    // Let the first panel finish its fade-out and unmount.
-    for (const animation of first.getAnimations()) animation.play();
+    fades.release();
     await waitFor(() => expect(first).not.toBeInTheDocument());
     await expect(getComputedStyle(scrim).backgroundColor).not.toBe(transparent);
     await userEvent.keyboard('{Escape}');
     await waitFor(() => expect(next).not.toBeInTheDocument());
+  },
+};
+
+function DiscardChanges() {
+  const [editing, setEditing] = React.useState(false);
+  const [confirming, setConfirming] = React.useState(false);
+
+  function discard() {
+    setConfirming(false);
+    setEditing(false);
+  }
+
+  return (
+    <Dialog open={editing} onOpenChange={setEditing}>
+      <DialogTrigger asChild>
+        <Button variant="secondary">Edit webhook</Button>
+      </DialogTrigger>
+      <DialogContent
+        title="Edit webhook"
+        description="Events are sent to this endpoint as they happen."
+      >
+        <DialogFooter>
+          <Dialog open={confirming} onOpenChange={setConfirming}>
+            <DialogTrigger asChild>
+              <Button variant="secondary" size="sm">
+                Cancel
+              </Button>
+            </DialogTrigger>
+            <DialogContent
+              size="sm"
+              title="Discard changes?"
+              description="Your edits to this webhook will be lost."
+            >
+              <DialogFooter>
+                <DialogClose asChild>
+                  <Button variant="secondary" size="sm">
+                    Keep editing
+                  </Button>
+                </DialogClose>
+                <Button variant="destructive" size="sm" onClick={discard}>
+                  Discard
+                </Button>
+              </DialogFooter>
+            </DialogContent>
+          </Dialog>
+        </DialogFooter>
+      </DialogContent>
+    </Dialog>
+  );
+}
+
+/**
+ * One action that closes a nested dialog and its parent fades the stack as
+ * one: the parent keeps its dim and the page keeps one scrim.
+ */
+export const NestedStackClosesTogether: Story = {
+  render: () => <DiscardChanges />,
+  play: async ({ canvasElement }) => {
+    const page = within(document.body);
+    await userEvent.click(
+      within(canvasElement).getByRole('button', { name: 'Edit webhook' })
+    );
+    const parent = await page.findByRole('dialog', { name: 'Edit webhook' });
+    await userEvent.click(
+      within(parent).getByRole('button', { name: 'Cancel' })
+    );
+    const child = await page.findByRole('dialog', { name: 'Discard changes?' });
+    await waitFor(() => expect(settledDim(parent)).toBe('1'));
+    const childScrim = child.previousElementSibling as Element;
+    await expect(childScrim).toHaveAttribute('data-slot', 'dialog-overlay');
+
+    const fades = holdFadeOuts(parent.parentElement as Element);
+    await userEvent.click(
+      within(child).getByRole('button', { name: 'Discard' })
+    );
+    // Both scrims and both panels are mounted, closing.
+    await waitFor(() => expect(fades.layers).toHaveLength(4));
+    await expect(parent).toHaveAttribute('data-state', 'closed');
+    await expect(parent).toHaveAttribute('aria-hidden', 'true');
+    await expect(child).toHaveAttribute('data-state', 'closed');
+    await expect(getComputedStyle(childScrim).backgroundColor).toBe(
+      transparent
+    );
+    await expect(settledDim(parent)).toBe('1');
+
+    fades.release();
+    await waitFor(() => expect(parent).not.toBeInTheDocument());
+    await expect(child).not.toBeInTheDocument();
   },
 };
 

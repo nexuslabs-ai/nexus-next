@@ -852,19 +852,34 @@ the rewrite departs from those recipes or from the spec's prose.
   sets `aria-hidden="true"` on every other element in its portal element, the
   dialog below included. `dialog-presence` draws an `::after` layer in
   `--nx-color-overlay` over the whole panel, border included, and raises it from
-  opacity 0 to 1 on `[data-state='open'][aria-hidden='true']`. The layer ignores
-  the pointer. The spec gives no curve, so the layer uses `ease-enter`, the
-  spec's ease-out.
-- **Handoff.** A dialog that closes stays mounted for its 120ms fade-out, and a
-  dialog opened in the same moment hides it too. Both rules require the hidden
-  dialog to be open (`data-state='open'`), so a closing panel does not dim
-  during its own exit, and the new dialog keeps its scrim. The two scrims then
-  cross-fade, as Lime's do. `DialogHandoffKeepsScrim` covers it.
+  opacity 0 to 1 while the panel is hidden and either open
+  (`[data-state='open'][aria-hidden='true']`) or followed by a closing dialog
+  (`[aria-hidden='true']:has(~ [role='dialog'][data-state='closed'])`). The
+  layer ignores the pointer. The spec gives no curve, so the layer uses
+  `ease-enter`, the spec's ease-out.
+- **Closing panels.** A dialog that closes stays mounted for its 120ms
+  fade-out, and Radix keeps a hidden panel hidden until the dialog above it
+  unmounts. So a closing, hidden panel can mean two things, and the rules tell
+  them apart by the dialog after it. In a handoff, one dialog closes as the next
+  opens, and the next one hides it. The closing panel does not dim, and the
+  opening scrim keeps its fill, so the two scrims cross-fade, as Lime's do.
+  `DialogHandoffKeepsScrim` covers it. When one action closes a nested dialog
+  and its parent, the dialog after the parent is closing too. The parent keeps
+  its dim and the nested scrim stays transparent, so the stack fades as one.
+  `NestedStackClosesTogether` covers it.
+- **Closing only the parent.** Closing a parent while its nested dialog stays
+  open is not supported. Radix unmounts the nested dialog with its parent
+  anyway, so a caller closes the nested dialog in the same action. If it does
+  not, then for the parent's 120ms fade-out the parent's dim lifts and the
+  nested scrim appears over the page, and then the nested dialog vanishes
+  without a fade.
 - **One page scrim.** `scrim-presence` now paints the scrim fill, so its
-  resting and stacked fills sit in one block. A scrim that follows an open,
-  hidden dialog in the same portal element
-  (`[role='dialog'][data-state='open'][aria-hidden='true'] ~ &`) is
-  transparent, so the page keeps the first scrim. The nested scrim still
+  resting and stacked fills sit in one block. A scrim in the same portal element
+  after a hidden dialog is transparent while that dialog is open
+  (`[role='dialog'][data-state='open'][aria-hidden='true'] ~ &`) or while the
+  scrim itself is closing
+  (`[role='dialog'][aria-hidden='true'] ~ &[data-state='closed']`), so the page
+  keeps the first scrim. The nested scrim still
   renders, because it holds Radix's scroll lock. Without it the outer dialog's
   lock would block wheel scrolling in the nested body.
 - **Dim timing.** Radix lifts `aria-hidden` when the nested dialog unmounts,

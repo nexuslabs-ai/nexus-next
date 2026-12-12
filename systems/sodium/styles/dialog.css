@@ -1,7 +1,8 @@
 /* A modal dialog opened above this one makes Radix hide every other element in
-   the portal with aria-hidden, this panel included. An open panel then dims
-   under a scrim-colored layer, border included, in place of a second page
-   scrim. A panel hidden while it fades out does not dim. */
+   the portal with aria-hidden, this panel included. A hidden panel dims under a
+   scrim-colored layer, border included, in place of a second page scrim, while
+   it is open or while a dialog after it is closing with it. A closing panel
+   hidden by a dialog that is opening (a handoff) does not dim. */
 @utility dialog-presence {
   &[data-state='open'] {
     animation: nx-fade-in var(--nx-motion-duration-default)
@@ -21,13 +22,15 @@
     transition: opacity var(--nx-motion-duration-fast)
       var(--nx-motion-ease-enter);
   }
-  &[data-state='open'][aria-hidden='true']::after {
+  &[data-state='open'][aria-hidden='true']::after,
+  &[aria-hidden='true']:has(~ [role='dialog'][data-state='closed'])::after {
     opacity: 1;
   }
 }
-/* A scrim that follows an open dialog hidden by a modal above it draws nothing:
-   that dialog dims its own panel, and the page keeps the first scrim. A dialog
-   still fading out does not count, so a handoff keeps its scrim. */
+/* A scrim that follows a dialog hidden by a modal above it draws nothing: that
+   dialog dims its own panel, and the page keeps the first scrim. The hidden
+   dialog must be open, or the scrim closing with it, so a scrim opening as a
+   closing dialog fades out (a handoff) keeps its fill. */
 @utility scrim-presence {
   background: var(--nx-color-overlay);
   &[data-state='open'] {
@@ -38,7 +41,8 @@
     animation: nx-fade-out var(--nx-motion-duration-fast)
       var(--nx-motion-ease-enter) forwards;
   }
-  [role='dialog'][data-state='open'][aria-hidden='true'] ~ & {
+  [role='dialog'][data-state='open'][aria-hidden='true'] ~ &,
+  [role='dialog'][aria-hidden='true'] ~ &[data-state='closed'] {
     background: transparent;
   }
 }
