@@ -1,14 +1,17 @@
-/* Rest paints the --nx-field-* slots, which default to a bordered field at the
-   default size. Each later rule overrides the one before it: hover, then
+/* Rest paints the --nx-field-* slots. Their defaults draw a bordered field at
+   the default size, at zero specificity, so a variant or size class overrides
+   them in any order. Each later rule overrides the one before it: hover, then
    focus, read-only, invalid and disabled, which share one specificity. A text
    control inside the box inherits the slots. */
 @utility field {
-  --nx-field-fill: var(--nx-color-control-background);
-  --nx-field-edge: var(--nx-color-control-border);
-  --nx-field-edge-focus: var(--nx-color-focus-default);
-  --nx-field-height: var(--nx-control-height-md);
-  --nx-field-inset: var(--nx-control-inset-md);
-  --nx-field-text: var(--nx-color-foreground);
+  :where(&) {
+    --nx-field-fill: var(--nx-color-control-background);
+    --nx-field-edge: var(--nx-color-control-border);
+    --nx-field-edge-focus: var(--nx-color-focus-default);
+    --nx-field-height: var(--nx-control-height-md);
+    --nx-field-inset: var(--nx-control-inset-md);
+    --nx-field-text: var(--nx-color-foreground);
+  }
   box-sizing: border-box;
   width: 100%;
   min-width: 0;

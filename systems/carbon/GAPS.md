@@ -487,9 +487,14 @@ gap the recipe leaves.
   the same way.
 - **Slot defaults.** `button-state` gives every slot a default, which draws the
   ghost Button. `field` defaults to a bordered field at the default size. A
-  variant or size class sets only the slots that differ. Tailwind emits a class
-  that sets only custom properties after every utility that sets a real
-  property. So a variant's slot always overrides the default.
+  variant or size class sets only the slots that differ. Each utility writes
+  its defaults in a `:where(&)` block, which compiles to `:where(.nx\:field)`
+  and counts zero specificity. A variant class counts one class, so it wins
+  wherever Tailwind places it. Tailwind orders utilities by its own rules, so
+  source order alone would not guarantee that. The state rules count two
+  classes or more, so they still beat the variant. `button-base` clears the
+  underline the same way, so the link Button's `nx:underline` draws it.
+  `compiled-css.test.ts` checks each default against a variant class.
 - **Inset edges.** Hover and pressed draw an inset `box-shadow` in the edge
   color, `--nx-button-inset-hover` and `--nx-button-inset-press` wide. The edge
   itself stays 1px, so the label never moves. The error Button sets 1px and 2px
@@ -582,13 +587,14 @@ gap the recipe leaves.
 
 - **Sources.** Inter comes from the local `@fontsource-variable/inter` 5.3.0
   package (`files/inter-latin-wght-normal.woff2`). IBM Plex Mono comes from
-  `@fontsource/ibm-plex-mono` 5.3.2 (`files/ibm-plex-mono-latin-400-normal.woff2`),
-  fetched with `npm pack`. Each file ships with its SIL OFL 1.1 notice.
-  `fonts/manifest.json` gives each file's package, version, path and SHA-256
-  hash. The system serves only these local files, so a page makes no external
-  font request.
-- **Variable Inter.** Inter is one variable file with a weight axis from 100 to 900. `fonts.css` declares `font-weight: 100 900`, so the 400, 500 and 600
-  roles all come from it.
+  `@fontsource/ibm-plex-mono` 5.3.2
+  (`files/ibm-plex-mono-latin-400-normal.woff2`), fetched with `npm pack`.
+  Each file ships with its SIL OFL 1.1 notice. `fonts/manifest.json` gives
+  each file's package, version, path and SHA-256 hash. The system serves only
+  these local files, so a page makes no external font request.
+- **Variable Inter.** Inter is one variable file with a weight axis from 100
+  to 900. `fonts.css` declares `font-weight: 100 900`, so the 400, 500 and
+  600 roles all come from it.
 - **Mono weight.** IBM Plex Mono is bundled at 400 only. Every mono role in the
   recipe is 400.
 - **Latin subset.** Both files are the latin subset. It covers ASCII, Latin-1

@@ -116,7 +116,10 @@ function filesMatching(pattern: RegExp, files: string[]): string[] {
   );
 }
 
-const SPACING_PROPERTY = String.raw`(?:gap|row-gap|column-gap|padding(?:-[a-z]+)*|margin(?:-[a-z]+)*|inset(?:-[a-z]+)*)`;
+const SPACING_PROPERTY = String.raw`(?:gap|row-gap|column-gap|padding(?:-[a-z]+)*|margin(?:-[a-z]+)*|inset(?:-[a-z]+)*|top|right|bottom|left|scroll-(?:margin|padding)(?:-[a-z]+)*)`;
+// Tailwind's spacing utilities, such as `p`, `-mt`, `gap-x`, `inset-y`, `top`,
+// `space-x` and `scroll-mb`.
+const SPACING_UTILITY = String.raw`-?(?:(?:scroll-)?[pm][xytrblse]?|gap(?:-[xy])?|inset(?:-[xy])?|top|right|bottom|left|start|end|space-[xy])`;
 // `padding: 4px` in a style block. The lookbehind skips variable names such as `--nx-control-gap`.
 const CSS_SPACING = new RegExp(
   String.raw`(?<![\w-])(${SPACING_PROPERTY})\s*:\s*([^;{}]+)`,
@@ -127,9 +130,22 @@ const CLASS_SPACING = new RegExp(
   String.raw`\[(${SPACING_PROPERTY}):([^\]\s'"\`]+)\]`,
   'g'
 );
-// `nx:p-[4px]`, `nx:-mt-[4px]`, `nx:gap-x-[8px]` or `nx:inset-x-[4px]` in a class string.
-const CLASS_SPACING_VALUE =
-  /nx:(?:[^\s'"`]*:)?(-?(?:p[xytrblse]?|m[xytrblse]?|gap(?:-[xy])?|inset(?:-[xy])?))-\[([^\]\s'"`]+)\]/g;
+// `nx:p-[4px]`, `nx:-mt-[4px]` or `nx:top-[4px]` in a class string.
+const CLASS_SPACING_VALUE = new RegExp(
+  String.raw`nx:(?:[^\s'"\`]*:)?(${SPACING_UTILITY})-\[([^\]\s'"\`]+)\]`,
+  'g'
+);
+// `nx:gap-1.5`, `nx:px-2.5` or `nx:p-px` in a class string: a step of 4px, or 1px.
+const CLASS_SPACING_STEP = new RegExp(
+  String.raw`nx:(?:[^\s'"\`]*:)?(${SPACING_UTILITY})-(\d+(?:\.\d+)?|px)(?![\w./[-])`,
+  'g'
+);
+
+const pxLiterals = (value: string) =>
+  [...value.matchAll(/(\d*\.?\d+)px/g)].map(([, px]) => px as string);
+const stepPx = (step: string) => [
+  step === 'px' ? '1' : String(Number(step) * 4),
+];
 
 interface SpacingLiteral {
   file: string;
@@ -137,7 +153,7 @@ interface SpacingLiteral {
   px: string;
 }
 
-/** Every px literal in a gap, padding, margin or inset value, in CSS and in `nx:` classes. */
+/** Every px length in a gap, padding, margin, inset or scroll spacing value, in CSS and in `nx:` classes. */
 function spacingLiterals(files: string[]): SpacingLiteral[] {
   const literals: SpacingLiteral[] = [];
   for (const file of files) {
@@ -145,22 +161,62 @@ function spacingLiterals(files: string[]): SpacingLiteral[] {
       /\/\*[\s\S]*?\*\//g,
       ''
     );
-    const patterns = file.endsWith('.css')
-      ? [CSS_SPACING]
-      : [CLASS_SPACING, CLASS_SPACING_VALUE];
-    for (const pattern of patterns) {
+    const patterns: [RegExp, (value: string) => string[]][] = file.endsWith(
+      '.css'
+    )
+      ? [[CSS_SPACING, pxLiterals]]
+      : [
+          [CLASS_SPACING, pxLiterals],
+          [CLASS_SPACING_VALUE, pxLiterals],
+          [CLASS_SPACING_STEP, stepPx],
+        ];
+    for (const [pattern, toPx] of patterns) {
       for (const [, property, value] of source.matchAll(pattern)) {
-        for (const [, px] of (value as string).matchAll(/(\d*\.?\d+)px/g)) {
-          literals.push({
-            file,
-            property: property as string,
-            px: px as string,
-          });
+        for (const px of toPx(value as string)) {
+          literals.push({ file, property: property as string, px });
         }
       }
     }
   }
   return literals;
+}
+
+/** Splits a list on commas outside parentheses. */
+function topLevelParts(list: string): string[] {
+  const parts: string[] = [];
+  let depth = 0;
+  let current = '';
+  for (const char of list) {
+    if (char === '(') depth += 1;
+    if (char === ')') depth -= 1;
+    if (char === ',' && depth === 0) {
+      parts.push(current.trim());
+      current = '';
+      continue;
+    }
+    current += char;
+  }
+  parts.push(current.trim());
+  return parts;
+}
+
+/** Every shadow in every `box-shadow` value, comments removed. */
+function boxShadows(files: string[]): { file: string; shadow: string }[] {
+  const shadows: { file: string; shadow: string }[] = [];
+  for (const file of files) {
+    const source = readFileSync(join(root, file), 'utf8').replace(
+      /\/\*[\s\S]*?\*\//g,
+      ''
+    );
+    for (const [, value] of source.matchAll(
+      /(?<![\w-])box-shadow\s*:\s*([^;{}]+)/g
+    )) {
+      for (const shadow of topLevelParts(value as string)) {
+        shadows.push({ file, shadow });
+      }
+    }
+  }
+  return shadows;
 }
 
 // Each scan's files are listed when the tests are collected, so every title
@@ -181,6 +237,7 @@ describe('styles', () => {
     'lab/**/*.tsx',
   ]);
   const literals = spacingLiterals(spacingFiles);
+  const shadows = boxShadows(styleFiles);
 
   it(`every referenced variable is declared (${variableFiles.length} files)`, () => {
     expect(variableFiles.length).toBeGreaterThan(0);
@@ -193,11 +250,13 @@ describe('styles', () => {
   });
 
   it('flags a system name in an identifier and ignores it in prose', () => {
-    const sample = `/* the current step */ .x { color: currentColor; --nx-current-fill: red; }
-    <li aria-current="step" data-slot="lesson">Current</li> @keyframes nx-lime-spin {}`;
+    // Two made-up systems. One is hidden in the keyword `transparent`.
+    const fixtureSystems = new RegExp(['parent', 'zeta'].join('|'), 'i');
+    const sample = `/* the parent step */ .x { color: transparent; --nx-parent-fill: red; }
+    <li aria-label="parent" data-slot="lesson">Zeta</li> @keyframes nx-zeta-spin {}`;
     expect(
-      [...namesIn(sample).keys()].filter((name) => /current|lime/i.test(name))
-    ).toEqual(['--nx-current-fill', 'nx-lime-spin']);
+      [...namesIn(sample).keys()].filter((name) => fixtureSystems.test(name))
+    ).toEqual(['--nx-parent-fill', 'nx-zeta-spin']);
   });
 
   it(`no defined name carries a system name (${definedNameMap.size} identifiers in ${nameFiles.length} files)`, () => {
@@ -239,6 +298,13 @@ describe('styles', () => {
     expect(styleFiles.length).toBeGreaterThan(0);
     expect(
       filesMatching(/focus[^{]*\{[^}]*box-shadow[^}]*\}/, styleFiles)
+    ).toEqual([]);
+  });
+
+  it(`draws every box-shadow inset or none, so no halo exists (${shadows.length} shadows in ${styleFiles.length} files)`, () => {
+    expect(styleFiles.length).toBeGreaterThan(0);
+    expect(
+      shadows.filter(({ shadow }) => !/^(?:none$|inset\b)/.test(shadow))
     ).toEqual([]);
   });
 });

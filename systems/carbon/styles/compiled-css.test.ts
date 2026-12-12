@@ -1,9 +1,10 @@
 // @vitest-environment node
-import { compile } from '@tailwindcss/node';
+import { compile, optimize } from '@tailwindcss/node';
 import { existsSync, readdirSync, readFileSync, realpathSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import { dirname, join, relative, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import ts from 'typescript';
 import { beforeAll, describe, expect, it } from 'vitest';
 
 // The system sits inside apps it does not own, so its compiled CSS may only
@@ -41,7 +42,12 @@ interface Rule {
   declarations: string[];
 }
 
-const usedClasses = sourceClasses();
+const sourceFiles = sourceFilesIn(CANDIDATE_SOURCES);
+const sourceClasses = classesIn(sourceFiles);
+const utilityClasses = [...utilityNames()].map((name) => `nx:${name}`);
+const usedClasses = [...new Set([...sourceClasses, ...utilityClasses])];
+const zeroSpecificityDefaults = whereDefaults();
+let compiler: Awaited<ReturnType<typeof compile>>;
 let css = '';
 let rules: Rule[] = [];
 let reached: string[] = [];
@@ -55,30 +61,99 @@ function isOwned(path: string): boolean {
   return isInside(path, systemRoot) || isInside(path, tailwindRoot);
 }
 
-// Every nx: class the system's source uses, plus every style-block utility,
-// so the blocks are checked before a component applies them.
-function sourceClasses(): string[] {
+// The .ts and .tsx files under the folders that exist.
+function sourceFilesIn(folders: string[]): string[] {
+  return folders
+    .filter((folder) => existsSync(folder))
+    .flatMap((folder) =>
+      readdirSync(folder, { recursive: true, encoding: 'utf8' })
+        .filter((file) => /\.tsx?$/.test(file))
+        .map((file) => join(folder, file))
+    );
+}
+
+// The text of every string and template literal in a file, escapes resolved.
+// Comments and JSX text are not literals, so their prose is never read.
+function stringLiterals(file: string): string[] {
+  const source = ts.createSourceFile(
+    file,
+    readFileSync(file, 'utf8'),
+    ts.ScriptTarget.Latest,
+    false,
+    file.endsWith('.tsx') ? ts.ScriptKind.TSX : ts.ScriptKind.TS
+  );
+  const texts: string[] = [];
+  const visit = (node: ts.Node): void => {
+    if (ts.isStringLiteralLike(node) || ts.isTemplateLiteralToken(node)) {
+      texts.push(node.text);
+    }
+    ts.forEachChild(node, visit);
+  };
+  visit(source);
+  return texts;
+}
+
+// Every nx: class token in the files' string literals. A token keeps its
+// quotes and brackets whole, and loses only trailing sentence punctuation.
+function classesIn(files: string[]): string[] {
   const found = new Set<string>();
-  for (const root of CANDIDATE_SOURCES.filter((folder) => existsSync(folder))) {
-    for (const file of readdirSync(root, {
-      recursive: true,
-      encoding: 'utf8',
-    })) {
-      if (!/\.tsx?$/.test(file)) continue;
-      const source = readFileSync(join(root, file), 'utf8');
-      for (const [candidate] of source.matchAll(/nx:[^\s'"`{}]+/g)) {
-        found.add(candidate);
+  for (const file of files) {
+    for (const text of stringLiterals(file)) {
+      for (const token of text.split(/\s+/)) {
+        if (token.startsWith('nx:')) found.add(token.replace(/[.,;:]+$/, ''));
       }
     }
   }
-  for (const file of readdirSync(stylesDir)) {
-    if (!file.endsWith('.css')) continue;
-    const source = readFileSync(join(stylesDir, file), 'utf8');
+  return [...found];
+}
+
+function styleBlocks(): string[] {
+  return readdirSync(stylesDir)
+    .filter((file) => file.endsWith('.css'))
+    .map((file) => readFileSync(join(stylesDir, file), 'utf8'));
+}
+
+function utilityNames(): Set<string> {
+  const names = new Set<string>();
+  for (const source of styleBlocks()) {
     for (const [, name] of source.matchAll(/@utility\s+([\w-]+)/g)) {
-      found.add(`nx:${name}`);
+      names.add(name as string);
     }
   }
-  return [...found];
+  return names;
+}
+
+// Each declaration a utility makes in the `:where(&)` block that opens it.
+function whereDefaults(): { utility: string; property: string }[] {
+  const defaults: { utility: string; property: string }[] = [];
+  for (const source of styleBlocks()) {
+    for (const [, utility, body] of source.matchAll(
+      /@utility\s+([\w-]+)\s*\{\s*:where\(&\)\s*\{([^}]*)\}/g
+    )) {
+      for (const declaration of declarationsIn(body as string)) {
+        defaults.push({
+          utility: utility as string,
+          property: declaration.slice(0, declaration.indexOf(':')).trim(),
+        });
+      }
+    }
+  }
+  return defaults;
+}
+
+// Roughly how many classes, attributes and pseudo-classes a selector counts.
+// `:where()` counts nothing. Exact for a default and a variant class.
+function classSpecificity(selector: string): number {
+  const bare = selector.replace(
+    /:where\((?:\\.|[^()\\]|\((?:\\.|[^()\\])*\))*\)/g,
+    ''
+  );
+  const classes = bare.match(/\.(?:\\.|[\w-])+/g) ?? [];
+  const rest = bare.replace(/\.(?:\\.|[\w-])+/g, '');
+  const attributes = rest.match(/\[[^\]]*\]/g) ?? [];
+  const pseudoClasses =
+    rest.replace(/\[[^\]]*\]/g, '').match(/(?<!:):[\w-]+/g) ?? [];
+  return classes.length + attributes.length + pseudoClasses.length;
 }
 
 // Splits a selector list on commas that are neither escaped (`\,` inside a
@@ -164,7 +239,7 @@ function isPreferenceRule(selector: string): boolean {
 beforeAll(async () => {
   const entry = readFileSync(join(stylesDir, 'index.css'), 'utf8');
   const dependencies: string[] = [];
-  const compiler = await compile(entry, {
+  compiler = await compile(entry, {
     base: stylesDir,
     onDependency: (path) => dependencies.push(realpathSync(path)),
   });
@@ -236,11 +311,70 @@ describe('compiled CSS', () => {
     }
   });
 
-  it(`every nx: class in components, scope and lab compiles to a rule (${usedClasses.length} classes)`, () => {
-    expect(usedClasses.length).toBeGreaterThan(0);
+  it(`every nx: class in components, scope and lab compiles to a rule (${sourceClasses.length} from ${sourceFiles.length} source files + ${utilityClasses.length} utilities)`, () => {
+    expect(utilityClasses.length).toBeGreaterThan(0);
+    expect(
+      sourceFiles.length === 0 || sourceClasses.length > 0,
+      'source files exist but hold no nx: class'
+    ).toBe(true);
     const compiled = compiledClasses(css);
     expect(
       usedClasses.filter((name) => !MARKER.test(name) && !compiled.has(name))
     ).toEqual([]);
+  });
+
+  it(`puts each default under :where(), so a variant class beats it in any order (${zeroSpecificityDefaults.length} defaults)`, () => {
+    expect(zeroSpecificityDefaults.length).toBeGreaterThan(0);
+    // The link Button's `nx:underline` must beat the cleared underline.
+    expect(zeroSpecificityDefaults).toContainEqual({
+      utility: 'button-base',
+      property: 'text-decoration-line',
+    });
+    const overrides = zeroSpecificityDefaults.map(
+      ({ property }) => `nx:[${property}:inherit]`
+    );
+    const flat = rulesOf(optimize(compiler.build(overrides)).code);
+    const setters = (property: string) =>
+      flat.filter(({ declarations }) =>
+        declarations.some((declaration) =>
+          declaration.startsWith(`${property}:`)
+        )
+      );
+    // A custom property on a utility's own class would tie with a variant.
+    expect(
+      flat.flatMap(({ selector, declarations }) =>
+        selectorsIn(selector).some((part) =>
+          utilityClasses.includes(part.replace(/\\(.)/g, '$1').slice(1))
+        )
+          ? declarations
+              .filter((declaration) => declaration.startsWith('--'))
+              .map((declaration) => `${selector} ${declaration}`)
+          : []
+      )
+    ).toEqual([]);
+    for (const { utility, property } of zeroSpecificityDefaults) {
+      const label = `${utility} ${property}`;
+      const ownClass = new RegExp(`\\.nx:${utility}(?![\\w-])`);
+      const own = setters(property).flatMap(({ selector }) =>
+        selectorsIn(selector).filter((part) =>
+          ownClass.test(part.replace(/\\(.)/g, '$1'))
+        )
+      );
+      const variant = setters(property).flatMap(({ selector }) =>
+        selectorsIn(selector).filter(
+          (part) => part.replace(/\\(.)/g, '$1') === `.nx:[${property}:inherit]`
+        )
+      );
+      expect(own, label).toContain(`:where(.nx\\:${utility})`);
+      expect(variant, label).toHaveLength(1);
+      expect(classSpecificity(variant[0] ?? ''), label).toBeGreaterThan(
+        classSpecificity(`:where(.nx\\:${utility})`)
+      );
+      // No rule of the utility sets the property at a variant's specificity.
+      expect(
+        own.filter((part) => classSpecificity(part) === 1),
+        label
+      ).toEqual([]);
+    }
   });
 });
