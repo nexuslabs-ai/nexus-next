@@ -583,6 +583,47 @@ gap the recipe leaves.
   the five `--nx-field-*` slots and `--nx-field-text`, which the disabled state
   sets.
 
+## Button
+
+`components/button/button.tsx` holds the behavior, anatomy and classes. Its
+data attributes and slots match Sodium's Button. Each variant sets only the
+`--nx-button-*` slots that differ from the ghost defaults.
+
+- **Icon sizes.** `icon-sm`, `icon` and `icon-lg` are not in the recipe's size
+  list. They are square at the same minimum as the text sizes: 36, 40 and 48px.
+  They add `hit-area`, so each has a 44px target. The glyph is 16, 20 and 20px.
+- **Minimum height.** Every size sets
+  `min-height: max(var(--nx-control-height-*), calc(1lh + 16px))`. At the
+  default text size the line is 20px, so the heights are 36, 40 and 48px. With
+  larger text the Button grows and keeps 8px of room around the line, plus the
+  1px edge. The label type is the label role at every size.
+- **Padding.** Side padding is `--nx-control-inset-*`: 12, 14 and 18px. An icon
+  slot adds no trailing reduction, and `asChild` renders no icon slot. The
+  recipe gives no rule for either.
+- **Link geometry.** The link Button keeps its size's minimum height. Its
+  `padding-inline` is 4px, set through `--nx-button-pad-inline`, a variable the
+  sizes read and only the link sets. It uses the body type, not the label type.
+  `nx:underline` draws the line, 1px at rest, 2px on hover and 3px pressed, at
+  a 3px offset. The underline width changes at once. It is the only variant
+  that draws an underline.
+- **Error edges.** The `error` Button sets `--nx-button-inset-hover` to 1px and
+  `--nx-button-inset-press` to 2px. With the 1px edge that makes 2px on hover
+  and 3px pressed. The label does not move.
+- **Disabled ghost and link.** Disabled and pending take the shared look, so a
+  disabled ghost Button gains the `muted` fill and a `border-default` edge. A
+  disabled link Button does the same and keeps its 1px underline. The recipe
+  gives no disabled look for either. A disabled dashed edge turns solid.
+- **Pending look.** A pending Button takes the disabled look, not its resting
+  paint. Its label stays in the layout at opacity 0, so the width does not
+  change and the label still names the Button. The arc sits in the label's grid
+  cell and is centred by `pending-arc`. The Button sets `aria-busy` and
+  `disabled`.
+- **Default and destructive in light mode.** The two fills look alike for the
+  coral brand. `primary-background` is `#a7352a` and `error-background` is
+  `#a62535`. The OKLab distance is 0.033, so only the label tells them apart.
+  The other three brands are 0.27 to 0.33 apart. The brand color is exact and
+  the recipe's error color is fixed, so neither moves.
+
 ## Fonts
 
 - **Sources.** Inter comes from the local `@fontsource-variable/inter` 5.3.0

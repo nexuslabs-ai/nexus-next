@@ -238,6 +238,7 @@ describe('styles', () => {
   ]);
   const literals = spacingLiterals(spacingFiles);
   const shadows = boxShadows(styleFiles);
+  const componentFiles = filesIn(['components/**/*.tsx']);
 
   it(`every referenced variable is declared (${variableFiles.length} files)`, () => {
     expect(variableFiles.length).toBeGreaterThan(0);
@@ -306,5 +307,12 @@ describe('styles', () => {
     expect(
       shadows.filter(({ shadow }) => !/^(?:none$|inset\b)/.test(shadow))
     ).toEqual([]);
+  });
+
+  it(`keeps state guards in the style blocks (${componentFiles.length} component files)`, () => {
+    expect(componentFiles.length).toBeGreaterThan(0);
+    expect(filesMatching(/data-force|:not\(:disabled/, componentFiles)).toEqual(
+      []
+    );
   });
 });
