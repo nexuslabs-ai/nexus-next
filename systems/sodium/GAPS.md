@@ -740,6 +740,43 @@ the rewrite departs from those recipes or from the spec's prose.
   `input-group`, which the addon reads to take the `label` type beside a large
   control.
 
+## Card
+
+- **Variants.** The spec's Frame has `frame` (page fill) and `panel` (panel
+  fill). Both take a 1px `border-default` line, 0 radius and no shadow. Lime's
+  `frame` is the container fill with no border, so the two differ here. No
+  raised, glow or interactive variant is added.
+- **Fills.** `frame` uses `background` and `panel` uses `container`. The header
+  uses `container` in both, as the spec's panel head does.
+- **Header holds a row.** The spec's header is a bar with a name, meta and
+  actions. `CardHeader` is a wrapping flex row, 38px minimum, 12px inset and
+  gap, with a bottom line. `CardDescription` belongs in the body, so the
+  stories place it in `CardContent`. A description inside the header has no
+  slot in the spec and gets no special layout.
+- **Title.** `CardTitle` keeps the `h3` default and `asChild`. It truncates
+  with an ellipsis, and the full text stays as the accessible name. The `h3`
+  resets its own margin.
+- **Actions.** `CardAction` is a wrapping flex row, 8px gap, pushed to the end
+  with `margin-inline-end` of half the gap between the 26px control and the
+  16px glyph (-5px). Children are the Button as `ghost` `icon-sm`.
+- **Metadata.** The spec's header and footer meta is 12px/16px mono in `text-2`.
+  `CardMeta` uses `muted-foreground`, not the subtle token Lime uses, and takes
+  the leading space in a footer with `margin-inline-end: auto`.
+- **Body.** `CardContent` has a 12px inset and gap and fills the free height.
+  `padding="none"` removes both so rows run edge to edge, to the card's border.
+  A second body gets a 1px line above it.
+- **Footer.** 12px padding, 8px gap, wrapping, right-aligned, with a top line.
+- **Rows.** The spec's `rule-row` uses `line-faint`. `CardRow` is a wrapping
+  flex row with a 12px gap and inset, a `border-hairline` divider and no
+  divider on the last row.
+- **Text colors.** Titles and body use `foreground`. Descriptions and meta use
+  `muted-foreground`. Both have body and ui pairs on `background` and
+  `container`, so no pair was added.
+- **Root type.** The root sets the body-sm role (14px/20px), so bare text in a
+  body matches the spec's description size.
+- **Labels in stories.** There is no Label component, so the stories use native
+  `<label>` elements.
+
 ## Scope
 
 - **No motion scale.** The spec has no press or enter scale, so the scope
