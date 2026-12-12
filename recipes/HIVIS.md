@@ -8,7 +8,7 @@ requirements. All exact values below are local proposals, not source CSS.
 
 Developer and infrastructure tools where people move between production, staging and development. Make the current environment and the main action impossible to miss.
 
-Use aluminium grays, square containers, round pills only for states, Instrument Sans at 92% width for sign-like labels and DM Mono for data. The exact brand orange marks production as a band carrying an ink label tag. Actions use the deeper orange 600 with white text, so they pass both contrast measures. Cobalt marks links, focus and staging. Default to light; dark is a complete alternative.
+Use aluminium grays, square containers, round pills only for states, Instrument Sans at 92% width for sign-like labels and DM Mono for data. The exact brand orange marks production as a band carrying an ink label tag. Actions use the deeper orange 600 with white text, so they pass both contrast measures. Cobalt marks links, focus and staging. Default to light; dark is a complete alternative. Motion is mechanical and decisive, like a shutter: fast out of the gate with no drift, and safety signals such as the environment band never fade.
 
 - Refero: none. Refero was not available when this direction was researched.
 - Mobbin: [WorkOS API keys with environment](https://mobbin.com/screens/b940f15e-51bd-487e-832e-4adf74259f1b), [Vercel deployments](https://mobbin.com/screens/b95a75d7-02f8-4b45-9147-b8251441ca75), [ElevenLabs API request log](https://mobbin.com/screens/849a13c1-9f79-4ce4-8521-8dbfe75cf269), [Laravel Cloud new database cluster](https://mobbin.com/screens/0e0c2cde-be0f-4e0e-9308-b50978f67c44).
@@ -125,7 +125,9 @@ text-size preference. Content must grow rather than clip.
 | Dialog widths | 400 / 560 / 720px |
 | Dialog header, body, footer padding | 20px each |
 | Environment band height | 28px |
-| State / Dialog duration | 100 / 250ms |
+| State / Dialog enter / Dialog exit duration | 100 / 200 / 120ms |
+| Pending arc rotation | 700ms per turn, linear |
+| Environment band change | 0ms |
 
 Use the spacing scale and preference rules below. A label wrapping to two lines
 increases height. Small controls do not justify small editable text. Provide
@@ -133,11 +135,11 @@ at least 44px hit areas for standalone compact icon actions without overlap.
 
 ## Five component recipes
 
-- **Button:** square corners and 600-weight labels at 92% width. Default fills with orange 600 and white text; hover and press darken to 700 and 800 in both modes. One default button per region. Secondary and outline use aluminium; ghost is transparent. No rounding, glow or scale.
-- **Input:** a square field with a 1px control edge and a 2px cobalt focus outline, a 600-weight label above and a hint below. In production, a destructive input such as type-to-confirm names the environment in its label.
-- **InputGroup:** an environment or scheme prefix, the editable value and a named trailing action such as Copy, all square. Used for keys and connection strings; the prefix shows which environment the value belongs to.
+- **Button:** square corners and 600-weight labels at 92% width. Default fills with orange 600 and white text; hover and press darken to 700 and 800 in both modes. One default button per region. Secondary and outline use aluminium; ghost is transparent. No rounding, glow or scale. The pressed colour applies on pointer down with no transition; release eases back over the state duration. Hover changes colour only, never size or position, so a tap that triggers hover on a touch screen does no harm. Focus outlines appear instantly and never fade in.
+- **Input:** a square field with a 1px control edge and a 2px cobalt focus outline, a 600-weight label above and a hint below. In production, a destructive input such as type-to-confirm names the environment in its label, and the action it guards enables the moment the typed name matches, with no transition.
+- **InputGroup:** an environment or scheme prefix, the editable value and a named trailing action such as Copy, all square. Used for keys and connection strings; the prefix shows which environment the value belongs to. Copy swaps its label to Copied for 2 seconds; the button reserves the width of the longer word, so nothing shifts.
 - **Card:** a square panel with a 1px line edge, no shadow and a title row over a strong rule. Status inside a card is always a round pill. A card is never rounded.
-- **Dialog:** a square raised panel with a short hard shadow. The title names the environment when it matters, for example Delete orders_cdc from production?, and the destructive button repeats it. Scrim rgba(18,21,24,0.50) light / rgba(0,0,0,0.64) dark; shadow 0 16px 0 -8px rgba(18,21,24,0.10), 0 20px 44px -10px rgba(18,21,24,0.32) light / 0 20px 48px -10px rgba(0,0,0,0.70) dark.
+- **Dialog:** a square raised panel with a short hard shadow. The title names the environment when it matters, for example Delete orders_cdc from production?, and the destructive button repeats it. It drops 4px into place while fading in over 200ms, like a sign hung on a hook, and exits by fading over 120ms. Scrim rgba(18,21,24,0.50) light / rgba(0,0,0,0.64) dark; shadow 0 16px 0 -8px rgba(18,21,24,0.10), 0 20px 44px -10px rgba(18,21,24,0.32) light / 0 20px 48px -10px rgba(0,0,0,0.70) dark.
 
 All Button and Input variants, sizes, focus, invalid, pending and disabled
 treatments are defined by the component rules below plus these values. Use the explicit
@@ -145,7 +147,7 @@ mapping rather than inventing a visually unrelated variant.
 
 ## Signature composition
 
-The environment band: a 28px full-width band at the top of every screen. Production is the exact brand orange with an ink label tag reading Production and a short sentence inside the tag; staging is cobalt with white text; development is gray. Switching environment changes the band before anything else. No text sits directly on the orange.
+The environment band: a 28px full-width band at the top of every screen. Production is the exact brand orange with an ink label tag reading Production and a short sentence inside the tag; staging is cobalt with white text; development is gray. Switching environment changes the band before anything else, instantly and with no crossfade, so it never shows a blend of two environments, even for one frame. No text sits directly on the orange.
 
 ## Proving screen and flow
 
@@ -158,7 +160,7 @@ this recipe specifies a more specific threshold.
 
 ## Rejects
 
-Reject orange anywhere except the production band and the default button, two default buttons side by side, rounded cards or square status badges, orange text, warnings shown in orange, and hedging copy.
+Reject orange anywhere except the production band and the default button, two default buttons side by side, rounded cards or square status badges, orange text, warnings shown in orange, hedging copy, a crossfading environment band, and dialogs that start slowly or drift.
 
 ## Authored gaps and acceptance
 
@@ -168,7 +170,7 @@ Differences from the Hi-vis foundation page, made to fit this repository: contro
 at least 32px tall so field values can be 16px; disabled text uses muted, as the
 shared rule below requires; reduced motion comes from the system's explicit
 preference rather than a media query; select, table, badge and toast are not among
-the five components and appear only inside the signature composition and lab.
+the five components and appear only inside the signature composition and lab. A look-and-feel review then sharpened motion: an expo ease-out replacing a curve that started slowly; Dialog exit faster than entry; instant press, focus and environment-band changes; and Copy feedback that never shifts layout.
 
 Apply every item in Implementation acceptance below.
 Before accepting this system, render the five components together and compare
@@ -273,7 +275,7 @@ inversion. Honor explicit text-size and reduced-motion preferences. No authored
 OS, browser, pointer, support, forced-colors or reduced-motion queries.
 
 Use the recipe's duration for colors and borders and its dialog duration for
-opacity/translation (at most 4px). Ease: cubic-bezier(0.4, 0, 0.2, 1).
+opacity/translation (at most 4px). Ease: cubic-bezier(0.16, 1, 0.3, 1).
 Reduced motion sets transitions/entry motion to zero and shows a static pending
 glyph with a text status. Never animate numbers or rearrange content on hover.
 

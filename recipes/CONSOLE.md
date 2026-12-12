@@ -8,7 +8,7 @@ requirements. All exact values below are local proposals, not source CSS.
 
 Developer and data tools: observability, logs, pipelines and on-call work. Make problems impossible to miss in long, dense lists, and keep everything else quiet.
 
-Use a dark graphite workspace, Archivo at semi-condensed width for labels, JetBrains Mono for every number and identifier, Ice for actions and focus, and a magenta Pulse that only ever means live. Default to dark; light is a complete alternative. Carbon covers the same category; Console is the denser choice in which colour never decorates.
+Use a dark graphite workspace, Archivo at semi-condensed width for labels, JetBrains Mono for every number and identifier, Ice for actions and focus, and a magenta Pulse that only ever means live. Default to dark; light is a complete alternative. Carbon covers the same category; Console is the denser choice in which colour never decorates. Motion is almost absent: colour changes are near-instant, dialogs fade without moving, and anything opened from the keyboard appears with no transition.
 
 - Refero: none. Refero was not available when this direction was researched.
 - Mobbin: [Railway service logs](https://mobbin.com/screens/c787daa8-5b48-4718-94ff-11b0eb5457f3), [Neon compute monitoring](https://mobbin.com/screens/c5ee5c89-e7ad-43fc-828a-46315320e455), [Modal function metrics](https://mobbin.com/screens/c45ca886-b69b-4675-8ef3-abeb91ff887e), [Cloudflare Workers observability](https://mobbin.com/screens/cbf28d46-8663-4731-a826-179bc4f0fb16).
@@ -116,7 +116,9 @@ text-size preference. Content must grow rather than clip.
 | Card padding / row gap | 12 / 8px |
 | Dialog widths | 384 / 560 / 720px |
 | Dialog header, body, footer padding | 16px each |
-| State / Dialog duration | 80 / 200ms |
+| State / Dialog enter / Dialog exit duration | 80 / 160 / 100ms |
+| Pending arc rotation | 600ms per turn, linear |
+| Arrival edge fade | 1200ms, linear |
 
 Use the spacing scale and preference rules below. A label wrapping to two lines
 increases height. Small controls do not justify small editable text. Provide
@@ -124,11 +126,11 @@ at least 44px hit areas for standalone compact icon actions without overlap.
 
 ## Five component recipes
 
-- **Button:** a 2px-cornered rectangle with a 1px reserved edge and a label at 87.5% width. Default fills with Ice; in light mode it uses deep Ice 800 with white text. In dark mode hover and press get lighter, in light mode darker. Secondary, outline and ghost stay grayscale. Icons are 16px with 1.75 strokes and square caps. No glow, gradient or press scale.
-- **Input:** a field darker than its panel in dark mode, with a 1px control edge and 2px corners. The mono variant is for identifiers and numbers. Placeholder uses muted. Hints and errors sit below the field at 13px.
-- **InputGroup:** a muted mono prefix, the editable value and a trailing Copy action as a ghost button with a 4px inset, in one shell. Typical use: an API key or connection string. The prefix is never part of the value.
+- **Button:** a 2px-cornered rectangle with a 1px reserved edge and a label at 87.5% width. Default fills with Ice; in light mode it uses deep Ice 800 with white text. In dark mode hover and press get lighter, in light mode darker. Secondary, outline and ghost stay grayscale. Icons are 16px with 1.75 strokes and square caps. No glow, gradient or press scale. The pressed colour applies on pointer down with no transition; release eases back over the state duration. Hover changes colour only, never size or position, so a tap that triggers hover on a touch screen does no harm. Focus outlines appear instantly and never fade in.
+- **Input:** a field darker than its panel in dark mode, with a 1px control edge and 2px corners. The mono variant is for identifiers and numbers. Placeholder uses muted. Hints and errors sit below the field at 13px; the hint line is reserved, so an error replaces it without moving the field.
+- **InputGroup:** a muted mono prefix, the editable value and a trailing Copy action as a ghost button with a 4px inset, in one shell. Typical use: an API key or connection string. The prefix is never part of the value. On Copy the icon crossfades to a check over 80ms and stays for 1.5 seconds; the button keeps its width and nothing moves.
 - **Card:** a 4px panel with a 1px line edge and no shadow in dark mode. The header holds the title and the time range in words, for example Last 24 hours. The value is set in JetBrains Mono with tabular figures; the change line below is muted unless it reports a status. Missing data reads No data, never 0.
-- **Dialog:** a 6px raised panel with a 1px line edge: title and close on one row, description below, scrolling body and ruled footer. A destructive confirmation asks for the object's name before its action enables. Scrim rgba(0,0,0,0.60) in both themes; shadow 0 18px 40px -8px rgba(11,13,14,0.28) light / 0 20px 48px -8px rgba(0,0,0,0.70) dark.
+- **Dialog:** a 6px raised panel with a 1px line edge: title and close on one row, description below, scrolling body and ruled footer. A destructive confirmation asks for the object's name before its action enables. It enters by fading in over 160ms with no movement, so its text is readable from the first frame, and exits over 100ms. Opened from a keyboard shortcut or the command palette, it appears and closes with no transition. Scrim rgba(0,0,0,0.60) in both themes; shadow 0 18px 40px -8px rgba(11,13,14,0.28) light / 0 20px 48px -8px rgba(0,0,0,0.70) dark.
 
 All Button and Input variants, sizes, focus, invalid, pending and disabled
 treatments are defined by the component rules below plus these values. Use the explicit
@@ -136,7 +138,7 @@ mapping rather than inventing a visually unrelated variant.
 
 ## Signature composition
 
-The run table: 30px rows, numbers right-aligned in JetBrains Mono with tabular figures, a failed row tinted with danger-wash across its whole width with a 3px danger edge and a Failed label, and a Pulse dot beside the word Live on streaming rows. A 1h, 24h, 7d and 30d control sits above every table and chart. Tables are outside the five components; build this composition in the lab from Card and native table markup.
+The run table: 30px rows, numbers right-aligned in JetBrains Mono with tabular figures, a failed row tinted with danger-wash across its whole width with a 3px danger edge and a Failed label, and a still Pulse dot beside the word Live on streaming rows; it never blinks. A row that has just arrived shows a 3px Pulse edge that fades out over 1200ms, linear; new rows appear in place without sliding. A 1h, 24h, 7d and 30d control sits above every table and chart. Tables are outside the five components; build this composition in the lab from Card and native table markup.
 
 ## Proving screen and flow
 
@@ -149,7 +151,7 @@ this recipe specifies a more specific threshold.
 
 ## Rejects
 
-Reject colour used as decoration, such as an Ice-tinted card to draw attention; padding added at the cost of rows; missing hours drawn as zero; actions that appear only on hover; neon glows and gradients on black; uppercase monospace labels.
+Reject colour used as decoration, such as an Ice-tinted card to draw attention; padding added at the cost of rows; missing hours drawn as zero; actions that appear only on hover; neon glows and gradients on black; uppercase monospace labels; an animated command palette; blinking live dots; rows that slide in.
 
 ## Authored gaps and acceptance
 
@@ -159,7 +161,7 @@ Differences from the Console foundation page, made to fit this repository: contr
 at least 32px tall so field values can be 16px; disabled text uses muted, as the
 shared rule below requires; reduced motion comes from the system's explicit
 preference rather than a media query; select, table, badge and toast are not among
-the five components and appear only inside the signature composition and lab.
+the five components and appear only inside the signature composition and lab. A look-and-feel review then sharpened motion: a stronger ease-out curve; Dialog exit faster than entry; no transition for anything opened from the keyboard; instant press and focus feedback; and a still Live dot with a one-time arrival fade, replacing the continuous pulse on the foundation page.
 
 Apply every item in Implementation acceptance below.
 Before accepting this system, render the five components together and compare
@@ -264,7 +266,7 @@ inversion. Honor explicit text-size and reduced-motion preferences. No authored
 OS, browser, pointer, support, forced-colors or reduced-motion queries.
 
 Use the recipe's duration for colors and borders and its dialog duration for
-opacity/translation (at most 4px). Ease: cubic-bezier(0.2, 0, 0, 1).
+opacity/translation (at most 4px). Ease: cubic-bezier(0.23, 1, 0.32, 1).
 Reduced motion sets transitions/entry motion to zero and shows a static pending
 glyph with a text status. Never animate numbers or rearrange content on hover.
 

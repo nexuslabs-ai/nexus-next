@@ -8,7 +8,7 @@ requirements. All exact values below are local proposals, not source CSS.
 
 Developer and data tools for mixed teams: analysts, admins and engineers who visit weekly rather than live in the product. Make every number understandable on its own by putting its context beside it.
 
-Use warm stone neutrals, Atkinson Hyperlegible Next and Mono, an aubergine action colour and a marigold highlighter that marks one thing per view. Comfortable by default, with compact as a remembered preference. Default to light; dark is a complete alternative.
+Use warm stone neutrals, Atkinson Hyperlegible Next and Mono, an aubergine action colour and a marigold highlighter that marks one thing per view. Comfortable by default, with compact as a remembered preference. Default to light; dark is a complete alternative. Motion is gentle and brief: things settle into place within a quarter of a second, and nothing lingers or bounces.
 
 - Refero: none. Refero was not available when this direction was researched.
 - Mobbin: [Supabase new project form](https://mobbin.com/screens/0ed27726-0706-4b19-b8f2-8cb8c8043a25), [Render metrics with event timeline](https://mobbin.com/screens/ee664fb8-04ae-45af-8adc-f980b20698eb), [Snowflake performance explorer](https://mobbin.com/screens/3f97546d-57e4-4d33-8354-8da23aaaf3ff), [Supabase Realtime empty state](https://mobbin.com/screens/63bdbef0-d4a1-47dd-8b59-1ef592ae2fb9).
@@ -116,7 +116,8 @@ text-size preference. Content must grow rather than clip.
 | Card padding / row gap | 20 / 16px |
 | Dialog widths | 400 / 560 / 720px |
 | Dialog header, body, footer padding | 24px each |
-| State / Dialog duration | 120 / 300ms |
+| State / Dialog enter / Dialog exit duration | 120 / 240 / 160ms |
+| Pending arc rotation | 800ms per turn, linear |
 
 Use the spacing scale and preference rules below. A label wrapping to two lines
 increases height. Small controls do not justify small editable text. Provide
@@ -124,11 +125,11 @@ at least 44px hit areas for standalone compact icon actions without overlap.
 
 ## Five component recipes
 
-- **Button:** 6px corners and 600-weight labels. Default fills with aubergine and white text in light mode and pale aubergine 300 with near-black text in dark mode. Secondary uses well; outline and ghost stay neutral. Press is darker in light mode and lighter in dark mode. No shadow, glow or scale.
-- **Input:** a 6px field with a 1px control edge, a persistent label above and a one-line hint below that explains what the value changes. The mono variant is for identifiers and keys. An error replaces the hint, says what to change and keeps the value.
-- **InputGroup:** a muted leading unit or scheme (https:// or rows per hour), the editable value and an optional named trailing action. Used for webhook URLs and thresholds. The unit is never part of the value.
-- **Card:** a 10px panel with a 1px line edge and a soft warm shadow in light mode. Body order: label, value, then a sentence of context such as up 38 ms since yesterday. A highlighted item gets marigold behind its label, never on its border.
-- **Dialog:** a 14px raised panel with title and description, scrolling body and a separated footer whose buttons repeat the title's verb. Scrim rgba(36,33,30,0.40) light / rgba(0,0,0,0.60) dark; shadow 0 24px 56px -12px rgba(36,33,30,0.26) light / 0 24px 56px -10px rgba(0,0,0,0.65) dark.
+- **Button:** 6px corners and 600-weight labels. Default fills with aubergine and white text in light mode and pale aubergine 300 with near-black text in dark mode. Secondary uses well; outline and ghost stay neutral. Press is darker in light mode and lighter in dark mode. No shadow, glow or scale. The pressed colour applies on pointer down with no transition; release eases back over the state duration. Hover changes colour only, never size or position, so a tap that triggers hover on a touch screen does no harm. Focus outlines appear instantly and never fade in.
+- **Input:** a 6px field with a 1px control edge, a persistent label above and a one-line hint below that explains what the value changes. The mono variant is for identifiers and keys. An error replaces the hint in the same reserved line, says what to change and keeps the value, so the form never jumps.
+- **InputGroup:** a muted leading unit or scheme (https:// or rows per hour), the editable value and an optional named trailing action. Used for webhook URLs and thresholds. The unit is never part of the value. A trailing action such as Test webhook reports its result in words below the group, not as a colour flash on the field.
+- **Card:** a 10px panel with a 1px line edge and a soft warm shadow in light mode. Body order: label, value, then a sentence of context such as up 38 ms since yesterday. A highlighted item gets marigold behind its label, never on its border. The highlight is there from the first frame; it never fades in afterwards or pulses.
+- **Dialog:** a 14px raised panel with title and description, scrolling body and a separated footer whose buttons repeat the title's verb. It rises 4px while fading in over 240ms and exits by fading only, over 160ms; the scrim fades with it. Scrim rgba(36,33,30,0.40) light / rgba(0,0,0,0.60) dark; shadow 0 24px 56px -12px rgba(36,33,30,0.26) light / 0 24px 56px -10px rgba(0,0,0,0.65) dark.
 
 All Button and Input variants, sizes, focus, invalid, pending and disabled
 treatments are defined by the component rules below plus these values. Use the explicit
@@ -136,7 +137,7 @@ mapping rather than inventing a visually unrelated variant.
 
 ## Signature composition
 
-The annotated metric: a Card whose value is followed by a sentence of context, with one event, such as Deploy v2.14, marked in marigold on the chart below and named in plain words. Marigold appears on one element per view.
+The annotated metric: a Card whose value is followed by a sentence of context, with one event, such as Deploy v2.14, marked in marigold on the chart below and named in plain words. Marigold appears on one element per view and never animates. Switching between comfortable and compact applies at once; row heights never animate.
 
 ## Proving screen and flow
 
@@ -149,7 +150,7 @@ this recipe specifies a more specific threshold.
 
 ## Rejects
 
-Reject numbers without context, light grey text on warm grey, marigold on several elements at once or as text colour, cream backgrounds with serif headings, labels that rely on jargon alone, and removing information to make room.
+Reject numbers without context, light grey text on warm grey, marigold on several elements at once or as text colour, cream backgrounds with serif headings, labels that rely on jargon alone, removing information to make room, springy or bouncing dialogs, fades longer than 300ms, and animated row heights.
 
 ## Authored gaps and acceptance
 
@@ -159,7 +160,7 @@ Differences from the Almanac foundation page, made to fit this repository: contr
 at least 32px tall so field values can be 16px; disabled text uses muted, as the
 shared rule below requires; reduced motion comes from the system's explicit
 preference rather than a media query; select, table, badge and toast are not among
-the five components and appear only inside the signature composition and lab.
+the five components and appear only inside the signature composition and lab. A look-and-feel review then sharpened motion: an ease-out curve replacing one that started slowly; Dialog duration cut from 300ms to 240ms in and 160ms out; instant press and focus feedback; errors and highlights that appear in place without shifting layout; and density changes that never animate.
 
 Apply every item in Implementation acceptance below.
 Before accepting this system, render the five components together and compare
@@ -264,7 +265,7 @@ inversion. Honor explicit text-size and reduced-motion preferences. No authored
 OS, browser, pointer, support, forced-colors or reduced-motion queries.
 
 Use the recipe's duration for colors and borders and its dialog duration for
-opacity/translation (at most 4px). Ease: cubic-bezier(0.3, 0, 0.2, 1).
+opacity/translation (at most 4px). Ease: cubic-bezier(0.25, 1, 0.5, 1).
 Reduced motion sets transitions/entry motion to zero and shows a static pending
 glyph with a text status. Never animate numbers or rearrange content on hover.
 
