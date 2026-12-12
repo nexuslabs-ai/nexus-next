@@ -642,6 +642,99 @@ the rewrite departs from those recipes or from the spec's prose.
   `userEvent`, which moves the real pointer. The story is tagged `!dev` and
   `!autodocs`, so it runs only under `pnpm test:sodium`.
 
+## InputGroup
+
+- **Whole component.** The spec describes the field as a box around a bare
+  text control, with leading and trailing parts and flush action cells. It
+  defines no component for it. InputGroup keeps Lime's parts (`InputGroup`,
+  `InputGroupAddon`, `InputGroupButton`, `InputGroupText`, `InputGroupInput`,
+  `InputGroupTextarea`), its four addon alignments and its four button sizes.
+  The group is the `field`: it draws the edge, fill, halo and every state. The
+  inner Input or textarea draws none of them, so a grouped field looks like a
+  standalone Input.
+- **Inner Input.** `InputGroupInput` renders Input, which is a `field` itself.
+  Important classes drop its edge, fill, halo and inset. It also sets its own
+  `--nx-field-fill` to `inherit`. `field` paints autofilled text controls with
+  the fill variable, so the autofill paint follows the group's state, such as
+  hover over an addon. Its minimum height is the field floor less the group's
+  2px edge.
+- **Size comes from the control.** The spec's slot formulas depend on the
+  control size, and Lime's group has no size. The group reads the size from its
+  text control with `:has([data-size])` and sets `--nx-field-height`,
+  `--nx-field-inset` and the glyph size from it. A group with only a textarea
+  takes the default size. No prop is added.
+- **Group font.** The group takes its control's sans role (`caption`,
+  `body-sm`, `body`), or the code role when `mono` is set. Its
+  `max(height, 1lh + 8px)` floor then matches a standalone Input at every text
+  size. Each addon sets its own type.
+- **Mono.** `mono` sits on `InputGroup`, as the plan asks. A React context
+  passes it to `InputGroupInput`, which passes it to Input's `mono`.
+  `InputGroupInput` takes no `mono` of its own, so there is one place to set it.
+  A textarea inherits the group's font, so it is mono too. Today's
+  InputGroupInput carried `mono` on the control and set `data-mono`. Nothing
+  selects on `data-mono`.
+- **Glyph inset.** The spec puts a glyph `(height − glyph) / 2 − 1px` inside the
+  edge: 5, 7 and 9px for sm, default and lg. An addon whose first child (start)
+  or last child (end) is an `svg` pulls its margin by that inset less the text
+  inset: −2, −3 and −2px. Glyphs are 14, 16 and 16px (`--nx-icon-size-sm` and
+  `-md`), in every addon and in-field button.
+- **Keycap.** The spec gives a 20px keycap at `(height − 20px) / 2 − 1px` inside
+  the edge and no keycap look. Today's recipe draws a `kbd` addon child 20px
+  tall with 4px side padding and a `border-default` edge (the spec's `--line`),
+  with no fill. That is kept, with its text vertically centred. Its text takes
+  the addon's color, whose pairs exist. Its edge is decorative. So no pair is
+  added. As in today's recipe, only a trailing keycap is pulled.
+- **Keycap type.** The keycap inherits the addon's mono label type. The mono
+  scale (0.85) is for mono set inside sans text, and the addon is already mono,
+  so it is not applied. No component reads `--nx-typography-mono-scale`.
+- **Flush action cell.** An addon whose first or last child is an
+  `InputGroupButton` pulls by the text inset, so the button reaches the field's
+  edge. The button fills the field's height inside the edge, with
+  `height − 2px` as its minimum, so it keeps that height in a block addon. Icon
+  sizes are `height − 2px` wide. That width stays fixed when text grows, as in
+  today's recipe. Text sizes `xs` and `sm` both take today's 12px side padding.
+  Lime's `xs` takes 8px.
+- **Addon type.** Today's recipe sets addon text in `label-sm` (mono 12/16,
+  uppercase, 0.06em) and in `label` beside a large control. That is kept.
+  In-field buttons inherit the addon's type, so a button label matches the text
+  beside it. `InputGroupText` inherits it too, where Lime's sets its own sans
+  type. It keeps today's 8px gap and `overflow-wrap: anywhere`.
+- **Addon color.** Today's recipe colors addon text `--text-2` and glyphs
+  `--text-3`. Here the whole addon reads `--nx-field-text-subtle`
+  (`muted-foreground-subtle`, or `disabled-foreground` when disabled), the
+  placeholder's color. Its pairs on every field fill exist, and a disabled
+  group dims its addons without a rule of its own. Ghost button labels keep
+  their own colors.
+- **Block addons.** Lime's wrap is kept: a block addon takes a full row, so
+  inline addons stay beside the control. Today's recipe turned the whole group
+  into a column. A block addon takes today's 12px padding on its outer side.
+  The group's 8px gap separates it from the control row.
+- **Textarea.** Lime's textarea is kept, with `resize-y`. Its 64px minimum
+  height and 12px block padding are today's. It is a `field-input`, not a
+  `field`, so it inherits the group's state variables. It inherits its cursor
+  too, because the browser gives a disabled textarea the default cursor and the
+  group's disabled cursor is `not-allowed`.
+- **Disabled, read-only and invalid follow the control.** The spec has no
+  group-level state. The field's `:has()` rules look only at the group's
+  `input` or `textarea`. A disabled or pending `InputGroupButton` changes only
+  the button. A group whose disabled, invalid control sits beside a focused
+  button draws as disabled (see "Field precedence").
+- **Error messages.** Error text pairs are checked on the page, Card and Dialog
+  surfaces, not on field fills. An error message goes below the group, as for
+  Input, not in a block addon.
+- **No warning edge.** As for Input, a warning is helper text beside a field
+  without `aria-invalid`.
+- **Dropped details.** Today's recipe set `select-none` on addons and a text
+  cursor on the group. Lime has neither, and the group does not move focus to
+  its control on click, so both are dropped. The borderless variant and
+  `data-variant` are dropped, as for Input.
+- **Hover evidence.** `ReadOnlyNoHoverLift` and `ControlFollowsGroupFill` hover
+  an addon with Vitest's browser `userEvent`. They run only under
+  `pnpm test:sodium`.
+- **New names.** The variable `--nx-field-glyph` and the Tailwind group name
+  `input-group`, which the addon reads to take the `label` type beside a large
+  control.
+
 ## Scope
 
 - **No motion scale.** The spec has no press or enter scale, so the scope
