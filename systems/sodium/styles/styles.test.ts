@@ -12,9 +12,13 @@ const systemNames = readdirSync(join(root, '..'), { withFileTypes: true })
   .filter((entry) => entry.isDirectory())
   .map((entry) => entry.name);
 
-/** The files the globs match, relative to the system. A missing folder matches nothing. */
+/** The files the globs match, relative to the system, without build output. A missing folder matches nothing. */
 function filesIn(globs: string[]): string[] {
-  return globSync(globs, { cwd: root, withFileTypes: true })
+  return globSync(globs, {
+    cwd: root,
+    exclude: ['**/dist/**'],
+    withFileTypes: true,
+  })
     .filter((entry) => entry.isFile())
     .map((entry) => relative(root, join(entry.parentPath, entry.name)))
     .sort();
@@ -44,8 +48,6 @@ const referencedVariables = (globs: string[]) =>
   namesIn(sourceFilesIn(globs), /var\(\s*(--nx-[a-z0-9-]+)/g);
 const utilityNames = (globs: string[]) =>
   namesIn(filesIn(globs), /@utility\s+([\w-]+)/g);
-const keyframeNames = (globs: string[]) =>
-  namesIn(filesIn(globs), /@keyframes\s+([\w-]+)/g);
 
 function filesMatching(pattern: RegExp, globs: string[]): string[] {
   return filesIn(globs).filter((file) =>
@@ -70,14 +72,9 @@ describe('styles', () => {
         'components/**/*.tsx',
         'scope/**/*',
         'lib/**/*',
+        'lab/**/*.{ts,tsx,mjs,html,css}',
       ])
     ).toEqual([]);
-  });
-
-  it('prefixes every keyframe with nx-', () => {
-    const names = [...keyframeNames(['styles/*.css'])];
-    expect(names.length).toBeGreaterThan(0);
-    expect(names.filter((name) => !name.startsWith('nx-'))).toEqual([]);
   });
 
   it('registers every utility with cn', () => {

@@ -77,9 +77,6 @@ export default tseslint.config(
       'packages/claude-design/**',
       // Untracked git worktree copies (full-repo clones) under .claude — never lint them.
       '**/.claude/worktrees/**',
-      // Each system's pinned spec and upstream sources; its spec.test.ts
-      // checks their hashes.
-      ...systemSources('spec/**'),
     ],
   },
 
