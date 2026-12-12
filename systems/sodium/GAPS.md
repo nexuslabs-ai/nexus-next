@@ -462,9 +462,12 @@ the rewrite departs from those recipes or from the spec's prose.
   declarations move ghost and destructive at 80ms with `--ease-out`. Today's
   recipe follows the declarations, as `docs/phase-2/DESIGN-REVIEW.md` records,
   and so does the rewrite. `button-state` moves an unlit Button at 80ms with
-  `ease-enter`. `light` sets `--nx-light-durations` (240ms for colors, edge and
-  halo, 320ms for the light) and `--nx-light-easing` (`ease-soft`), which
-  `button-state` reads with the unlit pace as the fallback. Held is 80ms with
+  `ease-enter`. `light` sets three single values: `--nx-lit-duration` (240ms,
+  for colors, edge and halo), `--nx-light-duration` (320ms, for the light) and
+  `--nx-lit-easing` (`ease-soft`). `button-state` resolves
+  `--nx-state-duration` from `--nx-lit-duration`, with the unlit pace as the
+  fallback. It places the durations in its own list, so the order of the
+  transitioned properties is written in one place. Held is 80ms with
   `ease-enter` for every variant.
 - **Registered light.** `@property --nx-light` is a `<color>` that does not
   inherit and starts transparent. The source registers `--k` with
@@ -486,7 +489,8 @@ the rewrite departs from those recipes or from the spec's prose.
 - **Pending mark.** `pending-mark` draws the spec's four 3px cells with 2px gaps.
   The 2px is written in the block, because `--space-0-5` is not emitted. Its
   play state reads `--nx-preference-animation-play-state`, so the reduced-motion
-  preference stops it on its first cell. It mirrors under `:dir(rtl)`.
+  preference pauses it on whichever cell is lit at that moment. It mirrors under
+  `:dir(rtl)`.
 - **Field states through variables.** `field` paints from `--nx-field-fill`,
   `-edge`, `-text`, `-text-subtle` and `-halo`, and each state sets them. A text
   control inside an InputGroup inherits them, so its placeholder and autofill
@@ -502,12 +506,17 @@ the rewrite departs from those recipes or from the spec's prose.
   `error-border` line inside it. Some upstream prose doubles the normal focus
   edge too. The spec's inspected declarations do not, and `field` follows them.
 - **Field precedence.** Each state outranks the one before it: hover, focus,
-  invalid, invalid with focus, disabled. The spec's stylesheet orders them the
-  same way. Hover skips a field that is
-  focused, disabled, read-only or invalid, or holds a text control that is.
-  Invalid with focus outranks disabled by specificity, as the source's does. That
-  shows only when a group's disabled, invalid control sits beside a focused
-  button.
+  invalid, invalid with focus, disabled. Hover skips a field that is focused,
+  disabled, read-only or invalid, or holds a text control that is. The invalid
+  with focus rule wraps its `:focus-within` in `:where()`. That keeps it at the
+  invalid rule's specificity, which the disabled rule shares, so disabled wins
+  every combination by coming last. The source's own stylesheet lets invalid
+  with focus outrank disabled. That case shows when a group's disabled, invalid
+  control sits beside a focused button, and here it draws as disabled.
+- **Popup open.** The spec's field treats an open popup, such as a select's
+  list, like focus, and hover skips it. No Button, Input, InputGroup, Card or
+  Dialog part opens a popup. So `field` has no popup-open state and no selector
+  for one.
 - **Field height.** `field` sets
   `min-height: max(var(--nx-field-height), calc(1lh + 8px))`. A one-line field
   comes out the same as with `height`. A group holding a textarea or a block
@@ -560,6 +569,6 @@ the rewrite departs from those recipes or from the spec's prose.
 - **New names.** Utilities: `button-base`, `button-state`, `light`,
   `pending-mark`, `field`, `field-input`, `dialog-presence` and
   `scrim-presence`. Keyframes: `nx-pending`, `nx-fade-in` and `nx-fade-out`.
-  Variables: `--nx-light`, `--nx-wash`, `--nx-light-durations`,
-  `--nx-light-easing`, the fourteen `--nx-button-*` slots and the seven
-  `--nx-field-*` variables above.
+  Variables: `--nx-light`, `--nx-wash`, `--nx-state-duration`,
+  `--nx-lit-duration`, `--nx-light-duration`, `--nx-lit-easing`, the fourteen
+  `--nx-button-*` slots and the seven `--nx-field-*` variables above.

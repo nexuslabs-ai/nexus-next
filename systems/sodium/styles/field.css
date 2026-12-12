@@ -47,7 +47,9 @@
     --nx-field-edge: var(--nx-color-error-border);
     --nx-field-halo: 0 0 0 var(--nx-borderwidth-default)
       var(--nx-color-error-ring);
-    &:focus-within {
+    /* :where() keeps this at the invalid rule's specificity, which the
+       disabled rule below shares, so disabled still wins by coming last. */
+    &:where(:focus-within) {
       --nx-field-halo:
         inset 0 0 0 var(--nx-borderwidth-default) var(--nx-color-error-border),
         0 0 0 var(--nx-borderwidth-default) var(--nx-color-error-ring);

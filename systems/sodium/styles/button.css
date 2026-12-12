@@ -23,6 +23,7 @@
   text-decoration: none;
   text-transform: uppercase;
   white-space: nowrap;
+  -webkit-user-select: none;
   user-select: none;
   -webkit-tap-highlight-color: transparent;
   &:focus-visible {
@@ -46,16 +47,14 @@
   color: var(--nx-button-text);
   border-color: var(--nx-button-edge);
   box-shadow: 0 0 0 var(--nx-borderwidth-default) transparent;
+  --nx-state-duration: var(--nx-lit-duration, var(--nx-motion-duration-faster));
   transition-property:
     background-color, color, border-color, box-shadow, --nx-light;
-  transition-duration: var(
-    --nx-light-durations,
-    var(--nx-motion-duration-faster)
-  );
-  transition-timing-function: var(
-    --nx-light-easing,
-    var(--nx-motion-ease-enter)
-  );
+  transition-duration:
+    var(--nx-state-duration), var(--nx-state-duration),
+    var(--nx-state-duration), var(--nx-state-duration),
+    var(--nx-light-duration, var(--nx-state-duration));
+  transition-timing-function: var(--nx-lit-easing, var(--nx-motion-ease-enter));
   &:not(:disabled, [aria-disabled='true'], [aria-busy='true']) {
     @variant hover {
       --nx-wash: var(--nx-button-overlay-hover, transparent);
@@ -95,15 +94,13 @@
   }
 }
 
-/* Lights a Button from below and slows its changes: colors and halo over
-   240ms, the light over 320ms. */
+/* Lights a Button from below and slows its changes: colors, edge and halo
+   over 240ms, the light over 320ms. */
 @utility light {
   --nx-light: var(--nx-button-light);
-  --nx-light-durations:
-    var(--nx-motion-duration-moderate), var(--nx-motion-duration-moderate),
-    var(--nx-motion-duration-moderate), var(--nx-motion-duration-moderate),
-    var(--nx-motion-duration-slow);
-  --nx-light-easing: var(--nx-motion-ease-soft);
+  --nx-lit-duration: var(--nx-motion-duration-moderate);
+  --nx-light-duration: var(--nx-motion-duration-slow);
+  --nx-lit-easing: var(--nx-motion-ease-soft);
 }
 
 /* Four cells, the lit one stepping start to end once a cycle. */

@@ -15,9 +15,14 @@ function filesIn(globs: string[]): string[] {
     .sort();
 }
 
-function namesIn(globs: string[], pattern: RegExp): Set<string> {
+/** The matched files that ship: no tests or stories, so a story cannot declare a component's variable. */
+function sourceFilesIn(globs: string[]): string[] {
+  return filesIn(globs).filter((file) => !/\.(test|stories)\.tsx?$/.test(file));
+}
+
+function namesIn(files: string[], pattern: RegExp): Set<string> {
   const names = new Set<string>();
-  for (const file of filesIn(globs)) {
+  for (const file of files) {
     for (const [, name] of readFileSync(join(root, file), 'utf8').matchAll(
       pattern
     )) {
@@ -29,13 +34,13 @@ function namesIn(globs: string[], pattern: RegExp): Set<string> {
 
 // Declared as `--nx-x:` in CSS, `[--nx-x:` in a class string, or `'--nx-x':` in the scope's style object.
 const declaredVariables = (globs: string[]) =>
-  namesIn(globs, /(--nx-[a-z0-9-]+)['"]?\s*:/g);
+  namesIn(sourceFilesIn(globs), /(--nx-[a-z0-9-]+)['"]?\s*:/g);
 const referencedVariables = (globs: string[]) =>
-  namesIn(globs, /var\(\s*(--nx-[a-z0-9-]+)/g);
+  namesIn(sourceFilesIn(globs), /var\(\s*(--nx-[a-z0-9-]+)/g);
 const utilityNames = (globs: string[]) =>
-  namesIn(globs, /@utility\s+([\w-]+)/g);
+  namesIn(filesIn(globs), /@utility\s+([\w-]+)/g);
 const keyframeNames = (globs: string[]) =>
-  namesIn(globs, /@keyframes\s+([\w-]+)/g);
+  namesIn(filesIn(globs), /@keyframes\s+([\w-]+)/g);
 
 function filesMatching(pattern: RegExp, globs: string[]): string[] {
   return filesIn(globs).filter((file) =>
