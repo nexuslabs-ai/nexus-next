@@ -398,8 +398,8 @@ names a place where a block departs from the recipe or from Sodium.
   variant a fill per state, so the fill slots have no fallback. The other slots
   are optional. Left unset, `-text-hover` and `-text-press` keep the rest text,
   `-edge-style` is `solid`, `-inset-hover` and `-inset-press` are `0px`, and the
-  underline slots are `none`. `-underline-hover` and `-underline-press` fall
-  back to the rest underline.
+  underline thickness is the browser's `auto`. `-underline-hover` and
+  `-underline-press` fall back to the rest thickness.
 - **No edge change on hover.** The recipe's Button table changes the fill on
   hover and press, and grows only the error edge. So the edge color has no hover
   or pressed slot, and Sodium's `-edge-hover` and halo ring are gone.
@@ -409,11 +409,14 @@ names a place where a block departs from the recipe or from Sodium.
   the shadow's own width: 1px and 2px for the error variant's 2px and 3px edges
   (`--nx-borderwidth-strong` and `-heavy`). The box and the label do not move.
   Every other variant draws a 0px inset, which shows nothing.
-- **Link underline.** The underline slots hold a `text-decoration` value, such
-  as `underline 1px`. One slot turns the line on and sets its thickness, so a
-  Button rendered as a link draws no browser underline unless its variant asks
-  for one. `button-base` sets the 3px `text-underline-offset` for every Button.
-  The thickness moves with the colors.
+- **Link underline.** The underline slots hold thicknesses only, such as `1px`,
+  `2px` and `3px`, and `button-state` reads them into
+  `text-decoration-thickness`. The blocks never set `text-decoration-line`. Each
+  variant sets it once: `underline` for the link, `none` for the others, so a
+  Button rendered as a link draws no browser underline. The `text-decoration`
+  shorthand with a thickness is not used, because Safari before 26.2 does not
+  accept it. `button-base` sets the 3px `text-underline-offset` for every
+  Button. The thickness moves with the colors.
 - **Disabled and pending.** The recipe's well fill, muted text and line edge are
   `disabled`, `disabled-foreground` and `border-default`, the tokens those roles
   map to for a disabled control. The rule sets no opacity and leaves the edge

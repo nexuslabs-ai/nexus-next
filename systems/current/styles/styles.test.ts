@@ -1,4 +1,10 @@
-import { globSync, readdirSync, readFileSync, statSync } from 'node:fs';
+import {
+  existsSync,
+  globSync,
+  readdirSync,
+  readFileSync,
+  statSync,
+} from 'node:fs';
 import { basename, dirname, join, relative } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { describe, expect, it } from 'vitest';
@@ -102,29 +108,33 @@ function filesMatching(pattern: RegExp, globs: string[]): string[] {
   );
 }
 
-// Declared by folders this system does not have yet: the scope sets the text
-// scales and the motion preference, and Button and Input classes set their
-// slots. A name must leave this list once a scanned file declares it.
-const declaredInMissingFolders = new Set([
-  '--nx-ui-scale',
-  '--nx-code-scale',
-  '--nx-preference-animation-play-state',
-  '--nx-button-fill',
-  '--nx-button-fill-hover',
-  '--nx-button-fill-press',
-  '--nx-button-text',
-  '--nx-button-text-hover',
-  '--nx-button-text-press',
-  '--nx-button-edge',
-  '--nx-button-edge-style',
-  '--nx-button-inset-hover',
-  '--nx-button-inset-press',
-  '--nx-button-underline',
-  '--nx-button-underline-hover',
-  '--nx-button-underline-press',
-  '--nx-field-height',
-  '--nx-field-inset',
-]);
+// Variables declared by folders this system does not have yet, by folder: the
+// scope sets the text scales and the motion preference, and Button and Input
+// classes set their slots. Each folder must not exist. Whoever creates one adds
+// it to the scan and removes its names.
+const declaredInMissingFolders: Record<string, string[]> = {
+  scope: [
+    '--nx-ui-scale',
+    '--nx-code-scale',
+    '--nx-preference-animation-play-state',
+  ],
+  'components/button': [
+    '--nx-button-fill',
+    '--nx-button-fill-hover',
+    '--nx-button-fill-press',
+    '--nx-button-text',
+    '--nx-button-text-hover',
+    '--nx-button-text-press',
+    '--nx-button-edge',
+    '--nx-button-edge-style',
+    '--nx-button-inset-hover',
+    '--nx-button-inset-press',
+    '--nx-button-underline',
+    '--nx-button-underline-hover',
+    '--nx-button-underline-press',
+  ],
+  'components/input': ['--nx-field-height', '--nx-field-inset'],
+};
 
 describe('styles', () => {
   it('every referenced variable is declared', () => {
@@ -132,15 +142,20 @@ describe('styles', () => {
     const declared = declaredVariables(globs);
     const referenced = referencedVariables(globs);
     expect(referenced.size, 'referenced variables').toBeGreaterThan(0);
+    for (const folder of Object.keys(declaredInMissingFolders)) {
+      expect(
+        existsSync(join(root, folder)),
+        `${folder} exists: scan it and remove its names`
+      ).toBe(false);
+    }
+    const pending = new Set(Object.values(declaredInMissingFolders).flat());
     expect(
       [...referenced].filter(
-        (name) => !declared.has(name) && !declaredInMissingFolders.has(name)
+        (name) => !declared.has(name) && !pending.has(name)
       )
     ).toEqual([]);
     expect(
-      [...declaredInMissingFolders].filter(
-        (name) => declared.has(name) || !referenced.has(name)
-      )
+      [...pending].filter((name) => declared.has(name) || !referenced.has(name))
     ).toEqual([]);
   });
 
