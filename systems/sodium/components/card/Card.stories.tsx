@@ -508,29 +508,35 @@ export const Variants: Story = {
 
 export const FrameGeometry: Story = {
   render: () => (
-    <Card className="nx:w-[350px]">
-      <CardHeader>
-        <CardTitle>Pipeline runs</CardTitle>
-        <CardMeta>12 runs</CardMeta>
-        <CardAction>
-          <EditButton />
-        </CardAction>
-      </CardHeader>
-      <CardContent>
-        <p className="nx:m-0">Body</p>
-      </CardContent>
-      <CardFooter>
-        <Button variant="secondary">Cancel</Button>
-        <Button>Run</Button>
-      </CardFooter>
-    </Card>
+    <div className="nx:grid nx:gap-4">
+      <Card className="nx:w-[350px]" data-testid="title-only">
+        <CardHeader>
+          <CardTitle>Title only</CardTitle>
+        </CardHeader>
+      </Card>
+      <Card className="nx:w-[350px]">
+        <CardHeader>
+          <CardTitle>Pipeline runs</CardTitle>
+          <CardMeta>12 runs</CardMeta>
+          <CardAction>
+            <EditButton />
+          </CardAction>
+        </CardHeader>
+        <CardContent>
+          <p className="nx:m-0">Body</p>
+        </CardContent>
+        <CardFooter>
+          <Button variant="secondary">Cancel</Button>
+          <Button>Run</Button>
+        </CardFooter>
+      </Card>
+    </div>
   ),
   play: async ({ canvasElement }) => {
     await document.fonts.ready;
     const canvas = within(canvasElement);
-    const header = canvasElement.querySelector<HTMLElement>(
-      '[data-slot="card-header"]'
-    ) as HTMLElement;
+    const header = canvas.getByText('Pipeline runs')
+      .parentElement as HTMLElement;
     const headerStyle = getComputedStyle(header);
     await expect(header.getBoundingClientRect().height).toBeGreaterThanOrEqual(
       38
@@ -540,7 +546,9 @@ export const FrameGeometry: Story = {
     await expect(headerStyle.columnGap).toBe('12px');
     await expect(headerStyle.borderBottomWidth).toBe('1px');
 
-    const title = getComputedStyle(canvas.getByRole('heading'));
+    const title = getComputedStyle(
+      canvas.getByRole('heading', { name: 'Pipeline runs' })
+    );
     await expect(title.fontFamily).toMatch(/^"Commit Mono"/);
     await expect(title.fontSize).toBe('13px');
     await expect(title.lineHeight).toBe('20px');

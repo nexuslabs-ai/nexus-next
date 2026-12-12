@@ -753,10 +753,10 @@ the rewrite departs from those recipes or from the spec's prose.
   gap, with a bottom line. `CardDescription` belongs in the body, so the
   stories place it in `CardContent`. A description inside the header has no
   slot in the spec and gets no special layout.
-- **Header block padding.** The header adds 6px block padding so wrapped
+- **Header block padding.** The header adds 5px block padding so wrapped
   title, meta and action lines do not touch the borders. A header with a 26px
-  action is 26px + 12px + the 1px bottom line, 39px. A title-only header stays
-  at the 38px minimum.
+  action is 26px + 10px + the 1px bottom line, 37px, so the 38px minimum sets
+  its height. A title-only header is also exactly 38px.
 - **Title.** `CardTitle` keeps the `h3` default and `asChild`. It truncates
   with an ellipsis, and the full text stays as the accessible name. The `h3`
   resets its own margin.
