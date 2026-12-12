@@ -25,7 +25,7 @@ this foundation. Source links above are the reference record for this recipe.
 | Each field explains its consequence | Supabase form screenshot | A one-line hint under every Input and InputGroup; labels never rely on jargon alone |
 | Events annotated on charts | Render screenshot | A marigold highlight marks the one annotated event; the event is also named in words |
 | Scope shown as label and value | Snowflake screenshot | Filters read as label and value; they sit outside the five components and are built in the lab |
-| Empty state teaches setup | Supabase empty-state screenshot | An empty Card lists setup steps with an action under each |
+| Empty state teaches setup | Supabase empty-state screenshot | An empty Card lists setup steps with an action under each, at the size of the filled Card |
 | Hyperlegible type for identifiers and keys | Authored direction | Atkinson Hyperlegible Next and Mono, so 0/O and l/I/1 never collide when people copy keys |
 
 ## Foundations
@@ -51,14 +51,14 @@ as course categories, series colors or decoration.
 | surface-pressed | #E4E0D9 | #4F4A42 |
 | text | #24211E | #FAF9F7 |
 | muted | #676157 | #E4E0D9 |
-| line | #E4E0D9 | #4F4A42 |
+| line | rgba(36, 33, 30, 0.12) | #4F4A42 |
 | control-edge | #857E73 | #A8A196 |
 | action | #5B2C6F | #DCA8F4 |
 | on-action | #FFFFFF | #161412 |
 | action-hover | #441456 | #EACAFA |
 | action-pressed | #300041 | #F5E5FD |
 | link | #5B2C6F | #EACAFA |
-| focus | #714186 | #DCA8F4 |
+| focus | #24211E | #FAF9F7 |
 | danger | #B42318 | #FFC9C0 |
 | on-danger | #FFFFFF | #161412 |
 | danger-hover | #7A0000 | #FFE5E1 |
@@ -95,12 +95,13 @@ Authoring check, measured on the hex values above with WCAG 2 and APCA 0.0.98G:
 162 WCAG pairs reach 4.5:1 for text and 3:1 for edges, focus and selection;
 98 APCA pairs meet the repository floor (lowest body Lc 77.1, lowest ui Lc 66.3);
 and all 14 rest, hover and pressed neighbours are at least 0.02 apart in OKLab.
+The focus outline uses the text colour and reaches at least 11.9:1 on every surface it can sit on.
 This is evidence for the proposal only. These colors require pair-by-pair contrast verification before implementation is
 accepted. Thin structural dividers are not substitutes for control-edge or focus.
 
 ### Typography
 
-Atkinson Hyperlegible Next, system-ui, sans-serif: body 15/22px at 400; labels and buttons 14/20px at 600; card title 17/24px at 600; page title 26/32px at 700. Field values 16/24px at 400. Metadata 13/18px at 400. KPI values 34/40px at 700 with context text beside them. Atkinson Hyperlegible Mono, ui-monospace, monospace for identifiers, keys and numeric columns, with tabular figures. Licenses: Atkinson Hyperlegible Next and Atkinson Hyperlegible Mono, SIL Open Font License 1.1.
+Atkinson Hyperlegible Next, system-ui, sans-serif: body 15/22px at 400; labels and buttons 14/20px at 600; card title 17/24px at 600; page title 26/32px at 700. Field values 16/24px at 400. Metadata 13/18px at 400. KPI values 34/40px at 700 with context text beside them. Atkinson Hyperlegible Mono, ui-monospace, monospace for identifiers, keys and numeric columns, with tabular figures. Licenses: Atkinson Hyperlegible Next and Atkinson Hyperlegible Mono, SIL Open Font License 1.1. Render with antialiased font smoothing. Hover, selected and current states change colour only, never weight, so nothing reflows.
 
 Fonts are choices, not delivered assets. Bundle licensed files locally in the new
 system, verify glyph coverage and inspect fallback layout. Preserve the explicit
@@ -111,12 +112,14 @@ text-size preference. Content must grow rather than clip.
 | Property | Value |
 | --- | --- |
 | Control heights | 36 / 40 / 48px |
+| Minimum hit area | 40px desktop; 44px on touch and for standalone icon actions, extended with a pseudo-element and never overlapping |
 | Control horizontal padding | 12 / 16 / 20px |
 | Control / Card / Dialog radius | 6 / 10 / 14px |
+| InputGroup inner action radius | 2px (6px outer minus the 4px inset) |
 | Card padding / row gap | 20 / 16px |
 | Dialog widths | 400 / 560 / 720px |
 | Dialog header, body, footer padding | 24px each |
-| State / Dialog enter / Dialog exit duration | 120 / 240 / 160ms |
+| State / Dialog enter / Dialog exit duration | 150 / 240 / 180ms |
 | Pending arc rotation | 800ms per turn, linear |
 
 Use the spacing scale and preference rules below. A label wrapping to two lines
@@ -125,11 +128,11 @@ at least 44px hit areas for standalone compact icon actions without overlap.
 
 ## Five component recipes
 
-- **Button:** 6px corners and 600-weight labels. Default fills with aubergine and white text in light mode and pale aubergine 300 with near-black text in dark mode. Secondary uses well; outline and ghost stay neutral. Press is darker in light mode and lighter in dark mode. No shadow, glow or scale. The pressed colour applies on pointer down with no transition; release eases back over the state duration. Hover changes colour only, never size or position, so a tap that triggers hover on a touch screen does no harm. Focus outlines appear instantly and never fade in.
-- **Input:** a 6px field with a 1px control edge, a persistent label above and a one-line hint below that explains what the value changes. The mono variant is for identifiers and keys. An error replaces the hint in the same reserved line, says what to change and keeps the value, so the form never jumps.
-- **InputGroup:** a muted leading unit or scheme (https:// or rows per hour), the editable value and an optional named trailing action. Used for webhook URLs and thresholds. The unit is never part of the value. A trailing action such as Test webhook reports its result in words below the group, not as a colour flash on the field.
-- **Card:** a 10px panel with a 1px line edge and a soft warm shadow in light mode. Body order: label, value, then a sentence of context such as up 38 ms since yesterday. A highlighted item gets marigold behind its label, never on its border. The highlight is there from the first frame; it never fades in afterwards or pulses.
-- **Dialog:** a 14px raised panel with title and description, scrolling body and a separated footer whose buttons repeat the title's verb. It rises 4px while fading in over 240ms and exits by fading only, over 160ms; the scrim fades with it. Scrim rgba(36,33,30,0.40) light / rgba(0,0,0,0.60) dark; shadow 0 24px 56px -12px rgba(36,33,30,0.26) light / 0 24px 56px -10px rgba(0,0,0,0.65) dark.
+- **Button:** 6px corners and 600-weight labels. Default fills with aubergine and white text in light mode, and pale aubergine 300 with near-black text in dark mode. One default button per view; secondary uses well, and outline and ghost stay neutral. Press is darker in light mode and lighter in dark mode; it applies on pointer down and eases back over 150ms on release. Hover changes colour only. With an icon, the icon side has 2px less padding than the text side. No shadow, glow or scale.
+- **Input:** a 6px field with a 1px control edge, a persistent label above and a one-line hint below that explains what the value changes. The mono variant is for identifiers and keys. An error takes the hint's reserved line and shows a danger edge, an icon and a message that says what to change. The value stays, so the form never jumps.
+- **InputGroup:** a muted leading unit or scheme (https:// or rows per hour), the editable value and an optional named trailing action, inset 4px with a 2px radius so its corners run parallel to the shell. Used for webhook URLs and thresholds. The unit is never part of the value. A trailing action such as Test webhook reports its result in words below the group, not as a colour flash on the field.
+- **Card:** a 10px panel with a 1px line edge and, in light mode, a soft three-layer warm shadow: 0 1px 1px rgba(36,33,30,0.04), 0 2px 4px rgba(36,33,30,0.04), 0 8px 16px -4px rgba(36,33,30,0.06). Body order: label, value, then a sentence of context such as up 38 ms since yesterday. A highlighted item gets marigold behind its label, never on its border. The highlight is there from the first frame; it never fades in afterwards or pulses.
+- **Dialog:** a 14px raised panel with title and description, scrolling body and a separated footer whose buttons repeat the title's verb, with Cancel as a ghost button set apart from the action. It rises 4px while fading in over 240ms and leaves the same way, faster, over 180ms; the scrim fades with identical timing. Scrim rgba(36,33,30,0.40) light / rgba(0,0,0,0.60) dark; shadow 0 1px 2px rgba(36,33,30,0.06), 0 8px 16px -4px rgba(36,33,30,0.10), 0 24px 56px -12px rgba(36,33,30,0.24) light / 0 24px 56px -10px rgba(0,0,0,0.65) dark.
 
 All Button and Input variants, sizes, focus, invalid, pending and disabled
 treatments are defined by the component rules below plus these values. Use the explicit
@@ -137,11 +140,11 @@ mapping rather than inventing a visually unrelated variant.
 
 ## Signature composition
 
-The annotated metric: a Card whose value is followed by a sentence of context, with one event, such as Deploy v2.14, marked in marigold on the chart below and named in plain words. Marigold appears on one element per view and never animates. Switching between comfortable and compact applies at once; row heights never animate.
+The annotated metric: a Card whose value is followed by a sentence of context, with one event, such as Deploy v2.14, marked in marigold on the chart below and named in plain words. Marigold appears on one element per view and never animates. Switching between comfortable and compact applies at once, and row heights never animate. The remembered density applies before first paint, so a page never flashes comfortable before switching to compact.
 
 ## Proving screen and flow
 
-Pipelines overview → New pipeline in a Dialog → choose a source and destination and set a freshness target in an InputGroup with minutes as the unit → create → busy → the new pipeline appears with No runs yet. Include no pipelines, a duplicate-name error that keeps the value, a failed create, and comfortable and compact density side by side.
+Pipelines overview → New pipeline in a Dialog → choose a source and destination and set a freshness target in an InputGroup with minutes as the unit → create → busy → the new pipeline appears with No runs yet. Include no pipelines, a duplicate-name error that keeps the value, a failed create, and comfortable and compact density side by side. The empty list takes the size of a filled one, so creating the first pipeline does not shift the layout.
 
 Use the same fixture data across light/dark and width comparisons. This is a
 proposed implementation exercise, not a flow observed end-to-end in either tool.
@@ -150,7 +153,7 @@ this recipe specifies a more specific threshold.
 
 ## Rejects
 
-Reject numbers without context, light grey text on warm grey, marigold on several elements at once or as text colour, cream backgrounds with serif headings, labels that rely on jargon alone, removing information to make room, springy or bouncing dialogs, fades longer than 300ms, and animated row heights.
+Reject numbers without context, light grey text on warm grey, marigold on several elements at once or as text colour, cream backgrounds with serif headings, labels that rely on jargon alone, removing information to make room, springy or bouncing dialogs, fades longer than 300ms, animated row heights, and brand-coloured focus outlines.
 
 ## Authored gaps and acceptance
 
@@ -160,7 +163,7 @@ Differences from the Almanac foundation page, made to fit this repository: contr
 at least 32px tall so field values can be 16px; disabled text uses muted, as the
 shared rule below requires; reduced motion comes from the system's explicit
 preference rather than a media query; select, table, badge and toast are not among
-the five components and appear only inside the signature composition and lab. A look-and-feel review then sharpened motion: an ease-out curve replacing one that started slowly; Dialog duration cut from 300ms to 240ms in and 160ms out; instant press and focus feedback; errors and highlights that appear in place without shifting layout; and density changes that never animate.
+the five components and appear only inside the signature composition and lab. A look-and-feel review then ran emil-design-foundations, emil-animations and emil-ui-polish, in that order. It changed: translucent warm lines in light mode; three-layer Card and Dialog shadows; a neutral focus outline in place of aubergine; nested radii in InputGroup; 40px minimum hit areas; an ease-out cubic curve, replacing one that started slowly; Dialog 240ms in and 180ms out with a matching scrim; a 150ms state duration; and errors, highlights and density changes that never shift layout or flash.
 
 Apply every item in Implementation acceptance below.
 Before accepting this system, render the five components together and compare
@@ -265,7 +268,7 @@ inversion. Honor explicit text-size and reduced-motion preferences. No authored
 OS, browser, pointer, support, forced-colors or reduced-motion queries.
 
 Use the recipe's duration for colors and borders and its dialog duration for
-opacity/translation (at most 4px). Ease: cubic-bezier(0.25, 1, 0.5, 1).
+opacity/translation (at most 4px). Ease: cubic-bezier(0.215, 0.61, 0.355, 1).
 Reduced motion sets transitions/entry motion to zero and shows a static pending
 glyph with a text status. Never animate numbers or rearrange content on hover.
 
