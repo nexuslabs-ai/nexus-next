@@ -11,6 +11,12 @@ Downloaded source snapshots and their hash-only tests were removed on
 12 December 2026. The local spec, fixed-value checks, palette checks and behavior
 stories remain.
 
+## Shared recipe removal
+
+The shared Sodium recipes, foundations and identity lab were removed from
+`packages/` and `apps/` on 12 December 2026. "Today's recipe" in the entries
+below means their last version, at commit `dbbc926d`.
+
 ## Brand list
 
 - **Brand colors.** The spec gives one yellow and no list. `color/brands.ts`
@@ -254,8 +260,8 @@ below. Names marked **new** are not existing nxds names.
 ## Dropped tokens
 
 Nothing in Button, Input, InputGroup, Card or Dialog uses these, so they are not
-emitted. The list was checked against every `var(--nx-sodium-*)` in today's
-Sodium recipes (`packages/react/src/components/*/looks/` and
+emitted. The list was checked against every Sodium variable that today's
+Sodium recipes read (`packages/react/src/components/*/looks/` and
 `packages/react/src/looks/`).
 
 - **Colors:** `--code-surface`, `--selected`, `--selected-strong`,
@@ -417,8 +423,8 @@ color its rule gives it.
 ## Styles
 
 The style blocks are `styles/button.css`, `styles/field.css` and
-`styles/dialog.css`. They rewrite today's recipes
-(`packages/react/src/components/*/looks/sodium.*` and
+`styles/dialog.css`. They rewrite today's recipes (the Sodium files in
+`packages/react/src/components/*/looks/` and
 `packages/react/src/looks/foundation-classes.ts`). Each entry names a place where
 the rewrite departs from those recipes or from the spec's prose.
 
@@ -557,7 +563,8 @@ the rewrite departs from those recipes or from the spec's prose.
   ways on `cubic-bezier(0.2, 0.8, 0.2, 1)`, and `scrim-presence` uses
   `ease-enter` in and out. Today's recipe used Tailwind's default
   `cubic-bezier(0, 0, 0.2, 1)`.
-- **Fonts.** `fonts/` holds copies of `apps/identity-lab/public/fonts/sodium/`:
+- **Fonts.** `fonts/` holds copies of the removed identity lab's
+  `apps/identity-lab/public/fonts/sodium/`:
   Inter Display and Commit Mono at weight 400, each with its OFL notice. Their
   hashes match `docs/phase-0/import-manifest.json`. The source loads them from
   design.how first. This system serves only its local copies, so a page makes

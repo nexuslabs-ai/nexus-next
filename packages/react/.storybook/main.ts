@@ -7,7 +7,7 @@ const config: StorybookConfig = {
     '@storybook/addon-a11y',
     '@storybook/addon-vitest',
   ],
-  staticDirs: ['./public', '../../../apps/identity-lab/public'],
+  staticDirs: ['./public'],
   framework: {
     name: '@storybook/react-vite',
     options: {},

@@ -3,12 +3,8 @@ import { playwright } from '@vitest/browser-playwright';
 import path from 'path';
 import { defineConfig } from 'vitest/config';
 
-// The nxds packages resolve from source. Lime's project takes none of these.
+// The nxds packages resolve from source. System projects take none of these.
 const packageAliases = [
-  {
-    find: '@nxds/core/preferences',
-    replacement: path.resolve(__dirname, './packages/core/src/preferences.ts'),
-  },
   {
     find: /^@nxds\/core$/,
     replacement: path.resolve(__dirname, './packages/core/src/index.ts'),
@@ -32,8 +28,6 @@ export default defineConfig({
           environment: 'jsdom',
           include: [
             'packages/core/src/lib/*.test.ts',
-            'packages/core/src/looks/**/*.test.ts',
-            'packages/react/src/looks/*.test.ts',
             'packages/react/src/lib/utils.test.ts',
             'packages/eslint-plugin/__tests__/*.test.js',
             'systems/lime/**/*.test.ts',

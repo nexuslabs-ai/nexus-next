@@ -8,19 +8,20 @@ Then read `.claude/rules/code-quality.md` and the relevant domain rules.
 - Work only in this checkout. Original Nexus is untouched; record corresponding
   defects for separately scoped work instead of editing it.
 - This project stays local with no remote, publication or deployment configured.
-- Phases 0–4 are complete. Phase 5 implementation is validated; phone/contrast acceptance is open in docs/phase-5. Later identity work needs separate authorization and a separate chat.
-- Lime is a separate design system in `systems/lime/` (see the design in `docs/superpowers/specs/`). `docs/phase-6` is history.
-- The shared packages select Sodium in source. Lime's Button, Input, InputGroup, Card and Dialog live in `systems/lime/components/`.
-- Use `pnpm dev`, `pnpm build`, `pnpm typecheck`, `pnpm lint`, and `pnpm test`.
+- Phases 0–5 built Sodium in the shared packages and are history. Phase 5's real-iPhone check is still open in docs/phase-5. Later identity work needs separate authorization and a separate chat.
+- Lime and Sodium are separate design systems in `systems/lime/` and `systems/sodium/` (see the design in `docs/superpowers/specs/`). `docs/phase-6` is history.
+- The shared packages select no look. `packages/core`, `packages/react` and `packages/tailwind` are plain nxds reference code. Each system's Button, Input, InputGroup, Card and Dialog live in `systems/<name>/components/`.
+- Use `pnpm build`, `pnpm typecheck`, `pnpm lint`, and `pnpm test`.
   For Lime, use `pnpm lime:check`, `pnpm lime:lab`, and `pnpm test:lime`.
+  For Sodium, use `pnpm sodium:check`, `pnpm sodium:lab`, and `pnpm test:sodium`.
   The default checks target the active pilot; broader commands are in CONTRIBUTING.md.
 - Component tests live in stories. Read `.claude/rules/testing.md` and
   `.claude/rules/testing-react.md` before changing checks.
 - Read `.claude/rules/docs-mcp.md` for dependency lookups. If that connector is
   unavailable, record it and use installed code plus official documentation.
 - Use `.agents/skills/modern-web-guidance/SKILL.md` for substantial UI decisions.
-- The approved design is in `docs/plans/SODIUM-IMPLEMENTATION-PLAN.md`.
-  `systems/sodium/spec/SODIUM.md` specifies Sodium.
+- The approved design is in `docs/superpowers/specs/`. `docs/plans/SODIUM-IMPLEMENTATION-PLAN.md` is history.
+  `systems/sodium/spec/SODIUM.md` specifies Sodium; `systems/sodium/GAPS.md` lists every gap the agent filled.
   `systems/lime/spec/LIME.md` specifies Lime; `systems/lime/GAPS.md` lists every gap the agent filled.
 
 `apps/docs`, the other inactive apps/packages, and old docs/plans are reference

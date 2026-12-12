@@ -5,17 +5,14 @@
   "license": "MIT",
   "type": "module",
   "scripts": {
-    "dev": "pnpm --filter @nexus-next/identity-lab dev",
-    "build": "pnpm sodium:check && pnpm lime:check && pnpm --filter @nexus-next/identity-lab build && pnpm lime:lab:build",
-    "preview": "pnpm --filter @nexus-next/identity-lab preview",
+    "build": "pnpm lime:check && pnpm sodium:check && pnpm lime:lab:build && pnpm sodium:lab:build",
     "build:packages": "pnpm --filter @nxds/core build && pnpm --filter @nxds/react build",
-    "typecheck": "pnpm --filter @nexus-next/identity-lab typecheck && pnpm --filter @nexus-next/lime typecheck && pnpm --filter @nexus-next/sodium typecheck",
+    "typecheck": "pnpm --filter @nexus-next/lime typecheck && pnpm --filter @nexus-next/sodium typecheck",
     "typecheck:packages": "pnpm --filter @nxds/core typecheck && pnpm --filter @nxds/react typecheck",
-    "lint": "eslint apps/identity-lab vitest.config.ts eslint.config.js --max-warnings 0 packages/core/src/preferences.ts packages/core/src/looks/sodium/bindings.ts packages/core/src/looks/sodium/ledger.test.ts packages/core/src/lib/appearance-model.ts packages/core/src/lib/token-catalogue.test.ts packages/core/scripts/generate-sodium.mjs packages/react/src/looks packages/react/src/preferences packages/react/src/components/*/*.recipe.ts packages/react/src/components/dialog packages/react/src/components/button packages/react/src/components/input packages/react/src/components/input-group packages/react/src/components/card packages/react/src/patterns/pipeline-settings packages/eslint-plugin/src/rules/no-component-appearance-overrides.js packages/eslint-plugin/__tests__/no-component-appearance-overrides.test.js packages/eslint-plugin/src/index.js systems/lime systems/sodium",
+    "lint": "eslint vitest.config.ts eslint.config.js --max-warnings 0 packages/eslint-plugin/src/rules/no-component-appearance-overrides.js packages/eslint-plugin/__tests__/no-component-appearance-overrides.test.js packages/eslint-plugin/src/index.js systems/lime systems/sodium",
     "lint:packages": "eslint packages/core packages/react packages/eslint-plugin --max-warnings 0",
-    "test": "pnpm test:unit && pnpm test:components && pnpm test:lime && pnpm lime:layout",
-    "test:unit": "pnpm sodium:check && pnpm lime:check && vitest run --project=unit",
-    "test:components": "vitest run --project=storybook src/components/button/Button.stories.tsx src/components/input/Input.stories.tsx src/components/card/Card.stories.tsx src/components/dialog/Dialog.stories.tsx src/looks/LookScope.stories.tsx src/components/button/ButtonBare.stories.tsx src/components/input/InputBare.stories.tsx src/components/input-group/InputGroup.stories.tsx src/components/input-group/InputGroupBare.stories.tsx src/components/dialog/DialogBare.stories.tsx src/patterns/pipeline-settings/PipelineSettings.stories.tsx",
+    "test": "pnpm test:unit && pnpm test:lime && pnpm test:sodium && pnpm lime:layout && pnpm sodium:layout",
+    "test:unit": "pnpm lime:check && pnpm sodium:check && vitest run --project=unit",
     "test:lime": "vitest run --project=lime",
     "test:sodium": "vitest run --project=sodium",
     "test:storybook": "vitest run --project=storybook",
@@ -23,21 +20,19 @@
     "build-storybook": "pnpm --filter @nxds/react build-storybook",
     "tokens:tailwind": "pnpm --filter @nxds/core generate:scales && turbo run build:tailwind --filter=@nxds/core && cp packages/core/dist/tailwind/* packages/tailwind/",
     "audit:contrast": "vitest run --project=unit packages/core/src/lib/derive-theme.test.ts packages/core/src/lib/contrast.test.ts -t \"legibility invariant\"",
-    "format": "prettier --write apps/identity-lab systems/lime systems/sodium AGENTS.md README.md CONTRIBUTING.md .claude/rules/pilot-scope.md",
-    "format:check": "prettier --check apps/identity-lab systems/lime systems/sodium AGENTS.md README.md CONTRIBUTING.md .claude/rules/pilot-scope.md",
+    "format": "prettier --write systems/lime systems/sodium AGENTS.md README.md CONTRIBUTING.md .claude/rules/pilot-scope.md",
+    "format:check": "prettier --check systems/lime systems/sodium AGENTS.md README.md CONTRIBUTING.md .claude/rules/pilot-scope.md",
     "prepare": "husky",
-    "sodium:generate": "node packages/core/scripts/generate-sodium.mjs",
-    "sodium:check": "node packages/core/scripts/generate-sodium.mjs --check",
-    "sodium-system:generate": "node systems/sodium/generate.mjs",
-    "sodium-system:check": "node systems/sodium/generate.mjs --check",
     "lime:generate": "node systems/lime/generate.mjs",
     "lime:check": "node systems/lime/generate.mjs --check",
     "lime:lab": "pnpm --filter @nexus-next/lime lab",
     "lime:lab:build": "pnpm --filter @nexus-next/lime lab:build",
     "lime:layout": "pnpm lime:lab:build && node systems/lime/lab/check-layout.mjs",
-    "sodium-system:lab": "pnpm --filter @nexus-next/sodium lab",
-    "sodium-system:lab:build": "pnpm --filter @nexus-next/sodium lab:build",
-    "sodium-system:layout": "pnpm sodium-system:lab:build && node systems/sodium/lab/check-layout.mjs"
+    "sodium:generate": "node systems/sodium/generate.mjs",
+    "sodium:check": "node systems/sodium/generate.mjs --check",
+    "sodium:lab": "pnpm --filter @nexus-next/sodium lab",
+    "sodium:lab:build": "pnpm --filter @nexus-next/sodium lab:build",
+    "sodium:layout": "pnpm sodium:lab:build && node systems/sodium/lab/check-layout.mjs"
   },
   "devDependencies": {
     "@changesets/cli": "^2.31.0",
@@ -79,7 +74,7 @@
     "node": ">=22.18.0"
   },
   "lint-staged": {
-    "{apps/identity-lab,packages/core,packages/react,packages/eslint-plugin,systems/lime,systems/sodium}/**/*.{ts,tsx,js,jsx,mjs}": [
+    "{packages/core,packages/react,packages/eslint-plugin,systems/lime,systems/sodium}/**/*.{ts,tsx,js,jsx,mjs}": [
       "eslint --fix",
       "prettier --write"
     ],

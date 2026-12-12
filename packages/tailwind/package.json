@@ -10,8 +10,7 @@
     ".": "./nxds.css",
     "./nxds.css": "./nxds.css",
     "./variables": "./variables.css",
-    "./variables.css": "./variables.css",
-    "./looks/sodium.css": "./looks/sodium.css"
+    "./variables.css": "./variables.css"
   },
   "files": [
     "*.css"

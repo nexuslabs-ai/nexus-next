@@ -1,11 +1,16 @@
-import { globSync, readFileSync } from 'node:fs';
-import { dirname, join, relative } from 'node:path';
+import { globSync, readdirSync, readFileSync } from 'node:fs';
+import { basename, dirname, join, relative } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { describe, expect, it } from 'vitest';
 
 import { cn } from '../lib/cn.ts';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
+
+/** Every system's folder name under `systems/`, this one included. */
+const systemNames = readdirSync(join(root, '..'), { withFileTypes: true })
+  .filter((entry) => entry.isDirectory())
+  .map((entry) => entry.name);
 
 /** The files the globs match, relative to the system. A missing folder matches nothing. */
 function filesIn(globs: string[]): string[] {
@@ -58,8 +63,9 @@ describe('styles', () => {
   });
 
   it('no style, token, utility or keyframe name carries a system name', () => {
+    expect(systemNames).toContain(basename(root));
     expect(
-      filesMatching(/sodium|lime/i, [
+      filesMatching(new RegExp(systemNames.join('|'), 'i'), [
         'styles/**/*.css',
         'components/**/*.tsx',
         'scope/**/*',

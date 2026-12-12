@@ -329,11 +329,7 @@ export default tseslint.config(
   },
 
   {
-    files: [
-      'apps/identity-lab/**/*.{ts,tsx}',
-      'packages/react/src/patterns/pipeline-settings/pipeline-settings.tsx',
-      ...systemLabs,
-    ],
+    files: systemLabs,
     rules: { '@nxds/no-component-appearance-overrides': 'error' },
   },
 
@@ -351,10 +347,6 @@ export default tseslint.config(
   nxdsTailwindClassesConfig({
     files: ['packages/react/src/**/*.{ts,tsx}'],
     entryPoint: repoPath('packages/react/.storybook/preview.css'),
-  }),
-  nxdsTailwindClassesConfig({
-    files: ['apps/identity-lab/**/*.{ts,tsx}'],
-    entryPoint: repoPath('apps/identity-lab/src/styles.css'),
   }),
   ...systemTailwindClasses,
 
