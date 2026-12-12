@@ -5,6 +5,9 @@ scope and takes precedence over inherited rules and historical reference files.
 Then read `.claude/rules/code-quality.md` and the relevant domain rules.
 
 - React 19 only. Vue, React 18 and cross-framework parity are removed.
+- Preserve `packages/claude-design` and `packages/source-model` for the planned
+  system export work in `docs/issues/claude-design-system-export.md`. Its React 18
+  export target is future work, separate from active React 19 development.
 - Work only in this checkout. Original Nexus is untouched; record corresponding
   defects for separately scoped work instead of editing it.
 - This project stays local with no remote, publication or deployment configured.
