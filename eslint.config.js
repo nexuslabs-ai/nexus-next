@@ -30,16 +30,6 @@ const limeTailwindClasses = nxdsTailwindClassesConfig({
   files: ['systems/lime/**/*.{ts,tsx}'],
   entryPoint: repoPath('systems/lime/styles/index.css'),
 });
-const limeTailwindSettings = limeTailwindClasses.settings['better-tailwindcss'];
-// A design system keeps class strings and class maps in variables named
-// `…Classes`, so their classes are linted.
-const systemClassSelectors = [
-  {
-    kind: 'variable',
-    name: '.*Classes',
-    match: [{ type: 'strings' }, { type: 'objectValues' }],
-  },
-];
 
 const radiusBaseConsumer = String.raw`/rounded(?:-[a-z]{1,2})?-base\b|radius-base/`;
 const radiusBaseMessage =
@@ -348,15 +338,7 @@ export default tseslint.config(
     files: ['apps/identity-lab/**/*.{ts,tsx}'],
     entryPoint: repoPath('apps/identity-lab/src/styles.css'),
   }),
-  {
-    ...limeTailwindClasses,
-    settings: {
-      'better-tailwindcss': {
-        ...limeTailwindSettings,
-        selectors: [...limeTailwindSettings.selectors, ...systemClassSelectors],
-      },
-    },
-  },
+  limeTailwindClasses,
 
   // Button consumes --nx-radius-base, and FilterConditionField's joined
   // segment follows it (both documented in theming/overrides). The exemption
