@@ -273,13 +273,13 @@ faster than it enters, with opacity and either a rise of at most 4px or a scale
 from 0.97; it never starts from scale(0) and stays centered. Its scrim fades on
 the same durations and curves. When a system adds Select, Menu or Popover, they
 scale from their trigger, with `transform-origin` at the trigger; modals stay
-centered. Transitions name their properties and never use `transition: all`: state changes transition color, background-color and
-border-color, and movement animates only transform and opacity. Nothing
-transitions while the theme switches. Keyboard-initiated actions never animate:
-focus moves, row navigation, shortcuts, Escape and Dialogs opened from the
-keyboard change at once. Reduced motion sets transitions/entry motion to zero
-and shows a static pending glyph with a text status. Never animate numbers or
-rearrange content on hover.
+centered. Transitions name their properties and never use `transition: all`:
+state changes transition color, background-color and border-color, and movement
+animates only transform and opacity. Nothing transitions while the theme
+switches. Keyboard-initiated actions never animate: focus moves, row navigation,
+shortcuts, Escape and Dialogs opened from the keyboard change at once. Reduced
+motion sets transitions/entry motion to zero and shows a static pending glyph
+with a text status. Never animate numbers or rearrange content on hover.
 
 ## Guidance and evidence limits
 
