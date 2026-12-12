@@ -625,6 +625,49 @@ data attributes and slots match Sodium's Button. Each variant sets only the
   The other three brands are 0.27 to 0.33 apart. The brand color is exact and
   the recipe's error color is fixed, so neither moves.
 
+## Input
+
+`components/input/input.tsx` holds the behavior and classes. It sets `field`,
+`field-input` and a few variant and size slots. Every state comes from
+`styles/field.css`. Its data attributes are `data-slot`, `data-variant` and
+`data-size`.
+
+- **Variants.** `bordered`, `borderless`, `ghost` and `mono`. The default is
+  `bordered` at the default size. Sodium's `mono` prop is gone. `mono` is a
+  variant, as the recipe lists it.
+- **Mono.** `mono` is a bordered field whose text uses
+  `--nx-typography-font-field-mono`. The recipe gives no mono size, so it is
+  16px on the same line, like the other variants. Only the value changes.
+  Labels and error messages stay in the sans family.
+- **Ghost has no edge.** Borderless and ghost keep the 1px edge and paint it
+  transparent, so the box and the text do not move when focus or an error
+  colors the edge. Ghost also has no fill at rest. Hover and focus fill it.
+  The recipe does not say whether ghost draws an edge on hover. It does not.
+- **Focus edge per variant.** Every variant takes `--nx-field-edge-focus`,
+  which is `focus-default`, when focused. A borderless or ghost field gains an
+  edge on focus, drawn under the outer outline. The recipe gives no separate
+  focus edge for these two.
+- **Sizes.** Small, default and large set the minimum height and the text
+  inset: 36, 40 and 48px, and 12, 14 and 18px. The text is 16px at every size.
+  A size sets only the two slots.
+- **Read-only.** A read-only field has the `muted` fill, no hover fill, and
+  stays in the tab order. It keeps the normal text color. Focused, it takes the
+  focus edge and outline.
+- **File inputs.** A file input keeps the browser's own button. The button
+  loses its border, fill and padding, inherits the font and color, and sits 8px
+  before the file name. The recipe says nothing about file inputs.
+- **Text fill.** `field-input` sets `opacity: 1` and
+  `-webkit-text-fill-color` to the field's text color. The placeholder sets the
+  same property to `muted-foreground`. WebKit fades a disabled input and fills
+  its text with its own gray, which would break the disabled pair. This is one
+  unconditional path, not a query. It also holds autofilled text. Chromium
+  already draws these colors, so a story checks the computed values. A real
+  iPhone check stays out of scope.
+- **Invalid text.** The value keeps the field's text color. Only the edge and
+  fill change. The linked error message carries the error text color.
+- **Used scans.** Every class in the component is written whole, and the
+  used-classes and spacing scans read the file.
+
 ## Fonts
 
 - **Sources.** Inter comes from the local `@fontsource-variable/inter` 5.3.0
@@ -657,5 +700,5 @@ data attributes and slots match Sodium's Button. Each variant sets only the
   mode itself.
 - **Code size.** The default `codeFontSize` is 14, because Carbon's identifiers
   are 14px. A `codeFontSize` of 14 gives a code scale of 1.
-- **Deferred stories.** The scope stories that need Input or Dialog arrive
-  with those components in Tasks 8 and 11.
+- **Deferred stories.** The field scope stories arrived with Input. The ones
+  that need Dialog arrive with Dialog in Task 11.

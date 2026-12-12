@@ -3,6 +3,11 @@ import * as React from 'react';
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import { expect, fn, userEvent, waitFor, within } from 'storybook/test';
 
+import {
+  holdPress,
+  pointerAway,
+  pointerOver,
+} from '../../.storybook/pointer.ts';
 import { SystemScope } from '../../scope/scope.tsx';
 
 import { Button } from './button.tsx';
@@ -49,53 +54,6 @@ const RocketIcon = (props: React.ComponentProps<'svg'>) => (
 const ArrowRightIcon = (props: React.ComponentProps<'svg'>) => (
   <Icon path="M2.5 8h11M9 3.5L13.5 8 9 12.5" {...props} />
 );
-
-/** Holds the left mouse button on the element with real pointer input, so `:active` applies. Returns the release. */
-async function holdPress(element: HTMLElement) {
-  const { cdp } = await import('vitest/browser');
-  const session = cdp();
-  const box = element.getBoundingClientRect();
-  const frame = window.frameElement?.getBoundingClientRect();
-  const scale = frame ? frame.width / window.innerWidth : 1;
-  const point = {
-    x: (frame?.left ?? 0) + (box.left + box.width / 2) * scale,
-    y: (frame?.top ?? 0) + (box.top + box.height / 2) * scale,
-  };
-  await session.send('Input.dispatchMouseEvent', {
-    type: 'mouseMoved',
-    ...point,
-  });
-  await session.send('Input.dispatchMouseEvent', {
-    type: 'mousePressed',
-    button: 'left',
-    clickCount: 1,
-    ...point,
-  });
-  await waitFor(() => expect(element.matches(':active')).toBe(true));
-  return () =>
-    session.send('Input.dispatchMouseEvent', {
-      type: 'mouseReleased',
-      button: 'left',
-      clickCount: 1,
-      ...point,
-    });
-}
-
-/** Moves the real pointer to the page corner, clear of every Button. */
-async function pointerAway() {
-  const { cdp } = await import('vitest/browser');
-  await cdp().send('Input.dispatchMouseEvent', {
-    type: 'mouseMoved',
-    x: 1,
-    y: 1,
-  });
-}
-
-async function pointerOver(element: HTMLElement) {
-  const { userEvent: pointer } = await import('vitest/browser');
-  await pointer.hover(element);
-  await waitFor(() => expect(element.matches(':hover')).toBe(true));
-}
 
 function labelBox(button: HTMLElement) {
   const box = (

@@ -62,8 +62,11 @@
 
 /* The text control: the field itself, or the bare input inside a field box. */
 @utility field-input {
+  opacity: 1;
+  -webkit-text-fill-color: var(--nx-field-text);
   &::placeholder {
     color: var(--nx-color-muted-foreground);
+    -webkit-text-fill-color: var(--nx-color-muted-foreground);
     opacity: 1;
   }
   &:autofill {

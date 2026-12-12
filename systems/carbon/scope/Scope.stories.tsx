@@ -4,6 +4,8 @@ import { createPortal } from 'react-dom';
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import { expect, userEvent, waitFor, within } from 'storybook/test';
 
+import { Input } from '../components/input/input.tsx';
+
 import { usePortalContainer } from './portal-context.ts';
 import { SystemScope } from './scope.tsx';
 
@@ -333,6 +335,101 @@ export const DarkReducedMotion: Story = {
     for (const element of [scope, portal]) {
       await expect(element).toHaveClass('dark');
       await expect(element).toHaveAttribute('data-reduce-motion', 'true');
+    }
+  },
+};
+
+export const FieldPreferences: Story = {
+  args: {
+    preferences: { uiFontSize: 28, reduceMotion: true },
+  },
+  render: (args) => (
+    <SystemScope {...args}>
+      <Input aria-label="Scoped field" defaultValue="analytics.events" />
+      <Input
+        variant="mono"
+        aria-label="Scoped mono field"
+        defaultValue="a1b2c3d"
+      />
+    </SystemScope>
+  ),
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const field = canvas.getByRole('textbox', { name: 'Scoped field' });
+    await expect(getComputedStyle(field).fontFamily).toContain('Inter');
+    await expect(getComputedStyle(field).fontSize).toBe('32px');
+    // The field grows with its text and keeps 4px above and below the line.
+    await expect(field.getBoundingClientRect().height).toBe(56);
+    await expect(getComputedStyle(field).transitionDuration).toBe('0s');
+
+    const mono = canvas.getByRole('textbox', { name: 'Scoped mono field' });
+    await expect(getComputedStyle(mono).fontSize).toBe('32px');
+    await expect(getComputedStyle(mono).lineHeight).toBe('48px');
+  },
+};
+
+export const NestedFieldPreferenceIsolation: Story = {
+  render: () => (
+    <SystemScope
+      mode="light"
+      preferences={{ uiFontSize: 28, reduceMotion: true }}
+    >
+      <SystemScope mode="light">
+        <Input aria-label="Inner field" defaultValue="Persist this edit" />
+        <Input
+          variant="mono"
+          aria-label="Inner mono field"
+          defaultValue="a1b2c3d"
+        />
+      </SystemScope>
+    </SystemScope>
+  ),
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const field = canvas.getByRole('textbox', { name: 'Inner field' });
+    await expect(getComputedStyle(field).fontSize).toBe('16px');
+    await expect(getComputedStyle(field).transitionDuration).toBe('0.12s');
+    const mono = canvas.getByRole('textbox', { name: 'Inner mono field' });
+    await expect(getComputedStyle(mono).fontSize).toBe('16px');
+  },
+};
+
+export const FixedGeometry: Story = {
+  render: () => (
+    <>
+      {[
+        'tight',
+        'compact',
+        'default',
+        'comfortable',
+        'relaxed',
+        'spacious',
+      ].map((density) => (
+        <div
+          key={density}
+          data-density={density}
+          data-radius="round"
+          data-shadow="strong"
+          data-borderwidth="strong"
+        >
+          <SystemScope mode="light">
+            <Input size="sm" aria-label={`${density} small`} />
+            <Input aria-label={`${density} default`} />
+            <Input size="lg" aria-label={`${density} large`} />
+          </SystemScope>
+        </div>
+      ))}
+    </>
+  ),
+  play: async ({ canvasElement }) => {
+    const fields = canvasElement.querySelectorAll('input');
+    await expect(fields).toHaveLength(18);
+    for (const [index, field] of [...fields].entries()) {
+      await expect(field.getBoundingClientRect().height).toBe(
+        [36, 40, 48][index % 3]
+      );
+      await expect(getComputedStyle(field).borderRadius).toBe('4px');
+      await expect(getComputedStyle(field).borderTopWidth).toBe('1px');
     }
   },
 };
