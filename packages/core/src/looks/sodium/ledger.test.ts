@@ -16,7 +16,7 @@ const rows = [
   ...appendix.matchAll(/^\| `(--[^`]+)` \| `([^`]+)` \| `([^`]+)` \|$/gm),
 ];
 
-describe('Sodium source ledger', () => {
+describe('Sodium specification ledger', () => {
   it('acknowledges the complete reviewed spec, including prose', () => {
     expect(createHash('sha256').update(spec).digest('hex')).toBe(
       sodiumSpecHash
@@ -32,19 +32,6 @@ describe('Sodium source ledger', () => {
       expect(Object.keys(values)).toHaveLength(rows.length);
       for (const row of rows)
         expect(values[row[1] ?? ''], `${mode} ${row[1]}`).toBe(row[column]);
-    }
-  });
-  it('agrees with the pinned source evidence, including inherited dark values', () => {
-    const evidence = JSON.parse(
-      read('recipes/sources/sodium/foundations.json')
-    );
-    for (const mode of ['light', 'dark'] as const) {
-      for (const [key, value] of Object.entries(sodiumFoundations[mode])) {
-        expect(
-          evidence[mode === 'dark' ? 'darkEffective' : 'light'][key],
-          `${mode} ${key}`
-        ).toBe(value);
-      }
     }
   });
   it('maps field and panel to distinct authored roles', () => {

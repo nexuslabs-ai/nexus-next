@@ -9,12 +9,16 @@ import { bareLook } from './bare';
 const read = (path: string) =>
   readFileSync(resolve(process.cwd(), path), 'utf8');
 const foundationCss = read('packages/tailwind/looks/sodium.css');
-const evidence = JSON.parse(
-  read('recipes/sources/sodium/foundations.json')
-) as Record<string, Record<string, string>>;
+const appendix =
+  read('recipes/SODIUM.md')
+    .split('## Appendix A —')[1]
+    ?.split('## Appendix B —')[0] ?? '';
+const rows = [
+  ...appendix.matchAll(/^\| `(--[^`]+)` \| `([^`]+)` \| `([^`]+)` \|$/gm),
+];
 const sodiumFoundations = {
-  light: evidence.light ?? {},
-  dark: evidence.darkEffective ?? {},
+  light: Object.fromEntries(rows.map((row) => [row[1], row[2]])),
+  dark: Object.fromEntries(rows.map((row) => [row[1], row[3]])),
 };
 const scopeVariables = (selector: string) => {
   const vars = new Map<string, string>();
@@ -31,7 +35,8 @@ const references = (value: string) =>
   [...value.matchAll(/var\((--nx-[\w-]+)/g)].map((match) => match[1] ?? '');
 
 describe('authored foundation and implemented recipe coverage', () => {
-  it('emits every source value inside each mode scope, without root selectors or fallback values', () => {
+  it('emits every specification value inside each mode scope, without root selectors or fallback values', () => {
+    expect(rows).toHaveLength(164);
     expect(foundationCss).not.toMatch(
       /:root|:host|data-density|data-radius|data-shadow|data-borderwidth|data-slot/
     );

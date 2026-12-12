@@ -20,8 +20,8 @@ Then read `.claude/rules/code-quality.md` and the relevant domain rules.
   unavailable, record it and use installed code plus official documentation.
 - Use `.agents/skills/modern-web-guidance/SKILL.md` for substantial UI decisions.
 - The approved design is in `docs/plans/SODIUM-IMPLEMENTATION-PLAN.md`.
-  `recipes/SODIUM.md` and `recipes/sources/sodium/` pin Sodium evidence.
-  `systems/lime/spec/` pins Lime's spec and sources; `systems/lime/GAPS.md` lists every gap the agent filled.
+  `recipes/SODIUM.md` specifies Sodium.
+  `systems/lime/spec/LIME.md` specifies Lime; `systems/lime/GAPS.md` lists every gap the agent filled.
 
 `apps/docs`, the other inactive apps/packages, and old docs/plans are reference
 material. Their release, website and framework obligations do not govern this pilot.

@@ -87,7 +87,6 @@ status lives in docs/phase-5 and the implementation plan.
 
 ```text
 systems/lime/spec/LIME.md          Lime spec
-systems/lime/spec/sources/         Pinned responses, manifest and licenses
 systems/lime/GAPS.md               Every gap the agent filled
 systems/lime/color/                Brand list, rules, contrast pairs, color engine
 systems/lime/values.ts             Fixed non-color values
@@ -97,7 +96,6 @@ systems/lime/scope/                Light/dark scope, portal, preferences
 systems/lime/lab/                  Lime lab and layout check
 docs/recipe-template.md            Spec template for new systems
 recipes/SODIUM.md                  Sodium specification
-recipes/sources/sodium/            Pinned responses, manifest and licenses
 packages/core/src/looks/sodium/    Foundation bindings, ledger, spec hash
 packages/tailwind/looks/sodium.css Generated scoped foundation CSS
 packages/react/src/looks/          Active selection (Sodium), scope, bare test recipes

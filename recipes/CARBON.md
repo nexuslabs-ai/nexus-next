@@ -1,0 +1,268 @@
+# Carbon — design-system recipe
+
+Status: **authored proposal; not implemented or visually accepted**.
+Prepared 12 December 2026. This recipe includes its component rules and acceptance
+requirements. All exact values below are local proposals, not source CSS.
+
+## Purpose and reference lock
+
+Developer operations, observability and analysis. Make dense work legible through ruled groups and restrained signals.
+
+Use a dark architectural workspace with compact actions, near-square grouping and selective coral signals. Keep substantial whitespace between groups but dense information inside each group. Default to dark; light is an authored alternative.
+
+- Refero: [Sourcegraph](https://sourcegraph.com), style `243e5bba-b6bc-483d-9a0b-6413968ba15c`, “grids and coral signals”.
+- Mobbin: [Braintrust dashboard](https://mobbin.com/screens/ce2fb250-869f-4862-94da-53adb76f1f43) and [Plane dashboard](https://mobbin.com/screens/33e6bcaf-c6f6-4562-8f21-231df3d4e51b).
+
+The Refero record is a marketing style reference retrieved through Refero MCP.
+The Mobbin screenshots supply product structure. Source links and the Refero
+style identifier above are the reference record for this recipe.
+
+## Decision ledger
+
+| Decision | Evidence | Adaptation and role |
+| --- | --- | --- |
+| Dark canvas, small action, thin framing | Sourcegraph full style | Preserve architectural hierarchy; omit theatrical landing-page composition from application screens |
+| Grouped metrics and compact toolbar | Braintrust screenshot | Keep chart title, value and legend within a single panel; no invented metrics |
+| Clear navigation and grouped panels | Plane screenshot | Use a stable navigation rail and section headings; do not recreate Plane's dashboard |
+| Sans UI with mono identifiers | Sourcegraph font-role guidance | Inter for UI and IBM Plex Mono for identifiers; these are proposed substitutes, not font files supplied here |
+| Independent field surface and visible focus | Component rules below | Authored behavior and accessibility requirements; absent from screenshot evidence |
+
+## Foundations
+
+### Semantic colors
+
+Use these names locally within the new system; they do not add keys to shared
+packages. The palette below is an authored reference. Following the separate-system design,
+the implementation derives color rules from it, supplies a fixed brand list, and
+checks every listed brand in both modes. Exact colors may change to meet contrast.
+The component rules below define
+how each interactive state consumes these roles. Place success/warning/danger text
+on its matching wash and include a visible label/icon. Do not reuse status colors
+as course categories, series colors or decoration.
+
+| Role | Light | Dark |
+| --- | --- | --- |
+| page | #F5F6F8 | #101216 |
+| surface | #FFFFFF | #181B20 |
+| well | #EAEDF1 | #22262D |
+| field | #FFFFFF | #12151A |
+| surface-hover | #E1E6ED | #2B313B |
+| surface-pressed | #D3DAE4 | #343D49 |
+| text | #18202A | #EDF1F5 |
+| muted | #536173 | #ACB8C8 |
+| line | #D7DDE5 | #343B46 |
+| control-edge | #737F8E | #7F8B9C |
+| action | #A7352A | #FF9687 |
+| on-action | #FFFFFF | #27120E |
+| action-hover | #912C23 | #FFAB9E |
+| action-pressed | #7B251E | #F78373 |
+| link | #9B3026 | #FFAA9B |
+| focus | #9B3026 | #FFC0B5 |
+| danger | #A62535 | #FFACB4 |
+| on-danger | #FFFFFF | #351019 |
+| danger-hover | #8D1D2B | #FFC1C7 |
+| danger-pressed | #741724 | #F7909C |
+| danger-wash | #FCECEF | #3C1E27 |
+| success | #17623D | #9BE1B8 |
+| success-wash | #E6F4EC | #17382B |
+| warning | #785000 | #F4D28E |
+| warning-wash | #FFF3D8 | #3B301A |
+
+These colors require pair-by-pair contrast verification before implementation is
+accepted. Thin structural dividers are not substitutes for control-edge or focus.
+
+### Typography
+
+Inter, system-ui, sans-serif: body 14/20px at 400; labels/buttons 14/20px at 500; card title 16/24px at 600; page title 28/34px at 600, -0.02em tracking. Field values 16/24px. Metadata 12/18px at 400, 0.01em. IBM Plex Mono, ui-monospace, monospace for identifiers and code only. Do not turn all labels into uppercase mono.
+
+Fonts are choices, not delivered assets. Bundle licensed files locally in the new
+system, verify glyph coverage and inspect fallback layout. Preserve the explicit
+text-size preference. Content must grow rather than clip.
+
+### Geometry and motion
+
+| Property | Value |
+| --- | --- |
+| Control heights | 36 / 40 / 48px |
+| Control horizontal padding | 12 / 14 / 18px |
+| Control / Card / Dialog radius | 4 / 6 / 8px |
+| Card padding / row gap | 16 / 12px |
+| Dialog widths | 384 / 560 / 720px |
+| Dialog header, body, footer padding | 20px each |
+| State / Dialog duration | 120 / 160ms |
+
+Use the spacing scale and preference rules below. A label wrapping to two lines
+increases height. Small controls do not justify small editable text. Provide
+at least 44px hit areas for standalone compact icon actions without overlap.
+
+## Five component recipes
+
+- **Button:** a compact rectangle with a 1px reserved edge. Default uses the coral action roles. Secondary, outline and ghost remain neutral. No rim light, bevel or bounce. A trailing arrow is content, not mandatory decoration.
+- **Input:** dark inset field on a raised panel; 1px control edge. Prefix text uses muted; editable text uses text. Search icon aligns to the first text line. Keep hints below the shell.
+- **InputGroup:** align an identifier prefix, editable value and trailing Copy action in one shell. Internal buttons use ghost with 4px inset; give the input remaining width and allow a long prefix to wrap outside at narrow sizes.
+- **Card:** a ruled panel with title/actions in the header and optional divided metric rows. Header and footer use surface, not accent fills. No card shadow. Data panels can use a flush body; axis labels and empty states remain readable.
+- **Dialog:** rectangular raised panel with 1px line edge; title and close action on one row, description below, scrolling body and ruled footer. Scrim is rgba(0,0,0,0.64) in both themes; shadow is 0 20px 56px rgba(0,0,0,0.28). No background blur.
+
+All Button and Input variants, sizes, focus, invalid, pending and disabled
+treatments are defined by the component rules below plus these values. Use the explicit
+mapping rather than inventing a visually unrelated variant.
+
+## Signature composition
+
+A narrow run-summary strip: identifier at left, state label with icon, elapsed value at right, all separated by rules. Coral identifies the principal action; success remains a separate green status. This is an authored composition, not a new mandatory Card part.
+
+## Proving screen and flow
+
+Project diagnostics → filter a run list → open a run → edit its label in Dialog → submit → show saved result in the same row. Include no runs, no filter matches, pending save and server error with retained input.
+
+Use the same fixture data across light/dark and width comparisons. This is a
+proposed implementation exercise, not a flow observed end-to-end in either tool.
+At narrow widths use the stacking and navigation rules below unless
+this recipe specifies a more specific threshold.
+
+## Rejects
+
+Reject glossy black surfaces, purple ambient glows, marketing-size headings inside panels, and color applied to every metric. Sourcegraph's perspective room and pixel art belong to marketing; they are not background textures behind live tables.
+
+## Authored gaps and acceptance
+
+Light theme, all exact local colors, field anatomy, control dimensions, focus, invalid/disabled/pending states and mobile arrangements are authored. Neither screenshot provides a complete editing flow.
+
+Apply every item in Implementation acceptance below.
+Before accepting this system, render the five components together and compare
+against this reference lock. Preserve the direction's geometry, density and
+hierarchy while fixing accessibility defects; record the changes in its GAPS.md.
+No source behavior, runtime compatibility, contrast pass or phone acceptance is
+claimed by this recipe.
+
+## Architecture and ownership
+
+Use React 19. A future system owns its tokens, components, styles, fonts, scope,
+lab and evidence under `systems/<name>/`, importing nothing from `packages/*`
+or `apps/*`. Keep each component's behavior, anatomy and appearance together.
+Foundation files supply values and utilities, not selectors into components.
+Prefer native controls and the established Dialog behavior approach. Verify any
+library API against installed code and dependency documentation at implementation
+time. The nxds-docs MCP was not available during this documentation task; no new
+library API implementation was attempted.
+
+Keep public variant names deliberate. The proposals below define the complete
+initial mapping rather than silently dropping supported variants. Record anatomy
+or API additions explicitly before implementing them.
+
+## Component behavior
+
+- Button: native activation, accessible name, native disabled semantics, explicit
+  busy state, stable width while pending. Pending replaces visible content with
+  a centered 16px arc; retain the accessible name and reserve content geometry.
+  Announce the result outside the button. Icon-only actions need accessible names.
+- Input: persistent label, optional hint, linked error, native editing and
+  read-only semantics. Placeholder is never the only label. Keep value after
+  submission failure. Error text names the correction.
+- InputGroup: one visual field shell around prefix, editable input and suffix.
+  Text adornments are not focusable; action adornments are actual buttons with
+  names and their own focus indication. Do not nest interactive elements.
+- Card: static grouping by default. Header contains title, optional description
+  and actions; body may contain divided rows; footer contains actions or metadata.
+  Interactive cards require explicit semantics and keyboard behavior rather than
+  a pointer cursor on a generic container.
+- Dialog: accessible title, optional description, close control, body and footer.
+  Trap focus, restore it to the trigger, support Escape and preserve scoped tokens
+  through the portal. Keep header/footer visible while the body scrolls. Ordinary
+  dismissal must not submit or confirm a destructive action. Unsaved edits need
+  an explicit discard decision.
+
+## Variants and state resolution
+
+All values refer to this recipe's semantic roles. A missing value is a
+specification gap, not permission to borrow Sodium or Lime values.
+
+| Button variant | Rest | Hover | Pressed |
+| --- | --- | --- | --- |
+| default | action fill + on-action | action-hover | action-pressed |
+| secondary | well + text + line border | surface-hover | surface-pressed |
+| outline | transparent + text + control-edge border | surface-hover | surface-pressed |
+| ghost | transparent + text | surface-hover | surface-pressed |
+| destructive | danger fill + on-danger | danger-hover | danger-pressed |
+| error | danger-wash + danger text + danger border | same fill, 2px inset danger edge | same fill, 3px inset danger edge |
+| dashed | outline with dashed edge | surface-hover | surface-pressed |
+| link | transparent + link, underline | underline 2px | underline 3px |
+
+Keep edge space reserved so state changes do not move text. Link uses body-sized
+text with a 3px underline offset. No variant gains a gradient, glow or press scale.
+
+Inputs support bordered, borderless, ghost and mono. Bordered uses field fill and
+control-edge; borderless uses the same fill without an edge; ghost uses transparent
+rest fill. Hover uses surface-hover; focus uses field fill and focus edge.
+Mono changes only the editable text family, not labels or errors.
+Invalid uses danger edge, danger-wash fill and a linked error. Focus remains a
+separate outer outline so invalid and focused are simultaneously visible.
+Read-only uses well fill and normal text; it stays focusable.
+Card frame uses surface and line; panel uses well and line. Neither gains a
+click state unless explicitly interactive.
+
+Disabled and pending override hover/pressed: well fill, muted text, line edge,
+no opacity on the whole component. Use disabled semantics, not color alone.
+Focus remains visible when applicable and is never replaced by a hover treatment.
+Use a 2px focus outline with 2px offset; retain an unconditional outline path
+that can survive forced colors. Verify it in a rendered browser.
+
+## Size, layout and preference rules
+
+Dimensions in recipes are CSS px at the default text size. Emit text sizes in rem
+and grow controls with enlarged text. Heights are minima, never clipping boxes.
+This recipe lists small/default/large heights and horizontal padding in order.
+Keep icon glyphs at 16/20/20px and icon-label gaps at 8px. Icon-only controls are
+square at the corresponding minimum height; allow growth for text preferences.
+All field text is at least 16px in every size, deliberately authored to avoid
+depending on a pointer-specific font rule.
+
+Use 4/8/12/16/24/32/48/64px spacing. Component arrangement responds to its container;
+page-shell navigation responds to the viewport. At 320px, no page-level horizontal
+overflow; tables may have their own named scroll region. At a 480px component
+width, stack paired form fields and card header actions if they cannot fit.
+At a viewport below 768px, replace the sidebar with a named navigation trigger.
+
+Dialog widths are small/default/large maxima and must fit within 16px side gutters.
+Cap height at `calc(100svh - 64px)`. Below a 480px dialog container width, stack
+footer actions at full width. Preserve reading and keyboard order.
+Use browser-default scrollbars. Light and dark values are explicit, not mechanical
+inversion. Honor explicit text-size and reduced-motion preferences. No authored
+OS, browser, pointer, support, forced-colors or reduced-motion queries.
+
+Use the recipe's duration for colors and borders and its dialog duration for
+opacity/translation (at most 4px). Ease: cubic-bezier(0.2, 0, 0, 1).
+Reduced motion sets transitions/entry motion to zero and shows a static pending
+glyph with a text status. Never animate numbers or rearrange content on hover.
+
+## Guidance and evidence limits
+
+Reviewed bundled guide:
+[Light-dismiss a dialog](../.agents/skills/modern-web-guidance/guides/ui-behaviors/light-dismiss-a-dialog.md).
+It highlights accessible naming, modal focus and dismissal. Its native
+`closedby` and feature-detection fallback do not govern these proposals:
+pilot policy retains established Dialog behavior and prohibits environment
+branches. Verification here is prose review only; future implementation must
+check keyboard and dismissal behavior, not merely cite the guide.
+
+Reference screenshots show visible states only. They do not establish keyboard
+behavior, exact fonts or dimensions, responsiveness, contrast, or complete flows.
+Refero style records describe marketing pages, not official product design systems.
+Marketing imagery is not silently converted into everyday input or table styling.
+
+## Implementation acceptance
+
+- Render every variant × size × theme and all interactive states, with long labels,
+  leading/trailing icons, pending, read-only, invalid and 200% text.
+- Exercise the named sample flow with mouse and keyboard; include failed submission,
+  recovery, empty data, busy state and successful completion.
+- Check 320, 390, 768 and 1440px widths, nested scopes and portalled dialogs.
+  Inspect focus visibility under forced colors and focused fields on a real phone.
+- Measure every actual foreground/background pair, including hover, pressed,
+  placeholder, tinted error and overlay controls. Target WCAG AA text and
+  non-text contrast and the repository's applicable APCA gate. Record failures;
+  these proposed palettes have not passed either gate.
+- Record any altered values and unmapped requirements in the system's GAPS.md.
+  Retain source provenance separately from implementation and acceptance evidence.
+- Run the current repository's applicable lint, typecheck, build and story-based
+  component tests once code exists. Do not treat document checks as runtime tests.
