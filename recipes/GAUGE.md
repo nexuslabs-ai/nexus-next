@@ -86,20 +86,23 @@ text-size preference. Content must grow rather than clip.
 
 ### Geometry and motion
 
-| Property                                          | Value                                                                                                                                                                      |
-| ------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Control heights                                   | 24 / 28 / 32px                                                                                                                                                             |
-| Control horizontal padding                        | 8 / 10 / 12px                                                                                                                                                              |
-| Control / Card / Dialog radius                    | 2 / 0 / 4px                                                                                                                                                                |
-| Card padding / row gap                            | 16 / 8px                                                                                                                                                                   |
-| Dialog widths                                     | 360 / 440 / 640px                                                                                                                                                          |
-| Dialog header, body, footer padding               | 16px each                                                                                                                                                                  |
-| State / Dialog duration                           | 60 / 100ms                                                                                                                                                                 |
-| Table rows (data / compact default / comfortable) | 24 / 28 / 36px                                                                                                                                                             |
-| Edges                                             | 1px control, line and action edges; 1.5px panel top rule                                                                                                                   |
-| Focus outline                                     | 2px cobalt with a 1px offset. This replaces the shared 2px offset in Variants and state resolution.                                                                        |
-| Icons                                             | 16px glyphs at every size, 1.5px stroke, square caps and mitred joins. This replaces the shared 16/20/20px in Size, layout and preference rules.                           |
-| Ease                                              | cubic-bezier(0.3, 0, 0, 1); Dialog entry cubic-bezier(0, 0, 0, 1) and exit cubic-bezier(0.5, 0, 1, 1). These replace the shared ease in Size, layout and preference rules. |
+| Property                                          | Value                                                                                                                                                                          |
+| ------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Control heights                                   | 24 / 28 / 32px                                                                                                                                                                 |
+| Control horizontal padding                        | 8 / 10 / 12px                                                                                                                                                                  |
+| Control / Card / Dialog radius                    | 2 / 0 / 4px                                                                                                                                                                    |
+| Card padding / row gap                            | 16 / 8px                                                                                                                                                                       |
+| Dialog widths                                     | 360 / 440 / 640px                                                                                                                                                              |
+| Dialog header, body, footer padding               | 16px each                                                                                                                                                                      |
+| State / Dialog duration                           | 60 / 100ms; Dialog exit 60ms                                                                                                                                                   |
+| Table rows (data / compact default / comfortable) | 24 / 28 / 36px                                                                                                                                                                 |
+| Dialog motion                                     | Opened from a shortcut (A, N, ⌘K) or closed with Escape: no motion. Opened with the pointer: 100ms entry, opacity and a 4px rise. Exit 60ms, opacity only.                     |
+| Press and release                                 | The pressed fill applies on pointer-down with no transition and eases back over 60ms on release. Keyboard activation and row navigation show no transition.                    |
+| Pending                                           | The label swaps to the 16px arc with no crossfade; the arc turns once every 500ms, linear.                                                                                     |
+| Edges                                             | 1px control, line and action edges; 1.5px panel top rule                                                                                                                       |
+| Focus outline                                     | 2px cobalt with a 1px offset. This replaces the shared 2px offset in Variants and state resolution.                                                                            |
+| Icons                                             | 16px glyphs at every size, 1.5px stroke, square caps and mitred joins. This replaces the shared 16/20/20px in Size, layout and preference rules.                               |
+| Ease                                              | cubic-bezier(0.3, 0, 0, 1); Dialog entry cubic-bezier(0, 0, 0, 1) and exit cubic-bezier(0.23, 1, 0.32, 1). These replace the shared ease in Size, layout and preference rules. |
 
 Small is the data-density control (24px), default the compact control (28px) and large the comfortable control (32px): one size per published density. Small is a Button size for data-dense tables and toolbars. Input and InputGroup offer default and large only, because a 16px field value does not fit a 24px control. Comfortable density is for low-vision users and touch screens and must stay fully usable.
 
@@ -109,11 +112,11 @@ at least 44px hit areas for standalone compact icon actions without overlap.
 
 ## Five component recipes
 
-- **Button:** a 2px rectangle with a reserved edge and no shadow. Default is signal yellow with an ink label and a 1px ink edge in light; in dark the edge is the yellow itself. Use one yellow Button per view. A Button with a shortcut shows its key hint after the label ("New deal N") as a 12px chip with a 1px edge in the label color, at full opacity. Keep the hint out of the accessible name and expose it with `aria-keyshortcuts`. Secondary, outline and ghost stay graphite.
+- **Button:** a 2px rectangle with a reserved edge and no shadow. Default is signal yellow with an ink label and a 1px ink edge in light; in dark the edge is the yellow itself. Use one yellow Button per view. A Button with a shortcut shows its key hint after the label ("New deal N") as a 12px chip with a 1px edge in the label color, at full opacity. Keep the hint out of the accessible name and expose it with `aria-keyshortcuts`. Secondary, outline and ghost stay graphite. The pressed fill lands instantly; nothing scales or moves.
 - **Input:** a 2px field with a 1px control edge, a 12/16px label above and a hint below. Errors are terse and actionable, with an icon ("Number only, e.g. 96500"), and the field keeps its value. Amounts are tabular and end-aligned; IDs and text stay start-aligned.
 - **InputGroup:** one hairline shell around a leading text adornment (a search glyph, the D- ID prefix or a currency), the editable value and a trailing key hint ("⌘K") or ghost action with a 2px inset. A key hint inside the group is a text adornment and is not focusable.
 - **Card:** a flush panel with no radius, a 1px line edge and no shadow; data panels add a 1.5px text-colored top rule. Padding is 16px. The header holds the title, a count and actions, and rows are divided by hairlines. Tables run edge to edge with no Card around them.
-- **Dialog:** a 4px panel with an ink outline and a short shadow: 0 0 0 1px #14171C, 0 16px 40px rgba(20,23,28,0.24) in light, and 0 0 0 1px #8A909A, 0 16px 40px rgba(0,0,0,0.65) in dark. The title is 16/22px at 700 with the description beneath, and the footer actions show key hints ("Cancel Esc", "Approve ⌘↵"). Scrim rgba(15,18,23,0.56) light / rgba(0,0,0,0.72) dark, with no blur.
+- **Dialog:** a 4px panel with an ink outline and a short shadow: 0 0 0 1px #14171C, 0 16px 40px rgba(20,23,28,0.24) in light, and 0 0 0 1px #8A909A, 0 16px 40px rgba(0,0,0,0.65) in dark. The title is 16/22px at 700 with the description beneath, and the footer actions show key hints ("Cancel Esc", "Approve ⌘↵"). Scrim rgba(15,18,23,0.56) light / rgba(0,0,0,0.72) dark, with no blur. It never scales, and a Dialog opened from a shortcut appears at once, as Geometry and motion states.
 
 All Button and Input variants, sizes, focus, invalid, pending and disabled
 treatments are defined by the component rules below plus these values. Use the explicit
@@ -121,7 +124,7 @@ mapping rather than inventing a visually unrelated variant.
 
 ## Signature composition
 
-The deals table opens with a "Needs you" group. Its header row sits on the well with an 8px action-colored square marker inside a 1px ink edge, "Needs you" at 700 and the count. Its rows follow, then an "Everything else" group. Rows are 28px and show the ID, deal, account, owner, stage with n/5, amount, close date, health as a shape plus a word, and the next step. The toolbar shows the key hints: J/K move the row cursor, X selects, Enter opens, A approves when the row offers it and ⌘K opens the command menu. Table and Badge are outside the five recipe components; this is an authored page composition.
+The deals table opens with a "Needs you" group. Its header row sits on the well with an 8px action-colored square marker inside a 1px ink edge, "Needs you" at 700 and the count. Its rows follow, then an "Everything else" group. Rows are 28px and show the ID, deal, account, owner, stage with n/5, amount, close date, health as a shape plus a word, and the next step. The toolbar shows the key hints: J/K move the row cursor, X selects, Enter opens, A approves when the row offers it and ⌘K opens the command menu. J/K, X and Enter move the row cursor, selection and focus with no transition, and an approved row moves to Everything else at once with focus following it. Table and Badge are outside the five recipe components; this is an authored page composition.
 
 ## Proving screen and flow
 
@@ -134,13 +137,13 @@ this recipe specifies a more specific threshold.
 
 ## Rejects
 
-Reject yellow for warnings, highlights or large backgrounds; any yellow element without ink text and an edge; more than one yellow Button per view; color as decoration or brand flourish on working screens; status shown by color alone; a mouse-only action or shortcuts hidden in a help page; padding added to look premium; rounded panels and soft shadows; and vague copy such as "Success!" or "Something went wrong".
+Reject yellow for warnings, highlights or large backgrounds; any yellow element without ink text and an edge; more than one yellow Button per view; color as decoration or brand flourish on working screens; status shown by color alone; a mouse-only action or shortcuts hidden in a help page; padding added to look premium; rounded panels and soft shadows; vague copy such as "Success!" or "Something went wrong"; ease-in curves; and any animation on J/K, X, Enter, A or Escape.
 
 ## Authored gaps and acceptance
 
 The published foundation has no Button outline, dashed or link variant, a pressed state only on the default Button, no borderless, ghost or mono Input, no Card frame or panel, no InputGroup and only a simple confirm Dialog. All of these are authored here, with the Dialog widths, padding, scrim and motion, the small/default/large sizes, the Needs you group's key bindings and the approve-discount flow with its failure and recovery. surface-pressed (graphite 200 / 700) and danger-pressed (red 900 / 300) are authored roles.
 
-Changed from the published page to meet this repository's floors: light muted moves from graphite 600 to 700 (#63676D to #494D53; it was Lc 74 on the well). Dark muted moves from graphite 400 to 200 (#9DA1A8 to #DBDFE5; it was Lc 47–51). In light, action-hover moves from yellow 400 to 200 and action-pressed from 500 to 400: ink on step 500 was Lc 48 and white Lc 59, and step 400 is the darkest yellow that holds ink above Lc 60. Light and dark now share one order. Dark link moves from cobalt 300 to 200, and dark info text from cobalt 300 to 200. In dark, one danger role serves text, invalid edge and destructive fill: red 200 with an ink label, hover 100 and pressed 300; the published page used red 300 text at Lc 67 and a red 600 fill with white. Dark success and warning text move from step 300 to 200. Nav item text moves from graphite 300 to 200 in both modes (it was Lc 74.9). Dialogs use surface instead of the published raised step, so hover and pressed stay distinct inside them. Field values are 16px at every size; the published compact fields used 13px on wide screens.
+Changed from the published page to meet this repository's floors: light muted moves from graphite 600 to 700 (#63676D to #494D53; it was Lc 74 on the well). Dark muted moves from graphite 400 to 200 (#9DA1A8 to #DBDFE5; it was Lc 47–51). In light, action-hover moves from yellow 400 to 200 and action-pressed from 500 to 400: ink on step 500 was Lc 48 and white Lc 59, and step 400 is the darkest yellow that holds ink above Lc 60. Light and dark now share one order. Dark link moves from cobalt 300 to 200, and dark info text from cobalt 300 to 200. In dark, one danger role serves text, invalid edge and destructive fill: red 200 with an ink label, hover 100 and pressed 300; the published page used red 300 text at Lc 67 and a red 600 fill with white. Dark success and warning text move from step 300 to 200. Nav item text moves from graphite 300 to 200 in both modes (it was Lc 74.9). Dialogs use surface instead of the published raised step, so hover and pressed stay distinct inside them. Field values are 16px at every size; the published compact fields used 13px on wide screens. Motion: the published Dialog exit was an ease-in, cubic-bezier(0.5, 0, 1, 1); it is now a 60ms ease-out, and a Dialog opened from a shortcut has no motion.
 
 Measured on the hex values above with the generator's APCA 0.0.98G-4g formula (the apca-w3 constants that `systems/lime/color/engine/measure.ts` uses) and the WCAG 2 ratio. Each mode has 60 checks. 27 body pairs need Lc 75 and 4.5:1: text, muted and danger on page, surface, well and field; danger and text on danger-wash; link on page and surface; success and warning on their wash and on surface; and the local nav, selected, inverse, accent and info text. Nine ui pairs need Lc 60 and 4.5:1: text on surface-hover and surface-pressed, muted placeholder on surface-hover, and on-action and on-danger on rest, hover and pressed. Fourteen edges need 3:1: control-edge, focus and the invalid danger edge on each surface, and the cobalt mark. Ten rest/hover/pressed neighbours need an OKLab distance of 0.02. No text uses the incidental tier. All 120 checks pass. The lowest results are body Lc 76.6 (light success on its wash), ui Lc 63.8 (ink on pressed yellow), text 5.75:1 (light cobalt link on page), edge 3.60:1 (light control-edge on well) and state distance 0.028. Lime and Aqua pass the same 120 checks; their lowest on-action results are Lc 68.6 and 61.8.
 
@@ -193,16 +196,16 @@ or API additions explicitly before implementing them.
 All values refer to this recipe's semantic roles. A missing value is a
 specification gap, not permission to borrow Sodium or Lime values.
 
-| Button variant | Rest                                      | Hover                            | Pressed                          |
-| -------------- | ----------------------------------------- | -------------------------------- | -------------------------------- |
-| default        | action fill + on-action                   | action-hover                     | action-pressed                   |
-| secondary      | well + text + line border                 | surface-hover                    | surface-pressed                  |
-| outline        | transparent + text + control-edge border  | surface-hover                    | surface-pressed                  |
-| ghost          | transparent + text                        | surface-hover                    | surface-pressed                  |
-| destructive    | danger fill + on-danger                   | danger-hover                     | danger-pressed                   |
-| error          | danger-wash + danger text + danger border | same fill, 2px inset danger edge | same fill, 3px inset danger edge |
-| dashed         | outline with dashed edge                  | surface-hover                    | surface-pressed                  |
-| link           | transparent + link, underline             | underline 2px                    | underline 3px                    |
+| Button variant | Rest | Hover | Pressed |
+| --- | --- | --- | --- |
+| default | action fill + on-action | action-hover | action-pressed |
+| secondary | well + text + line border | surface-hover | surface-pressed |
+| outline | transparent + text + control-edge border | surface-hover | surface-pressed |
+| ghost | transparent + text | surface-hover | surface-pressed |
+| destructive | danger fill + on-danger | danger-hover | danger-pressed |
+| error | danger-wash + danger text + danger border | same fill, 2px inset danger edge | same fill, 3px inset danger edge |
+| dashed | outline with dashed edge | surface-hover | surface-pressed |
+| link | transparent + link, underline | underline 2px | underline 3px |
 
 Keep edge space reserved so state changes do not move text. Link uses body-sized
 text with a 3px underline offset. No variant gains a gradient, glow or press scale.
