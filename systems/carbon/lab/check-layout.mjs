@@ -5,6 +5,12 @@
 // stylesheet rule selects. Nothing truncates, so there is no ellipsis exemption.
 // Each run also prints how many elements it measured and how many dialogs it
 // opened, and fails when either is zero.
+// At each width and text size the proving screen (`?view=screen`) runs too, once
+// per mode. It opens the first run's dialog and presses Escape. At 768px and up
+// the navigation rail must show and its trigger must not. Below 768px the rail
+// must hide until the trigger opens it, and the open navigation is measured.
+// Each screen run prints its rows, elements and dialogs, and fails when any is
+// zero.
 // A second pass emulates forced colors at 1280x800 for each mode. It tabs
 // through the gallery and checks that every focused control shows a solid 2px
 // outline at a 2px offset, and that every Button variant, Input variant,
@@ -264,32 +270,53 @@ async function openDialog(page, trigger, { byKeyboard = false } = {}) {
   return dialog;
 }
 
+/** A run's findings and counts. */
+const newRun = () => ({
+  failures: [],
+  classes: new Set(),
+  elements: 0,
+  dialogs: 0,
+});
+
+/** Measures the page, or its open dialog, and collects its rendered classes. */
+async function measure(page, run, label) {
+  const { failures, measured } = await page.evaluate(
+    findOverflows,
+    MIN_FIELD_WIDTH
+  );
+  run.elements += measured;
+  for (const name of await page.evaluate(renderedClasses)) {
+    run.classes.add(name);
+  }
+  run.failures.push(
+    ...[...(await page.evaluate(pageOverflow)), ...failures].map(
+      (message) => `${label}${message}`
+    )
+  );
+}
+
+/** Fails on a rendered class no rule selects, and on a run that found nothing. */
+async function finish(page, run) {
+  const selected = new Set(await page.evaluate(selectedClasses));
+  const missing = [...run.classes].filter(
+    (name) => !selected.has(name) && !MARKER.test(name)
+  );
+  run.failures.push(...missing.map((name) => `class "${name}" has no rule`));
+  if (run.classes.size === 0) run.failures.push('no nx: classes rendered');
+  if (run.elements === 0) run.failures.push('no elements measured');
+  if (run.dialogs === 0) run.failures.push('no dialogs opened');
+  return { ...run, classes: run.classes.size };
+}
+
 async function checkRun(browser, viewport, text) {
   const page = await browser.newPage({ viewport });
-  const failures = [];
-  const classes = new Set();
-  let elements = 0;
-  let dialogs = 0;
-  watchPage(page, failures);
-
-  async function measure(label) {
-    const { failures: found, measured } = await page.evaluate(
-      findOverflows,
-      MIN_FIELD_WIDTH
-    );
-    elements += measured;
-    for (const name of await page.evaluate(renderedClasses)) classes.add(name);
-    failures.push(
-      ...[...(await page.evaluate(pageOverflow)), ...found].map(
-        (message) => `${label}${message}`
-      )
-    );
-  }
+  const run = newRun();
+  watchPage(page, run.failures);
 
   try {
     await page.goto(`${origin}/?text=${text}`);
     await page.evaluate(() => document.fonts.ready);
-    await measure('');
+    await measure(page, run, '');
 
     // Each dialog, open, in both scopes.
     for (const mode of modes) {
@@ -297,30 +324,91 @@ async function checkRun(browser, viewport, text) {
         hasText: /^Open .* dialog$/,
       });
       const count = await triggers.count();
-      if (count === 0) failures.push(`no dialog triggers in ${mode} mode`);
+      if (count === 0) run.failures.push(`no dialog triggers in ${mode} mode`);
       for (let i = 0; i < count; i++) {
         const trigger = triggers.nth(i);
         const name = await trigger.innerText();
         const dialog = await openDialog(page, trigger);
-        dialogs++;
-        await measure(`${mode} ${name}: `);
+        run.dialogs++;
+        await measure(page, run, `${mode} ${name}: `);
         await page.keyboard.press('Escape');
         await dialog.waitFor({ state: 'detached' });
       }
     }
-
-    const selected = new Set(await page.evaluate(selectedClasses));
-    const missing = [...classes].filter(
-      (name) => !selected.has(name) && !MARKER.test(name)
-    );
-    failures.push(...missing.map((name) => `class "${name}" has no rule`));
-    if (classes.size === 0) failures.push('no nx: classes rendered');
-    if (elements === 0) failures.push('no elements measured');
-    if (dialogs === 0) failures.push('no dialogs opened');
+    return await finish(page, run);
   } finally {
     await page.close();
   }
-  return { failures, elements, dialogs, classes: classes.size };
+}
+
+const NAVIGATION_RAIL_WIDTH = 768;
+
+/** Checks the rail at 768px and up, and its trigger below 768px. */
+async function checkNavigation(page, run, viewport) {
+  const trigger = page.getByRole('button', { name: 'Navigation' });
+  const rail = page.locator('nav[aria-label="Project"]');
+  if (viewport.width >= NAVIGATION_RAIL_WIDTH) {
+    if (await trigger.isVisible()) {
+      run.failures.push('the navigation trigger shows at 768px and up');
+    }
+    if (!(await rail.isVisible())) {
+      run.failures.push('the navigation rail is hidden at 768px and up');
+    }
+    return;
+  }
+  if (await rail.isVisible()) {
+    run.failures.push('the navigation rail shows before its trigger opens it');
+  }
+  if (!(await trigger.isVisible())) {
+    run.failures.push('no navigation trigger below 768px');
+    return;
+  }
+  await trigger.click();
+  if ((await trigger.getAttribute('aria-expanded')) !== 'true') {
+    run.failures.push('the open navigation trigger is not aria-expanded');
+  }
+  if (!(await rail.isVisible())) {
+    run.failures.push('the navigation trigger does not show the rail');
+  }
+  await measure(page, run, 'navigation open: ');
+  await trigger.click();
+  if ((await trigger.getAttribute('aria-expanded')) !== 'false') {
+    run.failures.push('the closed navigation trigger is still aria-expanded');
+  }
+}
+
+async function checkScreenRun(browser, viewport, text, mode) {
+  const page = await browser.newPage({ viewport });
+  const run = { ...newRun(), rows: 0 };
+  watchPage(page, run.failures);
+
+  try {
+    await page.goto(`${origin}/?view=screen&mode=${mode}&text=${text}`);
+    await page.evaluate(() => document.fonts.ready);
+    const dark = await page
+      .locator('[data-nx-scope]')
+      .first()
+      .evaluate((scope) => scope.classList.contains('dark'));
+    if (dark !== (mode === 'dark')) {
+      run.failures.push(`the screen did not start in ${mode} mode`);
+    }
+    await measure(page, run, '');
+    await checkNavigation(page, run, viewport);
+
+    const opens = page.getByRole('button', { name: /^Open run-/ });
+    run.rows = await opens.count();
+    if (run.rows === 0) run.failures.push('no run rows');
+    if (run.rows > 0) {
+      const dialog = await openDialog(page, opens.first());
+      run.dialogs++;
+      await measure(page, run, 'dialog: ');
+      await page.keyboard.press('Escape');
+      await dialog.waitFor({ state: 'detached' });
+    }
+    return await finish(page, run);
+  } finally {
+    await page.close();
+  }
 }
 
 const EXPECTED_OUTLINE = { style: 'solid', width: '2px', offset: '2px' };
@@ -452,12 +540,36 @@ try {
           `PASS ${label} (${run.elements} elements, ${run.dialogs} dialogs)`
         );
         console.log(`  rendered classes: ${run.classes}, all have rules`);
-        continue;
+      } else {
+        failed = true;
+        console.log(`FAIL ${label}`);
+        for (const failure of [...new Set(run.failures)]) {
+          console.log(`  ${failure}`);
+        }
       }
-      failed = true;
-      console.log(`FAIL ${label}`);
-      for (const failure of [...new Set(run.failures)]) {
-        console.log(`  ${failure}`);
+
+      for (const mode of modes) {
+        const screenLabel = `${label}, screen in ${mode}`;
+        let screen;
+        try {
+          screen = await checkScreenRun(browser, viewport, text, mode);
+        } catch (error) {
+          screen = {
+            failures: [`run aborted: ${error.message}`],
+          };
+        }
+        if (screen.failures.length === 0) {
+          console.log(
+            `PASS ${screenLabel} (${screen.rows} rows, ${screen.elements} elements, ${screen.dialogs} dialogs)`
+          );
+          console.log(`  rendered classes: ${screen.classes}, all have rules`);
+          continue;
+        }
+        failed = true;
+        console.log(`FAIL ${screenLabel}`);
+        for (const failure of [...new Set(screen.failures)]) {
+          console.log(`  ${failure}`);
+        }
       }
     }
   }

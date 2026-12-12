@@ -73,6 +73,9 @@ Compared 256 colors (32 tokens × 2 modes × 4 brands); 25 differ by 0.02 or mor
 | Dialog spacing                              | Title to description 4px, header to body 40px (20 + 20), body gap 12px, footer gap 8px  | The recipe gives the 20px padding only.                                     |
 | Dialog close cell                           | A cell one title line tall holds the close, so it centres on the first line             | The recipe puts the close on the title row and gives no alignment.          |
 | Dialog scroll area                          | A child fills the panel and scrolls when the header and footer leave no room            | The recipe caps the height and does not say what scrolls then.              |
+| Run strip wrapping                          | Parts wrap. Each has a 1px start-edge rule, clipped where a line starts                 | The recipe names the strip's parts and rules, not how it wraps.             |
+| Navigation rail                             | `192px` wide at 768px and up, with four links                                           | The recipe asks for a rail and gives no width or content.                   |
+| Saved status                                | A `role="status"` line in the run list's Card header                                    | The recipe shows the saved result in the row and gives no announcement.     |
 
 ### Brands dropped for contrast
 
@@ -987,6 +990,16 @@ ports Sodium's named exports, Radix primitives and props. `close-icon.tsx` and
   its own cell, because it hangs into the header padding on purpose.
 - **Counts.** Each run prints the `[data-slot]` elements it measured and the
   Dialogs it opened, and fails when either is zero.
+- **No zero-width pass.** The check skips only elements that are not rendered
+  and inline elements. An element squeezed to 0px is measured, so a squeezed
+  title or field fails. The check used to skip every element 0px wide.
+- **Screen runs.** At each width and text size the check also opens the
+  proving screen once per mode, at `?view=screen`. It measures the screen,
+  opens the first run's Dialog, measures it and presses Escape. At 768px and
+  up the rail must show and the navigation trigger must not. Below 768px the
+  rail must stay hidden until the trigger opens it. The check then measures the
+  open navigation and closes it. Each screen run prints its rows, elements and
+  Dialogs, and fails when any is zero. That makes 20 screen runs.
 - **Rendered classes.** Each run collects every `nx:` class on every rendered
   element, with each Dialog open. It collects every class in every selector in
   `document.styleSheets`, walking into `@media`, `@layer`, `@container`,
@@ -1004,6 +1017,76 @@ ports Sodium's named exports, Radix primitives and props. `close-icon.tsx` and
   the four Input variants, `input-group`, `input-group-button ghost` and
   `dialog-close-button ghost`. It fails with any kind it never reached and
   prints the kinds it checked.
-- **Mode.** `?mode=` sets the lab page's own mode and defaults to dark. The
-  gallery always shows dark first and light second, at the brand in
-  `brand.config.ts`.
+- **Mode.** `?mode=` sets the gallery header's mode and the screen's starting
+  mode. It defaults to dark. The gallery always shows dark first and light
+  second, at the brand in `brand.config.ts`.
+- **Views.** `?view=screen` opens the proving screen. Any other value opens the
+  gallery. The gallery header links to the screen, and the screen links back.
+
+## Proving flow
+
+- **A test fixture, not a product screen.** The recipe calls the flow an
+  implementation exercise. The screen proves that the five components work
+  together in one task, at every width, text size and mode. Its runs, links and
+  save are fixed. The links go nowhere. The lab's save always succeeds after
+  600ms. The stories settle each save themselves, so they can hold it pending
+  or make it fail.
+- **Where it lives.** `RunsScreen` in `lab/screen.tsx` holds the flow, and
+  `lab/Screen.stories.tsx` walks it. `Screen()` puts it in one scope with Dark,
+  Light and 200% text toggles in a "Screen options" group. `?mode=` and
+  `?text=` set the starting options. It starts in dark.
+- **Fixture.** `lab/runs.ts` holds six runs. Each has a mono identifier such as
+  `run-8f3a2c`, a state, a label and an elapsed time. Each state appears twice.
+  One label runs to 90 characters, so it wraps. Every mode, width and story
+  uses the same data.
+- **Run strip.** Each row is the recipe's run-summary strip: the identifier,
+  the state, the label and the elapsed time, then an Open Button. A 1px rule in
+  the line color separates the parts. At narrow widths the parts wrap. Each
+  part draws its rule on its start edge, and the strip clips the rule at the
+  start of a line, so no line starts with a rule. Only the rule is clipped. The
+  label takes the free space, so the elapsed time ends the line.
+- **State labels.** Passed sits on the success wash, Running on the warning
+  wash and Failed on the danger wash. Each shows an icon and its name. The
+  washes are plain elements with the status tokens. No component is restyled.
+- **Open.** The Open Button's accessible name is "Open" and the identifier, so
+  each row's action has its own name.
+- **Filter.** One labelled field matches the identifier or the label, in any
+  case. With no runs the list reads "No runs yet." With no match it reads
+  `No runs match "<text>".` and shows a Clear filter Button. Clear filter empties
+  the field and moves focus to it, because the Button goes away.
+- **Dialog.** The Dialog opens with the label selected, so typing replaces it.
+  Its description names the identifier, and the hint sits below the field.
+  Submitting the form saves, by the Save Button or by Enter in the field.
+- **Empty label.** Saving an empty label shows "Enter a label." below the
+  field. The field gets `aria-invalid`, and the message joins its
+  `aria-describedby`. Focus moves to the field. The message goes as soon as the
+  field holds a label again.
+- **Pending text status.** While the save runs, Save shows its pending arc and
+  `aria-busy`. The footer shows "Saving label…" in a `role="status"` line. The
+  line shows with or without reduced motion, so the pending state has one
+  appearance. The field turns read-only, so the label saved is the label shown.
+  Cancel is disabled. Escape, a pointer outside the panel and Close do nothing.
+- **Focus after success.** The Dialog closes and the row shows the new label.
+  Focus returns to the row's Open Button. A `role="status"` line in the Card
+  header reads `Saved "<label>" for <id>.`. If the new label no longer matches
+  the filter, the row leaves the list and focus goes to the filter.
+- **Focus after an error.** The Dialog stays open and keeps the typed label. A
+  `role="alert"` line with an icon reads "The label wasn't saved. Try again."
+  Focus moves to the field, so the user can retry or correct it. Save works
+  again.
+- **Discard prompt.** With a changed label, Escape, Close and Cancel ask first.
+  The footer becomes a group named "Discard your changes?" with Keep editing
+  and Discard Buttons, and focus moves to Keep editing. Keep editing returns
+  focus to the field and keeps the value. Discard closes and leaves the row
+  unchanged. A pointer outside the panel does nothing while the label is
+  changed. An unchanged label closes at once.
+- **Navigation trigger.** At 768px and up a rail lists four links. The current
+  one has `aria-current="page"`. Below 768px a Navigation Button replaces the
+  rail. It carries `aria-expanded` and `aria-controls`, and opens the same list
+  above the runs. The title, rail and trigger follow the viewport, because they
+  are the page shell. The run strip wraps with its own width.
+- **Page title.** The title uses the heading type. At 320px with 200% text the
+  word "diagnostics" is wider than the page, so it breaks inside the word.
+- **Lab classes in Storybook.** `.storybook/preview.css` adds
+  `@source '../lab'`, so the screen's classes compile in Storybook as they do
+  in the lab.

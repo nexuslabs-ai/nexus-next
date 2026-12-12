@@ -1,8 +1,10 @@
-/* Storybook-only stylesheet: the system's styles, plus the border-box sizing every
- * host reset provides. Components reset the other browser defaults they rely
- * on, so a missing reset shows here. */
+/* Storybook-only stylesheet: the system's styles, the lab's classes for its
+ * screen stories, plus the border-box sizing every host reset provides.
+ * Components reset the other browser defaults they rely on, so a missing reset
+ * shows here. */
 @import '../styles/index.css';
 @source '.';
+@source '../lab';
 
 @layer base {
   *,
