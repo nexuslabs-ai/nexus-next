@@ -5,7 +5,7 @@
 
 Each system's components follow the same patterns in
 `systems/<system>/components/<name>/` (`<name>.tsx` plus `<Name>.stories.tsx`), run
-by the system's Vitest project (`pnpm -F ./systems/<name> test`). System
+by the system's own `vitest.config.ts` (`pnpm -F ./systems/<name> test`). System
 stories import from `storybook/test` and are wrapped in `SystemScope` by the
 system's own Storybook preview. The `@nxds/react` stories below are reference and
 run only under `pnpm test:storybook`.

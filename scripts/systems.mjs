@@ -19,6 +19,13 @@ if (systems.length === 0) {
   throw new Error('No design systems found in systems/.');
 }
 
+/** Files a system needs before Vitest can run its stories. */
+export const testFiles = [
+  'vitest.config.ts',
+  '.storybook/main.ts',
+  '.storybook/vitest.setup.ts',
+];
+
 export function systemPackage(name) {
   return JSON.parse(
     readFileSync(path.join(root, 'systems', name, 'package.json'), 'utf8')

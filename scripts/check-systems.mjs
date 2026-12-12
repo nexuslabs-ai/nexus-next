@@ -1,7 +1,12 @@
-import { readdirSync, readFileSync } from 'node:fs';
+import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import path from 'node:path';
 
-import { storybookPort, systemPackage, systems } from './systems.mjs';
+import {
+  testFiles,
+  storybookPort,
+  systemPackage,
+  systems,
+} from './systems.mjs';
 
 const root = path.join(import.meta.dirname, '..');
 const requiredScripts = [
@@ -28,6 +33,13 @@ for (const name of systems) {
       problems.push(`systems/${name}: missing the "${script}" script`);
     }
   }
+  for (const file of testFiles) {
+    if (!existsSync(path.join(root, 'systems', name, file))) {
+      problems.push(
+        `systems/${name}: missing ${file}, so Vitest cannot run its stories`
+      );
+    }
+  }
   try {
     const port = storybookPort(name);
     if (ports.has(port)) {
@@ -44,6 +56,10 @@ for (const name of systems) {
 // The engine is copied into every system. A fix must reach every copy.
 function engineFiles(name) {
   const dir = path.join(root, 'systems', name, 'color', 'engine');
+  if (!existsSync(dir)) {
+    problems.push(`systems/${name}: missing color/engine/`);
+    return [];
+  }
   return readdirSync(dir, { recursive: true, withFileTypes: true })
     .filter((entry) => entry.isFile() && !entry.name.endsWith('.test.ts'))
     .map((entry) => path.relative(dir, path.join(entry.parentPath, entry.name)))
@@ -81,5 +97,5 @@ if (problems.length > 0) {
   process.exit(1);
 }
 console.log(
-  `Checked ${systems.length} systems (${systems.join(', ')}): ${requiredScripts.length} scripts each, unique Storybook ports, ${referenceFiles.length} engine files identical in every copy.`
+  `Checked ${systems.length} systems (${systems.join(', ')}): ${requiredScripts.length} scripts and ${testFiles.length} test files each, unique Storybook ports, ${referenceFiles.length} engine files identical in every copy.`
 );
