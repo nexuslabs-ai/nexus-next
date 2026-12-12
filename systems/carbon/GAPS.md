@@ -70,6 +70,8 @@ Compared 256 colors (32 tokens × 2 modes × 4 brands); 25 differ by 0.02 or mor
 | Button block padding                        | `4px` above and below the label                                                         | The recipe gives heights and side padding only. A wrapped label needs room. |
 | Field text room                             | `min-height` of one line plus 8px, or the size's height if taller                       | The recipe says fields grow with text and gives no rule.                    |
 | Dialog motion                               | Rise 4px while fading in, sink 4px while fading out                                     | The recipe gives the duration and a 4px limit but no direction.             |
+| Dialog spacing                              | Title to description 4px, body gap 12px, footer gap 8px                                 | The recipe gives the 20px padding only.                                     |
+| Dialog close cell                           | A cell one title line tall holds the close, so it centres on the first line             | The recipe puts the close on the title row and gives no alignment.          |
 
 ### Brands dropped for contrast
 
@@ -752,6 +754,140 @@ exports, with `variant` as `frame` or `panel` and `padding` as `default` or
   replaced by `LongTitleWraps`. `FrameGeometry` is now `CardGeometry` with
   Carbon's values.
 
+## Dialog
+
+`components/dialog/dialog.tsx` holds the behavior, anatomy and classes. It
+ports Sodium's named exports, Radix primitives and props. `close-icon.tsx` and
+`overlay-layout.ts` are copies of Sodium's files.
+
+- **Sizes.** `size` is `sm`, `default` or `lg`. The panel is
+  `min(var(--nx-overlay-width-*), 100% - 2 * var(--nx-overlay-gutter))` wide.
+  That is 384, 560 or 720px, never closer than 16px to a viewport edge. At a
+  390px viewport every size is 358px wide. Sodium set a width and a separate
+  `max-width`. Carbon sets one `width`, as the recipe writes it.
+- **Height cap.** The panel stops at `--nx-overlay-max-height`,
+  `calc(100svh - 64px)`. Only the body scrolls, so the header, close action and
+  footer stay visible. The `svh` unit keeps the cap steady while mobile browser
+  chrome moves.
+- **Centering.** The panel is centred with `left: 50%`, `top: 50%` and
+  `translate: -50% -50%`. The motion animates `transform`, a separate
+  property, so it never undoes the centring.
+- **Panel.** The panel takes the `container` fill, a 1px `border-default`
+  edge, the 8px `--nx-radius-overlay` and `--nx-shadow-overlay`. Nothing blurs.
+  The recipe calls it a raised panel and names no fill. `container` is the
+  raised surface Card uses.
+- **Padding.** The header, body and footer each pad 20px
+  (`--nx-overlay-padding`) on every side. The recipe rules only the footer, so
+  the header has no line. A description and the body's first line are 40px
+  apart.
+- **Title type.** The recipe gives no Dialog title size. The title uses the
+  title role, `--nx-typography-font-title`: Inter 600 at 16/24px, as Card's
+  title does. Titles wrap and long words break anywhere. Nothing truncates.
+  Sodium's `truncate` is gone.
+- **Header row.** The header is a grid. Row 1 holds the title, the meta and the
+  close action. The title takes the free width, and the meta and close action
+  take columns of their own. They sit on the title's first baseline. A
+  description takes row 2, 4px under the title. It spans only the title's
+  column, so it never runs under the close action.
+- **Close size.** The recipe gives no close size. The close action is the ghost
+  `icon-sm` Button: 36px square with a 16px glyph. Its `hit-area` reaches 44px.
+  It is the smallest icon Button that keeps the 44px target.
+- **Close placement.** The close Button sits in a cell one title line tall,
+  `height: 1lh` in the title font. The Button is taller than the cell and
+  centred on it. So its glyph centres on the title's first line, and the Button
+  spills into the header padding. A wrapped title keeps the close on its first
+  line. The cell shifts 10px past the inset, so the glyph, not the Button, ends
+  on the 20px inset. Sodium uses the same shift. In right-to-left text the close
+  moves to the left.
+- **Close glyph.** The recipe's close uses no named icon set. Dialog draws
+  Phosphor's X at regular weight (MIT), copied from Sodium into
+  `close-icon.tsx`.
+- **Meta.** `DialogHeader` and `DialogFooter` keep Sodium's `meta` prop. The
+  meta uses the caption font in `muted-foreground`, as Card's meta does.
+- **Text colors.** The title inherits `foreground`. The description and meta
+  use `muted-foreground`. Both have body pairs on `container`, so no pair was
+  added.
+- **Body.** The body is a column with a 12px gap. It scrolls with
+  `overflow-y: auto`, and its scroll padding is 20px, so a field scrolled into
+  view keeps clear of the edges. It takes `tabIndex={0}` so keyboard users can
+  scroll it. Its focus outline is the 2px `focus-default` outline at a −2px
+  offset, drawn inside its edge. The outline stays in the body's classes,
+  because it is the body's only state.
+- **Focus rings.** Nothing uses `overflow: clip`, and the panel does not clip.
+  The body clips at its padding box, and its 20px inline padding holds a field's
+  4px focus ring. `BodyKeepsFocusRings` checks a full-width field.
+- **Footer.** The footer is a wrapping row with 8px gaps. Its meta sits at the
+  start and its actions at the end. The panel is a size container
+  (`nx:@container`). Below a 480px container width the footer turns into a
+  column and the actions stretch to full width. The class is
+  `nx:@max-[480px]:flex-col`, which Tailwind 4.3 compiles to
+  `@container (width < 480px)`. The actions keep source order, so reading and
+  Tab order match. Lime reversed the column. Carbon keeps the order, because
+  the recipe asks for it. The small size always stacks, and at a 390px
+  viewport every size stacks.
+- **Footer action size.** Button takes no size from the footer. The recipe gives
+  no footer action size, so the stories use the default 40px Button.
+- **Scrim.** The scrim is `--nx-color-overlay`, `rgba(0,0,0,0.64)` in both
+  modes, as the recipe says. `scrim-presence` paints it and fades it over the
+  same 160ms as the panel. There is no backdrop blur.
+- **Motion values.** The panel fades in over `--nx-motion-duration-overlay`
+  (160ms) while rising 4px (`--nx-motion-distance-overlay`). It fades out over
+  the same 160ms while sinking 4px. Both use `--nx-motion-ease-standard`,
+  `cubic-bezier(0.2, 0, 0, 1)`. The recipe gives the duration, the ease and the
+  4px limit but no exit, so the exit mirrors the entry. Nothing scales. The
+  scope's reduced motion preference sets every duration to zero. No query reads
+  the system.
+- **Nested-dialog dimming.** Sodium's logic carries over unchanged. When a
+  modal Dialog opens, Radix sets `aria-hidden="true"` on every other element in
+  its portal element, the dialog below included. `dialog-presence` then raises
+  an `::after` layer in `--nx-color-overlay` over that panel, its border and its
+  8px corners included. The upper dialog's scrim draws nothing, so the page
+  keeps one scrim. The layer fades over 160ms with the standard ease and ignores
+  the pointer. Radix lifts `aria-hidden` after the upper dialog's fade-out, so
+  the lower dialog brightens once the upper one has gone.
+- **Handoff.** In a handoff one dialog closes as the next opens, and the next
+  one hides it. The closing panel does not dim, and the opening scrim keeps its
+  fill, so the two scrims cross-fade. `DialogHandoffKeepsScrim` covers it.
+- **Closing together.** One action can close a nested dialog and its parent.
+  The parent keeps its dim and the nested scrim stays transparent, so the stack
+  fades as one. `NestedStackClosesTogether` covers it. Closing the new dialog
+  within 160ms of a handoff leaves the same elements as a stack closing
+  together. So does chaining three dialogs inside one 160ms window. The earlier
+  fading panel then dims, and the later scrim draws nothing. No role, aria or
+  data-state selector tells the two apart.
+- **Closing only the parent.** This is not supported. Radix unmounts the nested
+  dialog with its parent anyway, so a caller closes both in the same action.
+- **What triggers the dim.** The dim reads the panel's `aria-hidden`. Any Radix
+  modal layer that hides others and portals into the same scope element would
+  dim an open dialog too. No Carbon component opens such a layer today.
+- **Nesting across scopes.** A dialog opened inside another scope's portal
+  element stacks its own scrim. Radix then hides the other portal element, not
+  the panel. So the panel does not dim itself and is darkened once, by the new
+  scrim.
+- **Dimmed text.** Text under the dim layer is inactive, as disabled text is,
+  so no contrast pair covers it.
+- **Stacking.** Every layer uses `--nx-z-index-modal`, so a later layer stacks
+  above by document order in the same portal element.
+- **Dismissal.** The recipe says ordinary dismissal must not submit or confirm.
+  Escape, the scrim and the close action only close the dialog. A submit action
+  in the footer reaches a form in the body through the `form` attribute.
+  `EscapeDoesNotSubmit` checks that Escape submits nothing and that the footer
+  action still submits. The recipe's explicit discard decision for unsaved
+  edits is the caller's composition. `NestedStackClosesTogether` shows one.
+- **Forced colors.** The panel draws a real 1px border, so forced colors keep
+  its edge with no extra code path.
+- **Outside a scope.** `usePortalContainer()` returns undefined outside a
+  scope, and null inside one until the scope's portal element mounts. Inside a
+  scope, Dialog renders nothing while the element is null, so an initially open
+  dialog never mounts in `document.body` first. Outside a scope, Dialog renders
+  in `document.body`, where no tokens apply.
+- **Labels in stories.** There is no Label component, so the stories use native
+  `<label>` elements.
+- **Stories.** Every Sodium story is ported. `PanelGeometry` now checks
+  Carbon's panel. `FadeWithoutScale` became `EntersWithShortTranslate`. New
+  stories cover the side gutters, the height cap, footer stacking, the close
+  row, long titles, focus rings in the body and dismissal without submit.
+
 ## Fonts
 
 - **Sources.** Inter comes from the local `@fontsource-variable/inter` 5.3.0
@@ -784,5 +920,6 @@ exports, with `variant` as `frame` or `panel` and `padding` as `default` or
   mode itself.
 - **Code size.** The default `codeFontSize` is 14, because Carbon's identifiers
   are 14px. A `codeFontSize` of 14 gives a code scale of 1.
-- **Deferred stories.** The field scope stories arrived with Input. The ones
-  that need Dialog arrive with Dialog in Task 11.
+- **Deferred stories.** The field scope stories arrived with Input. The six
+  that need Dialog arrived with Dialog. Carbon has no `popover` color, so their
+  probes read `--nx-color-container`, the Dialog panel's fill.

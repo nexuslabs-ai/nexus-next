@@ -1,0 +1,2139 @@
+/// <reference types="vite/client" />
+import * as React from 'react';
+
+import type { Meta, StoryObj } from '@storybook/react-vite';
+import { expect, fn, userEvent, waitFor, within } from 'storybook/test';
+
+import tokensCss from '../../styles/tokens.css?raw';
+import { Button } from '../button/button.tsx';
+import { Input } from '../input/input.tsx';
+
+import {
+  Dialog,
+  DialogBody,
+  DialogClose,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+  DialogTrigger,
+} from './dialog.tsx';
+
+const meta = {
+  title: 'Components/Dialog',
+  component: Dialog,
+  parameters: {
+    docs: {
+      description: {
+        component:
+          'Dialog opens a modal for a task that interrupts the page. The user can dismiss it without making a choice. Dismissing it never submits or confirms anything.',
+      },
+    },
+  },
+} satisfies Meta<typeof Dialog>;
+
+export default meta;
+type Story = StoryObj<typeof meta>;
+
+const token = (element: Element, name: string) =>
+  getComputedStyle(element).getPropertyValue(name).trim();
+
+const tokenBlock = (selector: string) =>
+  new RegExp(`${selector} \\{([^}]*)\\}`).exec(tokensCss)?.[1] ?? '';
+const baseBlock = tokenBlock('\\[data-nx-scope\\]');
+const darkBlock = tokenBlock('\\[data-nx-scope\\]\\.dark');
+const declared = (block: string, name: string) =>
+  new RegExp(`${name}: ([^;]+);`).exec(block)?.[1];
+
+/**
+ * A color as the generated tokens write it for dark mode. The dark block holds
+ * only the colors that differ, so the rest come from the base block.
+ */
+const darkToken = (name: string) =>
+  declared(darkBlock, name) ?? declared(baseBlock, name);
+const darkBackground = darkToken('--nx-color-background');
+const darkOverlay = darkToken('--nx-color-overlay');
+
+const transparent = 'rgba(0, 0, 0, 0)';
+
+/** A 390px phone, the recipe's narrow reference width. */
+const phoneViewport = {
+  viewport: {
+    options: {
+      phone: {
+        name: 'Phone',
+        styles: { width: '390px', height: '844px' },
+        type: 'mobile',
+      },
+    },
+  },
+};
+
+/** `value` resolved as a color inside `parent`, which supplies its tokens. */
+function resolvedColor(parent: Element, value: string) {
+  const probe = document.createElement('span');
+  probe.style.color = value;
+  parent.append(probe);
+  const color = getComputedStyle(probe).color;
+  probe.remove();
+  return color;
+}
+
+/** The named slot inside `root`. */
+const part = (root: ParentNode, slot: string) =>
+  root.querySelector<HTMLElement>(`[data-slot="${slot}"]`) as HTMLElement;
+
+/** Resolves once every animation running on the element has finished. */
+async function settled(element: Element) {
+  await Promise.all(
+    element.getAnimations().map((animation) => animation.finished)
+  );
+}
+
+/** The close glyph's distance from the panel's inner end edge. */
+function closeGlyphInset(dialog: HTMLElement) {
+  const close = within(dialog).getByRole('button', { name: 'Close' });
+  const glyph = (
+    close.querySelector('svg') as SVGElement
+  ).getBoundingClientRect();
+  const panel = dialog.getBoundingClientRect();
+  if (getComputedStyle(dialog).direction === 'rtl') {
+    return glyph.left - (panel.left + dialog.clientLeft);
+  }
+  return panel.right - dialog.clientLeft - glyph.right;
+}
+
+/** The vertical centre of a box. */
+const middle = (rect: DOMRect) => rect.top + rect.height / 2;
+
+// ============================================
+// BASIC STORIES
+// ============================================
+
+export const Default: Story = {
+  tags: ['docs'],
+  render: () => (
+    <Dialog>
+      <DialogTrigger asChild>
+        <Button variant="secondary">Open Dialog</Button>
+      </DialogTrigger>
+      <DialogContent>
+        <DialogHeader>
+          <DialogTitle>Dialog Title</DialogTitle>
+          <DialogDescription>
+            This is a basic dialog with a title and description.
+          </DialogDescription>
+        </DialogHeader>
+        <DialogBody>
+          <p className="nx:[margin:0]">
+            Dialog content goes here. You can add any content you need.
+          </p>
+        </DialogBody>
+        <DialogFooter>
+          <DialogClose asChild>
+            <Button variant="secondary">Cancel</Button>
+          </DialogClose>
+          <Button>Save</Button>
+        </DialogFooter>
+      </DialogContent>
+    </Dialog>
+  ),
+};
+
+export const WithDescription: Story = {
+  tags: ['docs'],
+  parameters: {
+    docs: {
+      description: {
+        story: 'Add a DialogDescription and a short form to edit a profile.',
+      },
+    },
+  },
+  render: function WithDescriptionStory() {
+    const nameId = React.useId();
+    const usernameId = React.useId();
+
+    return (
+      <Dialog>
+        <DialogTrigger asChild>
+          <Button>Edit Profile</Button>
+        </DialogTrigger>
+        <DialogContent>
+          <DialogHeader>
+            <DialogTitle>Edit Profile</DialogTitle>
+            <DialogDescription>
+              Make changes to your profile here. Click save when you&apos;re
+              done.
+            </DialogDescription>
+          </DialogHeader>
+          <DialogBody>
+            <div className="nx:grid nx:grid-cols-4 nx:items-center nx:gap-3">
+              <label htmlFor={nameId} className="nx:text-end">
+                Name
+              </label>
+              <Input
+                id={nameId}
+                defaultValue="John Doe"
+                className="nx:col-span-3"
+              />
+            </div>
+            <div className="nx:grid nx:grid-cols-4 nx:items-center nx:gap-3">
+              <label htmlFor={usernameId} className="nx:text-end">
+                Username
+              </label>
+              <Input
+                id={usernameId}
+                defaultValue="@johndoe"
+                className="nx:col-span-3"
+              />
+            </div>
+          </DialogBody>
+          <DialogFooter>
+            <Button type="submit">Save changes</Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
+    );
+  },
+};
+
+export const NoCloseButton: Story = {
+  play: async ({ canvasElement }) => {
+    const trigger = within(canvasElement).getByRole('button', {
+      name: 'Open Dialog',
+    });
+    await userEvent.click(trigger);
+    const dialog = await within(document.body).findByRole('dialog');
+    await expect(
+      within(dialog).queryByRole('button', { name: 'Close' })
+    ).toBeNull();
+    await userEvent.click(
+      within(dialog).getByRole('button', { name: 'Cancel' })
+    );
+    await waitFor(() => expect(dialog).not.toBeInTheDocument());
+    await waitFor(() => expect(trigger).toHaveFocus());
+  },
+  render: () => (
+    <Dialog>
+      <DialogTrigger asChild>
+        <Button variant="secondary">Open Dialog</Button>
+      </DialogTrigger>
+      <DialogContent showCloseButton={false}>
+        <DialogHeader>
+          <DialogTitle>No Close Button</DialogTitle>
+          <DialogDescription>
+            This dialog has no close button in the header. Use the buttons below
+            to close.
+          </DialogDescription>
+        </DialogHeader>
+        <DialogFooter>
+          <DialogClose asChild>
+            <Button variant="secondary">Cancel</Button>
+          </DialogClose>
+          <DialogClose asChild>
+            <Button>Confirm</Button>
+          </DialogClose>
+        </DialogFooter>
+      </DialogContent>
+    </Dialog>
+  ),
+};
+
+export const ScrollableContent: Story = {
+  tags: ['docs'],
+  parameters: {
+    docs: {
+      description: {
+        story:
+          'Long DialogBody content scrolls while the header and footer stay in place.',
+      },
+    },
+  },
+  render: () => (
+    <Dialog>
+      <DialogTrigger asChild>
+        <Button variant="secondary">Terms & Conditions</Button>
+      </DialogTrigger>
+      <DialogContent className="nx:[max-height:300px]">
+        <DialogHeader>
+          <DialogTitle>Terms of Service</DialogTitle>
+          <DialogDescription>
+            Please read the following terms carefully.
+          </DialogDescription>
+        </DialogHeader>
+        <DialogBody>
+          {Array.from({ length: 10 }).map((_, i) => (
+            <p key={i} className="nx:[margin:0]">
+              Lorem ipsum dolor sit amet, consectetur adipiscing elit. Sed do
+              eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut
+              enim ad minim veniam, quis nostrud exercitation ullamco laboris
+              nisi ut aliquip ex ea commodo consequat.
+            </p>
+          ))}
+        </DialogBody>
+        <DialogFooter>
+          <DialogClose asChild>
+            <Button variant="secondary">Decline</Button>
+          </DialogClose>
+          <Button>Accept</Button>
+        </DialogFooter>
+      </DialogContent>
+    </Dialog>
+  ),
+  play: async ({ canvasElement }) => {
+    await userEvent.click(
+      within(canvasElement).getByRole('button', { name: 'Terms & Conditions' })
+    );
+    const dialog = await within(document.body).findByRole('dialog', {
+      name: 'Terms of Service',
+    });
+    const header = part(dialog, 'dialog-header');
+    const body = part(dialog, 'dialog-body');
+    const footer = part(dialog, 'dialog-footer');
+
+    // Only the body scrolls. The header and footer keep their place in the panel.
+    await expect(dialog.getBoundingClientRect().height).toBeLessThanOrEqual(
+      300
+    );
+    await expect(getComputedStyle(body).overflowY).toBe('auto');
+    await expect(body.scrollHeight).toBeGreaterThan(body.clientHeight);
+    await settled(dialog);
+    const headerTop = header.getBoundingClientRect().top;
+    const footerBottom = footer.getBoundingClientRect().bottom;
+    body.scrollTop = body.scrollHeight;
+    await expect(body.scrollTop).toBeGreaterThan(0);
+    await expect(header.getBoundingClientRect().top).toBe(headerTop);
+    await expect(footer.getBoundingClientRect().bottom).toBe(footerBottom);
+    await expect(footerBottom).toBeLessThanOrEqual(
+      dialog.getBoundingClientRect().bottom
+    );
+
+    await userEvent.keyboard('{Escape}');
+    await waitFor(() => expect(dialog).not.toBeInTheDocument());
+  },
+};
+
+export const ViewportBoundContent: Story = {
+  render: () => (
+    <Dialog>
+      <DialogTrigger asChild>
+        <Button variant="secondary">Open viewport-bound dialog</Button>
+      </DialogTrigger>
+      <DialogContent>
+        <DialogHeader>
+          <DialogTitle>Viewport bounded dialog</DialogTitle>
+          <DialogDescription>
+            Long modal content stays within the stable visible viewport.
+          </DialogDescription>
+        </DialogHeader>
+        <DialogBody>
+          {Array.from({ length: 16 }).map((_, i) => (
+            <p key={i} className="nx:[margin:0]">
+              A representative row of dialog content that makes the modal tall
+              enough to exercise its viewport max-height contract.
+            </p>
+          ))}
+        </DialogBody>
+        <DialogFooter>
+          <DialogClose asChild>
+            <Button variant="secondary">Close viewport-bound dialog</Button>
+          </DialogClose>
+        </DialogFooter>
+      </DialogContent>
+    </Dialog>
+  ),
+  parameters: {
+    docs: {
+      description: {
+        story:
+          'Manual check: on a narrow viewport, long DialogBody content scrolls while the close button stays pinned.',
+      },
+    },
+  },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+
+    await userEvent.click(
+      canvas.getByRole('button', { name: 'Open viewport-bound dialog' })
+    );
+
+    const dialog = await within(document.body).findByRole('dialog', {
+      name: 'Viewport bounded dialog',
+    });
+
+    // 16px clear on each side below the width cap.
+    await expect(getComputedStyle(dialog).width).toBe(
+      `${Math.min(560, document.documentElement.clientWidth - 32)}px`
+    );
+    const body = part(dialog, 'dialog-body');
+    const closeButton = within(dialog).getByRole('button', { name: 'Close' });
+    await expect(body).toHaveAttribute('tabindex', '0');
+    expect(body).not.toContainElement(closeButton);
+
+    await userEvent.click(
+      within(dialog).getByRole('button', {
+        name: 'Close viewport-bound dialog',
+      })
+    );
+    await waitFor(() => {
+      expect(document.querySelector('[role="dialog"]')).toBeNull();
+    });
+  },
+};
+
+export const PropDrivenContent: Story = {
+  tags: ['docs'],
+  parameters: {
+    docs: {
+      description: {
+        story:
+          'Pass `title`, `description` and `body` to DialogContent instead of composing the header and body.',
+      },
+    },
+  },
+  render: () => (
+    <Dialog>
+      <DialogTrigger asChild>
+        <Button variant="secondary">Open invite dialog</Button>
+      </DialogTrigger>
+      <DialogContent
+        title="Invite teammate"
+        description="Send an invitation to a teammate and assign their first workspace role."
+        body={
+          <p className="nx:[margin:0]">
+            The invitation expires in seven days and can be revoked from team
+            settings.
+          </p>
+        }
+      >
+        <DialogFooter>
+          <DialogClose asChild>
+            <Button variant="secondary">Cancel</Button>
+          </DialogClose>
+          <Button>Send invite</Button>
+        </DialogFooter>
+      </DialogContent>
+    </Dialog>
+  ),
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+
+    await userEvent.click(
+      canvas.getByRole('button', { name: 'Open invite dialog' })
+    );
+
+    const dialog = await within(document.body).findByRole('dialog', {
+      name: 'Invite teammate',
+    });
+    await expect(dialog).toHaveAttribute('data-variant', 'default');
+    await expect(dialog).toHaveAttribute('data-orientation', 'horizontal');
+
+    const header = part(dialog, 'dialog-header');
+    await expect(header).toHaveAttribute('data-variant', 'default');
+    await expect(part(dialog, 'dialog-title')).toHaveTextContent(
+      'Invite teammate'
+    );
+    await expect(part(dialog, 'dialog-description')).toHaveTextContent(
+      'Send an invitation to a teammate'
+    );
+    await expect(part(dialog, 'dialog-body')).toBeInTheDocument();
+
+    // The description sits 4px under the title, aligned with it, and the
+    // header's 20px padding follows it.
+    const title = within(header).getByRole('heading').getBoundingClientRect();
+    const description = within(header)
+      .getByText(/^Send an invitation/)
+      .getBoundingClientRect();
+    await expect(description.top - title.bottom).toBeCloseTo(4, 1);
+    await expect(description.left).toBeCloseTo(title.left, 1);
+    await expect(
+      header.getBoundingClientRect().bottom - description.bottom
+    ).toBeCloseTo(20, 1);
+    await expect(dialog).toHaveTextContent(
+      'The invitation expires in seven days'
+    );
+
+    await userEvent.keyboard('{Escape}');
+    await waitFor(() => {
+      expect(document.querySelector('[role="dialog"]')).toBeNull();
+    });
+  },
+};
+
+// ============================================
+// INTERACTION TESTS
+// ============================================
+
+export const OpenCloseInteraction: Story = {
+  render: () => (
+    <Dialog>
+      <DialogTrigger asChild>
+        <Button variant="secondary">Open Dialog</Button>
+      </DialogTrigger>
+      <DialogContent>
+        <DialogHeader>
+          <DialogTitle>Interaction Test</DialogTitle>
+          <DialogDescription>
+            Testing open and close behavior.
+          </DialogDescription>
+        </DialogHeader>
+        <DialogFooter>
+          <DialogClose asChild>
+            <Button>Dismiss</Button>
+          </DialogClose>
+        </DialogFooter>
+      </DialogContent>
+    </Dialog>
+  ),
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+
+    const trigger = canvas.getByRole('button', { name: 'Open Dialog' });
+    await expect(trigger).toBeInTheDocument();
+
+    await userEvent.click(trigger);
+
+    // The content renders in the scope's portal, outside the canvas.
+    const dialog = await within(document.body).findByRole('dialog');
+    await expect(dialog).toBeInTheDocument();
+    await expect(dialog).toHaveAttribute('data-slot', 'dialog-content');
+
+    const title = within(dialog).getByText('Interaction Test');
+    await expect(title).toBeInTheDocument();
+
+    const dismissButton = within(dialog).getByRole('button', {
+      name: 'Dismiss',
+    });
+    await userEvent.click(dismissButton);
+
+    await waitFor(() => expect(dialog).not.toBeInTheDocument());
+
+    // Reopen and close with the header close button.
+    await userEvent.click(trigger);
+    const reopened = await within(document.body).findByRole('dialog');
+    await userEvent.click(
+      within(reopened).getByRole('button', { name: 'Close' })
+    );
+    await waitFor(() => {
+      expect(document.querySelector('[role="dialog"]')).toBeNull();
+    });
+  },
+};
+
+export const KeyboardInteraction: Story = {
+  render: () => (
+    <Dialog>
+      <DialogTrigger asChild>
+        <Button variant="secondary">Open Dialog</Button>
+      </DialogTrigger>
+      <DialogContent>
+        <DialogHeader>
+          <DialogTitle>Keyboard Test</DialogTitle>
+          <DialogDescription>Testing keyboard interactions.</DialogDescription>
+        </DialogHeader>
+        <DialogFooter>
+          <DialogClose asChild>
+            <Button>Close</Button>
+          </DialogClose>
+        </DialogFooter>
+      </DialogContent>
+    </Dialog>
+  ),
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+
+    const trigger = canvas.getByRole('button', { name: 'Open Dialog' });
+    await userEvent.click(trigger);
+
+    const dialog = await within(document.body).findByRole('dialog');
+    await expect(dialog).toBeInTheDocument();
+
+    await userEvent.keyboard('{Escape}');
+
+    await waitFor(() => {
+      expect(document.querySelector('[role="dialog"]')).toBeNull();
+    });
+    await waitFor(() => expect(trigger).toHaveFocus());
+  },
+};
+
+const submitLabel = fn();
+
+function handleLabelSubmit(event: React.FormEvent<HTMLFormElement>) {
+  event.preventDefault();
+  submitLabel(new FormData(event.currentTarget).get('label'));
+}
+
+/** A label form whose submit action sits in the footer, outside the form. */
+function LabelFormDialog() {
+  const formId = React.useId();
+  const fieldId = React.useId();
+  return (
+    <Dialog>
+      <DialogTrigger asChild>
+        <Button>Edit label</Button>
+      </DialogTrigger>
+      <DialogContent
+        title="Edit run label"
+        description="The label shows in the run list."
+      >
+        <DialogBody>
+          <form
+            id={formId}
+            onSubmit={handleLabelSubmit}
+            className="nx:flex nx:flex-col nx:gap-2"
+          >
+            <label htmlFor={fieldId}>Label</label>
+            <Input id={fieldId} name="label" defaultValue="nightly export" />
+          </form>
+        </DialogBody>
+        <DialogFooter>
+          <DialogClose asChild>
+            <Button variant="secondary">Cancel</Button>
+          </DialogClose>
+          <Button type="submit" form={formId}>
+            Save label
+          </Button>
+        </DialogFooter>
+      </DialogContent>
+    </Dialog>
+  );
+}
+
+/** Escape closes the dialog with the edit in progress and submits nothing. */
+export const EscapeDoesNotSubmit: Story = {
+  beforeEach: () => {
+    submitLabel.mockClear();
+  },
+  render: () => <LabelFormDialog />,
+  play: async ({ canvasElement }) => {
+    const trigger = within(canvasElement).getByRole('button', {
+      name: 'Edit label',
+    });
+    await userEvent.click(trigger);
+    const dialog = await within(document.body).findByRole('dialog', {
+      name: 'Edit run label',
+    });
+    const field = within(dialog).getByRole('textbox', { name: 'Label' });
+    await userEvent.clear(field);
+    await userEvent.type(field, 'retry export');
+    await expect(field).toHaveFocus();
+
+    await userEvent.keyboard('{Escape}');
+    await waitFor(() => expect(dialog).not.toBeInTheDocument());
+    await waitFor(() => expect(trigger).toHaveFocus());
+    await expect(submitLabel).not.toHaveBeenCalled();
+
+    // The footer action still submits, so the spy is wired to the form.
+    await userEvent.click(trigger);
+    const reopened = await within(document.body).findByRole('dialog', {
+      name: 'Edit run label',
+    });
+    await userEvent.click(
+      within(reopened).getByRole('button', { name: 'Save label' })
+    );
+    await expect(submitLabel).toHaveBeenCalledTimes(1);
+    await expect(submitLabel).toHaveBeenCalledWith('nightly export');
+    await userEvent.keyboard('{Escape}');
+    await waitFor(() => expect(reopened).not.toBeInTheDocument());
+    await expect(submitLabel).toHaveBeenCalledTimes(1);
+  },
+};
+
+export const WithDataAttributes: Story = {
+  render: () => (
+    <Dialog>
+      <DialogTrigger asChild>
+        <Button variant="secondary">Open Dialog</Button>
+      </DialogTrigger>
+      <DialogContent>
+        <DialogHeader>
+          <DialogTitle>Data Attributes</DialogTitle>
+          <DialogDescription>Testing data-slot attributes.</DialogDescription>
+        </DialogHeader>
+        <DialogBody>
+          <p className="nx:[margin:0]">Content here</p>
+        </DialogBody>
+        <DialogFooter>
+          <DialogClose asChild>
+            <Button>Close</Button>
+          </DialogClose>
+        </DialogFooter>
+      </DialogContent>
+    </Dialog>
+  ),
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+
+    const trigger = canvas.getByRole('button', { name: 'Open Dialog' });
+    await userEvent.click(trigger);
+
+    await within(document.body).findByRole('dialog');
+
+    await waitFor(() => {
+      for (const slot of [
+        'dialog-overlay',
+        'dialog-content',
+        'dialog-header',
+        'dialog-title',
+        'dialog-description',
+        'dialog-footer',
+        'dialog-close-button',
+        'dialog-body',
+      ]) {
+        expect(part(document, slot)).toBeInTheDocument();
+      }
+    });
+
+    const content = part(document, 'dialog-content');
+    await expect(content).toHaveAttribute('data-variant', 'default');
+    await expect(content).toHaveAttribute('data-orientation', 'horizontal');
+    await expect(content).toHaveAttribute('data-size', 'default');
+    await expect(getComputedStyle(content).width).toBe('560px');
+
+    await expect(part(document, 'dialog-header')).toContainElement(
+      part(document, 'dialog-close-button')
+    );
+    await expect(part(document, 'dialog-body')).toHaveAttribute(
+      'tabindex',
+      '0'
+    );
+
+    await userEvent.keyboard('{Escape}');
+    await waitFor(() => {
+      expect(document.querySelector('[role="dialog"]')).toBeNull();
+    });
+  },
+};
+
+export const CloseButtonFocus: Story = {
+  render: () => (
+    <Dialog>
+      <DialogTrigger asChild>
+        <Button variant="secondary">Open focus dialog</Button>
+      </DialogTrigger>
+      <DialogContent>
+        <DialogHeader>
+          <DialogTitle>Close button focus</DialogTitle>
+          <DialogDescription>
+            The close button keeps the canonical focus outline.
+          </DialogDescription>
+        </DialogHeader>
+      </DialogContent>
+    </Dialog>
+  ),
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+
+    await userEvent.click(
+      canvas.getByRole('button', { name: 'Open focus dialog' })
+    );
+
+    const dialog = await within(document.body).findByRole('dialog');
+    const closeButton = within(dialog).getByRole('button', { name: 'Close' });
+
+    await waitFor(() => expect(closeButton).toHaveFocus());
+    await expect(closeButton).toHaveAccessibleName('Close');
+    await expect(part(dialog, 'dialog-header')).toContainElement(closeButton);
+
+    await userEvent.keyboard('{Escape}');
+    await waitFor(() => {
+      expect(document.querySelector('[role="dialog"]')).toBeNull();
+    });
+  },
+};
+
+// ============================================
+// PANEL GEOMETRY
+// ============================================
+
+/** A raised panel: header, scrolling body and a ruled footer. */
+export const PanelGeometry: Story = {
+  render: () => (
+    <Dialog>
+      <DialogTrigger asChild>
+        <Button variant="secondary">Open run label</Button>
+      </DialogTrigger>
+      <DialogContent>
+        <DialogHeader meta="run 4812">
+          <DialogTitle>Edit run label</DialogTitle>
+          <DialogDescription>
+            The label shows in the run list.
+          </DialogDescription>
+        </DialogHeader>
+        <DialogBody>
+          <p className="nx:[margin:0]">
+            Everyone on the project sees the new label.
+          </p>
+        </DialogBody>
+        <DialogFooter meta="1 run">
+          <DialogClose asChild>
+            <Button variant="secondary">Cancel</Button>
+          </DialogClose>
+          <Button>Save label</Button>
+        </DialogFooter>
+      </DialogContent>
+    </Dialog>
+  ),
+  play: async ({ canvasElement }) => {
+    await document.fonts.ready;
+    await userEvent.click(
+      within(canvasElement).getByRole('button', { name: 'Open run label' })
+    );
+    const dialog = await within(document.body).findByRole('dialog', {
+      name: 'Edit run label',
+    });
+    const overlay = dialog.parentElement?.querySelector(
+      '[data-slot="dialog-overlay"]'
+    ) as HTMLElement;
+    const borderDefault = resolvedColor(
+      dialog,
+      'var(--nx-color-border-default)'
+    );
+
+    // A 560px container panel with a 1px line edge, 8px corners and the
+    // recipe's shadow. Nothing blurs.
+    const panel = getComputedStyle(dialog);
+    await expect(dialog.getBoundingClientRect().width).toBe(560);
+    await expect(panel.backgroundColor).toBe(
+      resolvedColor(dialog, 'var(--nx-color-container)')
+    );
+    await expect(panel.borderTopStyle).toBe('solid');
+    await expect(panel.borderTopWidth).toBe('1px');
+    await expect(panel.borderTopColor).toBe(borderDefault);
+    await expect(panel.borderRadius).toBe('8px');
+    await expect(panel.boxShadow).toBe('rgba(0, 0, 0, 0.28) 0px 20px 56px 0px');
+    await expect(panel.backdropFilter).toBe('none');
+    await expect(getComputedStyle(overlay).backdropFilter).toBe('none');
+    await expect(getComputedStyle(overlay).backgroundColor).toBe(
+      'rgba(0, 0, 0, 0.64)'
+    );
+
+    // Header, body and footer each pad 20px on every side.
+    for (const slot of ['dialog-header', 'dialog-body', 'dialog-footer']) {
+      const style = getComputedStyle(part(dialog, slot));
+      for (const side of [
+        style.paddingTop,
+        style.paddingRight,
+        style.paddingBottom,
+        style.paddingLeft,
+      ]) {
+        await expect(side, slot).toBe('20px');
+      }
+    }
+
+    // Only the footer is ruled.
+    const header = part(dialog, 'dialog-header');
+    const footer = part(dialog, 'dialog-footer');
+    await expect(getComputedStyle(header).borderBottomWidth).toBe('0px');
+    const footerStyle = getComputedStyle(footer);
+    await expect(footerStyle.borderTopStyle).toBe('solid');
+    await expect(footerStyle.borderTopWidth).toBe('1px');
+    await expect(footerStyle.borderTopColor).toBe(borderDefault);
+
+    // The title is the recipe's title type. The description and meta are muted.
+    const title = getComputedStyle(within(dialog).getByRole('heading'));
+    await expect(title.fontFamily).toMatch(/^Inter\b/);
+    await expect(title.fontSize).toBe('16px');
+    await expect(title.lineHeight).toBe('24px');
+    await expect(title.fontWeight).toBe('600');
+    const muted = resolvedColor(dialog, 'var(--nx-color-muted-foreground)');
+    await expect(
+      getComputedStyle(part(dialog, 'dialog-description')).color
+    ).toBe(muted);
+    const headerMeta = getComputedStyle(within(header).getByText('run 4812'));
+    await expect(headerMeta.color).toBe(muted);
+    await expect(headerMeta.fontSize).toBe('12px');
+    await expect(headerMeta.lineHeight).toBe('18px');
+
+    // The actions end on the footer's 20px inset, and its meta starts on it.
+    const save = within(footer).getByRole('button', { name: 'Save label' });
+    await expect(save.offsetLeft + save.offsetWidth).toBe(
+      footer.offsetLeft + footer.offsetWidth - 20
+    );
+    const footerMeta = within(footer).getByText('1 run');
+    await expect(footerMeta.offsetLeft).toBe(footer.offsetLeft + 20);
+    await expect(getComputedStyle(footerMeta).color).toBe(muted);
+
+    await userEvent.keyboard('{Escape}');
+    await waitFor(() => expect(dialog).not.toBeInTheDocument());
+  },
+};
+
+/** The close action shares the title's row, and its glyph ends on the inset. */
+export const CloseOnTitleRow: Story = {
+  render: () => (
+    <Dialog>
+      <DialogTrigger asChild>
+        <Button variant="secondary">Open run label</Button>
+      </DialogTrigger>
+      <DialogContent>
+        <DialogHeader>
+          <DialogTitle>Edit run label</DialogTitle>
+          <DialogDescription>
+            The label shows in the run list for everyone on the project.
+          </DialogDescription>
+        </DialogHeader>
+      </DialogContent>
+    </Dialog>
+  ),
+  play: async ({ canvasElement }) => {
+    await userEvent.click(
+      within(canvasElement).getByRole('button', { name: 'Open run label' })
+    );
+    const dialog = await within(document.body).findByRole('dialog', {
+      name: 'Edit run label',
+    });
+    const header = part(dialog, 'dialog-header');
+    const close = within(dialog).getByRole('button', { name: 'Close' });
+
+    // An icon-sm ghost Button in the header, with a 16px glyph and a 44px hit area.
+    await expect(header).toContainElement(close);
+    await expect(close).toHaveAttribute('data-variant', 'ghost');
+    await expect(close).toHaveAttribute('data-size', 'icon-sm');
+    await expect(getComputedStyle(close).position).not.toMatch(
+      /absolute|fixed/
+    );
+    const closeRect = close.getBoundingClientRect();
+    await expect(closeRect.width).toBe(36);
+    await expect(closeRect.height).toBe(36);
+    const glyph = (
+      close.querySelector('svg') as SVGElement
+    ).getBoundingClientRect();
+    await expect(glyph.width).toBe(16);
+    await expect(glyph.height).toBe(16);
+    const hitArea = getComputedStyle(close, '::after');
+    await expect(parseFloat(hitArea.width)).toBeGreaterThanOrEqual(44);
+    await expect(parseFloat(hitArea.height)).toBeGreaterThanOrEqual(44);
+
+    // The glyph sits on the title's line, and the title keeps the 20px padding.
+    const headerRect = header.getBoundingClientRect();
+    const title = within(header).getByRole('heading').getBoundingClientRect();
+    await expect(middle(glyph)).toBeCloseTo(middle(title), 1);
+    await expect(title.top - headerRect.top).toBeCloseTo(20, 1);
+    await expect(closeGlyphInset(dialog)).toBeCloseTo(20, 1);
+
+    // The description takes the row below, beside nothing.
+    const description = part(
+      dialog,
+      'dialog-description'
+    ).getBoundingClientRect();
+    await expect(description.top).toBeGreaterThanOrEqual(title.bottom);
+    await expect(description.right).toBeLessThanOrEqual(closeRect.left);
+
+    await userEvent.keyboard('{Escape}');
+    await waitFor(() => expect(dialog).not.toBeInTheDocument());
+  },
+};
+
+const longTitle =
+  'Rename warehouse.events.customer-activity.nightly-export and every run that copies it to the analytics bucket';
+
+/** A long title wraps and the header grows. Nothing truncates. */
+export const LongTitleWraps: Story = {
+  render: () => (
+    <Dialog>
+      <DialogTrigger asChild>
+        <Button variant="secondary">Open long title</Button>
+      </DialogTrigger>
+      <DialogContent
+        size="sm"
+        title={longTitle}
+        description="The label shows in the run list."
+      />
+    </Dialog>
+  ),
+  play: async ({ canvasElement }) => {
+    await userEvent.click(
+      within(canvasElement).getByRole('button', { name: 'Open long title' })
+    );
+    const dialog = await within(document.body).findByRole('dialog', {
+      name: longTitle,
+    });
+    const heading = within(dialog).getByRole('heading');
+    const style = getComputedStyle(heading);
+    await expect(style.textOverflow).not.toBe('ellipsis');
+    await expect(style.whiteSpace).toBe('normal');
+    await expect(heading.scrollWidth).toBeLessThanOrEqual(heading.clientWidth);
+    // Three lines or more at 24px each.
+    await expect(heading.getBoundingClientRect().height).toBeGreaterThanOrEqual(
+      72
+    );
+    // The close action stays beside the title, centred on its first line.
+    const close = within(dialog).getByRole('button', { name: 'Close' });
+    const title = heading.getBoundingClientRect();
+    const glyph = (
+      close.querySelector('svg') as SVGElement
+    ).getBoundingClientRect();
+    await expect(part(dialog, 'dialog-header')).toContainElement(close);
+    await expect(close.getBoundingClientRect().left).toBeGreaterThanOrEqual(
+      title.right
+    );
+    await expect(middle(glyph)).toBeCloseTo(
+      title.top + parseFloat(style.lineHeight) / 2,
+      1
+    );
+    await expect(getComputedStyle(dialog).width).toBe('384px');
+
+    await userEvent.keyboard('{Escape}');
+    await waitFor(() => expect(dialog).not.toBeInTheDocument());
+  },
+};
+
+/** A run label dialog with two footer actions. */
+function RunLabelDialog({
+  trigger,
+  size,
+}: {
+  trigger: string;
+  size?: React.ComponentProps<typeof DialogContent>['size'];
+}) {
+  return (
+    <Dialog>
+      <DialogTrigger asChild>
+        <Button variant="secondary">{trigger}</Button>
+      </DialogTrigger>
+      <DialogContent
+        size={size}
+        title="Edit run label"
+        description="The label shows in the run list."
+      >
+        <DialogFooter>
+          <DialogClose asChild>
+            <Button variant="secondary">Cancel</Button>
+          </DialogClose>
+          <Button>Save label</Button>
+        </DialogFooter>
+      </DialogContent>
+    </Dialog>
+  );
+}
+
+/** At a 390px viewport the panel keeps 16px clear on each side. */
+export const FitsSideGutters: Story = {
+  parameters: phoneViewport,
+  globals: { viewport: { value: 'phone', isRotated: false } },
+  render: () => <RunLabelDialog trigger="Open on a phone" />,
+  play: async ({ canvasElement }) => {
+    await expect(document.documentElement.clientWidth).toBe(390);
+    await userEvent.click(
+      within(canvasElement).getByRole('button', { name: 'Open on a phone' })
+    );
+    const dialog = await within(document.body).findByRole('dialog', {
+      name: 'Edit run label',
+    });
+    const rect = dialog.getBoundingClientRect();
+    await expect(rect.width).toBe(358);
+    await expect(rect.left).toBe(16);
+    await expect(390 - rect.right).toBe(16);
+
+    await userEvent.keyboard('{Escape}');
+    await waitFor(() => expect(dialog).not.toBeInTheDocument());
+  },
+};
+
+/** A long body scrolls inside the panel, which stops 32px from each edge. */
+export const HeightCap: Story = {
+  render: () => (
+    <Dialog>
+      <DialogTrigger asChild>
+        <Button variant="secondary">Open run log</Button>
+      </DialogTrigger>
+      <DialogContent title="Run log" description="Every step of run 4812.">
+        <DialogBody>
+          {Array.from({ length: 40 }).map((_, i) => (
+            <p key={i} className="nx:[margin:0]">
+              Step {i + 1}: copied a batch of customer events to the analytics
+              bucket.
+            </p>
+          ))}
+        </DialogBody>
+        <DialogFooter>
+          <DialogClose asChild>
+            <Button variant="secondary">Close log</Button>
+          </DialogClose>
+        </DialogFooter>
+      </DialogContent>
+    </Dialog>
+  ),
+  play: async ({ canvasElement }) => {
+    await userEvent.click(
+      within(canvasElement).getByRole('button', { name: 'Open run log' })
+    );
+    const dialog = await within(document.body).findByRole('dialog', {
+      name: 'Run log',
+    });
+    await settled(dialog);
+    const cap = window.innerHeight - 64;
+    await expect(getComputedStyle(dialog).maxHeight).toBe(`${cap}px`);
+    const rect = dialog.getBoundingClientRect();
+    await expect(rect.height).toBeCloseTo(cap, 1);
+    await expect(rect.top).toBeCloseTo(32, 1);
+
+    // The body scrolls. The header and footer stay whole inside the panel.
+    const body = part(dialog, 'dialog-body');
+    await expect(getComputedStyle(body).overflowY).toBe('auto');
+    await expect(body.scrollHeight).toBeGreaterThan(body.clientHeight);
+    const header = part(dialog, 'dialog-header').getBoundingClientRect();
+    const footer = part(dialog, 'dialog-footer').getBoundingClientRect();
+    await expect(header.top).toBeGreaterThanOrEqual(rect.top);
+    await expect(footer.bottom).toBeLessThanOrEqual(rect.bottom);
+
+    await userEvent.keyboard('{Escape}');
+    await waitFor(() => expect(dialog).not.toBeInTheDocument());
+  },
+};
+
+/** A focused field in the body keeps its whole focus ring. Nothing clips it. */
+export const BodyKeepsFocusRings: Story = {
+  render: () => (
+    <Dialog>
+      <DialogTrigger asChild>
+        <Button variant="secondary">Open destination</Button>
+      </DialogTrigger>
+      <DialogContent
+        title="Destination"
+        description="Pick the bucket that receives the events."
+      >
+        <DialogBody>
+          <Input aria-label="Bucket" defaultValue="analytics-events" />
+        </DialogBody>
+      </DialogContent>
+    </Dialog>
+  ),
+  play: async ({ canvasElement }) => {
+    await userEvent.click(
+      within(canvasElement).getByRole('button', { name: 'Open destination' })
+    );
+    const dialog = await within(document.body).findByRole('dialog', {
+      name: 'Destination',
+    });
+    const close = within(dialog).getByRole('button', { name: 'Close' });
+    await waitFor(() => expect(close).toHaveFocus());
+    await userEvent.tab();
+    await userEvent.tab();
+    const field = within(dialog).getByRole('textbox', { name: 'Bucket' });
+    await expect(field).toHaveFocus();
+    await settled(dialog);
+
+    const style = getComputedStyle(field);
+    await expect(style.outlineStyle).toBe('solid');
+    const reach =
+      parseFloat(style.outlineWidth) + parseFloat(style.outlineOffset);
+    await expect(reach).toBeGreaterThan(0);
+    const box = field.getBoundingClientRect();
+    const body = part(dialog, 'dialog-body');
+    const bodyRect = body.getBoundingClientRect();
+
+    // The body clips at its padding box. The panel clips nothing.
+    await expect(getComputedStyle(dialog).overflow).toBe('visible');
+    await expect(box.left - reach).toBeGreaterThanOrEqual(bodyRect.left);
+    await expect(box.right + reach).toBeLessThanOrEqual(
+      bodyRect.left + body.clientWidth
+    );
+    await expect(box.top - reach).toBeGreaterThanOrEqual(bodyRect.top);
+    await expect(box.bottom + reach).toBeLessThanOrEqual(
+      bodyRect.top + body.clientHeight
+    );
+
+    await userEvent.keyboard('{Escape}');
+    await waitFor(() => expect(dialog).not.toBeInTheDocument());
+  },
+};
+
+/**
+ * Below a 480px panel, footer actions stack at full width. Reading and Tab
+ * order stay the source order.
+ */
+export const FooterStacksUnder480: Story = {
+  render: () => (
+    <div className="nx:flex nx:gap-4">
+      <RunLabelDialog trigger="Open small dialog" size="sm" />
+      <RunLabelDialog trigger="Open default dialog" />
+    </div>
+  ),
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const page = within(document.body);
+
+    // The small panel is 384px wide, so its footer stacks.
+    await userEvent.click(
+      canvas.getByRole('button', { name: 'Open small dialog' })
+    );
+    const small = await page.findByRole('dialog', { name: 'Edit run label' });
+    const footer = part(small, 'dialog-footer');
+    await expect(getComputedStyle(footer).flexDirection).toBe('column');
+    const cancel = within(footer).getByRole('button', { name: 'Cancel' });
+    const save = within(footer).getByRole('button', { name: 'Save label' });
+    const width = footer.clientWidth - 40;
+    await expect(cancel.getBoundingClientRect().width).toBeCloseTo(width, 1);
+    await expect(save.getBoundingClientRect().width).toBeCloseTo(width, 1);
+    await expect(cancel.getBoundingClientRect().bottom).toBeLessThanOrEqual(
+      save.getBoundingClientRect().top
+    );
+    cancel.focus();
+    await userEvent.tab();
+    await expect(save).toHaveFocus();
+    await userEvent.keyboard('{Escape}');
+    await waitFor(() => expect(small).not.toBeInTheDocument());
+
+    // The default panel is 560px wide, so its actions share a row.
+    await userEvent.click(
+      canvas.getByRole('button', { name: 'Open default dialog' })
+    );
+    const wide = await page.findByRole('dialog', { name: 'Edit run label' });
+    const row = part(wide, 'dialog-footer');
+    await expect(getComputedStyle(row).flexDirection).toBe('row');
+    const rowCancel = within(row).getByRole('button', { name: 'Cancel' });
+    const rowSave = within(row).getByRole('button', { name: 'Save label' });
+    await expect(rowSave.getBoundingClientRect().left).toBeGreaterThan(
+      rowCancel.getBoundingClientRect().right
+    );
+    await expect(rowSave.getBoundingClientRect().width).toBeLessThan(
+      row.clientWidth - 40
+    );
+    await userEvent.keyboard('{Escape}');
+    await waitFor(() => expect(wide).not.toBeInTheDocument());
+  },
+};
+
+type PanelFrame = {
+  duration: string;
+  easing: string;
+  opacity: string;
+  transform: DOMMatrixReadOnly;
+  scale: string;
+};
+
+/**
+ * Runs `action` and resolves with the dialog panel's style at one end of the
+ * named animation: its first frame for an entry, its last for an exit. The
+ * listener lives on the story's own portal element and is removed once the
+ * animation starts or the action fails.
+ */
+async function panelFrame(
+  portal: Element,
+  name: 'nx-dialog-in' | 'nx-dialog-out',
+  action: () => Promise<unknown>
+) {
+  let stopListening = () => {};
+  const captured = new Promise<PanelFrame>((resolve) => {
+    function record(event: AnimationEvent) {
+      const panel = event.target as HTMLElement;
+      if (event.animationName !== name) return;
+      if (panel.getAttribute('role') !== 'dialog') return;
+      const animations = panel.getAnimations();
+      for (const animation of animations) {
+        animation.pause();
+        const end = animation.effect?.getComputedTiming().endTime ?? 0;
+        animation.currentTime = name === 'nx-dialog-in' ? 0 : Number(end);
+      }
+      const style = getComputedStyle(panel);
+      resolve({
+        duration: style.animationDuration,
+        easing: style.animationTimingFunction,
+        opacity: style.opacity,
+        transform: new DOMMatrixReadOnly(style.transform),
+        scale: style.scale,
+      });
+      for (const animation of animations) {
+        if (name === 'nx-dialog-in') animation.play();
+        else animation.finish();
+      }
+    }
+    portal.addEventListener('animationstart', record as EventListener);
+    stopListening = () =>
+      portal.removeEventListener('animationstart', record as EventListener);
+  });
+  try {
+    await action();
+    return await captured;
+  } finally {
+    stopListening();
+  }
+}
+
+/**
+ * The panel fades in while rising at most 4px, and fades out while sinking as
+ * far. The scrim fades over the same 160ms. Nothing scales.
+ */
+export const EntersWithShortTranslate: Story = {
+  render: () => (
+    <Dialog>
+      <DialogTrigger asChild>
+        <Button variant="secondary">Open moving dialog</Button>
+      </DialogTrigger>
+      <DialogContent
+        title="Moving dialog"
+        description="The panel fades and moves a few pixels."
+      />
+    </Dialog>
+  ),
+  play: async ({ canvasElement }) => {
+    const portal = document.querySelector('[data-nx-portal]') as Element;
+    await expect(portal).not.toBeNull();
+    const opening = await panelFrame(portal, 'nx-dialog-in', () =>
+      userEvent.click(
+        within(canvasElement).getByRole('button', {
+          name: 'Open moving dialog',
+        })
+      )
+    );
+    await expect(opening.duration).toBe('0.16s');
+    await expect(opening.easing).toBe('cubic-bezier(0.2, 0, 0, 1)');
+    await expect(opening.opacity).toBe('0');
+    await expect(opening.transform.m41).toBe(0);
+    await expect(opening.transform.m42).toBeGreaterThan(0);
+    await expect(opening.transform.m42).toBeLessThanOrEqual(4);
+    await expect(opening.transform.a).toBe(1);
+    await expect(opening.transform.d).toBe(1);
+    await expect(opening.scale).toBe('none');
+
+    const dialog = await within(document.body).findByRole('dialog');
+    const overlay = dialog.parentElement?.querySelector(
+      '[data-slot="dialog-overlay"]'
+    ) as Element;
+    const scrim = getComputedStyle(overlay);
+    await expect(scrim.animationName).toBe('nx-fade-in');
+    await expect(scrim.animationDuration).toBe('0.16s');
+    await expect(scrim.animationTimingFunction).toBe(
+      'cubic-bezier(0.2, 0, 0, 1)'
+    );
+
+    const closing = await panelFrame(portal, 'nx-dialog-out', () =>
+      userEvent.keyboard('{Escape}')
+    );
+    await expect(closing.duration).toBe('0.16s');
+    await expect(closing.easing).toBe('cubic-bezier(0.2, 0, 0, 1)');
+    await expect(closing.opacity).toBe('0');
+    await expect(closing.transform.m42).toBeGreaterThan(0);
+    await expect(closing.transform.m42).toBeLessThanOrEqual(4);
+    await expect(closing.scale).toBe('none');
+    await waitFor(() => expect(dialog).not.toBeInTheDocument());
+  },
+};
+
+// ============================================
+// NESTED OVERLAY STACKING
+// ============================================
+
+const zIndexOf = (element: Element) => Number(getComputedStyle(element).zIndex);
+
+/**
+ * Two fixed layers in the same portal element stack by z-index, then by
+ * document order when the z-index ties.
+ */
+function stacksAbove(upper: Element, lower: Element) {
+  if (zIndexOf(upper) !== zIndexOf(lower)) {
+    return zIndexOf(upper) > zIndexOf(lower);
+  }
+  return Boolean(
+    lower.compareDocumentPosition(upper) & Node.DOCUMENT_POSITION_FOLLOWING
+  );
+}
+
+/**
+ * A second overlay opened from inside a Dialog stacks above it, and Escape
+ * closes the top layer first.
+ */
+export const NestedOverlayStacking: Story = {
+  render: () => (
+    <Dialog>
+      <DialogTrigger asChild>
+        <Button variant="secondary">Open stacking dialog</Button>
+      </DialogTrigger>
+      <DialogContent>
+        <DialogHeader>
+          <DialogTitle>Nested overlay stacking</DialogTitle>
+          <DialogDescription>
+            The second dialog must appear above this dialog.
+          </DialogDescription>
+        </DialogHeader>
+        <DialogBody>
+          <Dialog>
+            <DialogTrigger asChild>
+              <Button variant="secondary">Open second dialog</Button>
+            </DialogTrigger>
+            <DialogContent
+              size="sm"
+              title="Second dialog"
+              description="This layer sits above the first."
+            />
+          </Dialog>
+        </DialogBody>
+      </DialogContent>
+    </Dialog>
+  ),
+  play: async ({ canvasElement }) => {
+    const body = within(document.body);
+    const outerTrigger = within(canvasElement).getByRole('button', {
+      name: 'Open stacking dialog',
+    });
+
+    await userEvent.click(outerTrigger);
+    const outer = await body.findByRole('dialog', {
+      name: 'Nested overlay stacking',
+    });
+    await expect(outer).toHaveAttribute('data-slot', 'dialog-content');
+
+    const innerTrigger = within(outer).getByRole('button', {
+      name: 'Open second dialog',
+    });
+    await userEvent.click(innerTrigger);
+    const inner = await body.findByRole('dialog', { name: 'Second dialog' });
+    const overlays = document.querySelectorAll('[data-slot="dialog-overlay"]');
+    await expect(overlays).toHaveLength(2);
+    const innerOverlay = overlays[1] as Element;
+
+    await expect(inner.parentElement).toBe(outer.parentElement);
+    await expect(stacksAbove(innerOverlay, outer)).toBe(true);
+    await expect(stacksAbove(inner, innerOverlay)).toBe(true);
+
+    await userEvent.keyboard('{Escape}');
+    await waitFor(() => expect(inner).not.toBeInTheDocument());
+    await expect(outer).toBeInTheDocument();
+    await waitFor(() => expect(innerTrigger).toHaveFocus());
+
+    await userEvent.keyboard('{Escape}');
+    await waitFor(() => expect(outer).not.toBeInTheDocument());
+    await waitFor(() => expect(outerTrigger).toHaveFocus());
+  },
+};
+
+/**
+ * A dialog opened above another dims the one below with a scrim-colored layer
+ * over its panel. The page keeps one scrim: the upper dialog draws none.
+ */
+export const NestedDialogDimsParent: Story = {
+  render: () => (
+    <Dialog>
+      <DialogTrigger asChild>
+        <Button variant="secondary">Open signing keys</Button>
+      </DialogTrigger>
+      <DialogContent
+        title="Signing keys"
+        description="Rotate a key to sign new events with a fresh secret."
+      >
+        <DialogBody>
+          <Dialog>
+            <DialogTrigger asChild>
+              <Button variant="secondary" size="sm">
+                Rotate key
+              </Button>
+            </DialogTrigger>
+            <DialogContent
+              size="sm"
+              title="Rotate key"
+              description="Existing events keep their signature."
+            />
+          </Dialog>
+        </DialogBody>
+      </DialogContent>
+    </Dialog>
+  ),
+  play: async ({ canvasElement }) => {
+    const page = within(document.body);
+    await userEvent.click(
+      within(canvasElement).getByRole('button', { name: 'Open signing keys' })
+    );
+    const parent = await page.findByRole('dialog', { name: 'Signing keys' });
+    const parentScrim = parent.parentElement?.querySelector(
+      '[data-slot="dialog-overlay"]'
+    ) as Element;
+    const dim = getComputedStyle(parent, '::after');
+    await expect(dim.opacity).toBe('0');
+    await expect(dim.pointerEvents).toBe('none');
+    await expect(dim.transitionDuration).toBe('0.16s');
+    await expect(dim.borderRadius).toBe('8px');
+    await expect(dim.backgroundColor).toBe(
+      getComputedStyle(parentScrim).backgroundColor
+    );
+
+    await userEvent.click(
+      within(parent).getByRole('button', { name: 'Rotate key' })
+    );
+    const child = await page.findByRole('dialog', { name: 'Rotate key' });
+    await waitFor(() => expect(dim.opacity).toBe('1'));
+    await expect(getComputedStyle(child, '::after').opacity).toBe('0');
+    const scrims = document.querySelectorAll('[data-slot="dialog-overlay"]');
+    await expect(scrims).toHaveLength(2);
+    await expect(getComputedStyle(parentScrim).backgroundColor).not.toBe(
+      transparent
+    );
+    await expect(getComputedStyle(scrims[1] as Element).backgroundColor).toBe(
+      transparent
+    );
+
+    await userEvent.keyboard('{Escape}');
+    await waitFor(() => expect(child).not.toBeInTheDocument());
+    await waitFor(() => expect(dim.opacity).toBe('0'));
+    await userEvent.keyboard('{Escape}');
+    await waitFor(() => expect(parent).not.toBeInTheDocument());
+  },
+};
+
+/** The exit animations a panel and a scrim run. */
+const exits = new Set(['nx-dialog-out', 'nx-fade-out']);
+
+/**
+ * Pauses each layer in `portal` as its exit starts, so closing layers stay
+ * mounted. `layers` lists the held layers. `release` lets them finish. The
+ * listener lives on the story's own portal element, so it ends with the story.
+ */
+function holdExits(portal: Element) {
+  const layers: Element[] = [];
+  function hold(event: AnimationEvent) {
+    if (!exits.has(event.animationName)) return;
+    const layer = event.target as Element;
+    for (const animation of layer.getAnimations()) animation.pause();
+    layers.push(layer);
+  }
+  portal.addEventListener('animationstart', hold as EventListener);
+  return {
+    layers,
+    release() {
+      portal.removeEventListener('animationstart', hold as EventListener);
+      for (const layer of layers) {
+        for (const animation of layer.getAnimations()) animation.play();
+      }
+    },
+  };
+}
+
+/** A panel's dim opacity once its running transition reaches its target. */
+function settledDim(panel: Element) {
+  for (const animation of panel.getAnimations({ subtree: true })) {
+    const effect = animation.effect as KeyframeEffect | null;
+    if (effect?.pseudoElement === '::after') animation.finish();
+  }
+  return getComputedStyle(panel, '::after').opacity;
+}
+
+function DialogHandoff() {
+  const [choosing, setChoosing] = React.useState(false);
+  const [confirming, setConfirming] = React.useState(false);
+
+  function continueToConfirm() {
+    setChoosing(false);
+    setConfirming(true);
+  }
+
+  return (
+    <>
+      <Button variant="secondary" onClick={() => setChoosing(true)}>
+        Rotate signing key
+      </Button>
+      <Dialog open={choosing} onOpenChange={setChoosing}>
+        <DialogContent
+          title="Choose a key"
+          description="Pick the signing key to rotate."
+        >
+          <DialogFooter>
+            <Button onClick={continueToConfirm}>Continue</Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
+      <Dialog open={confirming} onOpenChange={setConfirming}>
+        <DialogContent
+          title="Confirm rotation"
+          description="Existing events keep their signature."
+        />
+      </Dialog>
+    </>
+  );
+}
+
+/**
+ * A dialog that closes as the next one opens keeps the page's scrim. The new
+ * modal hides the closing panel, which neither dims nor clears the new scrim.
+ */
+export const DialogHandoffKeepsScrim: Story = {
+  render: () => <DialogHandoff />,
+  play: async ({ canvasElement }) => {
+    const page = within(document.body);
+    await userEvent.click(
+      within(canvasElement).getByRole('button', { name: 'Rotate signing key' })
+    );
+    const first = await page.findByRole('dialog', { name: 'Choose a key' });
+
+    const held = holdExits(first.parentElement as Element);
+    await userEvent.click(
+      within(first).getByRole('button', { name: 'Continue' })
+    );
+    await waitFor(() => expect(held.layers).toContain(first));
+    const next = await page.findByRole('dialog', { name: 'Confirm rotation' });
+    // The first panel is still mounted, closing, and hidden by the new modal.
+    await expect(first).toHaveAttribute('data-state', 'closed');
+    await waitFor(() => expect(first).toHaveAttribute('aria-hidden', 'true'));
+
+    const scrim = next.previousElementSibling as Element;
+    await expect(scrim).toHaveAttribute('data-slot', 'dialog-overlay');
+    await expect(getComputedStyle(scrim).backgroundColor).not.toBe(transparent);
+    await expect(settledDim(first)).toBe('0');
+
+    held.release();
+    await waitFor(() => expect(first).not.toBeInTheDocument());
+    await expect(getComputedStyle(scrim).backgroundColor).not.toBe(transparent);
+    await userEvent.keyboard('{Escape}');
+    await waitFor(() => expect(next).not.toBeInTheDocument());
+  },
+};
+
+function DiscardChanges() {
+  const [editing, setEditing] = React.useState(false);
+  const [confirming, setConfirming] = React.useState(false);
+
+  function discard() {
+    setConfirming(false);
+    setEditing(false);
+  }
+
+  return (
+    <Dialog open={editing} onOpenChange={setEditing}>
+      <DialogTrigger asChild>
+        <Button variant="secondary">Edit webhook</Button>
+      </DialogTrigger>
+      <DialogContent
+        title="Edit webhook"
+        description="Events are sent to this endpoint as they happen."
+      >
+        <DialogFooter>
+          <Dialog open={confirming} onOpenChange={setConfirming}>
+            <DialogTrigger asChild>
+              <Button variant="secondary">Cancel</Button>
+            </DialogTrigger>
+            <DialogContent
+              size="sm"
+              title="Discard changes?"
+              description="Your edits to this webhook will be lost."
+            >
+              <DialogFooter>
+                <DialogClose asChild>
+                  <Button variant="secondary">Keep editing</Button>
+                </DialogClose>
+                <Button variant="destructive" onClick={discard}>
+                  Discard
+                </Button>
+              </DialogFooter>
+            </DialogContent>
+          </Dialog>
+        </DialogFooter>
+      </DialogContent>
+    </Dialog>
+  );
+}
+
+/**
+ * One action that closes a nested dialog and its parent fades the stack as
+ * one: the parent keeps its dim and the page keeps one scrim.
+ */
+export const NestedStackClosesTogether: Story = {
+  render: () => <DiscardChanges />,
+  play: async ({ canvasElement }) => {
+    const page = within(document.body);
+    await userEvent.click(
+      within(canvasElement).getByRole('button', { name: 'Edit webhook' })
+    );
+    const parent = await page.findByRole('dialog', { name: 'Edit webhook' });
+    await userEvent.click(
+      within(parent).getByRole('button', { name: 'Cancel' })
+    );
+    const child = await page.findByRole('dialog', { name: 'Discard changes?' });
+    await waitFor(() => expect(settledDim(parent)).toBe('1'));
+    const childScrim = child.previousElementSibling as Element;
+    await expect(childScrim).toHaveAttribute('data-slot', 'dialog-overlay');
+
+    const held = holdExits(parent.parentElement as Element);
+    await userEvent.click(
+      within(child).getByRole('button', { name: 'Discard' })
+    );
+    // Both scrims and both panels are mounted, closing.
+    await waitFor(() => expect(held.layers).toHaveLength(4));
+    await expect(parent).toHaveAttribute('data-state', 'closed');
+    await expect(parent).toHaveAttribute('aria-hidden', 'true');
+    await expect(child).toHaveAttribute('data-state', 'closed');
+    await expect(getComputedStyle(childScrim).backgroundColor).toBe(
+      transparent
+    );
+    await expect(settledDim(parent)).toBe('1');
+
+    held.release();
+    await waitFor(() => expect(parent).not.toBeInTheDocument());
+    await expect(child).not.toBeInTheDocument();
+  },
+};
+
+// ============================================
+// ALL VARIANTS GRID
+// ============================================
+
+export const AllVariants: Story = {
+  render: () => (
+    <div className="nx:flex nx:flex-col nx:gap-8">
+      <div>
+        <h3 className="nx:[margin:0_0_16px]">Dialog Trigger Variants</h3>
+        <div className="nx:flex nx:gap-4">
+          <Dialog>
+            <DialogTrigger asChild>
+              <Button>Default Trigger</Button>
+            </DialogTrigger>
+            <DialogContent>
+              <DialogHeader>
+                <DialogTitle>Default Button Trigger</DialogTitle>
+              </DialogHeader>
+            </DialogContent>
+          </Dialog>
+
+          <Dialog>
+            <DialogTrigger asChild>
+              <Button variant="secondary">Secondary Trigger</Button>
+            </DialogTrigger>
+            <DialogContent>
+              <DialogHeader>
+                <DialogTitle>Secondary Button Trigger</DialogTitle>
+              </DialogHeader>
+            </DialogContent>
+          </Dialog>
+
+          <Dialog>
+            <DialogTrigger asChild>
+              <Button variant="ghost">Ghost Trigger</Button>
+            </DialogTrigger>
+            <DialogContent>
+              <DialogHeader>
+                <DialogTitle>Ghost Button Trigger</DialogTitle>
+              </DialogHeader>
+            </DialogContent>
+          </Dialog>
+        </div>
+      </div>
+
+      <div>
+        <h3 className="nx:[margin:0_0_16px]">Dialog with Footer Actions</h3>
+        <Dialog>
+          <DialogTrigger asChild>
+            <Button variant="secondary">Open with Actions</Button>
+          </DialogTrigger>
+          <DialogContent>
+            <DialogHeader>
+              <DialogTitle>Confirm Action</DialogTitle>
+              <DialogDescription>
+                Are you sure you want to proceed with this action?
+              </DialogDescription>
+            </DialogHeader>
+            <DialogFooter>
+              <DialogClose asChild>
+                <Button variant="secondary">Cancel</Button>
+              </DialogClose>
+              <Button>Confirm</Button>
+            </DialogFooter>
+          </DialogContent>
+        </Dialog>
+      </div>
+
+      <div>
+        <h3 className="nx:[margin:0_0_16px]">Dialog without Close Button</h3>
+        <Dialog>
+          <DialogTrigger asChild>
+            <Button variant="secondary">Open without X</Button>
+          </DialogTrigger>
+          <DialogContent showCloseButton={false}>
+            <DialogHeader>
+              <DialogTitle>No Close Button</DialogTitle>
+              <DialogDescription>
+                Close this dialog using the button below.
+              </DialogDescription>
+            </DialogHeader>
+            <DialogFooter>
+              <DialogClose asChild>
+                <Button>Got it</Button>
+              </DialogClose>
+            </DialogFooter>
+          </DialogContent>
+        </Dialog>
+      </div>
+    </div>
+  ),
+};
+
+// ============================================
+// A11Y is tested automatically on ALL stories
+// via addon-a11y with test: 'error'
+// ============================================
+
+// The dialog renders into the scope's portal on document.body, outside the canvas.
+const page = within(document.body);
+
+async function openDialog(canvasElement: HTMLElement) {
+  await userEvent.click(
+    within(canvasElement).getByRole('button', { name: 'Edit profile' })
+  );
+  return page.findByRole('dialog', { name: 'Edit profile' });
+}
+
+async function expectClosed() {
+  await waitFor(() => expect(page.queryByRole('dialog')).toBeNull());
+}
+
+function EditProfileDialog(props: React.ComponentProps<typeof DialogContent>) {
+  return (
+    <Dialog>
+      <DialogTrigger asChild>
+        <Button variant="secondary">Edit profile</Button>
+      </DialogTrigger>
+      <DialogContent {...props}>
+        <DialogHeader>
+          <DialogTitle>Edit profile</DialogTitle>
+          <DialogDescription>
+            Make changes to your profile, then save.
+          </DialogDescription>
+        </DialogHeader>
+      </DialogContent>
+    </Dialog>
+  );
+}
+
+export const OverlayClick: Story = {
+  render: () => <EditProfileDialog />,
+  play: async ({ canvasElement }) => {
+    await openDialog(canvasElement);
+    const overlay = document.querySelector<HTMLElement>(
+      '[data-slot="dialog-overlay"]'
+    );
+
+    await userEvent.click(overlay!);
+    await expectClosed();
+  },
+};
+
+export const FocusTrapAndReturn: Story = {
+  render: () => (
+    <Dialog>
+      <DialogTrigger asChild>
+        <Button>Review connection</Button>
+      </DialogTrigger>
+      <DialogContent size="sm">
+        <DialogHeader meta="v14">
+          <DialogTitle>Review connection</DialogTitle>
+        </DialogHeader>
+        <DialogBody>
+          <DialogDescription>
+            Check the destination before continuing.
+          </DialogDescription>
+          <label htmlFor="dialog-review-destination">Destination</label>
+          <Input
+            id="dialog-review-destination"
+            defaultValue="warehouse.events"
+          />
+        </DialogBody>
+        <DialogFooter meta="1 connection">
+          <DialogClose asChild>
+            <Button>Done</Button>
+          </DialogClose>
+        </DialogFooter>
+      </DialogContent>
+    </Dialog>
+  ),
+  play: async ({ canvasElement }) => {
+    const trigger = within(canvasElement).getByRole('button', {
+      name: 'Review connection',
+    });
+    trigger.focus();
+    await userEvent.keyboard('{Enter}');
+    const dialog = await within(document.body).findByRole('dialog', {
+      name: 'Review connection',
+    });
+    await expect(dialog).toHaveAccessibleDescription(
+      'Check the destination before continuing.'
+    );
+    const close = within(dialog).getByRole('button', { name: 'Close' });
+    const done = within(dialog).getByRole('button', { name: 'Done' });
+    await waitFor(() => expect(close).toHaveFocus());
+    await userEvent.tab({ shift: true });
+    await expect(done).toHaveFocus();
+    await userEvent.tab();
+    await expect(close).toHaveFocus();
+    await userEvent.tab();
+    const body = part(dialog, 'dialog-body');
+    await expect(body).toHaveFocus();
+    // The body's focus outline is drawn inside its edge.
+    await expect(getComputedStyle(body).outlineStyle).toBe('solid');
+    await expect(getComputedStyle(body).outlineWidth).toBe('2px');
+    await expect(getComputedStyle(body).outlineOffset).toBe('-2px');
+    await userEvent.tab();
+    await expect(within(dialog).getByRole('textbox')).toHaveFocus();
+    await userEvent.keyboard('{Escape}');
+    await waitFor(() => expect(dialog).not.toBeInTheDocument());
+    await waitFor(() => expect(trigger).toHaveFocus());
+  },
+};
+
+export const ComposedSlotsAndNativeProps: Story = {
+  render: function ComposedSlots() {
+    const ref = React.useRef<HTMLDivElement>(null);
+    const [reported, setReported] = React.useState(false);
+    return (
+      <>
+        <Dialog>
+          <DialogTrigger asChild>
+            <Button>Inspect composition</Button>
+          </DialogTrigger>
+          <DialogContent
+            ref={ref}
+            size="lg"
+            title="Ignored fallback"
+            body="Ignored body"
+            onOpenAutoFocus={() =>
+              setReported(ref.current?.dataset.size === 'lg')
+            }
+          >
+            <>
+              <DialogHeader>
+                <DialogTitle>Composed title</DialogTitle>
+                <DialogDescription>Composed description</DialogDescription>
+              </DialogHeader>
+              <DialogBody>Composed body</DialogBody>
+            </>
+          </DialogContent>
+        </Dialog>
+        <output>{reported ? 'Ref forwarded' : 'Waiting'}</output>
+      </>
+    );
+  },
+  play: async ({ canvasElement }) => {
+    await userEvent.click(
+      within(canvasElement).getByRole('button', { name: 'Inspect composition' })
+    );
+    const dialog = await within(document.body).findByRole('dialog', {
+      name: 'Composed title',
+    });
+    await expect(dialog).toHaveAccessibleDescription('Composed description');
+    await expect(dialog).not.toHaveTextContent('Ignored');
+    await expect(
+      dialog.querySelectorAll('[data-slot="dialog-header"]')
+    ).toHaveLength(1);
+    await expect(
+      dialog.querySelectorAll('[data-slot="dialog-body"]')
+    ).toHaveLength(1);
+    await expect(
+      within(canvasElement).getByText('Ref forwarded')
+    ).toBeInTheDocument();
+    await userEvent.keyboard('{Escape}');
+    await waitFor(() => expect(dialog).not.toBeInTheDocument());
+  },
+};
+
+export const HeaderlessClose: Story = {
+  render: () => (
+    <Dialog>
+      <DialogTrigger asChild>
+        <Button>Open named dialog</Button>
+      </DialogTrigger>
+      <DialogContent aria-label="Named dialog" aria-describedby={undefined}>
+        <DialogBody>
+          <DialogTitle>Named dialog</DialogTitle>Dismiss using the generated
+          header action.
+        </DialogBody>
+      </DialogContent>
+    </Dialog>
+  ),
+  play: async ({ canvasElement }) => {
+    await userEvent.click(
+      within(canvasElement).getByRole('button', { name: 'Open named dialog' })
+    );
+    const dialog = await within(document.body).findByRole('dialog', {
+      name: 'Named dialog',
+    });
+    const close = within(dialog).getByRole('button', { name: 'Close' });
+    await expect(part(dialog, 'dialog-header')).toContainElement(close);
+    // Alone in the header, the close action still sits at the end.
+    await expect(closeGlyphInset(dialog)).toBeCloseTo(20, 1);
+    await userEvent.click(close);
+    await waitFor(() => expect(dialog).not.toBeInTheDocument());
+  },
+};
+
+export const RepeatedLifetime: Story = {
+  ...FocusTrapAndReturn,
+  play: async ({ canvasElement }) => {
+    const trigger = within(canvasElement).getByRole('button', {
+      name: 'Review connection',
+    });
+    const hosts = document.querySelectorAll('[data-nx-portal]').length;
+    for (let cycle = 0; cycle < 3; cycle++) {
+      await userEvent.click(trigger);
+      const dialog = await within(document.body).findByRole('dialog');
+      await userEvent.click(
+        within(dialog).getByRole('button', { name: 'Close' })
+      );
+      await waitFor(() => expect(dialog).not.toBeInTheDocument());
+      await waitFor(() => expect(trigger).toHaveFocus());
+      await expect(
+        document.querySelector('[data-slot="dialog-overlay"]')
+      ).toBeNull();
+      await expect(document.body).not.toHaveAttribute('data-scroll-locked');
+      await expect(document.querySelectorAll('[data-nx-portal]')).toHaveLength(
+        hosts
+      );
+    }
+  },
+};
+
+export const RightToLeft: Story = {
+  render: () => (
+    <Dialog defaultOpen>
+      <DialogContent
+        dir="rtl"
+        title="Review connection"
+        description="Check the destination before continuing."
+      >
+        <DialogFooter meta="1 connection">
+          <DialogClose asChild>
+            <Button>Done</Button>
+          </DialogClose>
+        </DialogFooter>
+      </DialogContent>
+    </Dialog>
+  ),
+  play: async () => {
+    const dialog = await within(document.body).findByRole('dialog', {
+      name: 'Review connection',
+    });
+    const footer = part(dialog, 'dialog-footer');
+    const meta = within(footer).getByText('1 connection');
+    const done = within(footer).getByRole('button', { name: 'Done' });
+
+    // Right to left: the close glyph takes the end (left) inset, the meta the
+    // start (right) inset.
+    await expect(closeGlyphInset(dialog)).toBeCloseTo(20, 1);
+    await expect(meta.offsetLeft + meta.offsetWidth).toBe(
+      footer.offsetLeft + footer.offsetWidth - 20
+    );
+    await expect(done.offsetLeft).toBe(footer.offsetLeft + 20);
+
+    await userEvent.keyboard('{Escape}');
+    await waitFor(() => expect(dialog).not.toBeInTheDocument());
+  },
+};
+
+async function expectWidth(
+  canvasElement: HTMLElement,
+  trigger: string,
+  width: string
+) {
+  await userEvent.click(
+    within(canvasElement).getByRole('button', { name: trigger })
+  );
+  const dialog = await within(document.body).findByRole('dialog');
+  await expect(getComputedStyle(dialog).width).toBe(width);
+  await userEvent.keyboard('{Escape}');
+  await waitFor(() => expect(dialog).not.toBeInTheDocument());
+}
+
+export const Small: Story = {
+  render: () => (
+    <Dialog>
+      <DialogTrigger asChild>
+        <Button>Open small dialog</Button>
+      </DialogTrigger>
+      <DialogContent
+        size="sm"
+        title="Connection details"
+        description="A 384px panel."
+        body="warehouse.events"
+      />
+    </Dialog>
+  ),
+  play: ({ canvasElement }) =>
+    expectWidth(canvasElement, 'Open small dialog', '384px'),
+};
+
+export const Large: Story = {
+  render: () => (
+    <Dialog>
+      <DialogTrigger asChild>
+        <Button>Open large dialog</Button>
+      </DialogTrigger>
+      <DialogContent
+        size="lg"
+        title="Connection details"
+        description="A 720px panel."
+        body="warehouse.events"
+      />
+    </Dialog>
+  ),
+  play: ({ canvasElement }) =>
+    expectWidth(canvasElement, 'Open large dialog', '720px'),
+};
+
+async function expectOpenDialogAccessible() {
+  const dialog = await within(document.body).findByRole('dialog', {
+    name: 'Connection details',
+  });
+  await expect(dialog).toHaveAccessibleDescription(
+    'Review the destination before continuing.'
+  );
+  await expect(within(dialog).getByRole('textbox')).toHaveAccessibleName(
+    'Destination'
+  );
+  return dialog;
+}
+
+// Keep the panel open and include the portal in the styled axe check.
+export const OpenAccessibility: Story = {
+  parameters: { a11y: { context: 'body' } },
+  render: () => (
+    <Dialog defaultOpen>
+      <DialogContent>
+        <DialogHeader meta="v14">
+          <DialogTitle>Connection details</DialogTitle>
+        </DialogHeader>
+        <DialogBody>
+          <DialogDescription>
+            Review the destination before continuing.
+          </DialogDescription>
+          <label htmlFor="open-dialog-destination">Destination</label>
+          <Input id="open-dialog-destination" defaultValue="warehouse.events" />
+        </DialogBody>
+        <DialogFooter meta="1 connection">
+          <DialogClose asChild>
+            <Button>Done</Button>
+          </DialogClose>
+        </DialogFooter>
+      </DialogContent>
+    </Dialog>
+  ),
+  play: async () => {
+    await expectOpenDialogAccessible();
+  },
+};
+
+export const DarkOpenAccessibility: Story = {
+  ...OpenAccessibility,
+  globals: { mode: 'dark' },
+  play: async ({ canvasElement }) => {
+    const dialog = await expectOpenDialogAccessible();
+    const scope = canvasElement.querySelector('[data-nx-scope]') as Element;
+    await expect(scope).toHaveClass('dark');
+    await expect(dialog.closest('[data-nx-portal]')).toHaveClass('dark');
+    // The scope's value comes from the tokens' dark block.
+    await expect(token(dialog, '--nx-color-background')).toBe(
+      token(scope, '--nx-color-background')
+    );
+    await expect(darkBackground).toBeDefined();
+    await expect(token(dialog, '--nx-color-background')).toBe(darkBackground);
+    // The panel's dim layer reads the dark scrim too.
+    const overlay = dialog.parentElement?.querySelector(
+      '[data-slot="dialog-overlay"]'
+    ) as Element;
+    const dim = getComputedStyle(dialog, '::after');
+    await expect(darkOverlay).toBeDefined();
+    await expect(dim.getPropertyValue('--nx-color-overlay').trim()).toBe(
+      darkOverlay
+    );
+    await expect(dim.backgroundColor).toBe(
+      getComputedStyle(overlay).backgroundColor
+    );
+  },
+};
