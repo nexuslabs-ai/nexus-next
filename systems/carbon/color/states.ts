@@ -1,5 +1,6 @@
 import { differenceEuclidean } from 'culori';
 
+import { isOpaque } from './engine/measure.ts';
 import { seedOklch } from './engine/ramp.ts';
 import type { Mode, TokenMap } from './engine/types.ts';
 import type { ColorToken } from './rules.ts';
@@ -79,9 +80,17 @@ export const states: readonly StateRow[] = [
 
 const distance = differenceEuclidean('oklab');
 
-function color(map: TokenMap, token: string): string {
+type Fills = ReadonlyMap<StateName, string>;
+
+/** The token's color. Throws when it is missing or translucent: states are measured opaque. */
+function color(map: TokenMap, token: string, where: string): string {
   const value = map[token];
-  if (value === undefined) throw new Error(`states: missing token '${token}'`);
+  if (value === undefined)
+    throw new Error(`states: ${where} is missing token '${token}'`);
+  if (!isOpaque(value))
+    throw new Error(
+      `states: ${where} needs an opaque '${token}', got '${value}'`
+    );
   return value;
 }
 
@@ -89,15 +98,61 @@ function color(map: TokenMap, token: string): string {
 function fillsOf(
   row: StateRow,
   rest: ColorToken,
-  map: TokenMap
-): [StateName, string][] {
-  const fills: [StateName, string][] = [
-    ['rest', color(map, rest)],
-    ['hover', color(map, row.hover)],
-  ];
+  map: TokenMap,
+  mode: Mode
+): Fills {
+  const where = `${mode} ${row.control}`;
+  const fills = new Map<StateName, string>([
+    ['rest', color(map, rest, where)],
+    ['hover', color(map, row.hover, where)],
+  ]);
   if (row.pressed !== undefined)
-    fills.push(['pressed', color(map, row.pressed)]);
+    fills.set('pressed', color(map, row.pressed, where));
   return fills;
+}
+
+function fillOf(fills: Fills, state: StateName, name: string): string {
+  const fill = fills.get(state);
+  if (fill === undefined)
+    throw new Error(`states: ${name} has no ${state} fill`);
+  return fill;
+}
+
+/** One failure line for each pair of states under `STATE_DISTANCE`, and how many pairs it measured. */
+function distanceFailures(
+  name: string,
+  fills: Fills
+): { checked: number; failures: string[] } {
+  const names = [...fills.keys()];
+  const pairs = names.flatMap((first, i) =>
+    names.slice(i + 1).map((second) => [first, second] as const)
+  );
+  const failures = pairs.flatMap(([first, second]) => {
+    const apart = distance(
+      fillOf(fills, first, name),
+      fillOf(fills, second, name)
+    );
+    if (apart >= STATE_DISTANCE) return [];
+    return [
+      `${name}: ${first}–${second} ${apart.toFixed(3)} < ${STATE_DISTANCE}`,
+    ];
+  });
+  return { checked: pairs.length, failures };
+}
+
+/** One failure line for each adjacent pair of `order` whose lightness is not falling. Throws for a state with no fill. */
+export function orderFailures(
+  name: string,
+  order: readonly StateName[],
+  fills: Fills
+): string[] {
+  return order.slice(1).flatMap((later, i) => {
+    const earlier = order[i] as StateName;
+    const lighter = seedOklch(fillOf(fills, earlier, name)).l;
+    const darker = seedOklch(fillOf(fills, later, name)).l;
+    if (lighter > darker) return [];
+    return [`${name}: ${later} is not darker than ${earlier}`];
+  });
 }
 
 /**
@@ -116,28 +171,13 @@ export function checkStates(palette: Record<Mode, TokenMap>): {
     for (const row of states)
       for (const rest of row.rest) {
         const name = `${mode} ${row.control}${row.rest.length > 1 ? ` on ${rest}` : ''}`;
-        const fills = new Map(fillsOf(row, rest, palette[mode]));
-        const names = [...fills.keys()];
-        names.forEach((first, i) =>
-          names.slice(i + 1).forEach((second) => {
-            checked++;
-            const apart = distance(
-              fills.get(first) ?? '',
-              fills.get(second) ?? ''
-            );
-            if (apart < STATE_DISTANCE)
-              failures.push(
-                `${name}: ${first}–${second} ${apart.toFixed(3)} < ${STATE_DISTANCE}`
-              );
-          })
+        const fills = fillsOf(row, rest, palette[mode], mode);
+        const apart = distanceFailures(name, fills);
+        checked += apart.checked;
+        failures.push(
+          ...apart.failures,
+          ...orderFailures(name, row.order[mode], fills)
         );
-        row.order[mode].slice(1).forEach((later, i) => {
-          const earlier = row.order[mode][i] as StateName;
-          const lighter = seedOklch(fills.get(earlier) ?? '').l;
-          const darker = seedOklch(fills.get(later) ?? '').l;
-          if (lighter > darker) return;
-          failures.push(`${name}: ${later} is not darker than ${earlier}`);
-        });
       }
   return { checked, failures };
 }

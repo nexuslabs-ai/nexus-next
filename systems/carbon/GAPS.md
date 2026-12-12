@@ -291,8 +291,8 @@ from `packages/tailwind/`.
 Values live in `values.ts`. `values.test.ts` reads each one from
 `spec/CARBON.md`: the Geometry and motion table, the Typography paragraph and
 one recipe phrase per other value. It fails when a value drifts from the
-recipe, when a recipe phrase stops matching, or when a value not in the listed gap values
-appears.
+recipe, when a recipe phrase stops matching, or when a value not in the listed
+gap values appears.
 
 - **Type roles.** Each role is a `font` shorthand: the weight, then size and
   line height in rem times `var(--nx-ui-scale)`, then the family. The recipe's

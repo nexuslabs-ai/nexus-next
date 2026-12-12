@@ -6,7 +6,12 @@ import { brands } from './brands.ts';
 import { seedOklch } from './engine/ramp.ts';
 import { generatePalette } from './palette.ts';
 import { readRecipePalette, RECIPE_ROLES } from './recipe.ts';
-import { checkStates, STATE_DISTANCE, states } from './states.ts';
+import {
+  checkStates,
+  orderFailures,
+  STATE_DISTANCE,
+  states,
+} from './states.ts';
 
 const deltaE = differenceEuclidean('oklab');
 
@@ -108,5 +113,23 @@ describe('checkStates', () => {
     expect(checkStates(palette).failures).toContainEqual(
       expect.stringMatching(/^light Button ghost on container: rest–hover /)
     );
+  });
+
+  it('refuses a translucent fill', () => {
+    const palette = generatePalette('#a7352a');
+    palette.dark['primary-background-hover'] = 'rgba(255,255,255,0.5)';
+    expect(() => checkStates(palette)).toThrow(
+      /states: dark Button default needs an opaque 'primary-background-hover', got 'rgba\(255,255,255,0\.5\)'/
+    );
+  });
+
+  it('refuses an order that names a state with no fill', () => {
+    const fills = new Map([
+      ['rest', '#ffffff'],
+      ['hover', '#eeeeee'],
+    ] as const);
+    expect(() =>
+      orderFailures('light Input demo', ['rest', 'hover', 'pressed'], fills)
+    ).toThrow('states: light Input demo has no pressed fill');
   });
 });
