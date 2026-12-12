@@ -103,10 +103,11 @@ text-size preference. Content must grow rather than clip.
 | Dialog widths | 400 / 520 / 680px |
 | Dialog header, body, footer padding | 24px each |
 | Dialog scrim / shadow | rgba(13,20,22,0.40) light, rgba(0,0,0,0.60) dark / 0 1px 2px rgba(23,32,36,0.06), 0 8px 24px rgba(23,32,36,0.10), 0 24px 56px rgba(23,32,36,0.14) |
-| State / Dialog duration | 120 / 240ms |
-| Dialog exit duration | 180ms, about a quarter quicker than entry |
-| Dialog entry | fade with scale 0.97 to 1, origin center; the scrim fades on the same duration and easing; a transition, not keyframes, so closing mid-entry reverses smoothly |
-| Hover and pressed timing | background-color, border-color and color over 120ms; never all; no transition on the focus outline |
+| State duration | 120ms |
+| Dialog enter / exit | 240ms / 180ms; opacity with a scale from 0.97, centered |
+| Easing by role | enter cubic-bezier(0.215, 0.61, 0.355, 1); exit cubic-bezier(0.4, 0, 1, 1); move cubic-bezier(0.65, 0, 0.35, 1); color and border `ease`, cubic-bezier(0.25, 0.1, 0.25, 1) |
+| Press scale | 0.96 while pressed, 150ms ease-out; no opt-out |
+| Hover-only effects | `@media (hover: hover) and (pointer: fine)`: transaction-row hover |
 | Hit area | 40px minimum on desktop, 44px on touch; the 32px size extends its target with a pseudo-element where neighbours allow |
 
 Use the spacing scale and preference rules below. A label wrapping to two lines
@@ -146,7 +147,7 @@ Reject red or green tints on summary Cards to show change, abbreviated amounts i
 
 ## Authored gaps and acceptance
 
-Exact tokens, state colors, the needs-you composition, the approval flow and every error and pending state are authored. Adapted from the exploration's foundation: muted and link text were darkened to reach APCA body 75; the dark default Button became pale teal with a dark label because the mid-teal fill gave its label only Lc 46; pressed states were added; Card padding moved from 20 to 24px to stay on the spacing scale. Look and feel review (ask-emil, run as emil-design-foundations, then emil-animations and emil-ui-polish): `line` in light became an alpha of `text`, so borders recede on every surface; `focus` became neutral (near-black, near-white), because colored focus outlines clash; `success` moved from green to an olive green so it can't be mistaken for the teal primary; Card and Dialog shadows became layered; the Dialog now enters in 240ms from scale 0.97 and leaves in 180ms (was 280ms both ways), with the scrim on identical timing; transitions name their properties; nothing animates on first paint or on a theme switch; selected items keep their weight; controls under 40px extend their hit area; empty-state and error copy is specified. Contrast and state checks were re-run after the color changes.
+Exact tokens, state colors, the needs-you composition, the approval flow and every error and pending state are authored. Adapted from the exploration's foundation: muted and link text were darkened to reach APCA body 75; the dark default Button became pale teal with a dark label because the mid-teal fill gave its label only Lc 46; pressed states were added; Card padding moved from 20 to 24px to stay on the spacing scale. Look and feel review (ask-emil, run as emil-design-foundations, then emil-animations and emil-ui-polish): `line` in light became an alpha of `text`, so borders recede on every surface; `focus` became neutral (near-black, near-white), because colored focus outlines clash; `success` moved from green to an olive green so it can't be mistaken for the teal primary; Card and Dialog shadows became layered; the Dialog now enters in 240ms from scale 0.97 and leaves in 180ms (was 280ms both ways), with the scrim on identical timing; transitions name their properties; nothing animates on first paint or on a theme switch; selected items keep their weight; controls under 40px extend their hit area; empty-state and error copy is specified. Contrast and state checks were re-run after the color changes. Synced with the shared motion and focus rules: the geometry table now states the state duration, the Dialog's enter and exit, a curve for each easing role, the press scale and the hover query. Harbor enters on a gentle ease-out-cubic to stay calm.
 
 Apply every item in Implementation acceptance below.
 Before accepting this system, render the five components together and compare
@@ -209,7 +210,11 @@ specification gap, not permission to borrow Sodium or Lime values.
 | link | transparent + link, underline | underline 2px | underline 3px |
 
 Keep edge space reserved so state changes do not move text. Link uses body-sized
-text with a 3px underline offset. No variant gains a gradient, glow or press scale.
+text with a 3px underline offset. No variant gains a gradient or glow. Every
+variant except link scales to 0.96 while pressed, as a 150ms ease-out transition
+of `scale` only; reduced motion removes it. A recipe for dense, high-frequency
+screens may opt out in its geometry table, and then no Button in that system
+scales.
 
 Inputs support bordered, borderless, ghost and mono. Bordered uses field fill and
 control-edge; borderless uses the same fill without an edge; ghost uses transparent
@@ -224,8 +229,10 @@ click state unless explicitly interactive.
 Disabled and pending override hover/pressed: well fill, muted text, line edge,
 no opacity on the whole component. Use disabled semantics, not color alone.
 Focus remains visible when applicable and is never replaced by a hover treatment.
-Use a 2px focus outline with 2px offset; retain an unconditional outline path
-that can survive forced colors. Verify it in a rendered browser.
+Use a 2px focus outline with 2px offset in the focus role, which defaults to the
+text color, not a brand color; retain an unconditional outline path that can
+survive forced colors. Focus outlines appear instantly. Verify it in a rendered
+browser.
 
 ## Size, layout and preference rules
 
@@ -235,7 +242,9 @@ This recipe lists small/default/large heights and horizontal padding in order.
 Keep icon glyphs at 16/20/20px and icon-label gaps at 8px. Icon-only controls are
 square at the corresponding minimum height; allow growth for text preferences.
 All field text is at least 16px in every size, deliberately authored to avoid
-depending on a pointer-specific font rule.
+depending on a pointer-specific font rule. Render text with
+`-webkit-font-smoothing: antialiased` and `-moz-osx-font-smoothing: grayscale`,
+and subset font files to the characters the system needs.
 
 Use 4/8/12/16/24/32/48/64px spacing. Component arrangement responds to its container;
 page-shell navigation responds to the viewport. At 320px, no page-level horizontal
@@ -248,12 +257,28 @@ Cap height at `calc(100svh - 64px)`. Below a 480px dialog container width, stack
 footer actions at full width. Preserve reading and keyboard order.
 Use browser-default scrollbars. Light and dark values are explicit, not mechanical
 inversion. Honor explicit text-size and reduced-motion preferences. No authored
-OS, browser, pointer, support, forced-colors or reduced-motion queries.
+OS, browser, support, forced-colors or reduced-motion queries. The one authored
+pointer query is `@media (hover: hover) and (pointer: fine)`: effects that exist
+only on hover, such as a Card lift, row hover or a shadow-layer fade, sit behind
+it. Tailwind v4's `hover:` variant supplies only the `(hover: hover)` half, so
+each recipe's geometry table says which form its system uses.
 
-Use the recipe's duration for colors and borders and its dialog duration for
-opacity/translation (at most 4px). Ease: cubic-bezier(0.2, 0, 0, 1).
-Reduced motion sets transitions/entry motion to zero and shows a static pending
-glyph with a text status. Never animate numbers or rearrange content on hover.
+Easing follows four roles, and each recipe's geometry table gives its own curve
+for each: ease-out for things entering, ease-in for things leaving, ease-in-out
+for elements moving while on screen, and `ease` for color and border changes.
+The table also states the state duration and the Dialog's enter and exit
+durations. A Dialog enters on the ease-out and exits on the ease-in, 20–30%
+faster than it enters, with opacity and either a rise of at most 4px or a scale
+from 0.97; it never starts from scale(0) and stays centered. Its scrim fades on
+the same durations and curves. When a system adds Select, Menu or Popover, they
+scale from their trigger, with `transform-origin` at the trigger; modals stay
+centered. Transitions name their properties and never use `transition: all`:
+state changes transition color, background-color and border-color, and movement
+animates only transform and opacity. Nothing transitions while the theme
+switches. Keyboard-initiated actions never animate: focus moves, row navigation,
+shortcuts, Escape and Dialogs opened from the keyboard change at once. Reduced
+motion sets transitions/entry motion to zero and shows a static pending glyph
+with a text status. Never animate numbers or rearrange content on hover.
 
 ## Guidance and evidence limits
 
@@ -276,6 +301,10 @@ Marketing imagery is not silently converted into everyday input or table styling
   leading/trailing icons, pending, read-only, invalid and 200% text.
 - Exercise the named sample flow with mouse and keyboard; include failed submission,
   recovery, empty data, busy state and successful completion.
+- Check motion with the reduced-motion preference on and off: the press scale or
+  the recipe's opt-out, Dialog enter and exit with its scrim, and no motion on
+  keyboard-initiated actions or theme switches. Hover-only effects must not
+  appear with a touch pointer.
 - Check 320, 390, 768 and 1440px widths, nested scopes and portalled dialogs.
   Inspect focus visibility under forced colors and focused fields on a real phone.
 - Measure every actual foreground/background pair, including hover, pressed,
