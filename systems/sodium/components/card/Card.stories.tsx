@@ -350,7 +350,7 @@ export const FooterWithMeta: Story = {
     const meta = within(footer).getByText('Renews Jan 23');
     const buttons = within(footer).getAllByRole('button');
     await expect(meta.getBoundingClientRect().right).toBeLessThanOrEqual(
-      buttons[0].getBoundingClientRect().left
+      (buttons[0] as HTMLElement).getBoundingClientRect().left
     );
     await expect(getComputedStyle(meta).marginInlineEnd).not.toBe('0px');
   },
