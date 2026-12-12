@@ -607,3 +607,13 @@ gap the recipe leaves.
   replace them.
 - **No unicode-range.** Each family has one file, so `fonts.css` declares no
   `unicode-range`. A character outside the subset falls back glyph by glyph.
+
+## Scope
+
+- **Dark default.** Carbon opens in dark. The Storybook toolbar lists Dark
+  first and starts there. A story that reads a mode-specific value sets the
+  mode itself.
+- **Code size.** The default `codeFontSize` is 14, because Carbon's identifiers
+  are 14px. A `codeFontSize` of 14 gives a code scale of 1.
+- **Deferred stories.** The scope stories that need Input or Dialog arrive
+  with those components in Tasks 8 and 11.
