@@ -1,0 +1,213 @@
+// Opens the built lab at phone and desktop widths, at 100% and 200% text, and
+// fails on horizontal page scroll or text that overflows its control.
+// The lab's layout script builds the lab, then runs this check.
+import { createReadStream, existsSync, statSync } from 'node:fs';
+import { createServer } from 'node:http';
+import { extname, join, normalize, sep } from 'node:path';
+import { chromium } from 'playwright';
+
+const root = join(import.meta.dirname, 'dist');
+if (!existsSync(join(root, 'index.html'))) {
+  console.error('No lab build found. Build the lab first.');
+  process.exit(1);
+}
+
+const types = {
+  '.html': 'text/html',
+  '.js': 'text/javascript',
+  '.css': 'text/css',
+  '.woff2': 'font/woff2',
+  '.woff': 'font/woff',
+  '.ttf': 'font/ttf',
+  '.svg': 'image/svg+xml',
+};
+
+const server = createServer((request, response) => {
+  const path = normalize(new URL(request.url, 'http://x').pathname);
+  let file = join(root, path === '/' ? 'index.html' : path);
+  if (
+    !file.startsWith(root + sep) ||
+    !existsSync(file) ||
+    statSync(file).isDirectory()
+  ) {
+    response.writeHead(404).end();
+    return;
+  }
+  response.writeHead(200, {
+    'content-type': types[extname(file)] ?? 'application/octet-stream',
+  });
+  createReadStream(file).pipe(response);
+});
+await new Promise((resolve) => server.listen(0, '127.0.0.1', resolve));
+const origin = `http://127.0.0.1:${server.address().port}`;
+
+const viewports = [
+  { width: 390, height: 844 },
+  { width: 1280, height: 800 },
+];
+const textSizes = ['100', '200'];
+
+const MIN_FIELD_WIDTH = 96;
+
+/**
+ * Overflow rule: a rendered `[data-slot]` element fails when its content is
+ * wider than its box (`scrollWidth > clientWidth + 1`). That covers a control
+ * (button, card) and each text part (label, title, description). Inline
+ * elements report 0 for both and are skipped, and so are text fields, which
+ * scroll a long value by design (a field squeezed off the page is caught by the
+ * page scroll check). An element with `text-overflow: ellipsis`, `nowrap` and
+ * hidden or clipped overflow is exempt: its text is cut inside its own box.
+ * Every element's box must also stay inside the viewport and inside the box of
+ * its parent `[data-slot]` control, on both the left and right edges. While a
+ * dialog is open, only the dialog is searched.
+ *
+ * Squeezed-field rule: every rendered input and textarea must be at least
+ * MIN_FIELD_WIDTH (96px) wide, so a field never shrinks to an unusable sliver.
+ * A dialog must also fit the viewport height; a long body scrolls inside it.
+ */
+function findOverflows(minFieldWidth) {
+  const failures = [];
+  const scope = document.querySelector('[role=dialog]') ?? document;
+  for (const el of scope.querySelectorAll('[data-slot]')) {
+    if (el.matches('input, textarea')) {
+      if (el.clientWidth > 0 && el.clientWidth < minFieldWidth) {
+        failures.push(
+          `${el.getAttribute('data-slot')} "${el.getAttribute('aria-label')}" is ${el.clientWidth}px wide, under the ${minFieldWidth}px floor`
+        );
+      }
+      continue;
+    }
+    if (el.clientWidth === 0) continue;
+    const box = el.getBoundingClientRect();
+    const parent = el.parentElement?.closest('[data-slot]');
+    const parentBox = parent?.getBoundingClientRect();
+    const name = `${el.getAttribute('data-slot')} "${(el.textContent || '').trim().slice(0, 40)}"`;
+    if (box.right > window.innerWidth + 1 || box.left < -1) {
+      failures.push(
+        `${name} box ${Math.round(box.left)}-${Math.round(box.right)}px leaves the ${window.innerWidth}px viewport`
+      );
+    }
+    if (
+      parentBox &&
+      (box.right > parentBox.right + 1 || box.left < parentBox.left - 1)
+    ) {
+      failures.push(
+        `${name} box ${Math.round(box.left)}-${Math.round(box.right)}px is outside its control's ${Math.round(parentBox.left)}-${Math.round(parentBox.right)}px`
+      );
+    }
+    // Ellipsis truncation is intended: the text is cut inside its own box.
+    const style = getComputedStyle(el);
+    const truncates =
+      style.textOverflow === 'ellipsis' &&
+      style.whiteSpace === 'nowrap' &&
+      (style.overflowX === 'hidden' || style.overflowX === 'clip');
+    if (truncates) continue;
+    if (el.scrollWidth > el.clientWidth + 1) {
+      const text = (
+        el.textContent ||
+        el.getAttribute('aria-label') ||
+        ''
+      ).trim();
+      failures.push(
+        `${el.getAttribute('data-slot')} "${text.slice(0, 40)}" content ${el.scrollWidth}px > box ${el.clientWidth}px`
+      );
+    }
+  }
+  const dialog = document.querySelector('[role=dialog]');
+  if (
+    dialog &&
+    dialog.getBoundingClientRect().bottom > window.innerHeight + 1
+  ) {
+    failures.push(`dialog taller than the viewport (${window.innerHeight}px)`);
+  }
+  return failures;
+}
+
+const pageOverflow = () => {
+  const { scrollWidth, clientWidth } = document.documentElement;
+  return scrollWidth > clientWidth
+    ? [`page scrolls horizontally: ${scrollWidth}px > ${clientWidth}px`]
+    : [];
+};
+
+async function checkRun(browser, viewport, text) {
+  const page = await browser.newPage({ viewport });
+  const failures = [];
+  page.on('pageerror', (error) =>
+    failures.push(`page error: ${error.message}`)
+  );
+  page.on('requestfailed', (request) =>
+    failures.push(`request failed: ${request.url()}`)
+  );
+  page.on('response', (response) => {
+    if (response.status() >= 400) {
+      failures.push(`HTTP ${response.status()}: ${response.url()}`);
+    }
+  });
+  try {
+    await page.goto(`${origin}/?text=${text}`);
+    await page.evaluate(() => document.fonts.ready);
+    failures.push(...(await page.evaluate(pageOverflow)));
+    failures.push(...(await page.evaluate(findOverflows, MIN_FIELD_WIDTH)));
+
+    // Each dialog, open, in both scopes.
+    for (const mode of ['light', 'dark']) {
+      const triggers = page.locator(`[data-lab-mode=${mode}] button`, {
+        hasText: /^Open .* dialog$/,
+      });
+      for (let i = 0; i < (await triggers.count()); i++) {
+        const trigger = triggers.nth(i);
+        const name = await trigger.innerText();
+        await trigger.scrollIntoViewIfNeeded();
+        await trigger.click();
+        const dialog = page.getByRole('dialog');
+        await dialog.waitFor();
+        await dialog.and(page.locator('[data-state=open]')).waitFor();
+        await dialog.evaluate((el) =>
+          Promise.all(el.getAnimations().map((a) => a.finished))
+        );
+        const found = [
+          ...(await page.evaluate(pageOverflow)),
+          ...(await page.evaluate(findOverflows, MIN_FIELD_WIDTH)),
+        ];
+        failures.push(...found.map((message) => `${mode} ${name}: ${message}`));
+        await page.keyboard.press('Escape');
+        await dialog.waitFor({ state: 'detached' });
+      }
+    }
+  } finally {
+    await page.close();
+  }
+  return failures;
+}
+
+let failed = false;
+let browser;
+try {
+  browser = await chromium.launch({ headless: true });
+  for (const viewport of viewports) {
+    for (const text of textSizes) {
+      const label = `${viewport.width}x${viewport.height} at ${text}% text`;
+      let failures;
+      try {
+        failures = await checkRun(browser, viewport, text);
+      } catch (error) {
+        failures = [`run aborted: ${error.message.split('\n')[0]}`];
+      }
+      if (failures.length === 0) {
+        console.log(`PASS ${label}`);
+        continue;
+      }
+      failed = true;
+      console.log(`FAIL ${label}`);
+      for (const failure of [...new Set(failures)]) console.log(`  ${failure}`);
+    }
+  }
+} catch (error) {
+  failed = true;
+  console.log(`FAIL setup: ${error.message.split('\n')[0]}`);
+} finally {
+  await browser?.close();
+  server.close();
+}
+process.exit(failed ? 1 : 0);

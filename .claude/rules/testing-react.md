@@ -3,10 +3,12 @@
 > This file contains testing patterns for `@nxds/react` package.
 > For core testing philosophy, see: [testing.md](testing.md)
 
-Lime's components follow the same patterns in `systems/lime/components/<name>/`
-(`<name>.tsx` plus `<Name>.stories.tsx`), run by the Vitest `lime` project
-(`pnpm test:lime`). Lime stories import from `storybook/test` and are wrapped in
-`SystemScope` by Lime's own Storybook preview.
+Each system's components follow the same patterns in
+`systems/<system>/components/<name>/` (`<name>.tsx` plus `<Name>.stories.tsx`), run
+by the system's Vitest project (`pnpm test:lime`, `pnpm test:sodium`). System
+stories import from `storybook/test` and are wrapped in `SystemScope` by the
+system's own Storybook preview. The `@nxds/react` stories below are reference and
+run only under `pnpm test:storybook`.
 
 ## Core Principle
 
@@ -189,20 +191,21 @@ A11y is automatic. Every story is checked against axe-core rules via `addon-a11y
 ## Running Tests
 
 ```bash
-# Run all tests (unit + storybook)
+# Run all tests (unit, both systems' stories and layout checks)
 pnpm test
 
-# Run only storybook tests (components)
+# Run one system's stories
+pnpm test:lime
+pnpm test:sodium
+
+# Run the retained @nxds/react stories
 pnpm test:storybook
 
-# Run only unit tests (core engine, cn merge, ESLint rules)
+# Run only unit tests (systems' checks, core engine, cn merge, ESLint rules)
 pnpm test:unit
 
-# Watch mode for storybook
-pnpm test:storybook:watch
-
-# Interactive UI
-pnpm test:storybook:ui
+# Open the retained @nxds/react Storybook
+pnpm storybook
 ```
 
 ## Common Mistakes

@@ -4,6 +4,15 @@ import { createPortal } from 'react-dom';
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import { expect, userEvent, waitFor, within } from 'storybook/test';
 
+import { Button } from '../components/button/button.tsx';
+import {
+  Dialog,
+  DialogBody,
+  DialogContent,
+  DialogTrigger,
+} from '../components/dialog/dialog.tsx';
+import { Input } from '../components/input/input.tsx';
+
 import { usePortalContainer } from './portal-context.ts';
 import { SystemScope } from './scope.tsx';
 
@@ -16,12 +25,6 @@ const meta = {
 } satisfies Meta<typeof SystemScope>;
 export default meta;
 type Story = StoryObj<typeof meta>;
-
-const geometryClasses = {
-  sm: 'nx:[height:var(--nx-control-height-sm)] nx:[border-radius:var(--nx-radius-default)]',
-  md: 'nx:[height:var(--nx-control-height-md)] nx:[border-radius:var(--nx-radius-default)]',
-  lg: 'nx:[height:var(--nx-control-height-lg)] nx:[border-radius:var(--nx-radius-default)]',
-};
 
 const token = (element: Element, name: string) =>
   getComputedStyle(element).getPropertyValue(name).trim();
@@ -343,6 +346,52 @@ export const DarkReducedMotion: Story = {
   },
 };
 
+export const FieldPreferences: Story = {
+  args: {
+    preferences: { uiFontSize: 28, codeFontSize: 24, reduceMotion: true },
+  },
+  render: (args) => (
+    <SystemScope {...args}>
+      <Input aria-label="Scoped field" defaultValue="analytics.events" />
+      <Input mono aria-label="Scoped mono field" defaultValue="a1b2c3d" />
+    </SystemScope>
+  ),
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const field = canvas.getByRole('textbox', { name: 'Scoped field' });
+    await expect(getComputedStyle(field).fontFamily).toContain('Inter Display');
+    await expect(getComputedStyle(field).fontSize).toBe('28px');
+    await expect(field.getBoundingClientRect().height).toBe(48);
+    await expect(getComputedStyle(field).transitionDuration).toBe('0s');
+
+    const mono = canvas.getByRole('textbox', { name: 'Scoped mono field' });
+    await expect(getComputedStyle(mono).fontSize).toBe('26px');
+    await expect(getComputedStyle(mono).lineHeight).toBe('40px');
+  },
+};
+
+export const NestedFieldPreferenceIsolation: Story = {
+  render: () => (
+    <SystemScope
+      mode="light"
+      preferences={{ uiFontSize: 28, codeFontSize: 24, reduceMotion: true }}
+    >
+      <SystemScope mode="light">
+        <Input aria-label="Inner field" defaultValue="Persist this edit" />
+        <Input mono aria-label="Inner mono field" defaultValue="a1b2c3d" />
+      </SystemScope>
+    </SystemScope>
+  ),
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const field = canvas.getByRole('textbox', { name: 'Inner field' });
+    await expect(getComputedStyle(field).fontSize).toBe('14px');
+    await expect(getComputedStyle(field).transitionDuration).toBe('0.24s');
+    const mono = canvas.getByRole('textbox', { name: 'Inner mono field' });
+    await expect(getComputedStyle(mono).fontSize).toBe('13px');
+  },
+};
+
 export const FixedGeometry: Story = {
   render: () => (
     <>
@@ -362,26 +411,276 @@ export const FixedGeometry: Story = {
           data-borderwidth="strong"
         >
           <SystemScope mode="light">
-            {(['sm', 'md', 'lg'] as const).map((size) => (
-              <div
-                key={size}
-                data-probe={size}
-                className={geometryClasses[size]}
-              />
-            ))}
+            <Input size="sm" aria-label={`${density} small`} />
+            <Input aria-label={`${density} default`} />
+            <Input size="lg" aria-label={`${density} large`} />
           </SystemScope>
         </div>
       ))}
     </>
   ),
   play: async ({ canvasElement }) => {
-    const probes = canvasElement.querySelectorAll('[data-probe]');
-    await expect(probes).toHaveLength(18);
-    for (const [index, probe] of [...probes].entries()) {
-      await expect(probe.getBoundingClientRect().height).toBe(
+    const fields = canvasElement.querySelectorAll('input');
+    await expect(fields).toHaveLength(18);
+    for (const [index, field] of [...fields].entries()) {
+      await expect(field.getBoundingClientRect().height).toBe(
         [26, 32, 36][index % 3]
       );
-      await expect(getComputedStyle(probe).borderRadius).toBe('0px');
+      await expect(getComputedStyle(field).borderRadius).toBe('0px');
+      await expect(getComputedStyle(field).borderTopWidth).toBe('1px');
     }
+  },
+};
+
+/** A Dialog with a field. `children` adds actions to its body. */
+function ScopedDialog({ children }: { children?: ReactNode }) {
+  return (
+    <Dialog>
+      <DialogTrigger asChild>
+        <Button>Open scoped dialog</Button>
+      </DialogTrigger>
+      <DialogContent
+        title="Scoped dialog"
+        description="The portal keeps the scope's mode and preferences."
+      >
+        <DialogBody>
+          <Input aria-label="Dialog field" defaultValue="Persist this edit" />
+          {children}
+        </DialogBody>
+      </DialogContent>
+    </Dialog>
+  );
+}
+
+function DialogModeFixture() {
+  const [mode, setMode] = useState<'light' | 'dark'>('dark');
+  const toggleMode = () =>
+    setMode((current) => (current === 'dark' ? 'light' : 'dark'));
+  return (
+    <SystemScope mode={mode} className="nx:[padding:24px]">
+      <ScopedDialog>
+        <Button variant="secondary" onClick={toggleMode}>
+          Switch mode
+        </Button>
+      </ScopedDialog>
+    </SystemScope>
+  );
+}
+
+export const DialogIsolationAndPortal: Story = {
+  render: () => <DialogModeFixture />,
+  play: async ({ canvasElement }) => {
+    const before = document.documentElement.outerHTML.split('>')[0];
+    const scope = canvasElement.querySelector('[data-nx-scope]') as Element;
+    const trigger = within(canvasElement).getByRole('button', {
+      name: 'Open scoped dialog',
+    });
+    trigger.focus();
+    await userEvent.keyboard('{Enter}');
+    const dialog = await within(document.body).findByRole('dialog', {
+      name: 'Scoped dialog',
+    });
+    const host = dialog.closest('[data-nx-portal]');
+    await expect(host?.parentElement).toBe(document.body);
+    await expect(host).toHaveClass('dark');
+    await expect(token(dialog, '--nx-color-popover')).toBe(
+      token(scope, '--nx-color-popover')
+    );
+    const overlay = host?.querySelector(
+      '[data-slot="dialog-overlay"]'
+    ) as Element;
+    await expect(token(overlay, '--nx-color-overlay')).toBe(
+      token(scope, '--nx-color-overlay')
+    );
+    await expect(getComputedStyle(overlay).backgroundColor).not.toBe(
+      'rgba(0, 0, 0, 0)'
+    );
+    const darkBackground = getComputedStyle(dialog).backgroundColor;
+
+    const field = within(dialog).getByRole('textbox');
+    await userEvent.clear(field);
+    await userEvent.type(field, 'Retained value');
+    await userEvent.click(
+      within(dialog).getByRole('button', { name: 'Switch mode' })
+    );
+    await expect(dialog.closest('[data-nx-portal]')).toBe(host);
+    await expect(field).toHaveValue('Retained value');
+    await expect(host).not.toHaveClass('dark');
+    await expect(token(dialog, '--nx-color-popover')).toBe(
+      token(scope, '--nx-color-popover')
+    );
+    await expect(getComputedStyle(dialog).backgroundColor).not.toBe(
+      darkBackground
+    );
+
+    await userEvent.keyboard('{Escape}');
+    await waitFor(() => expect(dialog).not.toBeInTheDocument());
+    await waitFor(() => expect(trigger).toHaveFocus());
+    await expect(document.documentElement.outerHTML.split('>')[0]).toBe(before);
+  },
+};
+
+/** Whether the dialog panel was inside a scope portal each time it attached. */
+const panelPlacements: boolean[] = [];
+function recordPanelPlacement(node: HTMLDivElement | null) {
+  if (!node) return;
+  panelPlacements.push(node.closest('[data-nx-portal]') !== null);
+}
+
+export const ExistingDialogUsesScope: Story = {
+  // Runs before the render, so a replayed story starts with an empty record.
+  beforeEach: () => {
+    panelPlacements.length = 0;
+  },
+  render: () => (
+    <StrictMode>
+      <SystemScope mode="dark">
+        <Dialog defaultOpen>
+          <DialogContent
+            ref={recordPanelPlacement}
+            title="Inherited Dialog"
+            description="An initially open dialog renders in the scope's portal."
+          />
+        </Dialog>
+      </SystemScope>
+    </StrictMode>
+  ),
+  play: async ({ canvasElement }) => {
+    const dialog = await within(document.body).findByRole('dialog', {
+      name: 'Inherited Dialog',
+    });
+    const scope = canvasElement.querySelector('[data-nx-scope]') as Element;
+    // The panel never mounts in document.body before the scope portal exists.
+    await expect(panelPlacements).toContain(true);
+    await expect(panelPlacements).not.toContain(false);
+    await expect(document.querySelectorAll('[data-nx-portal]')).toHaveLength(1);
+    await expect(dialog.closest('[data-nx-portal]')).not.toBeNull();
+    await expect(token(dialog, '--nx-color-popover')).toBe(
+      token(scope, '--nx-color-popover')
+    );
+    const overlay = dialog.parentElement?.querySelector(
+      '[data-slot="dialog-overlay"]'
+    ) as Element;
+    await expect(token(overlay, '--nx-color-overlay')).toBe(
+      token(scope, '--nx-color-overlay')
+    );
+    await userEvent.keyboard('{Escape}');
+    await waitFor(() => expect(dialog).not.toBeInTheDocument());
+  },
+};
+
+export const DialogPreferences: Story = {
+  args: { preferences: { uiFontSize: 28, reduceMotion: true } },
+  render: (args) => (
+    <SystemScope {...args}>
+      <ScopedDialog />
+    </SystemScope>
+  ),
+  play: async ({ canvasElement }) => {
+    await userEvent.click(
+      within(canvasElement).getByRole('button', { name: 'Open scoped dialog' })
+    );
+    const dialog = await within(document.body).findByRole('dialog');
+    const overlay = dialog.parentElement?.querySelector(
+      '[data-slot="dialog-overlay"]'
+    ) as Element;
+    await expect(token(dialog, '--nx-ui-scale')).toBe('2');
+    await expect(
+      getComputedStyle(within(dialog).getByRole('textbox')).fontSize
+    ).toBe('28px');
+    await expect(
+      getComputedStyle(within(dialog).getByRole('heading')).fontSize
+    ).toBe('26px');
+    await expect(getComputedStyle(dialog).animationDuration).toBe('0s');
+    await expect(getComputedStyle(overlay).animationDuration).toBe('0s');
+    await expect(getComputedStyle(dialog, '::after').transitionDuration).toBe(
+      '0s'
+    );
+    await userEvent.keyboard('{Escape}');
+    await waitFor(() => expect(dialog).not.toBeInTheDocument());
+  },
+};
+
+export const NestedDialogPreferenceIsolation: Story = {
+  render: () => (
+    <SystemScope
+      mode="dark"
+      preferences={{ uiFontSize: 28, reduceMotion: true }}
+    >
+      <SystemScope mode="light">
+        <ScopedDialog />
+      </SystemScope>
+    </SystemScope>
+  ),
+  play: async ({ canvasElement }) => {
+    const [outer, inner] = canvasElement.querySelectorAll('[data-nx-scope]');
+    if (!outer || !inner) throw new Error('Expected two scopes');
+    await userEvent.click(
+      within(canvasElement).getByRole('button', { name: 'Open scoped dialog' })
+    );
+    const dialog = await within(document.body).findByRole('dialog');
+    await expect(dialog.closest('[data-nx-portal]')).not.toHaveClass('dark');
+    await expect(token(dialog, '--nx-color-background')).toBe(
+      token(inner, '--nx-color-background')
+    );
+    await expect(token(dialog, '--nx-color-background')).not.toBe(
+      token(outer, '--nx-color-background')
+    );
+    await expect(
+      getComputedStyle(within(dialog).getByRole('textbox')).fontSize
+    ).toBe('14px');
+    await expect(getComputedStyle(dialog).animationDuration).not.toBe('0s');
+    await expect(getComputedStyle(dialog, '::after').transitionDuration).toBe(
+      '0.12s'
+    );
+    await userEvent.keyboard('{Escape}');
+    await waitFor(() => expect(dialog).not.toBeInTheDocument());
+  },
+};
+
+function RemovableOpenScope() {
+  const [visible, setVisible] = useState(true);
+  if (!visible) return <p>Scope removed</p>;
+  return (
+    <SystemScope mode="dark">
+      <Dialog defaultOpen>
+        <DialogContent
+          title="Remove scope"
+          description="Clean up an open portal."
+          body={<Button onClick={() => setVisible(false)}>Remove scope</Button>}
+        />
+      </Dialog>
+    </SystemScope>
+  );
+}
+export const OpenScopeCleanup: Story = {
+  render: () => <RemovableOpenScope />,
+  play: async ({ canvasElement }) => {
+    const dialog = await within(document.body).findByRole('dialog');
+    await userEvent.click(
+      within(dialog).getByRole('button', { name: 'Remove scope' })
+    );
+    await expect(
+      within(canvasElement).getByText('Scope removed')
+    ).toBeVisible();
+    await expect(document.querySelector('[data-nx-portal]')).toBeNull();
+    await expect(document.body.style.pointerEvents).not.toBe('none');
+    await expect(document.body).not.toHaveAttribute('data-scroll-locked');
+  },
+};
+
+export const DialogWithoutScope: Story = {
+  render: () => <ScopedDialog />,
+  play: async ({ canvasElement }) => {
+    const trigger = within(canvasElement).getByRole('button', {
+      name: 'Open scoped dialog',
+    });
+    await userEvent.click(trigger);
+    const dialog = await within(document.body).findByRole('dialog');
+    await expect(document.querySelector('[data-nx-portal]')).toBeNull();
+    await expect(dialog.parentElement).toBe(document.body);
+    await userEvent.keyboard('{Escape}');
+    await waitFor(() => expect(dialog).not.toBeInTheDocument());
+    await waitFor(() => expect(trigger).toHaveFocus());
   },
 };

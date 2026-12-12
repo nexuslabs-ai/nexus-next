@@ -5,7 +5,6 @@ packages:
   - 'packages/react'
   - 'packages/tailwind'
   - 'packages/eslint-plugin'
-  - 'apps/identity-lab'
   - 'systems/lime'
   - 'systems/sodium'
 

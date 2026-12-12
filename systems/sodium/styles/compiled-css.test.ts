@@ -1,7 +1,8 @@
 // @vitest-environment node
 import { compile } from '@tailwindcss/node';
-import { existsSync, readdirSync, readFileSync } from 'node:fs';
-import { dirname, join } from 'node:path';
+import { existsSync, readdirSync, readFileSync, realpathSync } from 'node:fs';
+import { createRequire } from 'node:module';
+import { dirname, join, relative, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { beforeAll, describe, expect, it } from 'vitest';
 
@@ -12,6 +13,12 @@ import { beforeAll, describe, expect, it } from 'vitest';
 const stylesDir = dirname(fileURLToPath(import.meta.url));
 const CANDIDATE_SOURCES = ['components', 'scope', 'lab'].map((folder) =>
   join(stylesDir, '..', folder)
+);
+const systemRoot = realpathSync(join(stylesDir, '..'));
+const tailwindRoot = dirname(
+  realpathSync(
+    createRequire(import.meta.url).resolve('tailwindcss/package.json')
+  )
 );
 const NX_CLASS = /^\.nx\\:/;
 const HOOK = String.raw`(?:\[data-nx-(?:scope|portal)\]|\.dark|\[data-(?:reduce-motion|pointer-cursors|font-smoothing)='(?:true|false)'\])`;
@@ -33,6 +40,16 @@ interface Rule {
 
 let css = '';
 let rules: Rule[] = [];
+let reached: string[] = [];
+
+function isInside(path: string, folder: string): boolean {
+  const from = relative(folder, path);
+  return !from.startsWith('..') && !from.startsWith('/');
+}
+
+function isOwned(path: string): boolean {
+  return isInside(path, systemRoot) || isInside(path, tailwindRoot);
+}
 
 // Every nx: class the system's source uses, plus every style-block utility,
 // so the blocks are checked before a component applies them.
@@ -132,12 +149,25 @@ function isPreferenceRule(selector: string): boolean {
 
 beforeAll(async () => {
   const entry = readFileSync(join(stylesDir, 'index.css'), 'utf8');
-  const compiler = await compile(entry, { base: stylesDir, onDependency() {} });
+  const dependencies: string[] = [];
+  const compiler = await compile(entry, {
+    base: stylesDir,
+    onDependency: (path) => dependencies.push(realpathSync(path)),
+  });
+  reached = [
+    ...dependencies,
+    ...compiler.sources.map(({ base, pattern }) => resolve(base, pattern)),
+  ];
   css = compiler.build(candidates());
   rules = rulesOf(css);
 }, 60_000);
 
 describe('compiled CSS', () => {
+  it('imports and scans only its own and Tailwind files', () => {
+    expect(reached.length).toBeGreaterThan(0);
+    expect(reached.filter((path) => !isOwned(path))).toEqual([]);
+  });
+
   it('selects only nx: classes, scope hooks and Tailwind internals', () => {
     expect(rules.length).toBeGreaterThan(0);
     for (const { selector } of rules) {

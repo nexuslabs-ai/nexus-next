@@ -2,21 +2,14 @@ import type { Mode, Pair, Tier } from './engine/types.ts';
 import type { ColorToken } from './rules.ts';
 
 // Pairs name this system's own tokens, so a misspelled token fails typecheck.
-type TextPair = {
-  kind: 'text';
-  fg: ColorToken;
-  bg: ColorToken | readonly ColorToken[];
-  tier: Tier;
-  layers?: readonly ColorToken[];
-};
-type EdgePair = { kind: 'edge'; fg: ColorToken; bg: ColorToken };
+type TextPair = Extract<Pair<ColorToken>, { kind: 'text' }>;
 
 const text = (
   fg: ColorToken,
   bg: ColorToken | readonly ColorToken[],
   tier: Tier
 ): TextPair => ({ kind: 'text', fg, bg, tier });
-const edge = (fg: ColorToken, bg: ColorToken): EdgePair => ({
+const edge = (fg: ColorToken, bg: ColorToken): Pair<ColorToken> => ({
   kind: 'edge',
   fg,
   bg,
@@ -60,7 +53,7 @@ const FIELD_FILLS: readonly ColorToken[] = [
   'control-background-focus',
 ];
 
-const pairList: readonly (TextPair | EdgePair)[] = [
+const pairList: readonly Pair<ColorToken>[] = [
   ...litLabel('primary-foreground', 'primary'),
   ...litLabel('foreground', 'secondary'),
   // Ghost Button at rest, then on hover and held, on each surface, then as an
@@ -76,8 +69,6 @@ const pairList: readonly (TextPair | EdgePair)[] = [
   ...SURFACES.map((bg) => text('foreground', bg, 'body')),
   // Card and Dialog descriptions.
   ...SURFACES.map((bg) => text('muted-foreground', bg, 'body')),
-  // Card and Dialog metadata.
-  ...SURFACES.map((bg) => text('muted-foreground-subtle', bg, 'incidental')),
   // Error messages, which take a field description's place.
   ...SURFACES.map((bg) => text('error-subtle-foreground', bg, 'body')),
   // Field value, then the placeholder and InputGroup addon text, which share
@@ -85,7 +76,8 @@ const pairList: readonly (TextPair | EdgePair)[] = [
   ...FIELD_FILLS.map((bg) => text('foreground', bg, 'body')),
   ...FIELD_FILLS.map((bg) => text('muted-foreground-subtle', bg, 'ui')),
   // Resting, hovered, focused and invalid field edges and the focus outline on
-  // each surface, then the invalid edge on the field's own fill.
+  // each surface, then the invalid edge on the field's own fill and an
+  // InputGroup button's focus outline on the focused field.
   ...SURFACES.flatMap((bg) => [
     edge('control-border', bg),
     edge('control-border-hover', bg),
@@ -94,10 +86,11 @@ const pairList: readonly (TextPair | EdgePair)[] = [
     edge('focus-default', bg),
   ]),
   edge('error-border', 'control-background'),
+  edge('focus-default', 'control-background-focus'),
 ];
 
 /** Every text and edge pair the components render. Disabled controls are exempt. */
-export const pairs: Record<Mode, readonly Pair[]> = {
+export const pairs: Record<Mode, readonly Pair<ColorToken>[]> = {
   light: pairList,
   dark: pairList,
 };

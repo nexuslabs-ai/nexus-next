@@ -6,19 +6,52 @@ import { Slot } from '@radix-ui/react-slot';
 import { cva, type VariantProps } from 'class-variance-authority';
 
 import { cn } from '../../lib/utils';
-import { activeLook } from '../../looks/active-look';
 import { ButtonGroupSizeContext } from '../button-group/button-group-context';
+import { Spinner } from '../spinner/spinner';
 
-import type { ButtonVisualRecipe } from './button.recipe';
-import { ButtonVisualContext } from './button-visual-context';
-
-const buttonVariants = cva(activeLook.button.parts.root, {
-  variants: {
-    variant: activeLook.button.variants,
-    size: activeLook.button.sizes,
-  },
-  defaultVariants: { variant: 'default', size: 'default' },
-});
+const buttonVariants = cva(
+  'nx:inline-flex nx:box-border nx:cursor-pointer nx:items-center nx:bg-transparent nx:py-0 nx:no-underline nx:justify-center nx:rounded-base nx:border-default nx:border-transparent nx:whitespace-nowrap nx:transition-[color,background-color,border-color,scale] nx:active:scale-[0.96] nx:focus-visible:outline-2 nx:focus-visible:outline-focus-default nx:focus-visible:outline-offset-2 nx:disabled:pointer-events-none nx:disabled:cursor-default nx:disabled:opacity-100 nx:aria-disabled:pointer-events-none nx:aria-disabled:cursor-default nx:aria-disabled:opacity-100 nx:[&_svg]:pointer-events-none nx:[&_svg]:size-3.5 nx:[&_svg]:shrink-0',
+  {
+    variants: {
+      variant: {
+        default:
+          'nx:bg-primary-background nx:text-primary-foreground nx:hover:bg-primary-background-hover nx:active:bg-primary-background-active nx:disabled:bg-primary-disabled nx:aria-disabled:bg-primary-disabled',
+        error:
+          'nx:text-error-subtle-foreground nx:hover:bg-error-subtle-hover nx:active:bg-error-subtle-active nx:disabled:text-disabled-foreground nx:aria-disabled:text-disabled-foreground',
+        destructive:
+          'nx:bg-error-background nx:text-error-foreground nx:hover:bg-error-background-hover nx:active:bg-error-background-active nx:disabled:bg-error-disabled nx:aria-disabled:bg-error-disabled',
+        outline:
+          'nx:border-default nx:border-border-default nx:bg-container nx:text-foreground nx:hover:bg-container-hover nx:active:bg-container-active nx:disabled:border-border-disabled nx:disabled:bg-secondary-disabled nx:disabled:text-disabled-foreground nx:aria-disabled:border-border-disabled nx:aria-disabled:bg-secondary-disabled nx:aria-disabled:text-disabled-foreground',
+        dashed:
+          'nx:border-default nx:border-dashed nx:border-border-default nx:bg-container nx:text-foreground nx:hover:bg-container-hover nx:active:bg-container-active nx:disabled:border-border-disabled nx:disabled:bg-disabled nx:disabled:text-disabled-foreground nx:aria-disabled:border-border-disabled nx:aria-disabled:bg-disabled nx:aria-disabled:text-disabled-foreground',
+        secondary:
+          'nx:bg-secondary-background nx:text-secondary-foreground nx:hover:bg-secondary-background-hover nx:active:bg-secondary-background-active nx:disabled:bg-secondary-disabled nx:disabled:text-disabled-foreground nx:aria-disabled:bg-secondary-disabled nx:aria-disabled:text-disabled-foreground',
+        ghost:
+          'nx:text-foreground nx:hover:bg-container-hover nx:active:bg-container-active nx:disabled:text-disabled-foreground nx:aria-disabled:text-disabled-foreground',
+        link: 'nx:border-0 nx:text-primary-subtle-foreground nx:underline-offset-4 nx:hover:underline nx:active:scale-100 nx:disabled:text-disabled-foreground nx:aria-disabled:text-disabled-foreground',
+      },
+      size: {
+        sm: 'nx:h-8 nx:px-2.5 nx:gap-2 nx:typography-label-default',
+        default: 'nx:h-10 nx:px-3 nx:gap-2 nx:typography-label-default',
+        lg: 'nx:h-12 nx:px-3.5 nx:gap-2 nx:typography-label-default',
+        'icon-sm': 'nx:size-8 nx:gap-0 nx:p-0',
+        icon: 'nx:size-10 nx:gap-0 nx:p-0',
+        'icon-lg': 'nx:size-12 nx:gap-0 nx:p-0',
+      },
+    },
+    compoundVariants: [
+      {
+        variant: 'link',
+        size: ['sm', 'default', 'lg'],
+        className: 'nx:h-auto nx:p-0!',
+      },
+    ],
+    defaultVariants: {
+      variant: 'default',
+      size: 'default',
+    },
+  }
+);
 
 type ButtonSize = NonNullable<VariantProps<typeof buttonVariants>['size']>;
 
@@ -30,12 +63,12 @@ interface ButtonProps
   extends React.ComponentProps<'button'>, VariantProps<typeof buttonVariants> {
   /**
    * Renders the child, such as an `<a>`, with button styles.
-   * The `loading` pending mark and icon slots then don't render.
+   * The `loading` spinner and icon slots then don't render.
    */
   asChild?: boolean;
 
   /**
-   * Disables the button and shows a pending mark in place of its content.
+   * Disables the button and shows a spinner in place of its content.
    */
   loading?: boolean;
 
@@ -57,9 +90,7 @@ function hasIconSlot(icon: React.ReactNode) {
 function ButtonIcon({
   position,
   children,
-  className,
 }: {
-  className: string;
   position: 'start' | 'end';
   children: React.ReactNode;
 }) {
@@ -68,55 +99,47 @@ function ButtonIcon({
     <span
       aria-hidden="true"
       data-slot={`button-${position}-icon`}
-      className={className}
+      className="nx:inline-flex nx:shrink-0"
     >
       {children}
     </span>
   );
 }
 
-/** The retained label names the button while its visual recipe hides it. */
+/** Icon slots and label content; loading renders spinner-only visually. */
 function ButtonContent({
   loading,
   startIcon,
   endIcon,
   children,
-  visuals,
 }: {
   loading: boolean;
   startIcon?: React.ReactNode;
   endIcon?: React.ReactNode;
   children: React.ReactNode;
-  visuals: ButtonVisualRecipe;
 }) {
-  const parts = visuals.parts;
-  const label =
-    typeof children === 'string' ? (
-      <span data-slot="button-label" className={parts.label}>
-        {children}
-      </span>
-    ) : (
-      children
-    );
-  return (
-    <span data-slot="button-loading-content" className={parts.loadingContent}>
-      <span data-slot="button-loading-label" className={parts.loadingLabel}>
-        <ButtonIcon position="start" className={parts.startIcon}>
-          {startIcon}
-        </ButtonIcon>
-        {label}
-        <ButtonIcon position="end" className={parts.endIcon}>
-          {endIcon}
-        </ButtonIcon>
-      </span>
-      {loading && (
-        <span
+  if (loading)
+    return (
+      <span
+        data-slot="button-loading-content"
+        className="nx:relative nx:inline-flex nx:items-center nx:justify-center"
+      >
+        <span data-slot="button-loading-label" className="nx:opacity-0">
+          {children}
+        </span>
+        <Spinner
           aria-hidden="true"
-          data-slot="button-loading-indicator"
-          className={parts.loadingIndicator}
+          className="nx:absolute nx:left-1/2 nx:top-1/2 nx:-translate-x-1/2 nx:-translate-y-1/2"
         />
-      )}
-    </span>
+      </span>
+    );
+
+  return (
+    <>
+      <ButtonIcon position="start">{startIcon}</ButtonIcon>
+      {children}
+      <ButtonIcon position="end">{endIcon}</ButtonIcon>
+    </>
   );
 }
 
@@ -136,98 +159,44 @@ function Button({
   endIcon,
   type = 'button',
   tabIndex,
-  onClickCapture,
-  onKeyDownCapture,
   'aria-busy': ariaBusy,
   'aria-disabled': ariaDisabled,
   ...props
 }: ButtonProps) {
   // Inherit the enclosing ButtonGroup's size when no explicit size is set, so a
   // Button nested inside a trigger wrapper (a split button) still picks it up.
-  const visuals = React.useContext(ButtonVisualContext);
   const groupSize = React.useContext(ButtonGroupSizeContext);
   const semanticSize = size ?? groupSize ?? 'default';
   const isDisabled = disabled || loading;
   const iconOnly = isIconButtonSize(semanticSize);
-  const blocked =
-    isDisabled || ariaDisabled === true || ariaDisabled === 'true';
 
-  // Capture guards also protect slotted anchors and child handlers without CSS.
-  function handleClickCapture(event: React.MouseEvent<HTMLButtonElement>) {
-    if (blocked) {
-      event.preventDefault();
-      event.stopPropagation();
-      return;
-    }
-    onClickCapture?.(event);
-  }
-  function handleKeyDownCapture(event: React.KeyboardEvent<HTMLButtonElement>) {
-    if (blocked && (event.key === 'Enter' || event.key === ' ')) {
-      event.preventDefault();
-      event.stopPropagation();
-      return;
-    }
-    onKeyDownCapture?.(event);
-  }
-
-  const semanticVariant = variant ?? 'default';
   const sharedProps = {
     'data-slot': 'button',
     'data-variant': variant,
     'data-size': semanticSize,
     'data-icon-only': iconOnly || undefined,
     'data-loading': loading || undefined,
-    'data-end-icon': hasIconSlot(endIcon) || undefined,
-    className: cn(
-      visuals.parts.root,
-      visuals.variants[semanticVariant],
-      visuals.sizes[semanticSize],
-      className
-    ),
+    className: cn(buttonVariants({ variant, size: semanticSize, className })),
     'aria-busy': loading || ariaBusy || undefined,
     'aria-disabled': isDisabled || ariaDisabled || undefined,
   };
 
-  if (asChild && React.isValidElement(children)) {
-    // Slot composes child handlers first, including capture handlers. Remove those
-    // two child capture hooks while blocked so the guard runs before any action.
-    const child = blocked
-      ? React.cloneElement(
-          children as React.ReactElement<
-            React.DOMAttributes<HTMLButtonElement>
-          >,
-          { onClickCapture: undefined, onKeyDownCapture: undefined }
-        )
-      : children;
+  if (asChild && React.isValidElement(children))
     return (
-      <Slot
-        {...sharedProps}
-        {...props}
-        onClickCapture={handleClickCapture}
-        onKeyDownCapture={handleKeyDownCapture}
-        tabIndex={blocked ? -1 : tabIndex}
-      >
-        {child}
+      <Slot {...sharedProps} {...props} tabIndex={isDisabled ? -1 : tabIndex}>
+        {children}
       </Slot>
     );
-  }
 
   return (
     <button
       {...sharedProps}
       {...props}
-      onClickCapture={handleClickCapture}
-      onKeyDownCapture={handleKeyDownCapture}
       type={type}
       disabled={isDisabled}
       tabIndex={tabIndex}
     >
-      <ButtonContent
-        visuals={visuals}
-        loading={loading}
-        startIcon={startIcon}
-        endIcon={endIcon}
-      >
+      <ButtonContent loading={loading} startIcon={startIcon} endIcon={endIcon}>
         {children}
       </ButtonContent>
     </button>

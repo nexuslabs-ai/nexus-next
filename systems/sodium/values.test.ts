@@ -22,8 +22,6 @@ const spec = {
 const counterparts = {
   '--font-sans': '--nx-typography-family-font-sans',
   '--font-mono': '--nx-typography-family-font-mono',
-  '--mono-scale': '--nx-typography-mono-scale',
-  '--tracking-body': '--nx-typography-letterspacing-normal',
   '--tracking-label-lg': '--nx-typography-letterspacing-label-lg',
   '--tracking-label': '--nx-typography-letterspacing-label',
   '--tracking-label-sm': '--nx-typography-letterspacing-label-sm',

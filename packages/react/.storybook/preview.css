@@ -8,7 +8,6 @@
 @layer theme, base, components, utilities;
 @import '@nxds/tailwind';
 @import '../src/index.css';
-@import '../../tailwind/looks/sodium.css';
 
 /* nxds ships no reset, and components reset the browser defaults they rely
  * on. Storybook keeps only the border-box sizing every host reset provides,
@@ -25,16 +24,3 @@
 @source '../src';
 
 @source inline('nx:text-xs');
-
-@font-face {
-  font-family: 'Inter Display';
-  src: url('/fonts/sodium/InterDisplay-Regular.woff2');
-  font-weight: 400;
-  font-display: swap;
-}
-@font-face {
-  font-family: 'Commit Mono';
-  src: url('/fonts/sodium/CommitMono-Regular.woff2');
-  font-weight: 400;
-  font-display: swap;
-}

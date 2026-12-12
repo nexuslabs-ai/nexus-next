@@ -1,141 +1,252 @@
-# Sodium — visual recipe for the new Nexus project
+# Sodium spec
 
-Status: **source-backed specification, not implemented**. Prepared 10 December 2026.
+## Title and references
 
-Purpose: Codex reads this recipe and creates one reusable Sodium identity on Nexus foundations and components. Screens consume that identity rather than repeatedly overriding individual controls. This document does not authorize changing the current Nexus project, installing Sodium's components, or replacing its behavior libraries.
+Sodium was prepared on 10 December 2026 from source inspection and restated on
+this template on 12 December 2026. Exact values come from the live
+[theme registry](https://design.how/r/sodium/theme.json), mainly its
+`tokens.css` and `styles.css`. Component details come from
+[Button](https://design.how/r/sodium/button.json),
+[Input](https://design.how/r/sodium/input.json),
+[Frame](https://design.how/r/sodium/frame.json),
+[Dialog](https://design.how/r/sodium/dialog.json),
+[size utilities](https://design.how/r/sodium/utils.json),
+[overlay helpers](https://design.how/r/sodium/overlay.json) and
+[portal helpers](https://design.how/r/sodium/portal.json). The downloaded
+reference snapshots were removed on 12 December 2026. This spec is maintained in
+their place, and the links record its origin. Upstream is MIT licensed,
+copyright 2026 Arlan Marat. Links into the original Nexus checkout, under
+Mapping and boundaries, show the nxds files the mapping was written against.
 
-## Read this first
+## Mapping and boundaries
 
-- Keep useful Nexus component behavior and composition. Make visual recipes replaceable in the new project.
-- Preserve Sodium's authored light/dark values. An appearance generator must not silently derive different values from one yellow seed.
-- A palette swap is insufficient: current nxds Card and bordered Input both consume `container`, while Sodium gives panels and fields different surfaces.
-- Tokens describe values; recipes decide where values apply, their state precedence and how component parts fit together.
-- Source behavior that differs from nxds is a separate implementation decision, not a visual token change.
+Sodium covers Button, Input (basic and composed), Frame-style Card and ordinary
+Dialog, in light and dark. It keeps useful nxds component behavior and
+composition and makes the visual recipes replaceable.
 
-## Sources and authority
+| Component | Source | Maps to | Notes |
+| --- | --- | --- | --- |
+| Button | `ui/button.tsx`, `lib/utils.ts`, the `slab`, `edged`, `quiet` and `slab-fail` utilities in `styles.css`, and the general focus rule in `base.css` | nxds [Button](/Users/temp/code/nexus/packages/react/src/components/button/button.tsx) | Sodium's primary (its default) maps to nxds `default`. Secondary, ghost and destructive map to their namesakes. nxds's 32/40/48px sizes, built-in label styling, `active:scale-[0.96]` and spinner are replaced as one unit. |
+| Input | `ui/input.tsx` and the `field-surface` and `field` utilities in `styles.css` | nxds [Input](/Users/temp/code/nexus/packages/react/src/components/input/input.tsx), [InputGroup](/Users/temp/code/nexus/packages/react/src/components/input-group/input-group.tsx) and Field, with the [field size recipes](/Users/temp/code/nexus/packages/react/src/lib/field-size.ts) | Sodium's field wraps a bare text control with optional leading and trailing content and flush action cells. Assess Input, InputGroup and Field together. Do not assume the standalone native Input covers this anatomy. |
+| Card | `ui/frame.tsx`, `frame`, `panel`, `panel-head`, `panel-head-actions`, `rule-row` and `rule-col` | nxds [Card](/Users/temp/code/nexus/packages/react/src/components/card/card.tsx) | Sodium uses a Frame, not nxds Card's structure. Treat it as a Card and region composition. The two APIs are not identical. |
+| Dialog | `ui/dialog.tsx`, `lib/overlay.ts`, `lib/portal.ts` and the overlay and focus recipes | nxds [Dialog](/Users/temp/code/nexus/packages/react/src/components/dialog/dialog.tsx), with its [shared overlay recipes](/Users/temp/code/nexus/packages/react/src/components/overlay-layout/overlay-layout.ts) | nxds Dialog already supplies root, trigger, close, header, body, footer, title, description and a scrolling body on Radix primitives. The source's alert dialog maps to nxds AlertDialog. |
 
-Exact values below were extracted from the live [theme registry](https://design.how/r/sodium/theme.json), particularly `tokens.css` and `styles.css`. Component details come from [Button](https://design.how/r/sodium/button.json), [Input](https://design.how/r/sodium/input.json), [Frame](https://design.how/r/sodium/frame.json), [Dialog](https://design.how/r/sodium/dialog.json), [size utilities](https://design.how/r/sodium/utils.json), [overlay helpers](https://design.how/r/sodium/overlay.json) and [portal helpers](https://design.how/r/sodium/portal.json).
+The source defines these, and Sodium does not implement them:
 
-The downloaded reference snapshots were removed on 12 December 2026. This recipe
-is the maintained specification; the links above record its origin.
+- **Full Sodium coverage.** Only these four families are covered, so Sodium is
+  not labelled complete. `--line-control` and the controls that use it are
+  outside them.
+- **Input modes.** Password visibility, search with clear and pending, copy and
+  inline action modes are behavior and composition, not a recolor of Input. They
+  stay uncovered until implemented and tested.
+- **Dialog actions.** Async action state, the failure row and typed
+  confirmation are compositions beyond the basic nxds Dialog. Typed confirmation
+  is separate from the first visual proof.
+- **Sodium's own code.** Sodium's components are not installed and nxds's
+  behavior libraries are not replaced. The original Nexus project stays
+  unchanged.
 
-When prose differs from executable styling, record the difference and use the inspected declarations for this visual recipe. No contrast ratios or accessibility claims in upstream comments have been independently revalidated here.
+Variants nxds has and Sodium does not define need an explicit coverage
+decision. Do not call them Sodium-complete.
 
-## 1. Foundation summary
-
-| Decision | Exact Sodium value or rule |
+| Keep | Reshape or build |
 | --- | --- |
-| Corners | `--radius: 0px` throughout |
-| Structural edges | `--line-width: 1px`; distinct regular, faint and control-edge colors |
-| General control focus | `2px` solid focus color, `2px` offset; fields have a separate edge/halo treatment |
-| Control sizes, sm/default/lg | `26px / 32px / 36px` |
-| Text-control height | `max(size token, 1lh + 8px)`; do not replace this with an unconditional fixed height |
-| Region header | `min-height: 38px`, horizontal inset `12px` |
-| Region body/footer | `12px` inset; body gap `12px`, action/footer gap `8px` |
-| Field text insets, sm/default/lg | `7px / 10px / 11px` |
-| Spacing values | `2, 4, 6, 8, 12, 16, 20, 24, 32, 40px` |
-| Fonts | Commit Mono and Inter Display; full fallback stacks in Appendix A |
-| Weight | `400` for both faces; hierarchy uses size, color and case |
-| Label default | Commit Mono `13px/16px`, tracking `.05em`, uppercase via styling, tabular numbers |
-| Label sm / lg | `12px/16px + .06em` / `14px/20px + .04em` |
-| Input text sm/default/lg | Inter Display `13px/18px`, `14px/20px`, `15px/24px` |
-| Technical Input text sm/default/lg | Commit Mono `12px/16px`, `13px/20px`, `13px/20px`; as written, zero tracking |
-| Frame/Dialog header name | Commit Mono `13px/20px`, as written; not the generic 24px heading role |
-| Elevation | No blurred/drop elevation shadows, including panels and dialogs. Crisp 1px state halos still use CSS box-shadow |
-| Dialog widths, sm/default/lg | Maximum `400 / 480 / 640px`; width `calc(100% - 32px)` |
-| Dialog maximum height | `calc(100dvh - 64px)`; body scrolls, header/footer remain visible |
-| Overlay depth | `--z-overlay: 50`; raised parts `10` within component |
-| Button motion | Colors/edge/halo `240ms`, light `320ms`, soft easing; held `80ms`, ease-out; no press scale |
-| Dialog motion | Opacity in `160ms`, out `120ms`; modal surface has no anchored-overlay translation |
-| Pending mark | Four `3px` cells with `2px` gaps; total `18 × 3px`; `800ms`, `steps(4)` |
+| Component primitives, event semantics and keyboard and focus foundations | Replaceable visual recipes, including internal parts and all states |
+| Semantic color roles where meanings match | Authored role values, plus extra bindings where one shared role cannot express two surfaces |
+| Typography, spacing, border and motion primitives and class merging | Complete Sodium type and geometry roles, with recipe-aware class conflict handling for any new utilities |
+| Current local overrides, as evidence | One look applied centrally instead of overrides repeated on each screen |
+| Basic InputGroup and Dialog composition | Exact grouped-field sizing and focus, scoped portals, configurable overlay and close styling |
+| Existing behavior and contrast checks | Sodium state and visual cases, plus coverage for any behavior additions |
 
+Foundations map onto nxds roles as below. An existing role means the token name
+exists in the nxds
+[semantic registry](/Users/temp/code/nexus/packages/core/src/lib/token-registry.ts),
+not that its value or every consumer fits. A new binding is a role local to
+Sodium, not an nxds API.
 
-### Key light/dark values
-
-| Role | Light | Dark |
-| --- | --- | --- |
-| Page | `#ffffff` | `#141412` |
-| Panel/header/dialog surface | `#fafaf7` | `#1c1b19` |
-| Well/disabled surface | `#f4f3ee` | `#22211e` |
-| Primary text | `#161512` | `#f5f3ee` |
-| Secondary text | `#55524a` | `#c4c0b6` |
-| Tertiary/placeholder text | `#6b675e` | `#a19c90` |
-| Disabled text | `#a8a499` | `#5e5a52` |
-| Structural line | `#e2dfd5` | `#2c2a25` |
-| Faint internal line | `#efede6` | `#22211e` |
-| Small-control edge | `#8a8478` | `#736d61` |
-| Primary action fill | `#ffd400` | `#3a3107` |
-| Primary action text | `#161512` | `#ffd400` |
-| Primary action edge | `#d9b400` | `#ffd400` |
-| Primary hover fill | `#ffdf3d` | `#4a3f09` |
-| Primary pressed fill | `#ffd400` | `#2e2705` |
-| Field rest | `#f8f7f3` | `#181715` |
-| Field hover | `#fefefd` | `#21201e` |
-| Field focus fill | `#ffffff` | `#141412` |
-| Field focus edge | `#a88c00` | `#c9a700` |
-| General focus color | `#7a5d00` | `#ffd400` |
-| Scrim | `rgb(22 21 18 / 0.32)` | `rgb(0 0 0 / 0.64)` |
-
-Appendix A contains all 164 foundation declarations and all 69 dark overrides, including the exact hover/pressed edges, light gradients' colors, status colors, type, motion and geometry. Use those tables rather than approximating missing values from this summary.
-
-## 2. Mapping foundations to existing nxds
-
-**Existing role** means the token name exists, not that its current value or every consumer is suitable. **New recipe binding** is a proposed identity-level role; it is not an existing nxds API. Keep new visual roles local to the identity first.
-
-| Sodium source | Existing nxds role or facility | New-project decision |
+| Sodium source | nxds role or facility | Decision |
 | --- | --- | --- |
 | `--page` | `--nx-color-background` | Supply the exact two-mode values |
-| `--panel` | `--nx-color-container`, `--nx-color-popover` | Useful panel/overlay mappings, but see field collision below |
-| `--text-1` | `--nx-color-foreground`, `container-foreground`, `popover-foreground` | Bind all relevant foreground roles explicitly |
-| `--text-2` / `--text-3` | `--nx-color-muted-foreground` / `muted-foreground-subtle` | Preserve two distinct text levels; recipes must select the correct one |
-| `--text-disabled` / `--well` | `--nx-color-disabled-foreground` / `disabled` | Bind disabled roles; inset/code uses of well need explicit surface bindings too |
-| `--line` / `--line-faint` | `--nx-color-border-default` / `border-hairline` | Semantic mapping candidates; author opaque Sodium values, not derived alpha substitutes; choose placement in recipes |
-| `--line-control` | Separate stronger border role needed when those controls are covered | Do not collapse it into `border-default`; outside this four-component pilot |
-| `--primary-bg`, `--primary-hover`, `--primary-pressed`, `--primary-text` | `primary-background`, `primary-background-hover`, `primary-background-active`, `primary-foreground` | Existing roles fit; current Button must also adopt the edge and material/state recipe |
-| `--primary-edge` | `--nx-color-primary-border` | Current default Button has a transparent border; make the recipe actually consume the edge |
-| `--primary-edge-hover`, light, light-hover, ring | No complete corresponding Button recipe | Add identity recipe bindings; do not infer them from elevation or one brand color |
-| Secondary fill states | `secondary-background`, `secondary-background-hover`, `secondary-background-active`, `secondary-foreground` | Existing fill roles fit; add separate edge/light/halo recipe bindings |
-| Field fill | `control-background` is a possible dedicated binding | Current **bordered** Input reads `container`. Route its Sodium recipe to a field role so changing a field does not recolor Cards |
-| Field hover/focus/invalid halos and edge states | Partial existing control/focus/error tokens | Define distinct field recipe bindings; general focus and field focus have different colors and geometry |
-| `--focus` | `--nx-color-focus-default` | Reuse for general focus, not the field-focus edge |
-| `--fail`, `--fail-text`, `--fail-tint` | `error-border`, `error-subtle-foreground`, `error-subtle` | Natural role mapping; Sodium destructive uses a tint, not nxds's current solid destructive fill |
-| `--scrim` | `--nx-color-overlay` | Direct authored binding plus a way to style the Dialog's internally rendered overlay |
-| Space scale | Existing spacing primitives/utilities cover many values | Reuse exact values at the identity's fixed scale; do not use a global density change to manufacture 26/32/36px controls |
-| Type roles | Font, size, line-height, weight and tracking primitives exist | Author complete Sodium role recipes, including uppercase labels vs as-written headers/code and sans field values |
-| Radius / border / elevation | Existing primitive scales and local styling | Set square/1px/no elevation explicitly. Current `flat` elevation is not equivalent to no shadow |
-| Motion | Existing motion foundations and explicit reduce-motion preference | Author exact role durations/curves and pending glyph recipe; do not retain generic press scaling |
-| Scope | Current appearance provider writes document-root state; component CSS variables can be scoped | New identity must remain active in portalled overlays, without overwriting other previews or identities |
+| `--panel` | `--nx-color-container`, `--nx-color-popover` | Panel and overlay mappings. See the field fill row. |
+| `--text-1` | `--nx-color-foreground`, `container-foreground`, `popover-foreground` | Bind every relevant foreground role explicitly |
+| `--text-2` / `--text-3` | `--nx-color-muted-foreground` / `muted-foreground-subtle` | Keep two distinct text levels. Recipes pick the right one. |
+| `--text-disabled` / `--well` | `--nx-color-disabled-foreground` / `disabled` | Bind the disabled roles. Inset and code uses of well need explicit surface bindings too. |
+| `--line` / `--line-faint` | `--nx-color-border-default` / `border-hairline` | Author the opaque Sodium values, not derived alpha substitutes. Recipes choose placement. |
+| `--line-control` | A separate, stronger border role when those controls are covered | Do not collapse it into `border-default`. Outside these four components. |
+| `--primary-bg`, `--primary-hover`, `--primary-pressed`, `--primary-text` | `primary-background`, `primary-background-hover`, `primary-background-active`, `primary-foreground` | Existing roles fit. Button must also adopt the edge, material and state recipe. |
+| `--primary-edge` | `--nx-color-primary-border` | nxds's default Button border is transparent. The recipe must consume the edge. |
+| `--primary-edge-hover`, light, light-hover, ring | No matching Button recipe | New bindings. Do not infer them from elevation or one brand color. |
+| Secondary fill states | `secondary-background`, `secondary-background-hover`, `secondary-background-active`, `secondary-foreground` | Existing fill roles fit. Add separate edge, light and halo bindings. |
+| Field fill | `control-background` | nxds's bordered Input and Card both read `container`, while Sodium gives fields and panels different surfaces. Route the field to a field role so changing a field does not recolor Cards. A palette swap alone cannot do this. |
+| Field hover, focus and invalid halos and edges | Partial control, focus and error tokens | Define distinct field bindings. General focus and field focus differ in color and geometry. |
+| `--focus` | `--nx-color-focus-default` | General focus only, not the field-focus edge |
+| `--fail`, `--fail-text`, `--fail-tint` | `error-border`, `error-subtle-foreground`, `error-subtle` | Natural mapping. Sodium destructive uses a tint, not nxds's solid destructive fill. |
+| `--scrim` | `--nx-color-overlay` | Bind directly, with a way to style Dialog's internally rendered overlay |
+| Space scale | Spacing primitives and utilities | Reuse the exact values at Sodium's fixed scale. Do not use a global density change to make 26/32/36px controls. |
+| Type roles | Font, size, line-height, weight and tracking primitives | Author complete Sodium roles: uppercase labels, as-written headers and code, sans field values |
+| Radius, border, elevation | Primitive scales and local styling | Set square corners, 1px borders and no elevation explicitly. nxds `flat` elevation is not the same as no shadow. |
+| Motion | Motion foundations and the explicit reduce-motion preference | Author the exact role durations, curves and pending mark. Do not keep the generic press scale. |
+| Scope | The nxds [appearance state](/Users/temp/code/nexus/packages/core/src/lib/appearance-model.ts) and [document-root application](/Users/temp/code/nexus/packages/core/src/lib/appearance-dom.ts) write document-root state. Component CSS variables can be scoped. | Sodium stays active in portalled overlays without overwriting other previews or identities. |
 
+## Colors
 
-### What happens to the appearance engine?
+Every token group uses **exact values**. Appendix A gives a light and a dark
+value for each token, and a `var(...)` alias resolves in the active mode. Use
+the authored values directly, with no rounding or palette derivation. The nxds
+[derivation](/Users/temp/code/nexus/packages/core/src/lib/derive-theme.ts) may
+stay a separate, optional tool. It must not silently derive different values
+from the yellow seed.
 
-The new project should accept authored light/dark semantic values and component recipe bindings directly. Existing derivation can remain a separate optional authoring tool. This specification does not require deleting color utilities, contrast checks, fonts, spacing or semantic names. The current engine cannot encode the whole Sodium component recipe; deleting it alone would not remove Button, Input, Card or Dialog's built-in styles.
-
-## 3. Button recipe
-
-Source: `ui/button.tsx`, `lib/utils.ts`, `styles.css` utilities `slab`, `edged`, `quiet`, `slab-fail`, and the general focus rule in `base.css`.
-
-
-### Variants and geometry
-
-| Sodium variant | Proposed mapping from nxds | Surface |
+| Group | Form | What the source says |
 | --- | --- | --- |
-| primary (Sodium default) | nxds `default` semantic action | Primary color/edge/light recipe |
-| secondary | nxds `secondary`, with its styling replaced | Secondary edged/light recipe |
-| ghost | nxds `ghost`, with Sodium state values | Transparent edge and muted text |
-| destructive | nxds `destructive`, with its styling replaced | `fail-tint` fill, `fail` edge, `fail-text` label |
+| Surfaces | Exact values | Page, panel, well, code surface, hover and pressed overlays, selection and scrim |
+| Text | Exact values | Primary, secondary, tertiary, disabled and inverse text |
+| Lines | Exact values | Faint, regular and control edges, the mark and the dot |
+| Accent | Exact values | Sodium yellow. Light: a slab or a wash under ink, never text. Dark: a tint with a yellow line and yellow text. |
+| Primary | Exact values | The one action a group leads with |
+| Secondary | Exact values | The edged button, a body a hair off white so hover can brighten it |
+| Checked | Exact values | A value chosen inside a small control. Light: the yellow slab in small, an ink mark on it, lit from below like the buttons. |
+| Field | Exact values | A field and a menu row in the button's light. The secondary's body at rest, lifted toward white under the pointer, white with the gold edge and a pale halo while typed in. No light from below: text sits in a field. |
+| Status | Exact values | Green, orange and red, each with a word |
+| Data | Exact values | Series for charts, meters and swimlanes. Each fill sits beside its label or a 1px edge. |
+| Focus | Exact values | The general focus color and the caret |
+| Scrollbar | Exact values | One thin square bar for every scrolling region |
 
-No need to rename nxds's `default` prop just to copy Sodium's API. Extra nxds variants need explicit coverage decisions; do not silently call them Sodium-complete.
+Key roles and the tokens that carry them:
 
-- Text sizes sm/default/lg: 26/32/36px minimum token height through `max(token, 1lh + 8px)`; label-sm/label/label-lg typography.
-- Horizontal padding: 10/12/16px. A direct trailing SVG reduces end padding to 8/10/14px. Icon sizes are 26/32/36px squares, zero horizontal padding.
-- Icon glyphs: 16px. Icon-to-label gap: 6px. String labels truncate rather than wrap; retain a complete accessible name.
-- Corners 0; edge 1px; no active scale. Do not apply the page's sans font to the label.
+| Role | Token |
+| --- | --- |
+| Page | `--page` |
+| Panel, header and dialog surface | `--panel` |
+| Well and disabled surface | `--well` |
+| Primary text | `--text-1` |
+| Secondary text | `--text-2` |
+| Tertiary and placeholder text | `--text-3` |
+| Disabled text | `--text-disabled` |
+| Structural line | `--line` |
+| Faint internal line | `--line-faint` |
+| Small-control edge | `--line-control` |
+| Primary action fill, text and edge | `--primary-bg`, `--primary-text`, `--primary-edge` |
+| Primary hover and pressed fill | `--primary-hover`, `--primary-pressed` |
+| Field rest, hover and focus fill | `--field-bg`, `--field-hover`, `--field-focus-bg` |
+| Field focus edge | `--field-focus-edge` |
+| General focus color | `--focus` |
+| Scrim | `--scrim` |
 
+| Item | Sodium |
+| --- | --- |
+| Brand colors | None. |
+| Brand tint | None. |
+| Fixed colors | All. The source gives every color as an exact value. |
+| Accent | None. The `--accent` group is the same sodium yellow, not a second color. |
+| Dark mode | Exact dark values. Light uses the yellow as a slab or a wash under ink, never as text. Dark uses a tint with a yellow line and yellow text. |
+| Contrast | The source gives no tiers or floors. Contrast ratios and accessibility claims in upstream comments are not revalidated. Check contrast on the actual composited surfaces. |
 
-### Exact state bindings
+## Typography
 
-All names below are source tokens resolved using Appendix A for the active mode.
+| Family | Token | Weight | Used for |
+| --- | --- | --- | --- |
+| Commit Mono | `--font-mono` | `400` | Labels, Button labels, header names and metadata, technical field text |
+| Inter Display | `--font-sans` | `400` | Body, descriptions and field values |
+
+Appendix A gives the full fallback stacks. Both faces use weight `400`.
+Hierarchy comes from size, color and case.
+
+| Role | Value | Used by |
+| --- | --- | --- |
+| Label sm | Commit Mono `12px/16px`, tracking `.06em` | Button sm |
+| Label | Commit Mono `13px/16px`, tracking `.05em`, uppercase through styling, tabular numbers | Button default |
+| Label lg | Commit Mono `14px/20px`, tracking `.04em` | Button lg |
+| Header name | Commit Mono `13px/20px`, as written. Not the generic 24px heading role. | Card and Dialog titles |
+| Header meta | Commit Mono `12px/16px`, text-2 | Card and Dialog header metadata, Card footer metadata |
+| Field value | Inter Display `13px/18px`, `14px/20px`, `15px/24px` for sm, default and lg | Input |
+| Technical field value | Commit Mono `12px/16px`, `13px/20px`, `13px/20px` for sm, default and lg. As written, zero tracking. | Technical Input |
+| Body | Inter Display `14px/20px` | Dialog body, Card description |
+
+The registry ships `CommitMono-Regular.woff2` and `InterDisplay-Regular.woff2`,
+each declared normal, `400`, `font-display: swap`. Both fonts are under the SIL
+Open Font License 1.1. `fonts/CommitMono-OFL.txt` covers Commit Mono, and
+`fonts/InterDisplay-OFL.txt` covers Inter Display. Keep each font's identity and
+license.
+
+## Fixed values
+
+Appendix A holds all 164 foundation declarations and all 69 dark overrides,
+including the exact hover and pressed edges, light gradient colors, status
+colors, type, motion and geometry. Use it rather than approximating from this
+summary. No automatic rounding or nearest-size substitution.
+
+| Decision | Value |
+| --- | --- |
+| Corners | `--radius: 0px` throughout |
+| Structural edges | `--line-width: 1px`, with distinct regular, faint and control-edge colors |
+| General control focus | `2px` solid focus color at a `2px` offset. Fields have a separate edge and halo treatment. |
+| Control sizes, sm/default/lg | `26px / 32px / 36px` |
+| Text-control height | `max(size token, 1lh + 8px)`. Do not replace it with an unconditional fixed height. |
+| Region header | `min-height: 38px`, horizontal inset `12px` |
+| Region body and footer | `12px` inset. Body gap `12px`, action and footer gap `8px`. |
+| Field text insets, sm/default/lg | `7px / 10px / 11px` |
+| Spacing values | `2, 4, 6, 8, 12, 16, 20, 24, 32, 40px` |
+| Elevation | No blurred or drop elevation shadows, including panels and dialogs. Crisp 1px state halos still use CSS `box-shadow`. |
+| Dialog widths, sm/default/lg | Maximum `400 / 480 / 640px`, width `calc(100% - 32px)` |
+| Dialog maximum height | `calc(100dvh - 64px)`. The body scrolls, and the header and footer stay visible. |
+| Overlay depth | `--z-overlay: 50`. Raised parts use `10` within a component. |
+| Button motion | Colors, edge and halo `240ms`, light `320ms`, soft easing. Held `80ms`, ease-out. No press scale. |
+| Dialog motion | Opacity in `160ms`, out `120ms`. The modal surface has no anchored-overlay translation. |
+| Pending mark | Four `3px` cells with `2px` gaps, `18 × 3px` in all. `800ms`, `steps(4)`. |
+
+## Components
+
+Tokens describe values. Each recipe decides where values apply, which state wins
+and how the parts fit together. Shared visual definitions live in the recipes,
+and screens supply content, data, layout and callbacks. Token names below are
+source tokens, resolved through Appendix A for the active mode. Check keyboard
+operation, focus return, loading announcements, disabled activation and field
+errors where they apply.
+
+### Button
+
+#### Variants
+
+| Variant | Look |
+| --- | --- |
+| primary (Sodium's default) | Primary fill, edge and light |
+| secondary | Edged body with the secondary light |
+| ghost | Transparent edge and muted text |
+| destructive | `fail-tint` fill, `fail` edge, `fail-text` label |
+
+#### Sizes
+
+| Size | Minimum height | Horizontal padding | End padding with a trailing SVG | Type |
+| --- | --- | --- | --- | --- |
+| sm | `26px` | `10px` | `8px` | label-sm |
+| default | `32px` | `12px` | `10px` | label |
+| lg | `36px` | `16px` | `14px` | label-lg |
+
+Height is `max(token, 1lh + 8px)`. Icon sizes are `26px`, `32px` and `36px`
+squares with zero horizontal padding.
+
+#### Parts
+
+- **Box.** Square corners, a 1px edge, no active scale.
+- **Icon.** `16px` glyphs, `6px` from the label.
+- **Label.** The label role for the size. Do not apply the page's sans font. A
+  string label truncates rather than wraps and keeps its complete accessible
+  name.
+- **Light.** Primary and secondary only. The image is exactly:
+
+  ```css
+  radial-gradient(95% 140% at 50% 150%, var(--k), transparent 68%),
+  linear-gradient(color-mix(in srgb, var(--k) 45%, transparent), transparent 40%)
+  ```
+
+  `--k` is the variant's rest or hover light token, or transparent while held or
+  pending.
+
+- **Halo.** `0 0 0 1px <ring token>`, with no blur or offset.
+- **Pending mark.** The four-cell mark in Fixed values.
+
+#### States
 
 | Variant / state | Fill | Text | Edge | Additional treatment |
 | --- | --- | --- | --- | --- |
@@ -156,30 +267,29 @@ All names below are source tokens resolved using Appendix A for the active mode.
 | Keyboard focus | Underlying variant state | Underlying variant state | Underlying variant state | 2px focus outline at 2px offset |
 | Pending | Rest variant surface, not disabled paint | Rest variant text | Rest variant edge | Primary/secondary light off; four-cell pending mark; repeated activation blocked; aria-busy |
 
-The primary and secondary light image is exactly:
+Background, text, edge and halo transition over `240ms`, and `--k` over
+`320ms`, on `cubic-bezier(0.22, 0.8, 0.24, 1)`. Held uses `80ms` and
+`cubic-bezier(0.2, 0.8, 0.2, 1)`.
 
-```css
-radial-gradient(95% 140% at 50% 150%, var(--k), transparent 68%),
-linear-gradient(color-mix(in srgb, var(--k) 45%, transparent), transparent 40%)
-```
+#### Behavior notes
 
-`--k` is the variant's rest/hover light token, or transparent while held/pending. The halo is `0 0 0 1px <ring token>`, with no blur or offset. Background, text, border and halo transition at 240ms; `--k` at 320ms; curve `cubic-bezier(0.22, 0.8, 0.24, 1)`. Held uses 80ms and `cubic-bezier(0.2, 0.8, 0.2, 1)`.
+- Reuse native action semantics, icon slots and the aria-busy and loading
+  concepts.
+- Pending keeps a stable label geometry and name and blocks repeat activation.
+  Focus while pending is under Deliberate adaptations.
+- Source comments claim the accessible name stays stable while pending. The
+  accessibility tree was not measured, so verify it.
 
+### Input
 
-### Nexus reuse and change
+#### Variants
 
-Reuse the native action semantics, icon slots and aria-busy/loading concepts. Current nxds Button has 32/40/48px sizes, built-in label styling, `active:scale-[0.96]`, and a spinner rather than Sodium's four-cell mark. Replace those visual recipes as a unit in the new project; do not stack patches on every call site.
+| Variant | Look |
+| --- | --- |
+| Default | Field value text in Inter Display |
+| Technical | Field value text in Commit Mono, as written, zero tracking |
 
-**Behavior delta, separate from styling:** Sodium requests focusable pending buttons via its Base UI implementation; nxds currently uses native disabled while loading. Stable label geometry/name and prevention of repeat activation are requirements, but focus retention must be designed and tested explicitly. Source comments claim accessible-name stability; this inspection has not measured the accessibility tree. No pending behavior change is silently approved by this visual recipe.
-
-## 4. Input recipe
-
-Source: `ui/input.tsx` plus `field-surface` and `field` in `styles.css`.
-
-
-### Anatomy and geometry
-
-Sodium's visible field is a wrapper around a bare text control, with optional leading/trailing content and flush action cells. For Nexus, start by assessing **Input + InputGroup + Field**, rather than assuming the standalone native Input already covers this anatomy.
+#### Sizes
 
 | Size | Height token | Sans value | Mono value | Text inset | Glyph |
 | --- | --- | --- | --- | --- | --- |
@@ -187,12 +297,27 @@ Sodium's visible field is a wrapper around a bare text control, with optional le
 | default | 32px | 14px/20px | 13px/20px | 10px | 16px |
 | lg | 36px | 15px/24px | 13px/20px | 11px | 16px |
 
-Height uses `max(height token, 1lh + 8px)` on the field box. Gap between internal parts is 8px. Plain value text stays as written, not uppercase. Visible labels and helper/error messages belong to Field composition.
+The field box height is `max(height token, 1lh + 8px)`.
 
-For exact slot alignment, the source formulas are: glyph inset `(control size - glyph size) / 2 - 1px`; pull from text inset equals that result minus the size's text inset. Keycap inset uses `(control size - 20px) / 2 - 1px`. An action cell reaches the field edge; icon action width is `input height token - 2px`. Keep these optical rules with the Input recipe, not global spacing tokens.
+#### Parts
 
+- **Field box.** The visible field: a wrapper around the bare text control.
+- **Leading content.** Optional.
+- **Text control.** A bare text control. Value text stays as written, not
+  uppercase.
+- **Trailing content.** Optional.
+- **Action cells.** Flush with the field. An action cell reaches the field edge.
+  An icon action is `input height token - 2px` wide.
 
-### State table and precedence
+Internal parts sit `8px` apart. Visible labels and helper and error messages
+belong to Field composition. These optical rules stay with the Input recipe, not
+global spacing tokens:
+
+- Glyph inset: `(control size - glyph size) / 2 - 1px`.
+- Pull from the text inset: the glyph inset minus the size's text inset.
+- Keycap inset: `(control size - 20px) / 2 - 1px`.
+
+#### States
 
 | State | Fill | Edge | Text / placeholder | Halo / focus |
 | --- | --- | --- | --- | --- |
@@ -204,116 +329,199 @@ For exact slot alignment, the source formulas are: glyph inset `(control size - 
 | Disabled | well | line | text-disabled / text-disabled | No halo; no editable hover |
 | Read-only | Rest surface when unfocused | Rest edge | Normal value text | No hover lift; still focusable, so focus-within treatment may appear |
 
-Precedence in the real stylesheet is hover < focus < invalid < invalid+focus < disabled. Hover excludes read-only, invalid, disabled, focused and popup-open states. Values change over 240ms with soft easing. An invalid focus adds the inset edge; the inspected normal-focus rule does **not** double the edge inward, despite some broader prose descriptions.
+Precedence is hover < focus < invalid < invalid+focus < disabled. Hover excludes
+read-only, invalid, disabled, focused and popup-open states. Values change over
+`240ms` with soft easing. Only invalid focus adds the inset edge (see Conflicts
+resolved).
 
+#### Behavior notes
 
-### Nexus reuse and change
+- Reuse native editing, names and labels, validation attributes and InputGroup
+  composition where suitable.
+- The field edge and halo replace the focus-visible outline. Grouped parts agree
+  on size and focus.
+- Keep autofill handling. Its final look needs browser verification, because
+  upstream and nxds implement it differently.
 
-Reuse native editing, names/labels, validation attributes and InputGroup composition where suitable. Replace the current Input/InputGroup state recipe: focus-visible outline becomes the specific field edge/halo design, and grouped parts must agree on size and focus. Keep autofill handling; its final Sodium result needs browser verification because upstream and nxds implement it differently.
+### Card
 
-**Scope boundary:** source also offers password visibility, search/clear/pending, copy and inline action modes. These are behavior/composition capabilities, not achieved by recoloring Input. The first identity proof covers text input and a representative composed field; list the other modes as uncovered until implemented and tested.
+#### Variants
 
-## 5. Card mapped to Sodium Frame
+| Variant | Look |
+| --- | --- |
+| frame | Page fill, 1px line border, square, no elevation shadow |
+| panel | Panel fill, the same 1px line border, square, no elevation shadow. "Raised" does not mean a drop shadow. |
 
-Source: `ui/frame.tsx`, `frame`, `panel`, `panel-head`, `panel-head-actions`, `rule-row` and `rule-col`.
+#### Sizes
 
-Sodium uses a **Frame**, not the current nxds Card's exact structure. Treat this as a proposed Card/region composition in the new project, not a claim that their existing APIs are identical.
+None.
 
-| Part / variant | Exact source treatment | Nexus mapping |
+#### Parts
+
+| Part | Look | nxds part |
 | --- | --- | --- |
-| frame | Page fill; 1px line border; square; no elevation shadow | Card root recipe, with region/section semantics explicitly supported |
-| panel | Panel fill; same 1px line border; square; no elevation shadow | Second surface variant; “raised” does not mean a drop shadow |
-| header | Panel fill; 38px minimum; 12px horizontal inset; 12px gap; bottom line | Replace CardHeader's current grid/padding recipe or compose a dedicated region header |
-| title | 13px/20px mono, as written, text-1; truncates | CardTitle can already compose a heading; supply identity typography and heading semantics |
-| header meta | 12px/16px mono, text-2 | Existing child composition, with an explicit identity role |
-| header actions | 26px ghost/icon-sm; 8px gap; end margin -5px aligns glyph | CardAction composition with source geometry |
-| body | 12px inset and gap; optional padding none for edge-to-edge rows | Replace current CardContent padding recipe; preserve a clear flush-content option |
-| second body | 1px line above | Composition rule, not repeated page-level CSS |
-| description | 14px/20px sans, text-2; max 60ch | CardDescription role |
-| footer | 12px padding; 8px gap; top line; wrapping actions; right aligned | Replace current CardFooter recipe |
+| header | Panel fill; 38px minimum; 12px horizontal inset; 12px gap; bottom line | Replace CardHeader's grid and padding recipe, or compose a dedicated region header |
+| title | 13px/20px mono, as written, text-1; truncates | CardTitle, with Sodium typography and heading semantics |
+| header meta | 12px/16px mono, text-2 | Child composition with an explicit role |
+| header actions | 26px ghost/icon-sm; 8px gap; end margin -5px aligns the glyph | CardAction with the source geometry |
+| body | 12px inset and gap; optional padding none for edge-to-edge rows | Replace CardContent's padding and keep a clear flush-content option |
+| second body | 1px line above | A composition rule, not page-level CSS |
+| description | 14px/20px sans, text-2; max 60ch | CardDescription |
+| footer | 12px padding; 8px gap; top line; wrapping actions; right aligned | Replace CardFooter's recipe |
 | footer meta | 12px/16px mono, text-2, takes leading space | Child composition |
-| internal row / column rules | Row uses line-faint; column uses line; omit last divider | Region composition helpers |
+| internal row / column rules | Row uses line-faint; column uses line; omit the last divider | Region composition helpers |
 
-**States:** Frame is not interactive and has no default hover/pressed/loading/disabled state. Use `frame` and `panel`, long-title/meta wrapping, empty/populated/overflow content, and child action states as the coverage cases. Do not invent a whole-card hover effect to make the matrix look complete.
+#### States
 
-Current nxds Card uses rounded-xl, shadow-sm, container fill, overflow-hidden, a grid header and 24px part spacing. Those defaults are replaceable with existing local APIs, but the new project should package the replacement once. Avoid clipping children’s focus indicators. Frame's source root is a section, while nxds Card is a div: semantics are a deliberate composition change, not a color mapping.
+Frame is not interactive. It has no hover, pressed, loading or disabled state.
+Do not invent a whole-card hover. Cover frame and panel, long title and meta
+wrapping, empty, populated and overflowing content, and child action states.
 
-## 6. Dialog recipe
+#### Behavior notes
 
-Source: `ui/dialog.tsx`, `lib/overlay.ts`, `lib/portal.ts` and the overlay/focus recipes.
+- Replace nxds Card's rounded-xl, shadow-sm, container fill, overflow-hidden,
+  grid header and 24px part spacing once, in the Card recipe.
+- Do not clip children's focus indicators.
 
+### Dialog
 
-### Visual anatomy
+#### Variants
 
-- Panel fill, text-1, square 1px line border; no drop shadow or backdrop blur.
-- Centered modal; maximum widths 400/480/640px; 16px clear at each side; maximum height viewport minus 64px.
-- 38px minimum header, 12px shared inset. Title is 13px/20px mono as written; metadata 12px/16px mono text-2.
-- Close control is a 26px ghost header action with a 16px icon, not an independently positioned floating control.
-- Body: 12px inset and gap, 14px/20px sans; scrolls independently. Description text-2, maximum 60ch.
-- Footer: 12px inset, 8px gaps, top line, meta at start and at most one primary/destructive action at end. Footer actions default to 26px.
-- Scrim: `rgb(22 21 18 / 0.32)` light; `rgb(0 0 0 / 0.64)` dark; no blur.
-- Surface fades in at 160ms using house ease-out and out at 120ms using ease-in. No modal scale animation. Scrim also fades 160/120ms; its source class uses Tailwind's `ease-out`, not an explicit `var(--ease-out)` binding—verify the compiled curve before claiming exact equality.
-- A nested dialog dims its parent using a scrim-colored pseudo-element, opacity 0→1 over 120ms; source intentionally avoids accumulating another full backdrop.
-- Scrollable body focus is the general 2px focus outline drawn inward (-2px offset).
+| Variant | Look and behavior |
+| --- | --- |
+| Ordinary dialog | Header X. Escape and the backdrop dismiss when not pending. |
+| Alert dialog | No header X by default. The backdrop does not dismiss. Escape can back out. Maps to nxds AlertDialog; role selection is not styling. |
 
+#### Sizes
 
-### Source states and behavior requirements
+| Size | Maximum width |
+| --- | --- |
+| sm | `400px` |
+| default | `480px` |
+| lg | `640px` |
 
-| State | Source appearance / behavior | Nexus plan |
+The width is `calc(100% - 32px)`, which leaves 16px clear at each side. The
+maximum height is `calc(100dvh - 64px)`.
+
+#### Parts
+
+- **Scrim.** `rgb(22 21 18 / 0.32)` light, `rgb(0 0 0 / 0.64)` dark, no blur.
+- **Panel.** Centered modal. Panel fill, text-1, a square 1px line border, no
+  drop shadow and no backdrop blur.
+- **Header.** `38px` minimum, `12px` shared inset. Title in Commit Mono
+  `13px/20px`, as written. Metadata in `12px/16px` mono, text-2.
+- **Close.** A 26px ghost header action with a 16px icon, not an independently
+  positioned floating control.
+- **Body.** `12px` inset and gap, `14px/20px` sans. It scrolls independently.
+  The description is text-2, at most 60ch.
+- **Failure row.** Shown when an action rejects. Above the footer, with a
+  fail-tint fill, a fail top edge, fail-text, a 12px inset and role=alert.
+- **Footer.** `12px` inset, `8px` gaps and a top line. Meta at the start, and at
+  most one primary or destructive action at the end. Footer actions default to
+  26px.
+
+#### States
+
+| State | Source appearance and behavior | nxds plan |
 | --- | --- | --- |
 | Closed → open | Fade and scoped Sodium tokens; focus enters dialog | Retain modal primitives and focus contract; replace surface and motion recipes |
 | Open ordinary dialog | Header X; Escape/backdrop dismiss when not pending | Retain ordinary dismiss behavior |
 | Alert dialog | No header X by default; backdrop does not dismiss; Escape can back out | Reuse separate nxds AlertDialog as appropriate; do not mistake role selection for styling |
-| Action pending | aria-busy on content; pending action mark; Cancel/X and dismiss routes blocked | Async action state is an additional composed controller, not part of current basic nxds Dialog |
+| Action pending | aria-busy on content; pending action mark; Cancel/X and dismiss routes blocked | Async action state is an additional composed controller, not part of the basic nxds Dialog |
 | Action resolves | Close if the action's close policy says to; return focus | Preserve focus restoration and apply explicit action policy |
-| Action rejects | Stay open; failure row above footer, fail-tint fill, fail top edge, fail-text, 12px inset, role=alert | Add a reusable action/error composition; avoid independent page-specific error handling |
-| Typed confirmation differs | Action disabled; mismatched character highlighted/underlined in failure colors; explanatory hint | Optional confirmation composition; separate from first visual pilot |
+| Action rejects | Stay open; failure row above footer | Add a reusable action/error composition; avoid independent page-specific error handling |
+| Typed confirmation differs | Action disabled; mismatched character highlighted/underlined in failure colors; explanatory hint | Optional confirmation composition |
 | Typed confirmation matches | Action enabled; success hint; polite match announcement | Trim outer whitespace and match case-sensitively, as source does |
 | Close/reopen | New confirmation session; previous pending result must not mutate a new session | Behavioral validation requirement, not a visual token |
 | Long content | Body scrolls; header, close control and footer remain present | Reuse body-scroll structure, verify sizing/keyboard access |
 
-Source footer Enter policy is primary/dismiss/none; destructive defaults to dismiss, and typed destructive confirmation requires the action button rather than Enter in the text field. That is an app interaction policy. It must be explicitly selected and tested rather than silently changing nxds's existing dialogs.
+The surface fades in over `160ms` with the house ease-out and out over `120ms`
+with ease-in. It does not scale. The scrim also fades in `160ms` and out
+`120ms`. A nested dialog dims its parent with a scrim-colored pseudo-element,
+opacity 0 to 1 over `120ms`, rather than stacking another full backdrop. A
+focused scrolling body shows the general `2px` focus outline drawn inward, at a
+`-2px` offset.
 
+#### Behavior notes
 
-### Nexus reuse and change
+- The source's footer Enter policy is primary, dismiss or none. Destructive
+  defaults to dismiss. Typed destructive confirmation needs the action button,
+  not Enter in the text field. This is an app interaction policy: select and
+  test it explicitly, and do not silently change existing nxds dialogs.
+- nxds `DialogContent` creates its portal, overlay and close control
+  internally, and its className styles only the content. Sodium needs recipe or
+  composition access to those parts and a portal scope. Do not target hidden
+  descendants from screen CSS.
+- Keep reliable exit presence while adopting the specified motion.
 
-Current nxds Dialog already supplies root/trigger/close, header/body/footer, title/description, and a scrollable body on Radix primitives. Current `DialogContent` internally creates its portal, overlay and close control; its className styles content only. A whole Sodium identity needs coordinated recipes for those internal parts and a portal-scope mechanism. Add that recipe/composition access in the new project, rather than targeting hidden descendants from screen CSS.
+## Scope and preferences
 
-No Base UI migration is implied: Sodium's source uses Base UI, whereas current nxds uses Radix for Dialog. Match the required visuals and explicitly selected behaviors using the new project's chosen primitives. Source `data-starting-style`/`data-ending-style` markers do not directly correspond to nxds's state/presence implementation; retain reliable exit presence while adopting the specified motion.
+- **Light and dark.** The source scopes base values to `.sodium` or
+  `[data-system="sodium"]`. Dark values apply under `data-theme="dark"` on that
+  scope or an ancestor. The source does not infer light or dark from the OS.
+- **Portals.** One Sodium change updates every covered instance, including
+  dialog contents and portalled UI. Dialogs and other portals render through a
+  portal scope that keeps Sodium active in them without overwriting other
+  previews or identities.
+- **Reduced motion.** Under the source's reduced-motion query, the press, light,
+  glow, state, overlay, wipe, draw, type and scramble durations become `0ms`.
+  The pending animation stops in its own utility, and `--dur-pending` itself
+  stays `800ms`. Some motion recipes also honor a forced reduced-motion marker.
+  Translate this to the project's explicit preference.
+- **Text size.** Text controls are `max(size token, 1lh + 8px)` tall. Content
+  and focus indicators stay usable at 390px and 1280px and at 200% text zoom.
+  Measure this rather than assume the source formulas guarantee it.
 
-## 7. What changes in the new project
+## Deliberate adaptations
 
-| Keep | Reshape or build |
-| --- | --- |
-| Useful component primitives, event semantics and keyboard/focus foundations | Replaceable component visual recipes, including internal parts and all states |
-| Existing semantic color roles where meanings match | Authored role values plus additional identity bindings where one shared role cannot express two surfaces |
-| Typography/spacing/border/motion primitives and class-merging tools | Complete Sodium type and geometry roles; recipe-aware class conflict handling if new utilities are introduced |
-| Current local overrides as evidence | A reusable look applied centrally, instead of overrides repeated on each screen |
-| Basic InputGroup and Dialog composition | Exact grouped-field sizing/focus, scoped portals, configurable overlay/close styling |
-| Existing checks for behavior, contrast and framework parity where applicable | Sodium state/visual cases, plus explicit coverage for any behavior additions |
+Source behavior that differs from nxds is an implementation decision, not a
+visual token change.
 
-**The appearance engine is not the only constraint.** The first architectural change is making authored values and component recipes first-class inputs. Engine generation can be optional; component defaults must also be replaceable. No removal decision is made here.
+- **Variant name.** Sodium's primary keeps nxds's `default` name, because
+  renaming the prop would only copy Sodium's API.
+- **Card root.** Frame's root is a `section` and nxds Card is a `div`. Region
+  and section semantics are supported explicitly, because semantics are a
+  composition change, not a color mapping.
+- **Pending focus.** The source keeps pending Buttons focusable through Base UI,
+  while nxds disables a loading Button natively. No change is approved here.
+  Stable label geometry and name and blocked repeat activation are required.
+  Focus retention must be designed and tested explicitly.
+- **Primitives.** Dialog stays on nxds's Radix primitives, not Sodium's Base
+  UI, because no migration is implied. Match the required visuals and selected
+  behaviors with those primitives. The source's `data-starting-style` and
+  `data-ending-style` markers have no direct nxds counterpart.
+- **Environment queries.** The source uses hover-device queries, forced-color
+  adaptations, reduced-motion queries and pointer-aware portal logic. They are
+  not copied silently, because nxds bans handwritten environment queries except
+  color scheme. Exact source behavior is not claimed without them. The
+  project's browser policy decides each one.
+- **Policy outcomes.** `.claude/rules/pilot-scope.md` sets the outcomes: no
+  authored OS, pointer or forced-colors queries, reduced motion as an explicit
+  app preference, browser-default scrollbars, and a Dialog height of
+  `calc(100svh - 64px)` instead of the source's `100dvh`.
 
+## Conflicts resolved
 
-### Source features that require a new-project policy decision
+When prose differs from executable styling, the inspected declarations win.
 
-Current nxds rules ban handwritten environment queries except color scheme. Sodium source includes hover-device queries, forced-color adaptations, reduced-motion queries and pointer-aware portal logic. Preserve them in this source record; do not silently copy them into the current project or silently claim exact behavior without them. For the new project, decide accessibility/preference policy and document any chosen deviations. This is an explicit design decision, not a website/deployment blocker.
+- **Field focus edge.** Some broader prose says focus doubles the edge inward.
+  The inspected normal-focus rule does not. Only invalid focus adds the inset
+  edge. Evidence: the `field` rule in `styles.css`.
+- **Scrim easing.** The scrim's source class uses Tailwind's `ease-out`, not an
+  explicit `var(--ease-out)` binding. No value is chosen: verify the compiled
+  curve before claiming exact equality.
+- **Font loading order.** A nearby comment suggests local fonts first, but the
+  source loads the design.how URL before its local `/fonts/sodium/` fallback.
+  The hosting order is an implementation choice. Font identity and licenses are
+  kept.
+- **Exact colors.** The source gives exact light and dark values and says not to
+  derive them from one yellow seed. On 12 December 2026 the user reversed this
+  for the separate-systems rounds. Exact reference colors are not a goal. Colors
+  are generated from one brand color picked from a fixed list, and contrast
+  floors win over spec values. `systems/sodium/GAPS.md` records the rules and
+  the brand list.
 
-## 8. Scope and acceptance
-
-First proof: Button, basic/composed Input, Frame-style Card and ordinary Dialog, in both modes. Include rest/hover/pressed/focus/disabled/pending where relevant, invalid/read-only Input, long content, and reduced-motion behavior selected by project policy.
-
-- Exact foundation values in Appendix A are the identity's source of truth. No automatic rounding, palette derivation or nearest-size substitution.
-- One identity change updates every covered instance, including dialog contents and portalled UI.
-- Shared visual definitions live in recipes; screen code supplies content, data, layout and callbacks.
-- At 390px and 1280px, and 200% text zoom, content and focus indicators remain usable. Measure rather than assuming source formulas guarantee it.
-- Recheck keyboard operation, focus return, loading announcements, disabled activation, field errors and contrast on actual composited surfaces.
-- Document intentional differences and unsupported source behaviors. Do not label full Sodium coverage when only these four families are covered.
-- Only after Sodium works, apply a second identity to the same underlying component behavior. That is the test of replaceability.
-
-This turn retrieved source and wrote documentation only. It did not install reference components, create the new project, edit nxds source or run a new rendering/accessibility audit.
-
-## Appendix A — complete exact foundation ledger
+## Appendix A: fixed values
 
 Names below are Sodium source names, not a proposal to add 164 new global nxds tokens. Map reusable meanings to nxds, keep identity-specific bindings in the look recipe, and retain names here for traceability. A `var(...)` alias remains an alias and resolves in the active mode. When no dark override exists, the source inherits the light/base declaration; it is shown explicitly in the dark column for readability.
 
@@ -596,16 +804,4 @@ Under the source reduced-motion query, press/light/glow/state/overlay/wipe/draw/
 
 Fonts in the registry are CommitMono-Regular.woff2 and InterDisplay-Regular.woff2, declared normal/400/font-display swap. The source loads the design.how URL before its local `/fonts/sodium/` fallback, despite a nearby comment suggesting local first. The new project's hosting order is an implementation choice; preserve font identity and licenses.
 
-## Appendix B — provenance and current nxds pointers
-
-To revisit the original references online, inspect:
-
-- [Button and its current loading/variant recipes](/Users/temp/code/nexus/packages/react/src/components/button/button.tsx)
-- [Input](/Users/temp/code/nexus/packages/react/src/components/input/input.tsx) and [field size recipes](/Users/temp/code/nexus/packages/react/src/lib/field-size.ts)
-- [InputGroup composition](/Users/temp/code/nexus/packages/react/src/components/input-group/input-group.tsx)
-- [Card parts](/Users/temp/code/nexus/packages/react/src/components/card/card.tsx)
-- [Dialog composition](/Users/temp/code/nexus/packages/react/src/components/dialog/dialog.tsx) and [shared overlay recipes](/Users/temp/code/nexus/packages/react/src/components/overlay-layout/overlay-layout.ts)
-- [Semantic registry](/Users/temp/code/nexus/packages/core/src/lib/token-registry.ts)
-- [Appearance state](/Users/temp/code/nexus/packages/core/src/lib/appearance-model.ts), [derivation](/Users/temp/code/nexus/packages/core/src/lib/derive-theme.ts) and [document-root application](/Users/temp/code/nexus/packages/core/src/lib/appearance-dom.ts)
-
-These file links describe the inspected current checkout. All replacement architecture in this recipe is proposed for the separate project.
+## Gaps

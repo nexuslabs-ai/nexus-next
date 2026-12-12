@@ -1,8 +1,8 @@
 # New Nexus project — Sodium implementation plan
 
-Status: **Phases 0–4 complete; Phase 5 implementation validated with Sodium acceptance open; Phase 6 Lime reference proof implemented.** Updated 11 December 2026. The user separately authorized Lime in a fresh chat while deferring the real-iPhone check and setting aside the Sodium color proposal. This sequencing exception does not close the phone or contrast gates. The independent project remains local with no remote, publication or deployment. The shared packages select Sodium. Lime is a separate system in `systems/lime`. Synthetic and rollout phases are not authorized.
+Status: **This plan is history.** Updated 12 December 2026. Phases 0–5 built Sodium inside the shared packages, and Phase 6 built the first Lime proof there. Lime and Sodium now live in `systems/lime` and `systems/sodium` as separate design systems. The shared packages in `packages/` are plain nxds reference code and select no look. The identity lab, the shared look machinery and the Pipeline settings pattern are removed. Sodium's real-iPhone check from Phase 5 is still open. The independent project remains local with no remote, publication or deployment. Synthetic and rollout phases are not authorized.
 
-**Separate systems.** The [separate-design-systems design](../superpowers/specs/2026-12-11-lime-first-separate-design-systems-design.md) supersedes three decisions below for Lime and for Sodium's own later round: brand-color derivation "replaced by authored look values", the look scope excluding brand-color derivation, and the rejection of a palette-only preset. Under that design each system generates its colors from one brand color picked from a fixed list.
+**Separate systems.** The [separate-design-systems design](../superpowers/specs/2026-12-11-lime-first-separate-design-systems-design.md) supersedes three decisions below for both systems: brand-color derivation "replaced by authored look values", the look scope excluding brand-color derivation, and the rejection of a palette-only preset. Under that design each system generates its colors from one brand color picked from a fixed list. Exact source colors are not a target: the contrast fixer may change them. Run each system with `pnpm lime:check`, `pnpm lime:lab` and `pnpm test:lime`, or `pnpm sodium:check`, `pnpm sodium:lab` and `pnpm test:sodium`. The identity-lab, `pnpm dev`, look-selection and recipe instructions below describe the removed setup.
 
 Evidence: [Phase 0 setup](../phase-0/README.md), [Phase 1 foundations](../phase-1/README.md), [Phase 2 Button implementation](../phase-2/README.md), [derived design review](../phase-2/DESIGN-REVIEW.md), [Phase 3 implementation](../phase-3/README.md), [Input/Card design review](../phase-3/DESIGN-REVIEW.md), [Phase 4 completion](../phase-4/README.md), and [Phase 5 integration evidence](../phase-5/README.md). Lime evidence: [Phase 6](../phase-6/README.md). Phase 6 is the history of the first Lime proof.
 
@@ -574,7 +574,7 @@ HTML/Markdown artifacts reflect this sequencing decision. The user explicitly ap
 
 ## Phase 6 — Lime reference proof
 
-This section is history. Lime now lives in `systems/lime` under the [separate-design-systems design](../superpowers/specs/2026-12-11-lime-first-separate-design-systems-design.md). The shared packages select Sodium.
+This section is history. Lime now lives in `systems/lime` under the [separate-design-systems design](../superpowers/specs/2026-12-11-lime-first-separate-design-systems-design.md). Sodium now lives in `systems/sodium`. The shared packages select no look.
 
 Authorized 11 December 2026 in this separate chat. The user said “cool go ahead”
 after the proposed fresh-session Lime phase; the iPhone check remains deferred,

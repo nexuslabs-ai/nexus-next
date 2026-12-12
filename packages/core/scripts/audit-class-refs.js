@@ -14,7 +14,6 @@ const TARGETS = [
     css: 'packages/react/.storybook/preview.css',
     sources: 'packages/react/src',
   },
-  { css: 'apps/identity-lab/src/styles.css', sources: 'apps/identity-lab/src' },
 ];
 
 // The primitive/unknown `--nx-color-*` ban applies only to component code:
