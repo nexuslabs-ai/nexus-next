@@ -19,10 +19,6 @@ packages/tailwind/*.css
 # Untracked git worktree copies under .claude (full-repo clones, not part of the tree)
 .claude/worktrees/
 
-# Preserve spec table formatting; tokens.css is generated
-systems/lime/spec/
-systems/lime/styles/tokens.css
-
-# Preserve spec table formatting; tokens.css is generated
-systems/sodium/spec/
-systems/sodium/styles/tokens.css
+# Every system: preserve spec table formatting; tokens.css is generated
+systems/*/spec/
+systems/*/styles/tokens.css
