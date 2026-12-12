@@ -74,6 +74,27 @@ function findOverflows(minFieldWidth) {
       continue;
     }
     if (el.clientWidth === 0) continue;
+    const box = el.getBoundingClientRect();
+    const parent = el.parentElement?.closest('[data-slot]');
+    const parentBox = parent?.getBoundingClientRect();
+    const name = `${el.getAttribute('data-slot')} "${(el.textContent || '').trim().slice(0, 40)}"`;
+    if (box.right > window.innerWidth + 1 || box.left < -1) {
+      failures.push(
+        `${name} box ${Math.round(box.left)}-${Math.round(box.right)}px leaves the ${window.innerWidth}px viewport`
+      );
+    }
+    if (parentBox && box.right > parentBox.right + 1) {
+      failures.push(
+        `${name} box ends at ${Math.round(box.right)}px, past its control's ${Math.round(parentBox.right)}px`
+      );
+    }
+    // Ellipsis truncation is intended: the text is cut inside its own box.
+    const style = getComputedStyle(el);
+    const truncates =
+      style.textOverflow === 'ellipsis' &&
+      style.whiteSpace === 'nowrap' &&
+      (style.overflowX === 'hidden' || style.overflowX === 'clip');
+    if (truncates) continue;
     if (el.scrollWidth > el.clientWidth + 1) {
       const text = (
         el.textContent ||

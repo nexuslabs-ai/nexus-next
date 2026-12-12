@@ -929,3 +929,18 @@ the rewrite departs from those recipes or from the spec's prose.
 - **Stories.** The six dialog stories use Dialog, as Lime's do. The field
   stories and `FixedGeometry` use Input. The other stories use plain elements
   that read the tokens.
+
+## Lab
+
+- **Ellipsis truncation.** The spec truncates Button labels and Card and Dialog
+  titles with an ellipsis, so the lab's layout check lets an element whose
+  computed style has `text-overflow: ellipsis`, `white-space: nowrap` and
+  `overflow: hidden` or `clip` have `scrollWidth > clientWidth`. The gallery
+  keeps a long Button label, Card title and Dialog title to exercise it.
+- **Still fails.** Horizontal page scroll, any other `[data-slot]` element
+  whose text is wider than its box, any `[data-slot]` box that leaves the
+  viewport or ends past its parent control, a text field under 96px wide, and
+  a Dialog taller than the viewport.
+- **String labels only.** A Button truncates only when its label is one string.
+  A label built from several children, such as `Open {size} dialog`, does not
+  get the label wrapper and does not truncate.

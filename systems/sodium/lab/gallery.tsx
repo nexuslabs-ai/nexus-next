@@ -43,11 +43,6 @@ const variants = ['default', 'secondary', 'ghost', 'destructive'] as const;
 const sizes = ['sm', 'default', 'lg'] as const;
 const iconSizes = ['icon-sm', 'icon', 'icon-lg'] as const;
 const dialogSizes = ['sm', 'default', 'lg'] as const;
-const dialogTriggerNames = {
-  sm: 'small',
-  default: '',
-  lg: 'large',
-} as const;
 
 const mutedClass = 'nx:[color:var(--nx-color-muted-foreground)]';
 const rowClass = 'nx:flex nx:flex-wrap nx:items-center nx:[gap:12px]';
@@ -90,11 +85,18 @@ function ButtonsSection() {
           </div>
         </Section>
       ))}
+      <Section title="Button · long label">
+        <div className={rowClass}>
+          <Button>
+            Save every warehouse connection setting and notify the whole team
+          </Button>
+        </div>
+      </Section>
       <Section title="Button · sizes">
         <div className={rowClass}>
           {sizes.map((size) => (
             <Button key={size} size={size}>
-              {size} action
+              {`${size} action`}
             </Button>
           ))}
         </div>
@@ -233,7 +235,7 @@ function CardsSection() {
         <Section key={variant} title={`Card · ${variant}`}>
           <Card variant={variant}>
             <CardHeader>
-              <CardTitle>Warehouse</CardTitle>
+              <CardTitle>Warehouse connection</CardTitle>
               <CardDescription>
                 Quiet content and a single shared action.
               </CardDescription>
@@ -260,6 +262,21 @@ function CardsSection() {
           </Card>
         </Section>
       ))}
+      <Section title="Card · long title">
+        <Card>
+          <CardHeader>
+            <CardTitle>
+              Warehouse connection for the analytics events pipeline in
+              eu-west-1
+            </CardTitle>
+            <CardAction>
+              <Button variant="ghost" size="sm">
+                Edit
+              </Button>
+            </CardAction>
+          </CardHeader>
+        </Card>
+      </Section>
     </>
   );
 }
@@ -277,15 +294,11 @@ function DialogsSection() {
         {dialogSizes.map((size) => (
           <Dialog key={size}>
             <DialogTrigger asChild>
-              <Button variant="secondary">
-                Open{' '}
-                {dialogTriggerNames[size] && `${dialogTriggerNames[size]} `}
-                dialog
-              </Button>
+              <Button variant="secondary">{`Open ${size} dialog`}</Button>
             </DialogTrigger>
             <DialogContent size={size}>
               <DialogHeader>
-                <DialogTitle>Edit settings</DialogTitle>
+                <DialogTitle>Edit settings ({size})</DialogTitle>
                 <DialogDescription>
                   Changes apply to every connection that uses this warehouse.
                 </DialogDescription>
@@ -307,7 +320,7 @@ function DialogsSection() {
         ))}
         <Dialog>
           <DialogTrigger asChild>
-            <Button variant="secondary">Open quick dialog</Button>
+            <Button variant="secondary">Open no-close dialog</Button>
           </DialogTrigger>
           <DialogContent showCloseButton={false}>
             <DialogHeader>
@@ -328,7 +341,28 @@ function DialogsSection() {
         </Dialog>
         <Dialog>
           <DialogTrigger asChild>
-            <Button variant="secondary">Open long dialog</Button>
+            <Button variant="secondary">Open long title dialog</Button>
+          </DialogTrigger>
+          <DialogContent>
+            <DialogHeader>
+              <DialogTitle>
+                Edit settings for every warehouse connection in the analytics
+                events pipeline
+              </DialogTitle>
+              <DialogDescription>
+                The title truncates and the dialog stays inside the viewport.
+              </DialogDescription>
+            </DialogHeader>
+            <DialogFooter>
+              <DialogClose asChild>
+                <Button>Done</Button>
+              </DialogClose>
+            </DialogFooter>
+          </DialogContent>
+        </Dialog>
+        <Dialog>
+          <DialogTrigger asChild>
+            <Button variant="secondary">Open scrolling dialog</Button>
           </DialogTrigger>
           <DialogContent>
             <DialogHeader>
@@ -400,7 +434,7 @@ export function Gallery() {
                 aria-pressed={value === textSize}
                 onClick={() => setTextSize(value)}
               >
-                {value}% text
+                {`${value}% text`}
               </Button>
             ))}
           </div>
