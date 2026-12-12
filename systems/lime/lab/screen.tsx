@@ -1,5 +1,4 @@
-import { type ReactNode, StrictMode, useId, useState } from 'react';
-import { createRoot } from 'react-dom/client';
+import { type ReactNode, useId, useState } from 'react';
 
 import { Button } from '../components/button/button.tsx';
 import {
@@ -35,12 +34,11 @@ import {
 } from '../components/input-group/input-group.tsx';
 import { SystemScope } from '../scope/scope.tsx';
 
-import './lab.css';
-
 type Mode = 'light' | 'dark';
 
 const SAVE_DELAY_MS = 1200;
 const CONNECTION_NAME = 'Warehouse';
+const DEFAULT_FONT_SIZE = 14;
 
 const pageClass =
   'nx:mx-auto nx:flex nx:flex-col nx:[gap:24px] nx:[max-width:1120px] nx:[padding:32px_20px] nx:lg:[padding:48px_32px]';
@@ -206,7 +204,9 @@ function DangerZone() {
       <CardFooter>
         <Dialog onOpenChange={() => setConfirmation('')}>
           <DialogTrigger asChild>
-            <Button variant="destructive">Delete connection</Button>
+            <Button variant="destructive" data-screen-dialog="">
+              Delete connection
+            </Button>
           </DialogTrigger>
           <DialogContent size="sm">
             <DialogHeader>
@@ -246,8 +246,15 @@ function DangerZone() {
   );
 }
 
-function ConnectionSettingsScreen() {
+/** The `?text=200` query sets the starting text size so a script needs no clicks. */
+function initialLargeText() {
+  return new URLSearchParams(window.location.search).get('text') === '200';
+}
+
+/** A warehouse connection screen built only from Lime's components. */
+export function Screen() {
   const [mode, setMode] = useState<Mode>('light');
+  const [largeText, setLargeText] = useState(initialLargeText);
   const [saving, setSaving] = useState(false);
   const [savedAt, setSavedAt] = useState<string | null>(null);
 
@@ -260,7 +267,13 @@ function ConnectionSettingsScreen() {
   }
 
   return (
-    <SystemScope mode={mode} className="nx:[min-height:100svh]">
+    <SystemScope
+      mode={mode}
+      preferences={{
+        uiFontSize: largeText ? DEFAULT_FONT_SIZE * 2 : DEFAULT_FONT_SIZE,
+      }}
+      className="nx:[min-height:100svh]"
+    >
       <main className={pageClass}>
         <header className={headerClass}>
           <div className="nx:flex nx:flex-col nx:[gap:4px]">
@@ -270,7 +283,10 @@ function ConnectionSettingsScreen() {
             </p>
           </div>
           <div className={rowClass}>
-            <div role="group" aria-label="Color mode" className={rowClass}>
+            <Button asChild variant="ghost" size="sm">
+              <a href="./">Gallery</a>
+            </Button>
+            <div role="group" aria-label="Screen options" className={rowClass}>
               {(['light', 'dark'] as const).map((value) => (
                 <Button
                   key={value}
@@ -282,6 +298,14 @@ function ConnectionSettingsScreen() {
                   {value === 'light' ? 'Light' : 'Dark'}
                 </Button>
               ))}
+              <Button
+                size="sm"
+                variant={largeText ? 'secondary' : 'ghost'}
+                aria-pressed={largeText}
+                onClick={() => setLargeText(!largeText)}
+              >
+                200% text
+              </Button>
             </div>
             <Button variant="outline">Cancel</Button>
             <Button loading={saving} onClick={handleSave}>
@@ -300,11 +324,3 @@ function ConnectionSettingsScreen() {
     </SystemScope>
   );
 }
-
-const root = document.getElementById('root');
-if (!root) throw new Error('Lime screen root is missing.');
-createRoot(root).render(
-  <StrictMode>
-    <ConnectionSettingsScreen />
-  </StrictMode>
-);

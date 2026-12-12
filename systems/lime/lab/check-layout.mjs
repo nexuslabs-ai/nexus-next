@@ -1,5 +1,6 @@
-// Opens the built lab at 320px, phone and desktop widths, at 100% and 200%
-// text, and fails on horizontal page scroll or text that overflows its control.
+// Opens the built lab's gallery and screen at 320px, phone and desktop widths,
+// at 100% and 200% text, and fails on horizontal page scroll or text that
+// overflows its control.
 // The lab's layout script builds the lab, then runs this check.
 import { createReadStream, existsSync, statSync } from 'node:fs';
 import { createServer } from 'node:http';
@@ -154,6 +155,34 @@ async function checkRun(browser, viewport, text) {
         await page.keyboard.press('Escape');
         await dialog.waitFor({ state: 'detached' });
       }
+    }
+
+    // The screen, then each of its dialogs open.
+    await page.goto(`${origin}/?view=screen&text=${text}`);
+    await page.evaluate(() => document.fonts.ready);
+    const screenFound = [
+      ...(await page.evaluate(pageOverflow)),
+      ...(await page.evaluate(findOverflows, MIN_FIELD_WIDTH)),
+    ];
+    failures.push(...screenFound.map((message) => `screen: ${message}`));
+    const screenTriggers = page.locator('[data-screen-dialog]');
+    for (let i = 0; i < (await screenTriggers.count()); i++) {
+      const trigger = screenTriggers.nth(i);
+      const name = await trigger.innerText();
+      await trigger.scrollIntoViewIfNeeded();
+      await trigger.click();
+      const dialog = page.getByRole('dialog');
+      await dialog.and(page.locator('[data-state=open]')).waitFor();
+      await dialog.evaluate((el) =>
+        Promise.all(el.getAnimations().map((a) => a.finished))
+      );
+      const found = [
+        ...(await page.evaluate(pageOverflow)),
+        ...(await page.evaluate(findOverflows, MIN_FIELD_WIDTH)),
+      ];
+      failures.push(...found.map((message) => `screen ${name}: ${message}`));
+      await page.keyboard.press('Escape');
+      await dialog.waitFor({ state: 'detached' });
     }
   } finally {
     await page.close();

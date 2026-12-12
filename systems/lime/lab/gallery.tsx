@@ -390,6 +390,9 @@ export function Gallery() {
           <h1 className="nx:[margin:0] nx:[overflow-wrap:anywhere]">
             Lime lab ({chosenBrand})
           </h1>
+          <Button asChild variant="ghost" size="sm">
+            <a href="?view=screen">Screen</a>
+          </Button>
           <div role="group" aria-label="Text size" className={rowClass}>
             {(Object.keys(textSizes) as TextSize[]).map((value) => (
               <Button
