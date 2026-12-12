@@ -44,29 +44,35 @@ Then state each of these:
 | Accent | Whether the system needs a second color. If yes, name it and give its rules. |
 | Dark mode | How the dark brand color relates to the light one. |
 | Contrast | The text tiers and floors the system must meet, and the edges and focus outlines it must keep visible. |
-| Focus | The focus outline color. It defaults to the text color, not a brand color. |
+| Focus | The focus outline color on each fill it sits on, and the edge pairs that keep it visible. |
 
 ## Typography
 
 List the font families, weights and sizes. Give the text roles and which
-component part uses each. Name the license file that covers each font. Fonts
-are subset to the characters the system needs and rendered with antialiased
-smoothing.
+component part uses each. Name the license file that covers each font. State the
+subset's Unicode ranges, and the `-webkit-font-smoothing` and
+`-moz-osx-font-smoothing` values with their default.
 
 ## Fixed values
 
 List every non-color value: radius, spacing, borders, shadows, motion, and
 effects. State each exactly. Put the full list in Appendix A.
 
-For motion, state the state-change duration; the Dialog's enter and exit
-durations, with the exit 20–30% faster, and whether it enters with a rise of at
-most 4px or a scale from 0.97; and a curve for each easing role: ease-out for
-entering, ease-in for leaving, ease-in-out for moving on screen and `ease` for
-color and border changes. The scrim shares the Dialog's timing. State whether
-the system opts out of the 0.96 press scale; opt out only for dense,
-high-frequency screens, and then for every Button in the system. State which form
-gates hover-only effects: `@media (hover: hover) and (pointer: fine)`, or
-Tailwind v4's `hover:` variant, which supplies only `(hover: hover)`.
+For motion, state each value in this table.
+
+| Value | What to state |
+| --- | --- |
+| State duration | The duration of color and border changes. |
+| State-change properties | The properties a state change transitions. Never `all`. |
+| Movement properties | The properties movement animates. |
+| Easing roles | A curve for entering, leaving, moving on screen, and color and border changes. |
+| Dialog enter and exit | Both durations, and how the exit relates to the entrance. |
+| Dialog entrance | Opacity alone, or opacity with a translation or a scale, with its size. |
+| Scrim | Whether the scrim shares the Dialog's timing. |
+| Overlays | The start scale, origin and timing of Select, Menu and Popover. |
+| Press feedback | The pressed scale and curve, the variants and inputs it covers, or that the system has none. |
+| Keyboard motion | What happens on keyboard-initiated actions, and how the system detects them. |
+| Hover-only effects | Which effects need a hover-capable pointer, and the query or variant that gates them. |
 
 ## Components
 
@@ -78,18 +84,18 @@ One subsection per component, in this order. Use the same sub-headings in each.
 - **Parts.** Every part of the anatomy, in reading order, with its look.
 - **States.** Rest, hover, pressed, focus, disabled, loading, invalid and any
   other state the component has. State what changes in each, in light and dark.
-  Transitions name their properties, never `all`. Focus outlines appear
-  instantly, and keyboard-initiated changes never animate.
+  State which changes transition and which appear at once, including focus.
 - **Behavior notes.** Anything the system adds to the shared behavior, such as
-  an entry animation. Overlays anchored to a trigger, such as Select, Menu and
-  Popover, scale from that trigger; modals stay centered.
+  an entry animation. For an overlay anchored to a trigger, such as Select, Menu
+  or Popover, state where its motion starts.
 
 ## Scope and preferences
 
 State how light and dark are chosen. State which preferences apply (text size,
-reduced motion) and what each changes; reduced motion removes the press scale and
-all transitions, and nothing transitions while the theme switches. State where
-dialogs and other portals render.
+reduced motion, font smoothing), what each changes and its default.
+
+State what happens to transitions while the theme switches. State where dialogs
+and other portals render.
 
 ## Deliberate adaptations
 

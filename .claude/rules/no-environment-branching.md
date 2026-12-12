@@ -10,7 +10,7 @@ Every environment branch is a code path nobody on the team is looking at and CI 
 - No `@supports` feature-detection fallbacks — not as the at-rule, not as a Tailwind `supports-[…]:` / `not-supports-[…]:` variant, and not as `CSS.supports()`.
 - No `prefers-reduced-motion`, `prefers-reduced-transparency`, or any other `prefers-reduced-*` query.
 - No `prefers-contrast` (Tailwind `contrast-more:` / `contrast-less:`) or `inverted-colors` queries.
-- No `pointer` / `any-pointer` or `hover` / `any-hover` media queries written by hand, such as `[@media(hover:hover)]:`. The plain `hover:` variant is fine.
+- No `pointer` / `any-pointer` or `hover` / `any-hover` media queries written by hand, such as `[@media(hover:hover)]:`, except the one below. The plain `hover:` variant is fine.
 - No user-agent sniffing.
 - No browser-floor policy registry.
 - No feature that is not Baseline widely available across major browsers. Pick a simpler approach instead.
@@ -19,9 +19,11 @@ A component has **one appearance per variant × size × theme**. That is the who
 
 If a platform cannot render something, the fix is to pick a simpler primitive — not to add a second code path behind a query.
 
-## The One Exception
+## The Exceptions
 
 `prefers-color-scheme` stays. Light/dark is a product feature nxds ships deliberately, not environment branching.
+
+`@media (hover: hover) and (pointer: fine)` around hover-only effects is the one allowed pointer query.
 
 ## What This Does Not Cover
 
