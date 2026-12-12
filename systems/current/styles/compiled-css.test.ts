@@ -13,7 +13,7 @@ import { beforeAll, describe, expect, it } from 'vitest';
 const stylesDir = dirname(fileURLToPath(import.meta.url));
 // The folders whose .ts and .tsx files hold nx: classes. A listed folder that
 // does not exist fails the read.
-const CANDIDATE_SOURCES: string[] = ['scope', 'components'];
+const CANDIDATE_SOURCES: string[] = ['scope', 'components', 'lab'];
 const systemRoot = realpathSync(join(stylesDir, '..'));
 const tailwindRoot = dirname(
   realpathSync(
@@ -197,7 +197,7 @@ describe('compiled CSS', () => {
     const classes = [...cssByClass.keys()].filter(
       (name) => !MARKER_CLASSES.test(name)
     );
-    expect(classes.length, `${classes.length} classes`).toBeGreaterThan(0);
+    expect(classes.length, `${classes.length} classes`).toBeGreaterThan(100);
     expect(classes.filter((name) => cssByClass.get(name) === null)).toEqual([]);
   });
 

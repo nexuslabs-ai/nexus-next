@@ -17,6 +17,7 @@ const nameGlobs = [
   'lib/**/*',
   'scope/**/*',
   'components/**/*.{ts,tsx}',
+  'lab/**/*.{ts,tsx,mjs,html,css}',
   'color/brands.ts',
 ];
 
