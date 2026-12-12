@@ -151,17 +151,6 @@ hierarchy while fixing accessibility defects; record the changes in its GAPS.md.
 No source behavior, runtime compatibility, contrast pass or phone acceptance is
 claimed by this recipe.
 
-Changed from the published page to meet this repository's floors: light muted moves from stone 600 to 700 (#716B66 to #58524D; it was Lc 71 on the well). Dark muted moves from stone 400 to 200 (#AAA49E to #E5DED9; it was Lc 47–53). Dark action moves from merlot 400/300/200 to 300/200/100 for rest, hover and pressed, because the stone-950 label on merlot 400 was Lc 48. Dark link moves from merlot 300 to 200. In dark, one danger role serves text, invalid edge and destructive fill: ember 200 with a stone-950 label, hover 100 and pressed 50; the published page used ember 300 text at Lc 66 and an ember 600 fill with white. Dark success and warning text move from step 300 to 200, dark info from slate 300 to 200, light current nav text from merlot 700 to 800 and dark current nav text from merlot 200 to 100. Dialogs use surface instead of the published raised step, so hover and pressed stay distinct inside them. Field values are 16px at every size; the published compact fields used 13px on wide screens.
-
-Measured on the hex values above with the generator's APCA 0.0.98G-4g formula (the apca-w3 constants that `systems/lime/color/engine/measure.ts` uses) and the WCAG 2 ratio. Each mode has 60 checks. 27 body pairs need Lc 75 and 4.5:1: text, muted and danger on page, surface, well and field; danger and text on danger-wash; link on page and surface; success and warning on their wash and on surface; and the local nav, selected, inverse, accent and info text. Nine ui pairs need Lc 60 and 4.5:1: text on surface-hover and surface-pressed, muted placeholder on surface-hover, and on-action and on-danger on rest, hover and pressed. Fourteen edges need 3:1: control-edge, focus and the invalid danger edge on each surface, and the saffron mark. Ten rest/hover/pressed neighbours need an OKLab distance of 0.02. No text uses the incidental tier. All 120 checks pass. The lowest results are body Lc 75.8 (dark nav text), ui Lc 64.6 (dark on-action on action), text 6.01:1 (light success on its wash), edge 3.38:1 (light control-edge on well) and state distance 0.027. Plum and Indigo pass the same 120 checks; their lowest on-action results are Lc 63.7 and 64.9.
-
-Apply every item in Implementation acceptance below.
-Before accepting this system, render the five components together and compare
-against this reference lock. Preserve the direction's geometry, density and
-hierarchy while fixing accessibility defects; record the changes in its GAPS.md.
-No source behavior, runtime compatibility, contrast pass or phone acceptance is
-claimed by this recipe.
-
 ## Architecture and ownership
 
 Use React 19. A future system owns its tokens, components, styles, fonts, scope,
