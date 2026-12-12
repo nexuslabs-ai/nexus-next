@@ -717,12 +717,53 @@ git commit -m "feat(current): add Current's proving screen and flow"
 
 ---
 
-### Task 14: Summary, acceptance map and the full gate
+### Polish rounds (Tasks 14–17)
+
+Added on 12 December 2026 at the user's request, relayed by the main session: four rounds that apply Emil Kowalski's design-engineering skills to Current, with `emil-design-eng` as the overall lens. The skills are installed at `~/.claude/skills/<name>/SKILL.md`, some with a `references/` folder. They are paid, licensed content and this repository is public: never copy skill text into the repository, and cite a skill by name only.
+
+**Precedence (binding).** The skills are guidance. These win:
+
+1. **Project rules beat skill advice.** `no-environment-branching.md`: no `prefers-reduced-motion`, no hand-written hover or pointer media queries, no forced-colors or `@supports` queries; reduced motion stays the scope's explicit preference, and Tailwind's plain `hover:` already guards sticky hover on touch. `testing.md`: stories are tests, no snapshots. `component-owned-styling.md` and `pilot-scope.md` as before.
+2. **The recipe wins on any value it states.** Skills fill what the recipe leaves open and fix real defects: accessibility, broken or missing states, layout shift, overflow, interruptible motion. Every change that departs from the recipe or fills a gap gets a `GAPS.md` entry naming the skill as the reason.
+3. **Color.** The brand color stays exact, the contrast floors stay (APCA tiers, 3:1 edges, WCAG 4.5:1 after the fixer), and `check` still passes for every listed brand.
+4. **Phone.** Code-level fixes only (`emil-mobile-native`). No real-device checks.
+5. **Licence.** No skill text in the repository. Name the skill, describe the change in our own words.
+
+**Each round runs the same way.**
+
+- [ ] **Step 1: Audit, read-only.** Read the round's skills. Audit `components/`, `styles/`, `scope/`, `lab/` and the stories against them. Write each finding to the workspace file `polish-<round>-findings.md` (git-ignored, never committed): id, skill, file:line, what is wrong, proposed fix.
+- [ ] **Step 2: Triage.** Mark each finding kept or rejected, naming the precedence rule that rejects it, or "not a defect" with the reason.
+- [ ] **Step 3: Fix what survives**, each with proof: a story assertion, a check or a unit test. No snapshots. A fix that changes a color re-runs `check` for every brand.
+- [ ] **Step 4: Record.** `GAPS.md` "Polish rounds" gets the round's counts (found, fixed, rejected with the rule) and one entry for every fix that departs from or fills the recipe, naming the skill. The Summary lists any new invented value.
+- [ ] **Step 5: Run the gates.** `pnpm -F ./systems/current check`, `pnpm vitest run --project=unit systems/current`, `pnpm -F ./systems/current test`, `pnpm -F ./systems/current layout`, `pnpm -F ./systems/current typecheck`, `pnpm exec eslint systems/current --max-warnings 0`, `pnpm exec prettier --check systems/current`, `node scripts/check-systems.mjs`. All exit 0.
+- [ ] **Step 6: Commit** the round's fixes and `GAPS.md`: `polish(current): round <n>, <topic>`.
+
+### Task 14: Polish round 1, foundation
+
+Layout, type, color and depth. Skills: `emil-design-foundations`, `emil-typography`, `emil-color`, `emil-surfaces`.
+
+### Task 15: Polish round 2, building the interface
+
+Components, forms, motion and the system. Skills: `emil-component-design`, `emil-forms-and-inputs`, `emil-interaction-details`, `emil-animate`, `emil-choreograph`, `emil-find-animation-opportunities`, `emil-remove-animations`, `emil-improve-animations`, `emil-review-animations`, `emil-design-system-review`, and `emil-kitchen-sink` to judge the existing lab gallery (no second page).
+
+### Task 16: Polish round 3, refining and reviewing
+
+Fast, accessible, phone and pre-ship. Skills: `emil-performance`, `emil-fix-layout-shift`, `emil-touch-and-accessibility`, `emil-mobile-native`, `emil-break-ui`, `emil-interrupt-ui`, `emil-ui-polish`, `emil-ui-review`, and `emil-prep-for-prod` for the accessibility, performance, mobile, forms, states, motion, theming and content lanes only (no marketing or SEO).
+
+### Task 17: Polish round 4, cleaning up after the agent
+
+Skills: `emil-unslop-design`, and `emil-unslop-writing` for story copy, lab copy, `GAPS.md` and code comments.
+
+Skipped on purpose, because they don't apply to a web component system: animate-expo, gestures, apple-design, ask-sonner, ask-lapse, ask-emil, design-system-setup, prototype, get-creative, product-thinking, pick-ui-library, build-a-tool, borrow-a-brain, package-my-work, writing-skills, learn-taste. The three vocabulary glossaries are reference only.
+
+---
+
+### Task 18: Summary, acceptance map and the full gate
 
 **Files:**
 - Modify: `systems/current/GAPS.md` only. No root file, shared doc or rule changes: the root config already covers Current.
 
-- [ ] **Step 1: Finish `GAPS.md`.** Complete the Summary table above the detailed entries, on one screen: the generated fixer moves, every part or value the agent invented (each linking to its entry), and every recipe item not met or open. Then add an "Acceptance" section mapping each floor row and recipe addition to the check that proves it, and "Open items": the visual comparison against the reference lock, the real-phone check, the borderless and ghost field boundaries, and anything else not met.
+- [ ] **Step 1: Finish `GAPS.md`.** Complete the Summary table above the detailed entries, on one screen: the generated fixer moves, every part or value the agent invented (each linking to its entry), every recipe item not met or open, and one line per polish round with its found, fixed and rejected counts. Then add an "Acceptance" section mapping each floor row and recipe addition to the check that proves it, and "Open items": the visual comparison against the reference lock, the real-phone check, the borderless and ghost field boundaries, and anything else not met.
 
 - [ ] **Step 2: Confirm Current is separate**
 
