@@ -1,0 +1,36 @@
+@utility dialog-presence {
+  &[data-state='open'] {
+    animation: nx-fade-in var(--nx-motion-duration-default)
+      var(--nx-motion-ease-enter);
+  }
+  &[data-state='closed'] {
+    animation: nx-fade-out var(--nx-motion-duration-fast)
+      var(--nx-motion-ease-exit) forwards;
+  }
+}
+@utility scrim-presence {
+  &[data-state='open'] {
+    animation: nx-fade-in var(--nx-motion-duration-default)
+      var(--nx-motion-ease-enter);
+  }
+  &[data-state='closed'] {
+    animation: nx-fade-out var(--nx-motion-duration-fast)
+      var(--nx-motion-ease-enter) forwards;
+  }
+}
+@keyframes nx-fade-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+@keyframes nx-fade-out {
+  from {
+    opacity: 1;
+  }
+  to {
+    opacity: 0;
+  }
+}

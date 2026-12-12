@@ -416,3 +416,150 @@ color its rule gives it.
 - **Navy's two focus colors meet.** Navy's general focus outline and focused
   field edge both land on the 3:1 floor and look alike. They never show
   together: a focused field draws no general outline.
+
+## Styles
+
+The style blocks are `styles/button.css`, `styles/field.css` and
+`styles/dialog.css`. They rewrite today's recipes
+(`packages/react/src/components/*/looks/sodium.*` and
+`packages/react/src/looks/foundation-classes.ts`). Each entry names a place where
+the rewrite departs from those recipes or from the spec's prose.
+
+- **One rule per Button state.** Today's recipe repeats its hover, held and
+  disabled declarations for every variant, and again for each `data-force-*`
+  attribute. It writes the interactive guard 108 times. `button-state` writes
+  rest, hover, held, pending and disabled once each, and each guard once. Variant
+  classes set the `--nx-button-*` slots those rules read. The `data-force-*`
+  selectors are gone, so a story shows a state by producing it.
+- **Required and optional slots.** Every variant sets `--nx-button-fill`,
+  `-fill-hover`, `-fill-press`, `-text`, `-text-hover`, `-edge` and
+  `-edge-hover`. `--nx-button-ring`, `-light-hover`, `-overlay-hover` and
+  `-overlay-press` fall back to transparent when a variant leaves them unset.
+  Ghost and destructive therefore draw a transparent 1px halo, which shows
+  nothing, where the source draws none.
+- **Disabled ghost.** The spec keeps a disabled ghost transparent with no edge.
+  Every other variant takes the `disabled` fill and the `border-default` edge.
+  Two slots carry the exception: `--nx-button-fill-disabled` and
+  `--nx-button-edge-disabled`. They default to `disabled` and `border-default`,
+  and ghost sets both to transparent. Secondary's disabled edge is
+  `border-default`, which equals its resting `secondary-border`, so it keeps its
+  rest edge as the spec asks.
+- **Held text.** The held rule reads `--nx-button-text-hover`. For default,
+  secondary and destructive that is the resting label color. For ghost it is
+  `foreground`, the spec's held ghost text.
+- **Light and wash share one image.** The light and the destructive wash are
+  both `background-image` layers, so `button-state` paints them in one
+  declaration: the wash on top, then the two light gradients. `light` turns the
+  light on. It sets the resting light from `--nx-button-light` and the lit
+  motion below. No two utilities on a Button set the same property, because
+  Tailwind would order them by its own rules.
+- **State variables.** `--nx-light` is the current light and `--nx-wash` the
+  current wash. Each state sets them. `--nx-wash` is transparent at rest,
+  `--nx-button-overlay-hover` on hover and `--nx-button-overlay-press` while
+  held. Neither is a slot.
+- **Motion follows the declarations.** The spec's summary gives every Button
+  240ms colors and a 320ms light on the soft curve. Its `quiet` and `slab-fail`
+  declarations move ghost and destructive at 80ms with `--ease-out`. Today's
+  recipe follows the declarations, as `docs/phase-2/DESIGN-REVIEW.md` records,
+  and so does the rewrite. `button-state` moves an unlit Button at 80ms with
+  `ease-enter`. `light` sets `--nx-light-durations` (240ms for colors, edge and
+  halo, 320ms for the light) and `--nx-light-easing` (`ease-soft`), which
+  `button-state` reads with the unlit pace as the fallback. Held is 80ms with
+  `ease-enter` for every variant.
+- **Registered light.** `@property --nx-light` is a `<color>` that does not
+  inherit and starts transparent. The source registers `--k` with
+  `inherits: true`. Only the Button reads it, on itself, so it does not need to
+  inherit. A Button without `light` paints transparent light gradients.
+- **Tailwind's property fallback.** Tailwind gives every registered property a
+  fallback in its own `*, ::before, ::after, ::backdrop` rule, for browsers
+  without `@property`. The compiled CSS therefore sets `--nx-light: transparent`
+  there. That is Tailwind's output, and the only `--nx-*` variable it sets.
+  `compiled-css.test.ts` allows it for registered `--nx-*` names only.
+- **Cursors live with their states.** `button-state` sets `not-allowed` in its
+  disabled rule and `progress` in its pending rule, so `button-base` writes no
+  state but focus.
+- **No tabular figures on labels.** The spec's label roles use tabular numbers.
+  Every face in the label's mono stack is monospaced, so its digits are already
+  tabular. A size class's `font` shorthand also resets `font-variant-numeric`,
+  and Tailwind emits an arbitrary `font` after every utility. Today's recipe
+  loses its `tabular-nums` that way.
+- **Pending mark.** `pending-mark` draws the spec's four 3px cells with 2px gaps.
+  The 2px is written in the block, because `--space-0-5` is not emitted. Its
+  play state reads `--nx-preference-animation-play-state`, so the reduced-motion
+  preference stops it on its first cell. It mirrors under `:dir(rtl)`.
+- **Field states through variables.** `field` paints from `--nx-field-fill`,
+  `-edge`, `-text`, `-text-subtle` and `-halo`, and each state sets them. A text
+  control inside an InputGroup inherits them, so its placeholder and autofill
+  fill follow the box's state. They are state variables. The field's only slots
+  are `--nx-field-height` and `--nx-field-inset`.
+- **Field edge.** The spec draws the resting and hovered edges with
+  `--field-edge` (`--line`) and `--field-edge-hover`. `field` uses
+  `control-border` and `control-border-hover`, the tokens the edge pairs
+  protect. See "Resting field edge" and "Hovered field edge". The disabled edge
+  stays `border-default`, the spec's `--line`. The invalid edge is
+  `error-border`, the spec's `--fail`.
+- **Invalid focus.** Normal focus draws one edge. Invalid focus adds an inset
+  `error-border` line inside it. Some upstream prose doubles the normal focus
+  edge too. The spec's inspected declarations do not, and `field` follows them.
+- **Field precedence.** Each state outranks the one before it: hover, focus,
+  invalid, invalid with focus, disabled. The spec's stylesheet orders them the
+  same way. Hover skips a field that is
+  focused, disabled, read-only or invalid, or holds a text control that is.
+  Invalid with focus outranks disabled by specificity, as the source's does. That
+  shows only when a group's disabled, invalid control sits beside a focused
+  button.
+- **Field height.** `field` sets
+  `min-height: max(var(--nx-field-height), calc(1lh + 8px))`. A one-line field
+  comes out the same as with `height`. A group holding a textarea or a block
+  addon grows without an override.
+- **Placeholder and addon text.** `field` sets `--nx-field-text-subtle` to
+  `muted-foreground-subtle`, or `disabled-foreground` when disabled.
+  `field-input` paints its placeholder from it, and InputGroup addons can read it
+  too. Today's recipe wrote the disabled placeholder and addon colors as
+  separate rules.
+- **Focus outline on the text control.** `field-input` hides the browser's
+  focus outline with Tailwind's `outline-hidden`, as
+  `.claude/rules/pilot-scope.md` asks. Its forced-colors branch is Tailwind's
+  output. It sits on the text control, not the box, so a Button inside an
+  InputGroup keeps its outline.
+- **Autofill.** `field` paints over the browser's autofill fill with an inset
+  shadow in its current fill, and keeps its halo when the field is the input
+  itself. `field-input` sets the autofilled value and caret to the field's text
+  color, because the browser forces its own text color on autofill. Today's
+  recipe also clipped the autofill background to the text. The inset shadow
+  already covers it.
+- **Dropped field details.** Today's recipe gave read-only fields a default
+  cursor and styled the file selector button. The spec gives neither. Read-only
+  fields keep the browser's text cursor, and no file button is drawn.
+- **Removed variants.** Today's outline, dashed, error and link Buttons and its
+  borderless and ghost Inputs are not carried. The spec defines none of them.
+- **No Card block.** Card has no states, so its component classes carry its
+  look, as Lime's do.
+- **Dialog presence.** Today's recipe faded the surface in with `@starting-style`
+  and kept it mounted on close with an unread `nx-dialog-presence` keyframe.
+  `@starting-style` reached Baseline in August 2024 and is not widely available
+  until February 2027. `dialog-presence` and `scrim-presence` use `nx-fade-in`
+  and `nx-fade-out` keyframes, as Lime's do, and Radix Presence waits for the
+  fade-out. No presence keyframe is needed. Reopening during the 120ms fade-out
+  restarts the fade-in from transparent, where a transition would reverse.
+- **Dialog motion.** The surface fades in over 160ms with `ease-enter` (the
+  spec's `--ease-out`) and out over 120ms with `ease-exit` (`--ease-in`). It
+  does not scale or move.
+- **Scrim easing.** The source scrim uses Tailwind's `ease-out` class, which
+  compiles to `var(--ease-out)`. The scrim renders inside the source's scope,
+  which sets `--ease-out` to the house curve. So the source scrim fades both
+  ways on `cubic-bezier(0.2, 0.8, 0.2, 1)`, and `scrim-presence` uses
+  `ease-enter` in and out. Today's recipe used Tailwind's default
+  `cubic-bezier(0, 0, 0.2, 1)`.
+- **Fonts.** `fonts/` holds copies of `apps/identity-lab/public/fonts/sodium/`:
+  Inter Display and Commit Mono at weight 400, each with its OFL notice. Their
+  hashes match `docs/phase-0/import-manifest.json`. The source loads them from
+  design.how first. This system serves only its local copies, so a page makes
+  no external font request. `fonts/manifest.json` gives each file's hash and
+  license.
+- **New names.** Utilities: `button-base`, `button-state`, `light`,
+  `pending-mark`, `field`, `field-input`, `dialog-presence` and
+  `scrim-presence`. Keyframes: `nx-pending`, `nx-fade-in` and `nx-fade-out`.
+  Variables: `--nx-light`, `--nx-wash`, `--nx-light-durations`,
+  `--nx-light-easing`, the fourteen `--nx-button-*` slots and the seven
+  `--nx-field-*` variables above.

@@ -37,11 +37,6 @@ const systemScopes = systemSources('scope/**/*.{ts,tsx}');
 const systemLabs = systemSources('lab/**/*.{ts,tsx}');
 const systemLayoutChecks = systemSources('lab/check-layout.mjs');
 
-const limeTailwindClasses = nxdsTailwindClassesConfig({
-  files: ['systems/lime/**/*.{ts,tsx}'],
-  entryPoint: repoPath('systems/lime/styles/index.css'),
-});
-const limeTailwindSettings = limeTailwindClasses.settings['better-tailwindcss'];
 // A design system keeps class strings and class maps in variables named
 // `…Classes`, so their classes are linted.
 const systemClassSelectors = [
@@ -51,6 +46,24 @@ const systemClassSelectors = [
     match: [{ type: 'strings' }, { type: 'objectValues' }],
   },
 ];
+
+// Each system's classes are checked against its own style entry point.
+const systemTailwindClasses = systems.map((system) => {
+  const config = nxdsTailwindClassesConfig({
+    files: [`systems/${system}/**/*.{ts,tsx}`],
+    entryPoint: repoPath(`systems/${system}/styles/index.css`),
+  });
+  const settings = config.settings['better-tailwindcss'];
+  return {
+    ...config,
+    settings: {
+      'better-tailwindcss': {
+        ...settings,
+        selectors: [...settings.selectors, ...systemClassSelectors],
+      },
+    },
+  };
+});
 
 const radiusBaseConsumer = String.raw`/rounded(?:-[a-z]{1,2})?-base\b|radius-base/`;
 const radiusBaseMessage =
@@ -322,7 +335,7 @@ export default tseslint.config(
   // nxds: enforce documented component rules as lint — nx: class conventions
   // (ported from the former lint-nx-prefix Claude hook), composition over
   // render props, and handler extraction. Scoped to component-bearing source
-  // (React package, apps and Lime). Hand-written stories are linted too; any
+  // (React package, apps and systems). Hand-written stories are linted too; any
   // `__generated__` output stays excluded via the global ignore.
   {
     files: [
@@ -363,15 +376,7 @@ export default tseslint.config(
     files: ['apps/identity-lab/**/*.{ts,tsx}'],
     entryPoint: repoPath('apps/identity-lab/src/styles.css'),
   }),
-  {
-    ...limeTailwindClasses,
-    settings: {
-      'better-tailwindcss': {
-        ...limeTailwindSettings,
-        selectors: [...limeTailwindSettings.selectors, ...systemClassSelectors],
-      },
-    },
-  },
+  ...systemTailwindClasses,
 
   // Button consumes --nx-radius-base, and FilterConditionField's joined
   // segment follows it (both documented in theming/overrides). The exemption
