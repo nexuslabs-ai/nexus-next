@@ -573,6 +573,39 @@ the rewrite departs from those recipes or from the spec's prose.
   `--nx-lit-duration`, `--nx-light-duration`, `--nx-lit-easing`, the fourteen
   `--nx-button-*` slots and the seven `--nx-field-*` variables above.
 
+## Button
+
+- **Icon sizes.** The spec gives three icon squares (26, 32 and 36px, no
+  horizontal padding) and no names for them. Button keeps Lime's `icon-sm`,
+  `icon` and `icon-lg`. Each takes the label role of the text size at its
+  height, so it shares the `max(token, 1lh + 8px)` floor. At a larger text size
+  an icon square grows with the text buttons beside it, so a row stays one
+  height. The source keeps its icon squares at 26, 32 and 36px whatever the text
+  size.
+- **Glyph size.** The spec sets icon glyphs at 16px. Button sizes every `svg`
+  inside it to `--nx-icon-size-md` (the spec's `--icon`) from the root. An
+  icon-only button's glyph is a child, not a slot, so a rule on the icon slots
+  alone would miss it.
+- **Trailing icon.** The spec cuts the end padding to 8, 10 and 14px beside a
+  direct trailing SVG. `endIcon` wraps its SVG in a slot, so the cut also
+  applies when `data-end-icon` is set. A trailing SVG passed as a child still
+  cuts it.
+- **Button group size.** The source Button inherited its size from an enclosing
+  ButtonGroup when no `size` was set. This system has no ButtonGroup, so the
+  inheritance is dropped and `size` defaults to `default`. A component that
+  wants a different size passes it explicitly.
+- **Pending focus.** The spec's source keeps a pending button focusable, and the
+  spec leaves focus during pending to be designed. Button keeps Lime's
+  behavior: `loading` sets native `disabled`, so the browser moves focus off the
+  button while it is pending. The disabled state and the capture guards block
+  repeat activation. Today's Sodium Button does the same, as `docs/phase-2`
+  records. A flow that needs focus back after a failed save moves it itself.
+- **Pending layout.** The spec asks for a stable width and name while pending
+  and does not place the mark. Button keeps Lime's anatomy: the label stays in
+  place at opacity 0 and the pending mark sits centered over it.
+- **Unused anatomy attribute.** `data-icon-only` stays on Button. It is part of
+  the anatomy shared across systems, although no rule here selects on it.
+
 ## Scope
 
 - **No motion scale.** The spec has no press or enter scale, so the scope
