@@ -137,18 +137,21 @@ text-size preference. Content must grow rather than clip.
 | Card padding / row gap | 16 / 14px |
 | Dialog widths | 400 / 520 / 640px |
 | Dialog header, body, footer padding | 24px each |
-| State / Dialog duration | 120 / 240ms; the Dialog and its scrim leave in 180ms |
+| State duration | 120ms |
+| Dialog enter / exit | 240ms / 180ms; opacity with a 4px rise, centered |
+| Easing by role | enter cubic-bezier(0.2, 0.8, 0.2, 1); exit cubic-bezier(0.32, 0, 0.67, 0); move cubic-bezier(0.37, 0, 0.63, 1); color and border `ease`, cubic-bezier(0.25, 0.1, 0.25, 1) |
+| Press scale | 0.96 while pressed, 150ms ease-out; no opt-out |
+| Hover-only effects | `@media (hover: hover) and (pointer: fine)` |
 | Table row height, compact / comfortable | 36 / 44px; comfortable is the default |
 | Status radius | 999px (pill) |
 | Line / control-edge / focus width | 1 / 1 / 2px |
 | Resting / floating / overlay shadow | Layered, so each reads as physical. Light 0 0 0 1px rgba(36,33,30,0.04), 0 1px 2px rgba(36,33,30,0.06) / 0 1px 2px rgba(36,33,30,0.06), 0 4px 8px rgba(36,33,30,0.08), 0 12px 24px rgba(36,33,30,0.10) / 0 2px 4px rgba(36,33,30,0.08), 0 8px 16px rgba(36,33,30,0.12), 0 24px 48px rgba(36,33,30,0.16); dark the same offsets in black at 0.4, 0.3 and 0.45 |
-| Easing | cubic-bezier(0.2, 0.8, 0.2, 1) |
 | Interaction states | Hover, selected and current states change color, never font weight, so text never reflows |
 | Press | Pressed fills show at once on pointer-down and ease back over 120ms; the action fires on release |
 | Hit areas | Compact 36px controls extend their hit area to 44px with a pseudo-element wherever it does not overlap a neighbor |
 | Pending | The arc turns once every 700ms, linear, beside a plain status line ("Uploading invoice.pdf") |
-| Resolving an item | The item fades and rises 4px over 200ms; then the items below move up by transform over 200ms on an ease-in-out curve, never by animating height |
-| Card hover | An interactive card fades in the floating shadow over 120ms. The shadow sits on its own layer, so only opacity animates; the card never moves or scales |
+| Resolving an item | The item fades and rises 4px over 200ms; then the items below move up by transform over 200ms on the move curve, never by animating height |
+| Card hover | Behind the hover query, an interactive card fades in the floating shadow over 120ms. The shadow sits on its own layer, so only opacity animates; the card never moves or scales |
 | Icons | Lucide 0.469.0, 2px stroke, round caps |
 
 Use the spacing scale and preference rules below. A label wrapping to two lines
@@ -157,11 +160,11 @@ at least 44px hit areas for standalone compact icon actions without overlap.
 
 ## Five component recipes
 
-- **Button:** 8px corners. Default is harbor teal with a white label; secondary sits on surface with the control edge. Buttons are never pills, because pills mean status. Labels say exactly what happens ("Upload invoice", "Rebook to dock 6"). Press darkens the fill at once and eases back over 120ms on release.
+- **Button:** 8px corners. Default is harbor teal with a white label; secondary sits on surface with the control edge. Buttons are never pills, because pills mean status. Labels say exactly what happens ("Upload invoice", "Rebook to dock 6"). Press darkens the fill at once and scales the button to 0.96.
 - **Input:** an 8px field with a label above and a hint below written as a plain sentence. Errors say what happened and how to fix it. Field text is 16px.
 - **InputGroup:** a received-quantity field with the expected amount as trailing text ("of 8 pallets expected"). The adornment is not focusable, and the error names the expected amount when the value exceeds it.
-- **Card:** the needs-you item: a 12px panel with the resting shadow, an icon in a soft status circle, a plain sentence of what happened, one default action and a marigold "Yours" chip when it is assigned to the viewer. Summary cards use the same frame without the chip and open through their title link, not a link around the whole card; hovering one fades in the floating shadow.
-- **Dialog:** a 12px panel with the floating shadow. The title is the question being decided ("Rebook shipment 20418?"), the description is a full sentence, and the footer holds a secondary "Keep current slot" and the named default action. Scrim rgba(36,33,30,0.4) light, rgba(0,0,0,0.6) dark. It and its scrim enter over 240ms, the panel rising 4px, on the recipe's ease-out, and leave faster, over 180ms, with opacity only. It stays centered and never scales.
+- **Card:** the needs-you item: a 12px panel with the resting shadow, an icon in a soft status circle, a plain sentence of what happened, one default action and a marigold "Yours" chip when it is assigned to the viewer. Summary cards use the same frame without the chip and open through their title link, not a link around the whole card; on a hover-capable pointer, hovering one fades in the floating shadow.
+- **Dialog:** a 12px panel with the floating shadow. The title is the question being decided ("Rebook shipment 20418?"), the description is a full sentence, and the footer holds a secondary "Keep current slot" and the named default action. Scrim rgba(36,33,30,0.4) light, rgba(0,0,0,0.6) dark. It and its scrim enter over 240ms on the enter curve, the panel rising 4px, and leave faster, over 180ms, on the exit curve with opacity only. It stays centered and never scales.
 
 All Button and Input variants, sizes, focus, invalid, pending and disabled
 treatments are defined by the component rules below plus these values. Use the explicit
@@ -186,7 +189,7 @@ Reject marigold for warnings, promotions or general highlights; error codes with
 
 ## Authored gaps and acceptance
 
-The dark theme, the derived roles (surface-hover, surface-pressed, action-pressed, danger-hover, danger-pressed), the large control size, control padding, Dialog widths, padding and scrim, the InputGroup and Dialog anatomy, all plain-language copy and the proving flow are authored. The foundation used 15px field text and breakpoints at 600, 960 and 1440px; this recipe raises editable text to 16px and adopts the 768px navigation rule below. The foundation's Select, Table, Badge and Toast are outside the five components and need separate component work. This recipe's easing replaces the shared ease in the motion rule below.
+The dark theme, the derived roles (surface-hover, surface-pressed, action-pressed, danger-hover, danger-pressed), the large control size, control padding, Dialog widths, padding and scrim, the InputGroup and Dialog anatomy, all plain-language copy and the proving flow are authored. The foundation used 15px field text and breakpoints at 600, 960 and 1440px; this recipe raises editable text to 16px and adopts the 768px navigation rule below. The foundation's Select, Table, Badge and Toast are outside the five components and need separate component work.
 
 Look and feel were reviewed with the ask-emil skills, in sequence: emil-design-foundations, then emil-animations and emil-ui-polish. Focus moves from teal 700 / 300 (#0B6E69 / #79D8CC) to a neutral ring in the text color (stone 900 / 100), because colored focus rings clash with the teal actions. Only one primary Button shows at a time in the needs-you panel, and summary cards open through their title link. Shadows are layered. The Dialog and its scrim take 240ms in and 180ms out. Resolving an item moves the items below by transform, never by animating height, and card hover fades a shadow layer's opacity rather than animating the shadow. Items already on the page don't animate in, empty states keep the panel's height, sentences wrap with `text-wrap: pretty` within 65 characters, compact controls extend to 44px hit areas, and states never change weight. The focus change was measured again in the checks below.
 
@@ -257,7 +260,11 @@ specification gap, not permission to borrow Sodium or Lime values.
 | link | transparent + link, underline | underline 2px | underline 3px |
 
 Keep edge space reserved so state changes do not move text. Link uses body-sized
-text with a 3px underline offset. No variant gains a gradient, glow or press scale.
+text with a 3px underline offset. No variant gains a gradient or glow. Every
+variant except link scales to 0.96 while pressed, as a 150ms ease-out transition
+of `scale` only; reduced motion removes it. A recipe for dense, high-frequency
+screens may opt out in its geometry table, and then no Button in that system
+scales.
 
 Inputs support bordered, borderless, ghost and mono. Bordered uses field fill and
 control-edge; borderless uses the same fill without an edge; ghost uses transparent
@@ -272,8 +279,10 @@ click state unless explicitly interactive.
 Disabled and pending override hover/pressed: well fill, muted text, line edge,
 no opacity on the whole component. Use disabled semantics, not color alone.
 Focus remains visible when applicable and is never replaced by a hover treatment.
-Use a 2px focus outline with 2px offset; retain an unconditional outline path
-that can survive forced colors. Verify it in a rendered browser.
+Use a 2px focus outline with 2px offset in the focus role, which defaults to the
+text color, not a brand color; retain an unconditional outline path that can
+survive forced colors. Focus outlines appear instantly. Verify it in a rendered
+browser.
 
 ## Size, layout and preference rules
 
@@ -283,7 +292,9 @@ This recipe lists small/default/large heights and horizontal padding in order.
 Keep icon glyphs at 16/20/20px and icon-label gaps at 8px. Icon-only controls are
 square at the corresponding minimum height; allow growth for text preferences.
 All field text is at least 16px in every size, deliberately authored to avoid
-depending on a pointer-specific font rule.
+depending on a pointer-specific font rule. Render text with
+`-webkit-font-smoothing: antialiased` and `-moz-osx-font-smoothing: grayscale`,
+and subset font files to the characters the system needs.
 
 Use 4/8/12/16/24/32/48/64px spacing. Component arrangement responds to its container;
 page-shell navigation responds to the viewport. At 320px, no page-level horizontal
@@ -296,13 +307,28 @@ Cap height at `calc(100svh - 64px)`. Below a 480px dialog container width, stack
 footer actions at full width. Preserve reading and keyboard order.
 Use browser-default scrollbars. Light and dark values are explicit, not mechanical
 inversion. Honor explicit text-size and reduced-motion preferences. No authored
-OS, browser, pointer, support, forced-colors or reduced-motion queries.
+OS, browser, support, forced-colors or reduced-motion queries. The one authored
+pointer query is `@media (hover: hover) and (pointer: fine)`: effects that exist
+only on hover, such as a Card lift, row hover or a shadow-layer fade, sit behind
+it. Tailwind v4's `hover:` variant supplies only the `(hover: hover)` half, so
+each recipe's geometry table says which form its system uses.
 
-Use the recipe's duration for colors and borders and its dialog duration for
-opacity/translation (at most 4px). Ease: cubic-bezier(0.2, 0.8, 0.2, 1), this
-recipe's own curve.
-Reduced motion sets transitions/entry motion to zero and shows a static pending
-glyph with a text status. Never animate numbers or rearrange content on hover.
+Easing follows four roles, and each recipe's geometry table gives its own curve
+for each: ease-out for things entering, ease-in for things leaving, ease-in-out
+for elements moving while on screen, and `ease` for color and border changes.
+The table also states the state duration and the Dialog's enter and exit
+durations. A Dialog enters on the ease-out and exits on the ease-in, 20–30%
+faster than it enters, with opacity and either a rise of at most 4px or a scale
+from 0.97; it never starts from scale(0) and stays centered. Its scrim fades on
+the same durations and curves. When a system adds Select, Menu or Popover, they
+scale from their trigger, with `transform-origin` at the trigger; modals stay
+centered. Transitions name their properties and never use `transition: all`:
+state changes transition color, background-color and border-color, and movement
+animates only transform and opacity. Nothing transitions while the theme
+switches. Keyboard-initiated actions never animate: focus moves, row navigation,
+shortcuts, Escape and Dialogs opened from the keyboard change at once. Reduced
+motion sets transitions/entry motion to zero and shows a static pending glyph
+with a text status. Never animate numbers or rearrange content on hover.
 
 ## Guidance and evidence limits
 
@@ -325,6 +351,10 @@ Marketing imagery is not silently converted into everyday input or table styling
   leading/trailing icons, pending, read-only, invalid and 200% text.
 - Exercise the named sample flow with mouse and keyboard; include failed submission,
   recovery, empty data, busy state and successful completion.
+- Check motion with the reduced-motion preference on and off: the press scale or
+  the recipe's opt-out, Dialog enter and exit with its scrim, and no motion on
+  keyboard-initiated actions or theme switches. Hover-only effects must not
+  appear with a touch pointer.
 - Check 320, 390, 768 and 1440px widths, nested scopes and portalled dialogs.
   Inspect focus visibility under forced colors and focused fields on a real phone.
 - Measure every actual foreground/background pair, including hover, pressed,

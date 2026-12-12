@@ -138,12 +138,15 @@ text-size preference. Content must grow rather than clip.
 | Card padding / row gap | 16 / 12px |
 | Dialog widths | 480 / 640 / 800px |
 | Dialog header, body, footer padding | 20px each |
-| State / Dialog duration | 100 / 200ms; the Dialog and its scrim leave in 150ms |
+| State duration | 100ms |
+| Dialog enter / exit | 200ms / 150ms; opacity only, centered |
+| Easing by role | enter cubic-bezier(0.32, 0.72, 0, 1); exit cubic-bezier(0.4, 0, 1, 1); move cubic-bezier(0.65, 0, 0.35, 1); color and border `ease`, cubic-bezier(0.25, 0.1, 0.25, 1) |
+| Press scale | 0.96 while pressed, 150ms ease-out; no opt-out |
+| Hover-only effects | `@media (hover: hover) and (pointer: fine)` |
 | Table row height, compact / comfortable | 30 / 36px; comfortable is the default |
 | Status radius | 0px |
 | Line / rule / focus width | 1 / 1.5 / 2px; table headers sit on a 2px rule |
 | Floating / overlay shadow | Hard offsets, no blur. Light 3px 3px 0 0 rgba(19,22,26,0.9) / 6px 6px 0 0 rgba(19,22,26,0.9); dark 3px 3px 0 0 rgba(0,0,0,0.7) / 6px 6px 0 0 rgba(0,0,0,0.7). Panels stay flat |
-| Easing | cubic-bezier(0.32, 0.72, 0, 1) |
 | Interaction states | Hover, selected and current states change color, never font weight, so text never reflows |
 | Press | Pressed fills show at once on pointer-down, and the action fires on release. An interactive ledger card also sinks 3px down and right onto its hard offset, like a sheet pressed flat. The offset is a separate inert layer that stays put, so only transform moves; the card rises back over 100ms |
 | Hit areas | Compact 30px controls extend their hit area to 40px with a pseudo-element wherever it does not overlap a neighbor |
@@ -157,7 +160,7 @@ at least 44px hit areas for standalone compact icon actions without overlap.
 
 ## Five component recipes
 
-- **Button:** the only rounded element, at 2px. Default is carbon indigo with a white label; secondary sits on surface with the control edge. Labels name the document action ("Reconcile", "Sign receipt"). No icon-only primary actions. Press darkens the fill at once; buttons never move.
+- **Button:** the only rounded element, at 2px. Default is carbon indigo with a white label; secondary sits on surface with the control edge. Labels name the document action ("Reconcile", "Sign receipt"). No icon-only primary actions. Press darkens the fill at once and scales the button to 0.96.
 - **Input:** a square field with a 1px control edge and a label above. Read-only values render as ruled boxes with a small label in the top row and the value beneath, matching the ledger. Quantities are tabular and end-aligned.
 - **InputGroup:** a document-number field: a muted, non-focusable "PO-" prefix in IBM Plex Mono, the editable number in IBM Plex Mono, and a trailing secondary "Look up" button. The prefix is never part of the value.
 - **Card:** a square ledger cell in a ruled row: a small label, a large tabular figure and a caption beneath. Cells in a ledger share edges rather than floating apart. Interactive cards gain the 3px hard offset on hover and, on press, sink onto it, then rise back over 100ms. An interactive cell is one button with a specific name, such as "Show 3 discrepancies". Static cards never change.
@@ -186,9 +189,9 @@ Reject canary on buttons, banners or brand fills; rounded or pill fields; blurre
 
 ## Authored gaps and acceptance
 
-The carbon-paper dark theme, the derived roles (surface-hover, surface-pressed, action-pressed, danger-hover, danger-pressed), the large control size, control padding, Dialog widths, padding and scrim, the InputGroup and Dialog anatomy, signing and the proving flow are authored. The indigo-and-canary pairing comes from shipping-paper vernacular, not a screenshot. The foundation used 14px field text and breakpoints at 600, 960 and 1440px; this recipe raises editable text to 16px and adopts the 768px navigation rule below. The foundation's Select, Table, Badge and Toast are outside the five components and need separate component work. This recipe's easing replaces the shared ease in the motion rule below.
+The carbon-paper dark theme, the derived roles (surface-hover, surface-pressed, action-pressed, danger-hover, danger-pressed), the large control size, control padding, Dialog widths, padding and scrim, the InputGroup and Dialog anatomy, signing and the proving flow are authored. The indigo-and-canary pairing comes from shipping-paper vernacular, not a screenshot. The foundation used 14px field text and breakpoints at 600, 960 and 1440px; this recipe raises editable text to 16px and adopts the 768px navigation rule below. The foundation's Select, Table, Badge and Toast are outside the five components and need separate component work.
 
-Look and feel were reviewed with the ask-emil skills, in sequence: emil-design-foundations, then emil-animations and emil-ui-polish. Focus moves from indigo 800 / 300 (#3A3F9E / #B4B8FF) to a neutral ring in the text color (graphite 950 / 100), because colored focus rings clash with the indigo actions. The easing moves from `ease` to cubic-bezier(0.32, 0.72, 0, 1), a strong ease-out, so an entering Dialog responds at once. The Dialog and its scrim take 200ms in and 150ms out, opacity only. A pressed ledger card sinks onto a separate inert offset layer, so only transform moves, and an interactive cell is one button with a specific name. Compact controls extend to 40px hit areas, new and signed rows fade as a one-shot keyframe, and states never change weight. Signed stamps never animate. The focus change was measured again in the checks below.
+Look and feel were reviewed with the ask-emil skills, in sequence: emil-design-foundations, then emil-animations and emil-ui-polish. Focus moves from indigo 800 / 300 (#3A3F9E / #B4B8FF) to a neutral ring in the text color (graphite 950 / 100), because colored focus rings clash with the indigo actions. Things entering use cubic-bezier(0.32, 0.72, 0, 1), a strong ease-out, instead of `ease`, so an entering Dialog responds at once. The Dialog and its scrim take 200ms in and 150ms out, opacity only. A pressed ledger card sinks onto a separate inert offset layer, so only transform moves, and an interactive cell is one button with a specific name. Compact controls extend to 40px hit areas, new and signed rows fade as a one-shot keyframe, and states never change weight. Signed stamps never animate. The focus change was measured again in the checks below.
 
 Changed from the published foundation to meet this repository's floors, each by moving along its own scale. Light: muted moves from graphite 600 to 700 (#5A626D to #444B55) and danger from red 700 to 800 (#B42318 to #83150D), with hover 800 to 900 and pressed 900 to 950; both were Lc 71.8 on the page. surface-hover moves from the midpoint of graphite 50 and graphite 100 to graphite 200 (#F2F4F6 to #DDE1E6) and surface-pressed from graphite 100 to 300 (#EEF0F3 to #C2C8D0), because the old fills were 0.012–0.013 apart in OKLab, under the 0.02 floor. Dark: muted moves from carbon 400 to 200 (#A8AECF to #D6DAEA); it was Lc 55–58 and carbon 300 still reached only Lc 69–72. Danger moves from red 300 to 200 (#FFAB9F to #FFCDC5), with hover 200 to 100 and pressed 100 to 50, because danger text was Lc 65–68; one danger role serves text, the invalid edge and the destructive fill, with a red-950 label. Link moves from indigo 300 to 200 (#B4B8FF to #D4D7FF; Lc 65–66), so it is now one step lighter than the action; success from green 300 to 200 (#89D9A8 to #B4EAC7; Lc 71), warning from amber 300 to 200 (#F5B94A to #F7D69F; Lc 68), info from petrol 300 to 200 (#6FC3E8 to #B6E2F7; Lc 62) and nav text from carbon 300 to 200 (#C2C6E4 to #D6DAEA; Lc 72.1).
 
@@ -257,7 +260,11 @@ specification gap, not permission to borrow Sodium or Lime values.
 | link | transparent + link, underline | underline 2px | underline 3px |
 
 Keep edge space reserved so state changes do not move text. Link uses body-sized
-text with a 3px underline offset. No variant gains a gradient, glow or press scale.
+text with a 3px underline offset. No variant gains a gradient or glow. Every
+variant except link scales to 0.96 while pressed, as a 150ms ease-out transition
+of `scale` only; reduced motion removes it. A recipe for dense, high-frequency
+screens may opt out in its geometry table, and then no Button in that system
+scales.
 
 Inputs support bordered, borderless, ghost and mono. Bordered uses field fill and
 control-edge; borderless uses the same fill without an edge; ghost uses transparent
@@ -272,8 +279,10 @@ click state unless explicitly interactive.
 Disabled and pending override hover/pressed: well fill, muted text, line edge,
 no opacity on the whole component. Use disabled semantics, not color alone.
 Focus remains visible when applicable and is never replaced by a hover treatment.
-Use a 2px focus outline with 2px offset; retain an unconditional outline path
-that can survive forced colors. Verify it in a rendered browser.
+Use a 2px focus outline with 2px offset in the focus role, which defaults to the
+text color, not a brand color; retain an unconditional outline path that can
+survive forced colors. Focus outlines appear instantly. Verify it in a rendered
+browser.
 
 ## Size, layout and preference rules
 
@@ -283,7 +292,9 @@ This recipe lists small/default/large heights and horizontal padding in order.
 Keep icon glyphs at 16/20/20px and icon-label gaps at 8px. Icon-only controls are
 square at the corresponding minimum height; allow growth for text preferences.
 All field text is at least 16px in every size, deliberately authored to avoid
-depending on a pointer-specific font rule.
+depending on a pointer-specific font rule. Render text with
+`-webkit-font-smoothing: antialiased` and `-moz-osx-font-smoothing: grayscale`,
+and subset font files to the characters the system needs.
 
 Use 4/8/12/16/24/32/48/64px spacing. Component arrangement responds to its container;
 page-shell navigation responds to the viewport. At 320px, no page-level horizontal
@@ -296,13 +307,28 @@ Cap height at `calc(100svh - 64px)`. Below a 480px dialog container width, stack
 footer actions at full width. Preserve reading and keyboard order.
 Use browser-default scrollbars. Light and dark values are explicit, not mechanical
 inversion. Honor explicit text-size and reduced-motion preferences. No authored
-OS, browser, pointer, support, forced-colors or reduced-motion queries.
+OS, browser, support, forced-colors or reduced-motion queries. The one authored
+pointer query is `@media (hover: hover) and (pointer: fine)`: effects that exist
+only on hover, such as a Card lift, row hover or a shadow-layer fade, sit behind
+it. Tailwind v4's `hover:` variant supplies only the `(hover: hover)` half, so
+each recipe's geometry table says which form its system uses.
 
-Use the recipe's duration for colors and borders and its dialog duration for
-opacity/translation (at most 4px). Ease: cubic-bezier(0.32, 0.72, 0, 1), this
-recipe's own curve.
-Reduced motion sets transitions/entry motion to zero and shows a static pending
-glyph with a text status. Never animate numbers or rearrange content on hover.
+Easing follows four roles, and each recipe's geometry table gives its own curve
+for each: ease-out for things entering, ease-in for things leaving, ease-in-out
+for elements moving while on screen, and `ease` for color and border changes.
+The table also states the state duration and the Dialog's enter and exit
+durations. A Dialog enters on the ease-out and exits on the ease-in, 20–30%
+faster than it enters, with opacity and either a rise of at most 4px or a scale
+from 0.97; it never starts from scale(0) and stays centered. Its scrim fades on
+the same durations and curves. When a system adds Select, Menu or Popover, they
+scale from their trigger, with `transform-origin` at the trigger; modals stay
+centered. Transitions name their properties and never use `transition: all`:
+state changes transition color, background-color and border-color, and movement
+animates only transform and opacity. Nothing transitions while the theme
+switches. Keyboard-initiated actions never animate: focus moves, row navigation,
+shortcuts, Escape and Dialogs opened from the keyboard change at once. Reduced
+motion sets transitions/entry motion to zero and shows a static pending glyph
+with a text status. Never animate numbers or rearrange content on hover.
 
 ## Guidance and evidence limits
 
@@ -325,6 +351,10 @@ Marketing imagery is not silently converted into everyday input or table styling
   leading/trailing icons, pending, read-only, invalid and 200% text.
 - Exercise the named sample flow with mouse and keyboard; include failed submission,
   recovery, empty data, busy state and successful completion.
+- Check motion with the reduced-motion preference on and off: the press scale or
+  the recipe's opt-out, Dialog enter and exit with its scrim, and no motion on
+  keyboard-initiated actions or theme switches. Hover-only effects must not
+  appear with a touch pointer.
 - Check 320, 390, 768 and 1440px widths, nested scopes and portalled dialogs.
   Inspect focus visibility under forced colors and focused fields on a real phone.
 - Measure every actual foreground/background pair, including hover, pressed,
