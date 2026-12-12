@@ -14,9 +14,9 @@ const inputVariants = cva(`nx:field nx:field-input ${fileClasses}`, {
     variant: {
       bordered: 'nx:[font:var(--nx-typography-font-field)]',
       borderless:
-        'nx:[font:var(--nx-typography-font-field)] nx:[--nx-field-edge:transparent]',
+        'nx:[font:var(--nx-typography-font-field)] nx:[--nx-field-edge:transparent] nx:[--nx-field-edge-focus:transparent]',
       ghost:
-        'nx:[font:var(--nx-typography-font-field)] nx:[--nx-field-edge:transparent] nx:[--nx-field-fill:transparent]',
+        'nx:[font:var(--nx-typography-font-field)] nx:[--nx-field-edge:transparent] nx:[--nx-field-edge-focus:transparent] nx:[--nx-field-fill:transparent]',
       mono: 'nx:[font:var(--nx-typography-font-field-mono)]',
     },
     size: {

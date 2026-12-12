@@ -643,10 +643,10 @@ data attributes and slots match Sodium's Button. Each variant sets only the
   transparent, so the box and the text do not move when focus or an error
   colors the edge. Ghost also has no fill at rest. Hover and focus fill it.
   The recipe does not say whether ghost draws an edge on hover. It does not.
-- **Focus edge per variant.** Every variant takes `--nx-field-edge-focus`,
-  which is `focus-default`, when focused. A borderless or ghost field gains an
-  edge on focus, drawn under the outer outline. The recipe gives no separate
-  focus edge for these two.
+- **Focus edge per variant.** Bordered and mono turn their edge to
+  `--nx-field-edge-focus`, which is `focus-default`. Borderless and ghost set
+  that slot to `transparent`, so their edge stays clear and focus shows through
+  the outer outline alone.
 - **Sizes.** Small, default and large set the minimum height and the text
   inset: 36, 40 and 48px, and 12, 14 and 18px. The text is 16px at every size.
   A size sets only the two slots.

@@ -266,7 +266,9 @@ export const FocusIsAnOuterOutline: Story = {
       await expect(style.outlineOffset, variant).toBe('2px');
       await expect(style.outlineColor, variant).toBe(focus);
       await expect(style.boxShadow, variant).toBe('none');
-      await expect(style.borderTopColor, variant).toBe(focus);
+      await expect(style.borderTopColor, variant).toBe(
+        variant === 'borderless' || variant === 'ghost' ? transparent : focus
+      );
       await expect(style.backgroundColor, variant).toBe(
         scopeColor(input, '--nx-color-control-background')
       );
@@ -313,6 +315,12 @@ export const Disabled: Story = {
     await expect(input).toHaveValue('');
     await expect(args.onChange).not.toHaveBeenCalled();
     await expect(getComputedStyle(input).cursor).toBe('not-allowed');
+    await expect(fieldLook(input).fill).toBe(
+      scopeColor(input, '--nx-color-muted')
+    );
+    await expect(fieldLook(input).edge).toBe(
+      scopeColor(input, '--nx-color-border-default')
+    );
   },
 };
 
@@ -326,8 +334,11 @@ export const Invalid: Story = {
   play: async ({ canvasElement }) => {
     const input = within(canvasElement).getByRole('textbox');
     await expect(input).toHaveAttribute('aria-invalid', 'true');
-    await expect(getComputedStyle(input).borderTopColor).toBe(
+    await expect(fieldLook(input).edge).toBe(
       scopeColor(input, '--nx-color-error-border')
+    );
+    await expect(fieldLook(input).fill).toBe(
+      scopeColor(input, '--nx-color-error-subtle')
     );
   },
 };
@@ -449,7 +460,7 @@ export const ReadOnlyStaysFocusable: Story = {
       await pointerAway();
     }
 
-    await userEvent.tab();
+    editable.focus();
     await userEvent.tab();
     await expect(readOnly).toHaveFocus();
     await expect(getComputedStyle(readOnly).outlineWidth).toBe('2px');
