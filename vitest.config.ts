@@ -103,6 +103,34 @@ export default defineConfig({
           ],
         },
       },
+      // Sodium's stories - its own Storybook, real browser via Playwright
+      {
+        extends: true,
+        plugins: [
+          storybookTest({
+            configDir: path.resolve(__dirname, 'systems/sodium/.storybook'),
+            storybookScript:
+              'pnpm --filter @nexus-next/sodium storybook --no-open',
+            storybookUrl: 'http://localhost:6008',
+          }),
+        ],
+        root: path.resolve(__dirname, 'systems/sodium'),
+        test: {
+          name: 'sodium',
+          browser: {
+            enabled: true,
+            provider: playwright(),
+            headless: true,
+            instances: [{ browser: 'chromium' }],
+          },
+          setupFiles: [
+            path.resolve(
+              __dirname,
+              'systems/sodium/.storybook/vitest.setup.ts'
+            ),
+          ],
+        },
+      },
     ],
 
     // Reporter configuration
@@ -113,7 +141,7 @@ export default defineConfig({
 
     // Fail loudly if a project collects zero tests. A 0-collection in the
     // storybook project was silently green for months (root/path mismatch);
-    // every project now collects (unit, storybook, lime), so a future 0 is a
+    // every project now collects (unit, storybook, lime, sodium), so a future 0 is a
     // real bug.
     passWithNoTests: false,
   },

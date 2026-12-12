@@ -17,6 +17,7 @@
     "test:unit": "pnpm sodium:check && pnpm lime:check && vitest run --project=unit",
     "test:components": "vitest run --project=storybook src/components/button/Button.stories.tsx src/components/input/Input.stories.tsx src/components/card/Card.stories.tsx src/components/dialog/Dialog.stories.tsx src/looks/LookScope.stories.tsx src/components/button/ButtonBare.stories.tsx src/components/input/InputBare.stories.tsx src/components/input-group/InputGroup.stories.tsx src/components/input-group/InputGroupBare.stories.tsx src/components/dialog/DialogBare.stories.tsx src/patterns/pipeline-settings/PipelineSettings.stories.tsx",
     "test:lime": "vitest run --project=lime",
+    "test:sodium": "vitest run --project=sodium",
     "test:storybook": "vitest run --project=storybook",
     "storybook": "pnpm --filter @nxds/react storybook",
     "build-storybook": "pnpm --filter @nxds/react build-storybook",

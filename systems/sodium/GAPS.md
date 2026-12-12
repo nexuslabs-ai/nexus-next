@@ -572,3 +572,14 @@ the rewrite departs from those recipes or from the spec's prose.
   Variables: `--nx-light`, `--nx-wash`, `--nx-state-duration`,
   `--nx-lit-duration`, `--nx-light-duration`, `--nx-lit-easing`, the fourteen
   `--nx-button-*` slots and the seven `--nx-field-*` variables above.
+
+## Scope
+
+- **No motion scale.** The spec has no press or enter scale, so the scope
+  declares no `--nx-motion-scale-*` variables and the reduce motion rule writes
+  none. Reduce motion zeroes durations and iterations through
+  `--nx-preference-motion-duration` and `--nx-preference-motion-iterations`.
+- **Code font size.** Code roles follow `--nx-code-scale`, so `codeFontSize`
+  has an effect here, unlike in systems without code text.
+- **Stories.** The scope stories that need Button, Input or Dialog arrive with
+  those components. The stories here use plain elements that read the tokens.
