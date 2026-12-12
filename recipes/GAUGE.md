@@ -86,23 +86,24 @@ text-size preference. Content must grow rather than clip.
 
 ### Geometry and motion
 
-| Property                                          | Value                                                                                                                                                                                                               |
-| ------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Control heights                                   | 24 / 28 / 32px                                                                                                                                                                                                      |
-| Control horizontal padding                        | 8 / 10 / 12px                                                                                                                                                                                                       |
-| Control / Card / Dialog radius                    | 2 / 0 / 4px                                                                                                                                                                                                         |
-| Card padding / row gap                            | 16 / 8px                                                                                                                                                                                                            |
-| Dialog widths                                     | 360 / 440 / 640px                                                                                                                                                                                                   |
-| Dialog header, body, footer padding               | 16px each                                                                                                                                                                                                           |
-| State / Dialog duration                           | 100 / 150ms; Dialog exit 110ms                                                                                                                                                                                      |
-| Table rows (data / compact default / comfortable) | 24 / 28 / 36px                                                                                                                                                                                                      |
-| Dialog motion                                     | Opened from a shortcut (A, N, ⌘K) or closed with Escape: no motion. Opened with the pointer: 150ms in with opacity and a 4px rise; 110ms out with a fade and a 4px drop. The scrim shares each duration and curve.  |
-| State changes                                     | Buttons and fields transition background-color, border-color and color over 100ms, so a release mid-press glides back. Row hover, the row cursor, selection, keyboard activation and J/K movement change instantly. |
-| Pending                                           | The label swaps to the 16px arc with no crossfade; the arc turns once every 500ms, linear.                                                                                                                          |
-| Edges                                             | 1px control, line and action edges; 1.5px panel top rule                                                                                                                                                            |
-| Focus outline                                     | 2px ink, the text color, with a 1px offset. This replaces the shared 2px offset in Variants and state resolution.                                                                                                   |
-| Icons                                             | 16px glyphs at every size, 1.5px stroke, square caps and mitred joins. This replaces the shared 16/20/20px in Size, layout and preference rules.                                                                    |
-| Ease                                              | cubic-bezier(0.3, 0, 0, 1); Dialog entry cubic-bezier(0, 0, 0, 1) and exit cubic-bezier(0.5, 0, 1, 1). These replace the shared ease in Size, layout and preference rules.                                          |
+| Property                                          | Value                                                                                                                                                                                                    |
+| ------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Control heights                                   | 24 / 28 / 32px                                                                                                                                                                                           |
+| Control horizontal padding                        | 8 / 10 / 12px                                                                                                                                                                                            |
+| Control / Card / Dialog radius                    | 2 / 0 / 4px                                                                                                                                                                                              |
+| Card padding / row gap                            | 16 / 8px                                                                                                                                                                                                 |
+| Dialog widths                                     | 360 / 440 / 640px                                                                                                                                                                                        |
+| Dialog header, body, footer padding               | 16px each                                                                                                                                                                                                |
+| State duration and curve                          | 100ms, cubic-bezier(0.3, 0, 0, 1)                                                                                                                                                                        |
+| Dialog enter / exit                               | 150ms ease-out, cubic-bezier(0, 0, 0, 1) / 110ms ease-in, cubic-bezier(0.5, 0, 1, 1), when opened with the pointer                                                                                       |
+| Press scale                                       | Opted out: no Button scales. Gauge is for dense tables and toolbars used hundreds of times a day, so press feedback is the pressed fill alone.                                                           |
+| Table rows (data / compact default / comfortable) | 24 / 28 / 36px                                                                                                                                                                                           |
+| Dialog motion                                     | Opened from a shortcut (A, N, ⌘K) or closed with Escape: no motion. Opened with the pointer: opacity with a 4px rise in and a 4px drop out; the scrim shares the timing.                                 |
+| State changes                                     | Buttons and fields transition background-color, border-color and color, so a release mid-press glides back. Row hover, the row cursor, selection, keyboard activation and J/K movement change instantly. |
+| Pending                                           | The label swaps to the 16px arc with no crossfade; the arc turns once every 500ms, linear.                                                                                                               |
+| Edges                                             | 1px control, line and action edges; 1.5px panel top rule                                                                                                                                                 |
+| Focus outline                                     | 2px ink, the text color, with the shared 2px offset.                                                                                                                                                     |
+| Icons                                             | 16px glyphs at every size, 1.5px stroke, square caps and mitred joins. This replaces the shared 16/20/20px in Size, layout and preference rules.                                                         |
 
 Small is the data-density control (24px), default the compact control (28px) and large the comfortable control (32px): one size per published density. Small is a Button size for data-dense tables and toolbars. Input and InputGroup offer default and large only, because a 16px field value does not fit a 24px control. Comfortable density is for low-vision users and touch screens and must stay fully usable. Small and default controls keep a 40px hit area on desktop by extending a pseudo-element past their box where neighbours allow; neighbouring hit areas never overlap, so dense toolbars shrink them to the largest size that fits.
 
@@ -143,7 +144,7 @@ Reject yellow for warnings, highlights or large backgrounds; any yellow element 
 
 The published foundation has no Button outline, dashed or link variant, a pressed state only on the default Button, no borderless, ghost or mono Input, no Card frame or panel, no InputGroup and only a simple confirm Dialog. All of these are authored here, with the Dialog widths, padding, scrim and motion, the small/default/large sizes, the Needs you group's key bindings and the approve-discount flow with its failure and recovery. surface-pressed (graphite 200 / 700) and danger-pressed (red 900 / 300) are authored roles.
 
-Changed from the published page to meet this repository's floors: light muted moves from graphite 600 to 700 (#63676D to #494D53; it was Lc 74 on the well). Dark muted moves from graphite 400 to 200 (#9DA1A8 to #DBDFE5; it was Lc 47–51). In light, action-hover moves from yellow 400 to 200 and action-pressed from 500 to 400: ink on step 500 was Lc 48 and white Lc 59, and step 400 is the darkest yellow that holds ink above Lc 60. Light and dark now share one order. Dark link moves from cobalt 300 to 200, and dark info text from cobalt 300 to 200. In dark, one danger role serves text, invalid edge and destructive fill: red 200 with an ink label, hover 100 and pressed 300; the published page used red 300 text at Lc 67 and a red 600 fill with white. Dark success and warning text move from step 300 to 200. Nav item text moves from graphite 300 to 200 in both modes (it was Lc 74.9). Dialogs use surface instead of the published raised step, so hover and pressed stay distinct inside them. Field values are 16px at every size; the published compact fields used 13px on wide screens. The look-and-feel review changes motion and focus: control transitions move from 60ms to 100ms, while row hover, the row cursor and selection become instant; a pointer-opened Dialog moves from 100ms to 150ms in and 110ms out, keeping the published ease-in exit curve; and the focus outline and row cursor move from cobalt to ink, the text color, because a brand-colored focus ring clashes with the interface. Cobalt still marks links and selection.
+Changed from the published page to meet this repository's floors: light muted moves from graphite 600 to 700 (#63676D to #494D53; it was Lc 74 on the well). Dark muted moves from graphite 400 to 200 (#9DA1A8 to #DBDFE5; it was Lc 47–51). In light, action-hover moves from yellow 400 to 200 and action-pressed from 500 to 400: ink on step 500 was Lc 48 and white Lc 59, and step 400 is the darkest yellow that holds ink above Lc 60. Light and dark now share one order. Dark link moves from cobalt 300 to 200, and dark info text from cobalt 300 to 200. In dark, one danger role serves text, invalid edge and destructive fill: red 200 with an ink label, hover 100 and pressed 300; the published page used red 300 text at Lc 67 and a red 600 fill with white. Dark success and warning text move from step 300 to 200. Nav item text moves from graphite 300 to 200 in both modes (it was Lc 74.9). Dialogs use surface instead of the published raised step, so hover and pressed stay distinct inside them. Field values are 16px at every size; the published compact fields used 13px on wide screens. The look-and-feel review changes motion and focus: control transitions move from 60ms to 100ms, while row hover, the row cursor and selection become instant; a pointer-opened Dialog moves from 100ms to 150ms in and 110ms out, keeping the published ease-in exit curve; and the focus outline and row cursor move from cobalt to ink, the text color, because a brand-colored focus ring clashes with the interface. Cobalt still marks links and selection. Following the shared rules, the focus offset moves from the published 1px to 2px, and Gauge opts out of the press scale.
 
 Measured on the hex values above with the generator's APCA 0.0.98G-4g formula (the apca-w3 constants that `systems/lime/color/engine/measure.ts` uses) and the WCAG 2 ratio. Each mode has 60 checks. 27 body pairs need Lc 75 and 4.5:1: text, muted and danger on page, surface, well and field; danger and text on danger-wash; link on page and surface; success and warning on their wash and on surface; and the local nav, selected, inverse, accent and info text. Nine ui pairs need Lc 60 and 4.5:1: text on surface-hover and surface-pressed, muted placeholder on surface-hover, and on-action and on-danger on rest, hover and pressed. Fourteen edges need 3:1: control-edge, focus and the invalid danger edge on each surface, and the cobalt mark. Ten rest/hover/pressed neighbours need an OKLab distance of 0.02. No text uses the incidental tier. All 120 checks pass. The lowest results are body Lc 76.6 (light success on its wash), ui Lc 63.8 (ink on pressed yellow), text 5.75:1 (light cobalt link on page), edge 3.60:1 (light control-edge on well) and state distance 0.028. Lime and Aqua pass the same 120 checks; their lowest on-action results are Lc 68.6 and 61.8.
 
@@ -208,7 +209,11 @@ specification gap, not permission to borrow Sodium or Lime values.
 | link | transparent + link, underline | underline 2px | underline 3px |
 
 Keep edge space reserved so state changes do not move text. Link uses body-sized
-text with a 3px underline offset. No variant gains a gradient, glow or press scale.
+text with a 3px underline offset. No variant gains a gradient or glow. Every
+variant except link scales to 0.96 while pressed, as a 150ms ease-out transition
+of `scale` only; reduced motion removes it. A recipe for dense, high-frequency
+screens may opt out in its geometry table, and then no Button in that system
+scales.
 
 Inputs support bordered, borderless, ghost and mono. Bordered uses field fill and
 control-edge; borderless uses the same fill without an edge; ghost uses transparent
@@ -223,8 +228,10 @@ click state unless explicitly interactive.
 Disabled and pending override hover/pressed: well fill, muted text, line edge,
 no opacity on the whole component. Use disabled semantics, not color alone.
 Focus remains visible when applicable and is never replaced by a hover treatment.
-Use a 2px focus outline with 2px offset; retain an unconditional outline path
-that can survive forced colors. Verify it in a rendered browser.
+Use a 2px focus outline with 2px offset in the focus role, which defaults to the
+text color, not a brand color; retain an unconditional outline path that can
+survive forced colors. Focus outlines appear instantly. Verify it in a rendered
+browser.
 
 ## Size, layout and preference rules
 
@@ -249,10 +256,18 @@ Use browser-default scrollbars. Light and dark values are explicit, not mechanic
 inversion. Honor explicit text-size and reduced-motion preferences. No authored
 OS, browser, pointer, support, forced-colors or reduced-motion queries.
 
-Use the recipe's duration for colors and borders and its dialog duration for
-opacity/translation (at most 4px). Ease: cubic-bezier(0.2, 0, 0, 1).
-Reduced motion sets transitions/entry motion to zero and shows a static pending
-glyph with a text status. Never animate numbers or rearrange content on hover.
+Each recipe's geometry table states its state duration and curve for colors and
+borders, and separate Dialog enter and exit durations and curves. A Dialog
+enters with an ease-out and exits with an ease-in, 20–30% faster than it enters,
+using opacity and a translation of at most 4px; its scrim fades on the same
+durations and curves. Transitions name their properties and never use
+`transition: all`: state changes transition color, background-color and
+border-color, and movement animates only transform and opacity. Nothing
+transitions while the theme switches. Keyboard-initiated actions never animate:
+focus moves, row navigation, shortcuts, Escape and Dialogs opened from the
+keyboard change at once. Reduced motion sets transitions/entry motion to zero
+and shows a static pending glyph with a text status. Never animate numbers or
+rearrange content on hover.
 
 ## Guidance and evidence limits
 
@@ -275,6 +290,9 @@ Marketing imagery is not silently converted into everyday input or table styling
   leading/trailing icons, pending, read-only, invalid and 200% text.
 - Exercise the named sample flow with mouse and keyboard; include failed submission,
   recovery, empty data, busy state and successful completion.
+- Check motion with the reduced-motion preference on and off: the press scale or
+  the recipe's opt-out, Dialog enter and exit with its scrim, and no motion on
+  keyboard-initiated actions or theme switches.
 - Check 320, 390, 768 and 1440px widths, nested scopes and portalled dialogs.
   Inspect focus visibility under forced colors and focused fields on a real phone.
 - Measure every actual foreground/background pair, including hover, pressed,

@@ -86,19 +86,21 @@ text-size preference. Content must grow rather than clip.
 
 ### Geometry and motion
 
-| Property                                   | Value                                                                                                                                                                                                                                                                                                                        |
-| ------------------------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Control heights                            | 28 / 32 / 36px                                                                                                                                                                                                                                                                                                               |
-| Control horizontal padding                 | 10 / 12 / 14px                                                                                                                                                                                                                                                                                                               |
-| Control / Card / Dialog radius             | 6 / 8 / 12px                                                                                                                                                                                                                                                                                                                 |
-| Card padding / row gap                     | 16 / 12px                                                                                                                                                                                                                                                                                                                    |
-| Dialog widths                              | 360 / 440 / 720px                                                                                                                                                                                                                                                                                                            |
-| Dialog header, body, footer padding        | 20px each                                                                                                                                                                                                                                                                                                                    |
-| State / Dialog duration                    | 120 / 200ms; Dialog exit 150ms                                                                                                                                                                                                                                                                                               |
-| Table rows (compact default / comfortable) | 32 / 40px                                                                                                                                                                                                                                                                                                                    |
-| Dialog motion                              | Enter 200ms: opacity 0 to 1 with a 4px rise, cubic-bezier(0.32, 0.72, 0, 1), centered. Exit 150ms: a fade with a 4px drop, cubic-bezier(0.4, 0, 1, 1). The scrim shares each duration and curve. Opened from a keyboard shortcut or closed with Escape: no motion. These replace the shared single Dialog duration and ease. |
-| State changes                              | Buttons, fields and the Card lift transition background-color, border-color, color and opacity over 120ms with cubic-bezier(0.2, 0, 0, 1), so a release mid-press glides back. Table row hover and selection change instantly, because they repeat all day. Keyboard activation shows no transition.                         |
-| Pending                                    | The label fades to the 16px arc over 120ms, opacity only; the arc turns once every 600ms, linear.                                                                                                                                                                                                                            |
+| Property                                   | Value                                                                                                                                                                                                                                                     |
+| ------------------------------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Control heights                            | 28 / 32 / 36px                                                                                                                                                                                                                                            |
+| Control horizontal padding                 | 10 / 12 / 14px                                                                                                                                                                                                                                            |
+| Control / Card / Dialog radius             | 6 / 8 / 12px                                                                                                                                                                                                                                              |
+| Card padding / row gap                     | 16 / 12px                                                                                                                                                                                                                                                 |
+| Dialog widths                              | 360 / 440 / 720px                                                                                                                                                                                                                                         |
+| Dialog header, body, footer padding        | 20px each                                                                                                                                                                                                                                                 |
+| State duration and curve                   | 120ms, cubic-bezier(0.2, 0, 0, 1)                                                                                                                                                                                                                         |
+| Dialog enter / exit                        | 200ms ease-out, cubic-bezier(0.32, 0.72, 0, 1) / 150ms ease-in, cubic-bezier(0.4, 0, 1, 1)                                                                                                                                                                |
+| Press scale                                | 0.96 while pressed, 150ms ease-out; no opt-out                                                                                                                                                                                                            |
+| Table rows (compact default / comfortable) | 32 / 40px                                                                                                                                                                                                                                                 |
+| Dialog motion                              | Opacity with a 4px rise in and a 4px drop out, centered; the scrim shares the timing. Opened from a keyboard shortcut or closed with Escape: no motion.                                                                                                   |
+| State changes                              | Buttons, fields and the Card lift transition background-color, border-color, color and opacity, so a release mid-press glides back. Table row hover and selection change instantly, because they repeat all day. Keyboard activation shows no transition. |
+| Pending                                    | The label fades to the 16px arc over 120ms, opacity only; the arc turns once every 600ms, linear.                                                                                                                                                         |
 
 Small is the compact control (28px) and large the comfortable control (36px). Default sits between them on the 4px grid and holds a 16px field value. Compact density is the default: tables, toolbars and filter rows use small controls; forms and dialogs use default. Comfortable density swaps rows to 40px and is remembered per person. Small controls keep a 40px hit area on desktop by extending a pseudo-element past their box where neighbours allow; neighbouring hit areas never overlap.
 
@@ -204,7 +206,11 @@ specification gap, not permission to borrow Sodium or Lime values.
 | link | transparent + link, underline | underline 2px | underline 3px |
 
 Keep edge space reserved so state changes do not move text. Link uses body-sized
-text with a 3px underline offset. No variant gains a gradient, glow or press scale.
+text with a 3px underline offset. No variant gains a gradient or glow. Every
+variant except link scales to 0.96 while pressed, as a 150ms ease-out transition
+of `scale` only; reduced motion removes it. A recipe for dense, high-frequency
+screens may opt out in its geometry table, and then no Button in that system
+scales.
 
 Inputs support bordered, borderless, ghost and mono. Bordered uses field fill and
 control-edge; borderless uses the same fill without an edge; ghost uses transparent
@@ -219,8 +225,10 @@ click state unless explicitly interactive.
 Disabled and pending override hover/pressed: well fill, muted text, line edge,
 no opacity on the whole component. Use disabled semantics, not color alone.
 Focus remains visible when applicable and is never replaced by a hover treatment.
-Use a 2px focus outline with 2px offset; retain an unconditional outline path
-that can survive forced colors. Verify it in a rendered browser.
+Use a 2px focus outline with 2px offset in the focus role, which defaults to the
+text color, not a brand color; retain an unconditional outline path that can
+survive forced colors. Focus outlines appear instantly. Verify it in a rendered
+browser.
 
 ## Size, layout and preference rules
 
@@ -245,10 +253,18 @@ Use browser-default scrollbars. Light and dark values are explicit, not mechanic
 inversion. Honor explicit text-size and reduced-motion preferences. No authored
 OS, browser, pointer, support, forced-colors or reduced-motion queries.
 
-Use the recipe's duration for colors and borders and its dialog duration for
-opacity/translation (at most 4px). Ease: cubic-bezier(0.2, 0, 0, 1).
-Reduced motion sets transitions/entry motion to zero and shows a static pending
-glyph with a text status. Never animate numbers or rearrange content on hover.
+Each recipe's geometry table states its state duration and curve for colors and
+borders, and separate Dialog enter and exit durations and curves. A Dialog
+enters with an ease-out and exits with an ease-in, 20–30% faster than it enters,
+using opacity and a translation of at most 4px; its scrim fades on the same
+durations and curves. Transitions name their properties and never use
+`transition: all`: state changes transition color, background-color and
+border-color, and movement animates only transform and opacity. Nothing
+transitions while the theme switches. Keyboard-initiated actions never animate:
+focus moves, row navigation, shortcuts, Escape and Dialogs opened from the
+keyboard change at once. Reduced motion sets transitions/entry motion to zero
+and shows a static pending glyph with a text status. Never animate numbers or
+rearrange content on hover.
 
 ## Guidance and evidence limits
 
@@ -271,6 +287,9 @@ Marketing imagery is not silently converted into everyday input or table styling
   leading/trailing icons, pending, read-only, invalid and 200% text.
 - Exercise the named sample flow with mouse and keyboard; include failed submission,
   recovery, empty data, busy state and successful completion.
+- Check motion with the reduced-motion preference on and off: the press scale or
+  the recipe's opt-out, Dialog enter and exit with its scrim, and no motion on
+  keyboard-initiated actions or theme switches.
 - Check 320, 390, 768 and 1440px widths, nested scopes and portalled dialogs.
   Inspect focus visibility under forced colors and focused fields on a real phone.
 - Measure every actual foreground/background pair, including hover, pressed,
