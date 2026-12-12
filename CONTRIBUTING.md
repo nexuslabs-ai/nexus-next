@@ -24,7 +24,8 @@ and tailwind packages stay in the workspace as plain nxds reference code. They
 select no look. The inherited docs website, examples, CLI and install catalog are
 removed. The source-model and old agent distribution package remain historical
 reference outside the workspace. Workflows that published or deployed the old
-project are removed. No remote is configured, per the user's explicit choice.
+project are removed. The remote is the public repository
+`nexuslabs-ai/nexus-next` on GitHub. Nothing is published as a package or deployed.
 
 Read AGENTS.md and `.claude/rules/pilot-scope.md` first. Rules are agent-neutral;
 the `.claude/rules` directory remains the familiar location for shared guidance.

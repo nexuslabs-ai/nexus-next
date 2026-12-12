@@ -10,7 +10,8 @@ Then read `.claude/rules/code-quality.md` and the relevant domain rules.
   export target is future work, separate from active React 19 development.
 - Work only in this checkout. Original Nexus is untouched; record corresponding
   defects for separately scoped work instead of editing it.
-- This project stays local with no remote, publication or deployment configured.
+- The remote is the public repository `github.com/nexuslabs-ai/nexus-next`.
+  Nothing is published as a package or deployed.
 - Phases 0–5 built Sodium in the shared packages and are history. Phase 5's real-iPhone check is still open in docs/phase-5. Later identity work needs separate authorization and a separate chat.
 - Lime and Sodium are separate design systems in `systems/lime/` and `systems/sodium/` (see the design in `docs/superpowers/specs/`). `docs/phase-6` is history.
 - The shared packages select no look. `packages/core`, `packages/react` and `packages/tailwind` are plain nxds reference code. Each system's Button, Input, InputGroup, Card and Dialog live in `systems/<name>/components/`.

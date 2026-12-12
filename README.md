@@ -61,5 +61,7 @@ See [AUTHORING.md](AUTHORING.md) for the authoring workflow,
 The inherited docs website, examples, CLI and install catalog have been removed.
 The original project's history and tags are retained. The source branch tips are
 archived under `refs/archive/nexus/`. The first new commit imports selected authored
-uncommitted work and evidence. This repository has no remote and no deployment.
+uncommitted work and evidence. This repository is public at
+https://github.com/nexuslabs-ai/nexus-next. Nothing is published as a package or
+deployed.
 Original Nexus stays at `/Users/temp/code/nexus` and is not modified by this pilot.
