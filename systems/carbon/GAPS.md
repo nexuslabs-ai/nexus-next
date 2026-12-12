@@ -680,11 +680,15 @@ every state from `styles/field.css`.
   focus edge follow the same per-variant rules. Its inner input and textarea
   read the variant and size through context.
 - **How the inner input paints nothing.** The group draws the one box. The
-  inner Input keeps its `field` class for its own states, then overrides its
-  slots with important classes: `border: 0`, `padding: 0`,
-  `background: transparent` and `outline: none`. Its `--nx-field-fill` is
-  `inherit`, so autofill paint follows the group's fill. A story checks that
-  the input has no border, fill or outline while the group draws all three.
+  inner Input keeps its `field` class for its own states. Plain classes set
+  `border: 0`, `padding: 0` and `background: transparent`, and none is
+  important, so a consumer class on `InputGroupInput` still wins. The group's
+  focus rule already removes the input's outline. A story checks the input has
+  no border, fill or outline while the group draws all three, and another
+  checks a consumer padding and minimum height take effect. The textarea uses
+  the same plain classes. Autofill paint is not covered. The group's own
+  `:autofill` rule paints over its descendants with the group's fill, and no
+  story can trigger it.
 - **Wrap outside.** The recipe says long content wraps outside. That is read as
   onto its own row inside the shell. A long prefix keeps its text and wraps in
   its own row, and the input stays at least 96px wide. Addons use
@@ -703,6 +707,8 @@ every state from `styles/field.css`.
   first line. The recipe gives no rule for multiline fields.
 - **Sodium geometry dropped.** The flush action cell, the glyph inset and the
   keycap inset are gone. Addons use the group's text inset and an 8px gap.
+  The addon's `role="group"` is dropped because InputGroup itself carries
+  `role="group"`.
 - **Addon type.** Addon text uses the group's field font in
   `muted-foreground`, not an uppercase label. A keycap is a 1px edge around the
   same font.

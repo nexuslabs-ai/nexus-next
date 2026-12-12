@@ -17,13 +17,12 @@ const InputGroupContext = React.createContext<{
   size: InputGroupSize;
 }>({ variant: 'bordered', size: 'default' });
 
-// The group is the one painted box, so the inner input paints none. Its
-// border, fill and outline are removed, and its fill slot inherits the
-// group's so autofill paint follows the group's state. The input floors at
-// the field's inner height and keeps 96px, so a long prefix wraps to its own
-// row before the input shrinks.
+// The group is the one painted box, so the inner input paints none: no
+// border, padding or fill, and the group's focus rule removes its outline. The
+// input floors at the field's inner height and keeps 96px, so a long prefix
+// wraps to its own row before the input shrinks.
 const controlClasses =
-  'nx:[flex:1_1_96px]! nx:[min-width:96px]! nx:[width:auto]! nx:[border:0]! nx:[padding:0]! nx:[background:transparent]! nx:[outline:none]! nx:[--nx-field-fill:inherit]! nx:[min-height:calc(max(var(--nx-field-height),1lh+8px)-2*var(--nx-borderwidth-default))]!';
+  'nx:[flex:1_1_96px] nx:[min-width:96px] nx:[width:auto] nx:[border:0] nx:[padding:0] nx:[background:transparent] nx:[min-height:calc(max(var(--nx-field-height),1lh+8px)-2*var(--nx-borderwidth-default))]';
 
 // The first line of a textarea centres in a field-height row, like an input.
 const textareaClasses =

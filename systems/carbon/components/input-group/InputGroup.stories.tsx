@@ -49,7 +49,11 @@ const XIcon = (props: React.ComponentProps<'svg'>) => (
 
 const variants = ['bordered', 'borderless', 'ghost', 'mono'] as const;
 const sizes = ['sm', 'default', 'lg'] as const;
-const heights = { sm: 36, default: 40, lg: 48 };
+const heightTokens = {
+  sm: '--nx-control-height-sm',
+  default: '--nx-control-height-md',
+  lg: '--nx-control-height-lg',
+};
 
 const meta = {
   title: 'Components/InputGroup',
@@ -289,12 +293,15 @@ export const Sizes: Story = {
       const input = canvas.getByRole('textbox', { name: `Search, ${size}` });
       const group = groupOf(input);
       const button = within(group as HTMLElement).getByRole('button');
-      await expect(input).toHaveAttribute('data-size', size);
-      await expect(group.getBoundingClientRect().height, size).toBe(
-        heights[size]
+      const height = Number.parseFloat(
+        getComputedStyle(
+          group.closest('[data-nx-scope]') as Element
+        ).getPropertyValue(heightTokens[size])
       );
+      await expect(input).toHaveAttribute('data-size', size);
+      await expect(group.getBoundingClientRect().height, size).toBe(height);
       await expect(button.getBoundingClientRect().height, size).toBe(
-        heights[size] - 8
+        height - 8
       );
     }
   },
@@ -317,6 +324,7 @@ export const Variants: Story = {
   ),
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
+    await pointerAway();
     const look = (name: string) =>
       shellLook(groupOf(canvas.getByRole('textbox', { name })));
     const scoped = groupOf(canvas.getByRole('textbox', { name: 'bordered' }));
@@ -375,9 +383,24 @@ export const IdentifierPrefixAndCopy: Story = {
     await expect(input.getBoundingClientRect().left).toBeGreaterThanOrEqual(
       prefix.getBoundingClientRect().right
     );
-    await expect(input.getBoundingClientRect().width).toBeGreaterThan(
-      group.width / 2
-    );
+    const gap = 8;
+    const inner =
+      group.width -
+      2 * parseFloat(getComputedStyle(groupOf(input)).borderLeftWidth) -
+      parseFloat(getComputedStyle(groupOf(input)).paddingLeft) -
+      parseFloat(getComputedStyle(groupOf(input)).paddingRight);
+    const prefixWidth = prefix.getBoundingClientRect().width;
+    // The Copy addon's end margin pulls the Button out of the group padding.
+    const copyAddon = copy.parentElement as HTMLElement;
+    const copyWidth =
+      copyAddon.getBoundingClientRect().width +
+      parseFloat(getComputedStyle(copyAddon).marginRight);
+    await expect(
+      Math.abs(
+        input.getBoundingClientRect().width -
+          (inner - prefixWidth - copyWidth - 2 * gap)
+      )
+    ).toBeLessThanOrEqual(1);
 
     const box = copy.getBoundingClientRect();
     await expect(box.top - group.top).toBe(4);
@@ -747,6 +770,34 @@ export const InnerInputPaintsNothing: Story = {
     await expect(getComputedStyle(input).borderTopWidth).toBe('0px');
     await expect(getComputedStyle(input).backgroundColor).toBe(transparent);
     await expect(group.outlineStyle).toBe('solid');
+  },
+};
+
+// A consumer class on the input wins over the group's own classes.
+export const ConsumerOverrides: Story = {
+  render: () => (
+    <InputGroup>
+      <InputGroupInput
+        aria-label="Name"
+        className="nx:[padding-inline:16px] nx:[min-height:60px]"
+      />
+      <InputGroupTextarea
+        aria-label="Notes"
+        className="nx:[padding-inline:16px]"
+      />
+    </InputGroup>
+  ),
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const input = getComputedStyle(
+      canvas.getByRole('textbox', { name: 'Name' })
+    );
+    const textarea = getComputedStyle(
+      canvas.getByRole('textbox', { name: 'Notes' })
+    );
+    await expect(input.paddingLeft).toBe('16px');
+    await expect(input.minHeight).toBe('60px');
+    await expect(textarea.paddingLeft).toBe('16px');
   },
 };
 
