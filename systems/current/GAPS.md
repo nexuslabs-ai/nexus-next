@@ -728,6 +728,53 @@ optional named action with a 4px inset) and the behavior, and no component.
 - **New names.** The variable `--nx-field-glyph`, Sodium's name for the glyph
   size a field sets.
 
+## Card
+
+`components/card/card.tsx` keeps Sodium's exports and parts (`Card`,
+`CardHeader`, `CardTitle` with `asChild`, `CardDescription`, `CardAction`,
+`CardContent` with `padding` `default` or `none`, `CardFooter`, `CardMeta`,
+`CardRow`). `variant` is `frame` (`container` fill) or `panel` (`muted` fill),
+both with a 1px `border-default` edge, the 14px panel radius and no shadow.
+
+- **Where the padding lives.** The recipe gives a 20px padding and a 16px row
+  gap, and a media slot that runs edge to edge. The card therefore has no
+  padding of its own. `CardContent` takes 20px padding and a 16px gap. The
+  header has no padding, so its height is its text: its margins give it the
+  20px inset. A body that follows a header starts 16px below it. `padding="none"`
+  removes the padding and the gap, as in Sodium.
+- **Header height.** A title-only header is the title's 26px line (52px at 200%
+  text). A description adds its own 24px line (48px at 200%), because the
+  description takes a full row.
+- **Container query.** The card is a size container (`nx:@container`), because
+  the recipe's 480px rule is about the card's width. Below 30rem the title takes
+  a full row, so the action wraps under it and aligns to the start. The
+  breakpoint is in rem, so it does not move with the text size preference.
+- **Media is composed.** There is no `CardMedia` part. A 16:9 element
+  (`--nx-media-ratio`) sits in a `CardContent padding="none"` above the body.
+  Sodium's divider between two content blocks stays, but only between two padded
+  bodies, so none shows under media.
+- **The card does not clip.** Overflow hidden would cut the focus outline of a
+  control flush to the card's edge, such as a button in `padding="none"`
+  content. Edge-to-edge content rounds its own corners instead: when it is the
+  card's first or last child it takes the card's radius less the 1px edge, and
+  passes it to its first and last child, so a media slot's top corners sit
+  inside the card's. `EdgeFocusNotClipped` proves the outline shows.
+- **Titles wrap.** Sodium truncates a long title. As Button labels wrap in
+  Current, so do titles. `LongTitleWithAction` asserts it.
+- **Action inset.** As Sodium, the action pulls its end by
+  `(control height - icon size) / 2` (10px), so an icon button's glyph lines up
+  with the text inset.
+- **Rows and footer.** Rows and the footer take the 20px card inset. Row dividers
+  use `border-default`, since Current has no hairline color. The footer's meta
+  pushes the actions to the end, as in Sodium.
+- **Type.** Title `--nx-typography-font-title`, description the body font in
+  `muted-foreground`, meta `--nx-typography-font-caption`. Sodium's mono header
+  type is gone.
+- **No click state.** Card has no hover, pressed or focus paint. `NoClickState`
+  hovers and clicks it and finds nothing changed.
+- **Name.** `--nx-media-ratio` is the recipe's media ratio, listed under token
+  names.
+
 ## Open items
 
 - **DM Sans glyph coverage and fallback layout.** Not checked. The recipe asks
