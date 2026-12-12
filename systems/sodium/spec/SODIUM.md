@@ -164,8 +164,10 @@ Hierarchy comes from size, color and case.
 | Body | Inter Display `14px/20px` | Dialog body, Card description |
 
 The registry ships `CommitMono-Regular.woff2` and `InterDisplay-Regular.woff2`,
-each declared normal, `400`, `font-display: swap`. The source names no license
-file. Keep each font's identity and license.
+each declared normal, `400`, `font-display: swap`. Both fonts are under the SIL
+Open Font License 1.1. `fonts/CommitMono-OFL.txt` covers Commit Mono, and
+`fonts/InterDisplay-OFL.txt` covers Inter Display. Keep each font's identity and
+license.
 
 ## Fixed values
 
@@ -512,6 +514,12 @@ When prose differs from executable styling, the inspected declarations win.
   source loads the design.how URL before its local `/fonts/sodium/` fallback.
   The hosting order is an implementation choice. Font identity and licenses are
   kept.
+- **Exact colors.** The source gives exact light and dark values and says not to
+  derive them from one yellow seed. On 12 December 2026 the user reversed this
+  for the separate-systems rounds. Exact reference colors are not a goal. Colors
+  are generated from one brand color picked from a fixed list, and contrast
+  floors win over spec values. `systems/sodium/GAPS.md` records the rules and
+  the brand list.
 
 ## Appendix A: fixed values
 
