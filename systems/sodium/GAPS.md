@@ -806,9 +806,9 @@ the rewrite departs from those recipes or from the spec's prose.
   "Dialog motion" under Styles).
 - **Header row.** The spec's header is a 38px row with a 12px inset.
   `DialogHeader` is a grid: the title takes the free width, and the metadata and
-  close action follow it in columns of their own. It has 5px block padding, as
-  Card's header has, so a row holding the 26px close action is exactly 38px with
-  its bottom line.
+  close action follow it in columns of their own. It adds 5px block padding, as
+  Card's header does. A row with the 26px close action is 26px + 10px + the 1px
+  bottom line, 37px, so the 38px minimum sets its height.
 - **Description in the header.** The spec puts the description in the body.
   Lime's `description` prop and its composed headers put it in the header, so a
   description there takes a second row under the title. It has 7px below it,
@@ -852,17 +852,30 @@ the rewrite departs from those recipes or from the spec's prose.
   sets `aria-hidden="true"` on every other element in its portal element, the
   dialog below included. `dialog-presence` draws an `::after` layer in
   `--nx-color-overlay` over the whole panel, border included, and raises it from
-  opacity 0 to 1 on `[aria-hidden='true']`. The layer ignores the pointer. The
-  spec gives no curve, so the layer uses `ease-enter`, the spec's ease-out.
+  opacity 0 to 1 on `[data-state='open'][aria-hidden='true']`. The layer ignores
+  the pointer. The spec gives no curve, so the layer uses `ease-enter`, the
+  spec's ease-out.
+- **Handoff.** A dialog that closes stays mounted for its 120ms fade-out, and a
+  dialog opened in the same moment hides it too. Both rules require the hidden
+  dialog to be open (`data-state='open'`), so a closing panel does not dim
+  during its own exit, and the new dialog keeps its scrim. The two scrims then
+  cross-fade, as Lime's do. `DialogHandoffKeepsScrim` covers it.
 - **One page scrim.** `scrim-presence` now paints the scrim fill, so its
-  resting and stacked fills sit in one block. A scrim that follows a hidden
-  dialog in the same portal element (`[role='dialog'][aria-hidden='true'] ~ &`)
-  is transparent, so the page keeps the first scrim. The nested scrim still
+  resting and stacked fills sit in one block. A scrim that follows an open,
+  hidden dialog in the same portal element
+  (`[role='dialog'][data-state='open'][aria-hidden='true'] ~ &`) is
+  transparent, so the page keeps the first scrim. The nested scrim still
   renders, because it holds Radix's scroll lock. Without it the outer dialog's
   lock would block wheel scrolling in the nested body.
 - **Dim timing.** Radix lifts `aria-hidden` when the nested dialog unmounts,
   after its 120ms fade-out. So the lower dialog brightens after the upper one
   has gone, not while it fades.
+- **What triggers the dim.** The dim reads the panel's `aria-hidden`, not a
+  state only Dialog sets. Any Radix modal layer that hides others and portals
+  into the same scope element, such as a Select, a modal DropdownMenu or a
+  modal Popover, would dim an open dialog too. Radix's Popover content also has
+  `role="dialog"`, so a scrim after an open, hidden Popover would draw nothing.
+  No Sodium component opens such a layer today.
 - **Nesting across scopes.** A dialog opened inside another scope's portal
   element stacks its own scrim. Radix then hides the other portal element, not
   the panel, so the panel does not dim itself and is darkened once, by the new

@@ -1,6 +1,7 @@
 /* A modal dialog opened above this one makes Radix hide every other element in
-   the portal with aria-hidden, this panel included. The panel then dims under
-   a scrim-colored layer, border included, in place of a second page scrim. */
+   the portal with aria-hidden, this panel included. An open panel then dims
+   under a scrim-colored layer, border included, in place of a second page
+   scrim. A panel hidden while it fades out does not dim. */
 @utility dialog-presence {
   &[data-state='open'] {
     animation: nx-fade-in var(--nx-motion-duration-default)
@@ -20,12 +21,13 @@
     transition: opacity var(--nx-motion-duration-fast)
       var(--nx-motion-ease-enter);
   }
-  &[aria-hidden='true']::after {
+  &[data-state='open'][aria-hidden='true']::after {
     opacity: 1;
   }
 }
-/* A scrim that follows a dialog hidden by a modal above it draws nothing: that
-   dialog dims its own panel, and the page keeps the first scrim. */
+/* A scrim that follows an open dialog hidden by a modal above it draws nothing:
+   that dialog dims its own panel, and the page keeps the first scrim. A dialog
+   still fading out does not count, so a handoff keeps its scrim. */
 @utility scrim-presence {
   background: var(--nx-color-overlay);
   &[data-state='open'] {
@@ -36,7 +38,7 @@
     animation: nx-fade-out var(--nx-motion-duration-fast)
       var(--nx-motion-ease-enter) forwards;
   }
-  [role='dialog'][aria-hidden='true'] ~ & {
+  [role='dialog'][data-state='open'][aria-hidden='true'] ~ & {
     background: transparent;
   }
 }

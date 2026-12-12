@@ -49,6 +49,19 @@ const darkOverlay = darkToken('--nx-color-overlay');
 
 const transparent = 'rgba(0, 0, 0, 0)';
 
+/** The close glyph's distance from the panel's inner end edge. */
+function closeGlyphInset(dialog: HTMLElement) {
+  const close = within(dialog).getByRole('button', { name: 'Close' });
+  const glyph = (
+    close.querySelector('svg') as SVGElement
+  ).getBoundingClientRect();
+  const panel = dialog.getBoundingClientRect();
+  if (getComputedStyle(dialog).direction === 'rtl') {
+    return glyph.left - (panel.left + dialog.clientLeft);
+  }
+  return panel.right - dialog.clientLeft - glyph.right;
+}
+
 // ============================================
 // BASIC STORIES
 // ============================================
@@ -400,6 +413,26 @@ export const PropDrivenContent: Story = {
     await expect(
       document.querySelector('[data-slot="dialog-body"]')
     ).toBeInTheDocument();
+
+    // A description in the header takes a row under the title, and its text
+    // ends 12px above the header's line.
+    const header = dialog.querySelector(
+      '[data-slot="dialog-header"]'
+    ) as HTMLElement;
+    const title = within(header).getByRole('heading').getBoundingClientRect();
+    const description = within(header).getByText(
+      /^Send an invitation/
+    ) as HTMLElement;
+    const descriptionRect = description.getBoundingClientRect();
+    const textBottom =
+      descriptionRect.bottom -
+      parseFloat(getComputedStyle(description).paddingBottom);
+    const lineTop =
+      header.getBoundingClientRect().bottom -
+      parseFloat(getComputedStyle(header).borderBottomWidth);
+    await expect(descriptionRect.top).toBeGreaterThanOrEqual(title.bottom);
+    await expect(descriptionRect.left).toBe(title.left);
+    await expect(lineTop - textBottom).toBeCloseTo(12, 1);
     await expect(dialog).toHaveTextContent(
       'The invitation expires in seven days'
     );
@@ -727,10 +760,9 @@ export const PanelGeometry: Story = {
     const glyph = (
       close.querySelector('svg') as SVGElement
     ).getBoundingClientRect();
-    const innerRight = dialog.getBoundingClientRect().right - dialog.clientLeft;
     await expect(glyph.width).toBe(16);
     await expect(glyph.height).toBe(16);
-    await expect(innerRight - glyph.right).toBeCloseTo(12, 1);
+    await expect(closeGlyphInset(dialog)).toBeCloseTo(12, 1);
 
     // The body: 12px inset and gap, 14/20 sans, and a 60ch description.
     const body = getComputedStyle(part('dialog-body'));
@@ -742,7 +774,11 @@ export const PanelGeometry: Story = {
     await expect(body.lineHeight).toBe('20px');
     const description = getComputedStyle(part('dialog-description'));
     await expect(description.color).not.toBe(getComputedStyle(dialog).color);
-    await expect(description.maxWidth).not.toBe('none');
+    const probe = document.createElement('span');
+    probe.style.cssText = 'position: absolute; display: block; width: 60ch';
+    part('dialog-description').append(probe);
+    await expect(description.maxWidth).toBe(getComputedStyle(probe).width);
+    probe.remove();
 
     // The footer: 12px inset, 8px gaps, a top line and 26px actions at the end.
     const footer = part('dialog-footer');
@@ -995,6 +1031,99 @@ export const NestedDialogDimsParent: Story = {
     await waitFor(() => expect(dim.opacity).toBe('0'));
     await userEvent.keyboard('{Escape}');
     await waitFor(() => expect(parent).not.toBeInTheDocument());
+  },
+};
+
+/** Resolves with a dialog panel paused at the start of its fade-out, so it stays mounted. */
+function holdClosingPanel() {
+  return new Promise<HTMLElement>((resolve) => {
+    function hold(event: AnimationEvent) {
+      const panel = event.target as HTMLElement;
+      if (event.animationName !== 'nx-fade-out') return;
+      if (panel.getAttribute('role') !== 'dialog') return;
+      document.removeEventListener('animationstart', hold);
+      for (const animation of panel.getAnimations()) animation.pause();
+      resolve(panel);
+    }
+    document.addEventListener('animationstart', hold);
+  });
+}
+
+function DialogHandoff() {
+  const [choosing, setChoosing] = React.useState(false);
+  const [confirming, setConfirming] = React.useState(false);
+
+  function continueToConfirm() {
+    setChoosing(false);
+    setConfirming(true);
+  }
+
+  return (
+    <>
+      <Button variant="secondary" onClick={() => setChoosing(true)}>
+        Rotate signing key
+      </Button>
+      <Dialog open={choosing} onOpenChange={setChoosing}>
+        <DialogContent
+          title="Choose a key"
+          description="Pick the signing key to rotate."
+        >
+          <DialogFooter>
+            <Button size="sm" onClick={continueToConfirm}>
+              Continue
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
+      <Dialog open={confirming} onOpenChange={setConfirming}>
+        <DialogContent
+          title="Confirm rotation"
+          description="Existing events keep their signature."
+        />
+      </Dialog>
+    </>
+  );
+}
+
+/**
+ * A dialog that closes as the next one opens keeps the page's scrim. The new
+ * modal hides the closing panel, which neither dims nor clears the new scrim.
+ */
+export const DialogHandoffKeepsScrim: Story = {
+  render: () => <DialogHandoff />,
+  play: async ({ canvasElement }) => {
+    const page = within(document.body);
+    await userEvent.click(
+      within(canvasElement).getByRole('button', { name: 'Rotate signing key' })
+    );
+    const first = await page.findByRole('dialog', { name: 'Choose a key' });
+
+    const held = holdClosingPanel();
+    await userEvent.click(
+      within(first).getByRole('button', { name: 'Continue' })
+    );
+    await expect(await held).toBe(first);
+    const next = await page.findByRole('dialog', { name: 'Confirm rotation' });
+    // The first panel is still mounted, closing, and hidden by the new modal.
+    await expect(first).toHaveAttribute('data-state', 'closed');
+    await waitFor(() => expect(first).toHaveAttribute('aria-hidden', 'true'));
+
+    const scrim = next.previousElementSibling as Element;
+    await expect(scrim).toHaveAttribute('data-slot', 'dialog-overlay');
+    await expect(getComputedStyle(scrim).backgroundColor).not.toBe(transparent);
+    // Settle the closing panel's dim layer at its target: it stays clear.
+    for (const animation of first.getAnimations({ subtree: true })) {
+      const effect = animation.effect as KeyframeEffect | null;
+      if (effect?.pseudoElement === '::after') animation.finish();
+    }
+    await expect(getComputedStyle(first, '::after').opacity).toBe('0');
+
+    // Let the first panel finish its fade-out and unmount.
+    for (const animation of first.getAnimations()) animation.play();
+    await waitFor(() => expect(first).not.toBeInTheDocument());
+    await expect(getComputedStyle(scrim).backgroundColor).not.toBe(transparent);
+    await userEvent.keyboard('{Escape}');
+    await waitFor(() => expect(next).not.toBeInTheDocument());
   },
 };
 
@@ -1287,9 +1416,7 @@ export const HeaderlessClose: Story = {
     ) as HTMLElement;
     await expect(header).toContainElement(close);
     // Alone in the header, the close action still sits at the end.
-    await expect(close.offsetLeft + close.offsetWidth).toBe(
-      header.offsetLeft + header.offsetWidth - 7
-    );
+    await expect(closeGlyphInset(dialog)).toBeCloseTo(12, 1);
     await userEvent.click(close);
     await waitFor(() => expect(dialog).not.toBeInTheDocument());
   },
@@ -1341,7 +1468,6 @@ export const RightToLeft: Story = {
     const dialog = await within(document.body).findByRole('dialog', {
       name: 'Review connection',
     });
-    const close = within(dialog).getByRole('button', { name: 'Close' });
     const footer = dialog.querySelector(
       '[data-slot="dialog-footer"]'
     ) as HTMLElement;
@@ -1350,11 +1476,7 @@ export const RightToLeft: Story = {
 
     // Right to left: the close glyph takes the end (left) inset, the meta the
     // start (right) inset.
-    const glyph = (
-      close.querySelector('svg') as SVGElement
-    ).getBoundingClientRect();
-    const innerLeft = dialog.getBoundingClientRect().left + dialog.clientLeft;
-    await expect(glyph.left - innerLeft).toBeCloseTo(12, 1);
+    await expect(closeGlyphInset(dialog)).toBeCloseTo(12, 1);
     await expect(meta.offsetLeft + meta.offsetWidth).toBe(
       footer.offsetLeft + footer.offsetWidth - 12
     );
