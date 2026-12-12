@@ -40,7 +40,7 @@ how each interactive state consumes these roles. Place success/warning/danger te
 on its matching wash and include a visible label/icon. Do not reuse status colors
 as course categories, series colors or decoration.
 
-Proposed brand color: stamp magenta `#C01F6A`, used for `focus` and `accent` in light. Ink `#1C1C1A` is a fixed color, not derived from the brand; grays are a barely warm neutral with no brand tint.
+Proposed brand color: stamp magenta `#C01F6A`, used for `accent` and its wash; `focus` stays neutral ink so magenta only ever means a decision. Ink `#1C1C1A` is a fixed color, not derived from the brand; grays are a barely warm neutral with no brand tint.
 
 | Role | Light | Dark |
 | --- | --- | --- |
@@ -53,14 +53,14 @@ Proposed brand color: stamp magenta `#C01F6A`, used for `focus` and `accent` in 
 | text | #1C1C1A | #F7F7F5 |
 | muted | #4E4E4A | #D6D6D1 |
 | subtle | #73736D | #9A9A93 |
-| line | #DFDFDB | #2B2B28 |
+| line | rgba(28,28,26,0.14) | #2B2B28 |
 | control-edge | #73736D | #7A7A74 |
 | action | #1C1C1A | #F7F7F5 |
 | on-action | #FFFFFF | #0F0F0E |
 | action-hover | #3A3A37 | #FFFFFF |
 | action-pressed | #000000 | #DCDCD7 |
 | link | #1C1C1A | #F7F7F5 |
-| focus | #C01F6A | #E2508F |
+| focus | #1C1C1A | #F7F7F5 |
 | danger | #AC140E | #FFCBC3 |
 | on-danger | #FFFFFF | #2A0503 |
 | danger-hover | #8B0A06 | #FFE4E0 |
@@ -70,7 +70,7 @@ Proposed brand color: stamp magenta `#C01F6A`, used for `focus` and `accent` in 
 | success-wash | #F0FAF3 | #12301F |
 | warning | #785504 | #EFD5AB |
 | warning-wash | #FDF6EA | #352A12 |
-| accent | #C01F6A | #E2508F |
+| accent | #C01F6A | #D4618F |
 | accent-wash | #FDF0F6 | #2E0C1D |
 | accent-text | #9C1857 | #F6B3D1 |
 
@@ -85,7 +85,7 @@ An authoring-time check of the pairs the five components paint, which does not r
 
 ### Typography
 
-Archivo, system-ui, sans-serif throughout. Page titles 22/28px at 800 and card and rail titles 16/22px at 700, both at 125% width; key figures 26/34px at 700, 125% width, tabular numerals. Body and fields 16/24px at 400, 100% width; labels and buttons 13/16px at 600; table cells and in-table amounts 13/18px at 400 and 500, 87.5% width (semi-condensed), tabular numerals; metadata 13/18px at 400. Money out is written in parentheses; positive amounts reserve the closing parenthesis width so decimals align. IBM Plex Mono, ui-monospace, monospace for code and token exports only; references stay in Archivo so they align with amounts. Both families are under the SIL Open Font License.
+Archivo, system-ui, sans-serif throughout. Page titles 22/28px at 800 and card and rail titles 16/22px at 700, both at 125% width; key figures 26/34px at 700, 125% width, tabular numerals. Body and fields 16/24px at 400, 100% width; labels and buttons 13/16px at 600; table cells and in-table amounts 13/18px at 400 and 500, 87.5% width (semi-condensed), tabular numerals; metadata 13/18px at 400. Money out is written in parentheses; positive amounts reserve the closing parenthesis width so decimals align. IBM Plex Mono, ui-monospace, monospace for code and token exports only; references stay in Archivo so they align with amounts. Both families are under the SIL Open Font License. Headings and Dialog titles use `text-wrap: balance`; copy uses real ellipses and curly quotes. Fonts are subset to the characters in use and render antialiased.
 
 Fonts are choices, not delivered assets. Bundle licensed files locally in the new
 system, verify glyph coverage and inspect fallback layout. Preserve the explicit
@@ -102,14 +102,13 @@ text-size preference. Content must grow rather than clip.
 | Table row / header rule / total rule | 28px minimum / 1px text / 3px double text |
 | Dialog widths | 400 / 560 / 720px |
 | Dialog header, body, footer padding | 16px each |
-| Dialog scrim / shadow | rgba(15,15,14,0.32) light, rgba(0,0,0,0.60) dark / 0 0 0 1px text, 0 18px 36px rgba(28,28,26,0.16) |
-| State / Dialog duration | 80 / 140ms |
+| Dialog scrim / shadow | rgba(15,15,14,0.32) light, rgba(0,0,0,0.60) dark / 0 0 0 1px text, 0 2px 4px rgba(28,28,26,0.06), 0 18px 36px rgba(28,28,26,0.12) |
+| State / Dialog duration | 100 / 140ms |
 | Dialog exit duration | 100ms |
-| Dialog entry | opacity only, no movement; none at all when opened from the keyboard |
-| Keyboard-initiated changes | no transition: row focus, rail open and close, selection, a Dialog opened by a shortcut |
-| Press and hover timing | pressed color applies at once; Button hover eases over 80ms; table-row hover has no transition |
-| Transitioned properties | background-color, border-color, color, opacity; never all, never transform |
-| Pending arc | one turn every 600ms, linear |
+| Dialog entry | fade only, no movement or scale, with the scrim on the same timing; nothing at all when opened by a keyboard shortcut |
+| Keyboard-initiated changes | no transition: row focus, selection, the rail, menus and a Dialog opened by a shortcut |
+| Hover timing | Buttons: background-color, border-color and color over 100ms; table rows: no transition; never all, never transform |
+| Hit area | 40px minimum on desktop, 44px on touch; 30px and 36px controls extend their target with a pseudo-element, shrinking where neighbours would overlap |
 
 Use the spacing scale and preference rules below. A label wrapping to two lines
 increases height. Small controls do not justify small editable text. Provide
@@ -123,7 +122,7 @@ at least 44px hit areas for standalone compact icon actions without overlap.
 - **Card:** a sheet with no radius, a 1px line edge, no shadow and 16px padding. The figure strip is one Card divided by 1px vertical rules, each cell a label, a key figure and a change line. A ledger-table Card has a 1px text-color rule under its header, 28px rows, and a totals row under a 3px double rule.
 - **Dialog:** a 4px panel with a 1px text-color edge, 16px padding and a shadow. The title carries the count and total (Approve 3 payments, 34,005.50?); the description names the debited account and the cut-off with its time zone. Footer: Cancel, then the action repeating the count.
 
-Motion is the fastest of the three and silent under the keyboard. Anything a shortcut opens (the rail, a Dialog, a menu) appears in its final state; a Dialog opened by pointer fades in over 140ms and out over 100ms without moving. Row hover and row focus change instantly, because people move through hundreds of rows a day. Pressed fills apply at once. Totals and the needs-you count update in place without animation.
+Look and feel. The fastest of the three, and silent under the keyboard: anything a shortcut opens appears in its final state, and row hover and row focus change instantly because people move through hundreds of rows a day. One default Button per view; toolbar actions are secondary or ghost. A destructive action in a Dialog footer sits at the far start, apart from Cancel and the confirming action. The focus outline is ink, not magenta. Selected rows and tabs keep their weight. Totals and counts update in place. Lists that take more than 400ms show skeleton rows at the 28px row height, with no shimmer. Switching between light and dark swaps colors with transitions off.
 
 All Button and Input variants, sizes, focus, invalid, pending and disabled
 treatments are defined by the component rules below plus these values. Use the explicit
@@ -135,7 +134,7 @@ A ledger table with a detail rail. Selecting a row opens a 340px rail beside the
 
 ## Proving screen and flow
 
-Ledger → move with the keyboard to a foreign-currency wire → open the rail and read the conversion → select three payments → approve them in Dialog → the totals row and the needs-you count update. Cover no unreconciled items, an approval pending, an approval refused after the cut-off, a long counterparty and a mixed-currency table. The fixture moves no real money. Confirm that J, K, A, E, Enter and Escape produce no animation frames.
+Ledger → move with the keyboard to a foreign-currency wire → open the rail and read the conversion → select three payments → approve them in Dialog → the totals row and the needs-you count update. Cover no unreconciled items, an approval pending, an approval refused after the cut-off, a long counterparty and a mixed-currency table. The fixture moves no real money. Confirm that J, K, A, E, Enter and Escape produce no animation frames. Use this copy. Empty: “No unreconciled items, Dec 1–12”, then “Bank lines and ledger entries match. The next statement imports Dec 15 at 06:00 ET.” with View reconciled items, sized like the filled table. Returned debit: “Debit returned: AD-10417”, then “Ardent Insurance, (6,115.00), Dec 10. Return code R02: payee account closed. Not posted to the ledger.”
 
 Use the same fixture data across light/dark and width comparisons. This is a
 proposed implementation exercise, not a flow observed end-to-end in either tool.
@@ -144,11 +143,11 @@ this recipe specifies a more specific threshold.
 
 ## Rejects
 
-Reject shadows on panels, centered numbers, magenta for decoration or charts, type below 13px to fit one more column, zebra striping that competes with the rules, and amounts without a currency when a table mixes currencies. Reject animation on anything a shortcut triggers, sliding rails, scale on any element and transitions on `all`.
+Reject shadows on panels, centered numbers, magenta for decoration or charts, type below 13px to fit one more column, zebra striping that competes with the rules, and amounts without a currency when a table mixes currencies. Reject animation on anything a shortcut triggers, sliding rails, scale on any element, transitions on `all`, a magenta focus outline and shimmer on skeletons.
 
 ## Authored gaps and acceptance
 
-Exact tokens, state colors, the rail composition, keyboard shortcuts and every error and pending state are authored. Adapted from the exploration's foundation: field text rose from 13–14px to 16px under the shared field rule while table cells stay 13px; control heights became 30/36/44px; dark danger was lightened to reach APCA ui 60; pressed states were added, with light hover lightening the ink and pressed going to black. Look and feel review (emil-design-eng skill): the Dialog now fades in over 140ms and out over 100ms with no movement (was 180ms), and everything a keyboard shortcut opens appears without animation, because actions repeated hundreds of times a day must not wait on motion; table-row hover lost its transition for the same reason; pressed color applies at once; transitions name their properties; the pending arc turns every 600ms. Colors are unchanged.
+Exact tokens, state colors, the rail composition, keyboard shortcuts and every error and pending state are authored. Adapted from the exploration's foundation: field text rose from 13–14px to 16px under the shared field rule while table cells stay 13px; control heights became 30/36/44px; dark danger was lightened to reach APCA ui 60; pressed states were added, with light hover lightening the ink and pressed going to black. Look and feel review (ask-emil, run as emil-design-foundations, then emil-animations and emil-ui-polish): `line` in light became an alpha of `text`, so rules recede on tinted rows; `focus` became ink and paper instead of magenta, because colored focus outlines clash and magenta should mean only a decision; the dark `accent` lost 20% of its chroma so it doesn't vibrate on near-black; the Dialog now fades in over 140ms and out over 100ms without moving (was 180ms), and nothing a shortcut opens animates; Button hover moved from 80 to 100ms, inside the range where hover reads as native; the Dialog shadow became layered under its ink edge; one default Button per view and a separated destructive action are now explicit; 30px and 36px controls extend their hit area. Contrast and state checks were re-run after the color changes.
 
 Apply every item in Implementation acceptance below.
 Before accepting this system, render the five components together and compare

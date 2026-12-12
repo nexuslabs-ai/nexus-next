@@ -8,7 +8,7 @@ requirements. All exact values below are local proposals, not source CSS.
 
 Finance for founders and small teams who want the answer before the detail. Lead with the figure that answers the question, follow it with one plain sentence, and offer the one next step.
 
-Use a warm stone page, white rounded cards, capsule tangerine actions with ink labels and plum for selection, focus and money in. One display figure per page, followed by a sentence that states the change, the period and what comes next. Medium density. Dark mode keeps tangerine actions and lifts surfaces in warm steps.
+Use a warm stone page, white rounded cards, capsule tangerine actions with ink labels and plum for selection and money in. One display figure per page, followed by a sentence that states the change, the period and what comes next. Medium density. Dark mode keeps tangerine actions and lifts surfaces in warm steps.
 
 - Mobbin: [Xero cash flow manager](https://mobbin.com/screens/830b74d7-ebf9-4b60-958e-0e759d88dffa), [Expensify home](https://mobbin.com/screens/b8f9a77d-016c-462d-a93b-507c7d3fe286), [Gusto payment status](https://mobbin.com/screens/f72cbe2e-7ac1-4df5-8b9f-de3401a3dc14) and [Contra create invoice](https://mobbin.com/screens/7d7cc53c-bc85-4408-afa5-c872779a7fe4).
 
@@ -25,7 +25,7 @@ above are the reference record for this recipe.
 | To-dos on the home screen | [Expensify home](https://mobbin.com/screens/b8f9a77d-016c-462d-a93b-507c7d3fe286) | A needs-you Card with one named action per item, not a modal tour |
 | Plain-language status | [Gusto payment status](https://mobbin.com/screens/f72cbe2e-7ac1-4df5-8b9f-de3401a3dc14) | Explain why a date is a range; return codes move to the detail line |
 | Consequence before commit | [Contra create invoice](https://mobbin.com/screens/7d7cc53c-bc85-4408-afa5-c872779a7fe4) | The confirming Button carries the amount; settings state their effect in currency |
-| Tangerine and plum | Fintech exploration: warm hues are unclaimed by the six finance-ops competitors | Tangerine marks the next action only; plum takes selection, focus and money in so orange never means two things |
+| Tangerine and plum | Fintech exploration: warm hues are unclaimed by the six finance-ops competitors | Tangerine marks the next action only; plum takes selection and money in, so orange never means two things |
 
 ## Foundations
 
@@ -53,14 +53,14 @@ Proposed brand color: tangerine `#F2661F`, kept exact for the brand mark and the
 | text | #211C19 | #FAF8F6 |
 | muted | #544A44 | #DED6CF |
 | subtle | #776B62 | #A69A90 |
-| line | #E4DDD6 | #3A322D |
+| line | rgba(33,28,25,0.11) | #3A322D |
 | control-edge | #7F736A | #857970 |
-| action | #FFA36A | #FFA36A |
+| action | #FFA36A | #F0AB81 |
 | on-action | #1F1410 | #1F1410 |
-| action-hover | #FFB385 | #FFB385 |
-| action-pressed | #FF9858 | #FF9858 |
+| action-hover | #FFB385 | #F2B997 |
+| action-pressed | #FF9858 | #EEA174 |
 | link | #A13A0B | #FFC6A1 |
-| focus | #5E2B72 | #C99BD5 |
+| focus | #211C19 | #FAF8F6 |
 | danger | #A81B2B | #FECAC8 |
 | on-danger | #FFFFFF | #2A0509 |
 | danger-hover | #891020 | #FFE4E2 |
@@ -81,11 +81,11 @@ State order, which the States check enforces. Light: default Button hover lighte
 These colors require pair-by-pair contrast verification before implementation is
 accepted. Thin structural dividers are not substitutes for control-edge or focus.
 
-An authoring-time check of the pairs the five components paint, which does not replace `pnpm <name>:check`: text reaches WCAG AA (lowest 4.88:1) and the APCA floor (lowest body Lc 76.7, ui Lc 61.3, incidental Lc 47.0); control-edge, focus and danger edges reach 3.6:1 on page, surface, well and field; neighbouring rest, hover and pressed fills differ by an OKLab distance of 0.040 or more. Tiers follow Lime's `color/pairs.ts`: body and description text 75, Button labels 60, metadata 45; status text on its wash is held at 60.
+An authoring-time check of the pairs the five components paint, which does not replace `pnpm <name>:check`: text reaches WCAG AA (lowest 4.88:1) and the APCA floor (lowest body Lc 76.7, ui Lc 61.3, incidental Lc 47.0); control-edge, focus and danger edges reach 3.6:1 on page, surface, well and field; neighbouring rest, hover and pressed fills differ by an OKLab distance of 0.037 or more. Tiers follow Lime's `color/pairs.ts`: body and description text 75, Button labels 60, metadata 45; status text on its wash is held at 60.
 
 ### Typography
 
-Funnel Display, system-ui, sans-serif at 700 for the one headline figure per page 64/68px with -0.02em tracking (cents at 36px), page titles 32/38px and card titles 22/28px with -0.01em tracking, and secondary figures 24/30px. Funnel Sans, system-ui, sans-serif for body and fields 16/24px at 400; table text 14/20px at 400 with amounts at 700; labels 13/18px at 600; buttons 14/20px at 700; metadata 13/18px at 400. Amounts carry their sign and symbol (−$18,420.00, +$64,250.00) in tabular numerals. Geist Mono, ui-monospace, monospace for references and IDs at 13/18px. All three families are under the SIL Open Font License.
+Funnel Display, system-ui, sans-serif at 700 for the one headline figure per page 64/68px with -0.02em tracking (cents at 36px), page titles 32/38px and card titles 22/28px with -0.01em tracking, and secondary figures 24/30px. Funnel Sans, system-ui, sans-serif for body and fields 16/24px at 400; table text 14/20px at 400 with amounts at 700; labels 13/18px at 600; buttons 14/20px at 700; metadata 13/18px at 400. Amounts carry their sign and symbol (−$18,420.00, +$64,250.00) in tabular numerals. Geist Mono, ui-monospace, monospace for references and IDs at 13/18px. All three families are under the SIL Open Font License. The summary sentence uses `text-wrap: pretty`. Headings and Dialog titles use `text-wrap: balance`; copy uses real ellipses and curly quotes. Fonts are subset to the characters in use and render antialiased.
 
 Fonts are choices, not delivered assets. Bundle licensed files locally in the new
 system, verify glyph coverage and inspect fallback layout. Preserve the explicit
@@ -99,16 +99,15 @@ text-size preference. Content must grow rather than clip.
 | Control horizontal padding | 16 / 20 / 24px |
 | Button / Input / Card / Dialog radius | 999 / 10 / 20 / 20px |
 | Card padding / row gap | 24 / 16px |
-| Card edge / shadow | 1px line; light 0 1px 2px rgba(33,28,25,0.05), dark none |
+| Card edge / shadow | 1px line; light 0 1px 1px rgba(33,28,25,0.04), 0 2px 6px rgba(33,28,25,0.04), 0 8px 20px rgba(33,28,25,0.04); dark none |
 | Dialog widths | 400 / 520 / 680px |
 | Dialog header, body, footer padding | 24px each |
-| Dialog scrim / shadow | rgba(33,28,25,0.40) light, rgba(0,0,0,0.64) dark / 0 24px 56px rgba(33,28,25,0.20) |
-| State / Dialog duration | 100 / 220ms |
-| Dialog exit duration | 150ms |
-| Dialog entry | from opacity 0, 4px lower and scale 0.96 to rest; origin center; no overshoot |
-| Press and hover timing | pressed fill applies at once; hover and release ease back over 100ms; capsules never lift or scale on hover |
-| Transitioned properties | background-color, border-color, color, opacity, transform; never all |
-| Pending arc | one turn every 700ms, linear, centered in the capsule at its resting width |
+| Dialog scrim / shadow | rgba(33,28,25,0.40) light, rgba(0,0,0,0.64) dark / 0 1px 2px rgba(33,28,25,0.06), 0 10px 28px rgba(33,28,25,0.12), 0 28px 64px rgba(33,28,25,0.16) |
+| State / Dialog duration | 120 / 220ms |
+| Dialog exit duration | 160ms |
+| Dialog entry | fade with scale 0.95 to 1, origin center, no overshoot; the scrim fades on the same duration and easing; a transition, so closing mid-entry reverses |
+| Hover and pressed timing | background-color, border-color and color over 120ms; never all; capsules never lift or scale on hover; no transition on the focus outline |
+| Hit area | 40px minimum on desktop, 44px on touch; the 32px size extends its target with a pseudo-element where neighbours allow |
 
 Use the spacing scale and preference rules below. A label wrapping to two lines
 increases height. Small controls do not justify small editable text. Provide
@@ -122,7 +121,7 @@ at least 44px hit areas for standalone compact icon actions without overlap.
 - **Card:** 20px panel with 24px padding, a 1px line edge and a faint shadow in light. The headline Card holds a quiet label, the display figure, a one-sentence summary and a 14-day bar strip (filled bars for actual days, outlined for projected, an ink bar for today). Activity rows are at least 36px with 24px horizontal padding; money in is plum with a plus sign.
 - **Dialog:** a 20px panel with 24px padding. The title asks the whole question with payee, amount and date; the description names the source account and the cut-off. Footer: Go back, then the Button carrying the amount.
 
-Motion is confident, quick and never bouncy. The Dialog arrives with the most presence of the three (from 0.96 scale and 4px lower over 220ms) and leaves in 150ms. Capsule hover changes the fill only, so it reads the same on a touch screen, where hover can stick after a tap. The pay Button keeps its width while pending. The headline figure, the summary sentence and the 14-day strip have no entrance animation: the home is opened many times a day, and figures never move.
+Look and feel. Confident and quick, never bouncy: the Dialog arrives with the most presence of the three and leaves a quarter quicker, and the payment confirmation has no overshoot, because money should feel certain. Capsule hover uses the ordinary `hover:` variant, which Tailwind v4 limits to devices that can hover, and changes the fill only. The headline figure, the summary sentence and the 14-day strip never play an entrance: they are on screen when the page paints, and figures never move. The focus outline is ink, not plum, so plum only means selection and money in. Selected nav items keep their weight; the plum marker and color carry the state. Buttons with a trailing icon take 2px less padding on that side. In dark mode the tangerine fill keeps three quarters of its chroma so it doesn't vibrate on the dark page. Switching between light and dark swaps colors with transitions off.
 
 All Button and Input variants, sizes, focus, invalid, pending and disabled
 treatments are defined by the component rules below plus these values. Use the explicit
@@ -134,7 +133,7 @@ A number-first home. The cash figure in display type, one plain sentence under i
 
 ## Proving screen and flow
 
-Home → needs-you → open the Pallet & Crate bill → Pay $9,870.50 in Dialog → the result is announced outside the button and the summary sentence updates. Cover no bills yet, a busy pay action, a bounced debit with Fix bank details, and a long vendor name. The fixture moves no real money. After paying, the summary sentence and figure update in place, without counting.
+Home → needs-you → open the Pallet & Crate bill → Pay $9,870.50 in Dialog → the result is announced outside the button and the summary sentence updates. Cover no bills yet, a busy pay action, a bounced debit with Fix bank details, and a long vendor name. The fixture moves no real money. After paying, the summary sentence and figure update in place, without counting. Use this copy. Empty: “No bills yet”, then “Forward a bill to bills@halden.example or drop a PDF here. We’ll pull out the amount and the due date.” with Upload a bill, sized like the filled list. Bounced debit: “That debit bounced”, then “Ardent Insurance’s bank sent back the $6,115.00 debit on Dec 10: their account details changed. Your money didn’t move.” with Fix bank details.
 
 Use the same fixture data across light/dark and width comparisons. This is a
 proposed implementation exercise, not a flow observed end-to-end in either tool.
@@ -143,11 +142,11 @@ this recipe specifies a more specific threshold.
 
 ## Rejects
 
-Reject the brand tangerine behind text, tangerine for warnings or decoration, greetings or illustrations in place of the figure, exclamation marks in messages, pill-shaped text fields and more than one default Button per view. Reject bounce or overshoot on money moments, entrance animation on the home figures, capsules that lift on hover and transitions on `all`.
+Reject the brand tangerine behind text, tangerine for warnings or decoration, greetings or illustrations in place of the figure, exclamation marks in messages, pill-shaped text fields and more than one default Button per view. Reject bounce or overshoot on money moments, entrance animation on the home figures, capsules that lift on hover, transitions on `all`, a plum or tangerine focus outline and bolding the selected nav item.
 
 ## Authored gaps and acceptance
 
-Exact tokens, state colors, the number-first composition, the summary sentence pattern and every error and pending state are authored. Adapted from the exploration's foundation: the default Button fill moved from the brand tangerine to a lighter step (#FFA36A) because ink on the brand value reached only APCA Lc 45; the brand value stays exact for the mark; pressed states were added; control heights moved from 38 to 40px to stay on the 4px grid. Look and feel review (emil-design-eng skill): the Dialog now enters in 220ms and leaves in 150ms (was 260ms both ways), from 0.96 scale with no overshoot, replacing the exploration's overshoot curve for payment confirmations, because bounce reads as playful where money should feel certain; pressed fills apply at once; capsule hover changes color only; the headline figure and strip have no entrance motion; transitions name their properties; the pending arc turns every 700ms. Colors are unchanged.
+Exact tokens, state colors, the number-first composition, the summary sentence pattern and every error and pending state are authored. Adapted from the exploration's foundation: the default Button fill moved from the brand tangerine to a lighter step (#FFA36A) because ink on the brand value reached only APCA Lc 45; the brand value stays exact for the mark; pressed states were added; control heights moved from 38 to 40px to stay on the 4px grid. Look and feel review (ask-emil, run as emil-design-foundations, then emil-animations and emil-ui-polish): `line` in light became an alpha of `text`, so card edges recede; `focus` became ink and near-white instead of plum, because colored focus outlines clash; the dark-mode action fill lost a quarter of its chroma so it doesn't vibrate on the dark page; Card and Dialog shadows became layered; the Dialog now enters in 220ms from scale 0.95 and leaves in 160ms (was 260ms both ways), replacing the exploration's overshoot curve for payment confirmations; hover moved from 100 to 120ms; transitions name their properties; nothing animates on first paint or on a theme switch; selected items keep their weight; controls under 40px extend their hit area; empty-state and error copy is specified. Contrast and state checks were re-run after the color changes.
 
 Apply every item in Implementation acceptance below.
 Before accepting this system, render the five components together and compare

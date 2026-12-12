@@ -53,21 +53,21 @@ Proposed brand color: Harbor teal `#1D6B73`, which is also the light `action` va
 | text | #172024 | #F5F8F8 |
 | muted | #46555A | #CFD8DA |
 | subtle | #5E6F73 | #8D9C9F |
-| line | #D8E0E1 | #2C383C |
+| line | rgba(23,32,36,0.12) | #2C383C |
 | control-edge | #66777B | #6E8084 |
 | action | #1D6B73 | #A9DCDD |
 | on-action | #FFFFFF | #0D1416 |
 | action-hover | #175860 | #D4EFEF |
 | action-pressed | #13474D | #8CCDCF |
 | link | #175860 | #A9DCDD |
-| focus | #2A838A | #74C0C3 |
+| focus | #172024 | #F5F8F8 |
 | danger | #A91D1D | #FECBC4 |
 | on-danger | #FFFFFF | #2A0A0A |
 | danger-hover | #891214 | #FFE4E1 |
 | danger-pressed | #6A080B | #FDB2A8 |
 | danger-wash | #FEF4F3 | #3A1A1A |
-| success | #176E35 | #BFE5C5 |
-| success-wash | #F0FAF1 | #132E1D |
+| success | #44670D | #C4E4A5 |
+| success-wash | #F1FBE9 | #202A15 |
 | warning | #7C5301 | #F4D3A8 |
 | warning-wash | #FEF5EA | #382A12 |
 | accent | #C96A24 | #F6A25E |
@@ -85,7 +85,7 @@ An authoring-time check of the pairs the five components paint, which does not r
 
 ### Typography
 
-Newsreader, Georgia, serif at 500 for page titles 32/40px and headline balances 40/48px with -0.01em tracking and tabular numerals; overview Card figures 30/36px. Atkinson Hyperlegible Next, system-ui, sans-serif for body and fields 16/24px at 400; table and dense text 14/20px at 400; labels and buttons 14/20px at 600; card titles 20/28px at 600; metadata 13/18px at 400. All amounts use tabular numerals, a true minus sign (U+2212) for money out and a plus sign for money in. Atkinson Hyperlegible Mono, ui-monospace, monospace for references and IDs at 13/18px. All three families are under the SIL Open Font License.
+Newsreader, Georgia, serif at 500 for page titles 32/40px and headline balances 40/48px with -0.01em tracking and tabular numerals; overview Card figures 30/36px. Atkinson Hyperlegible Next, system-ui, sans-serif for body and fields 16/24px at 400; table and dense text 14/20px at 400; labels and buttons 14/20px at 600; card titles 20/28px at 600; metadata 13/18px at 400. All amounts use tabular numerals, a true minus sign (U+2212) for money out and a plus sign for money in. Atkinson Hyperlegible Mono, ui-monospace, monospace for references and IDs at 13/18px. All three families are under the SIL Open Font License. Newsreader uses its optical-size axis (`font-optical-sizing: auto`), so headline balances get the display cut. Headings and Dialog titles use `text-wrap: balance`; copy uses real ellipses and curly quotes. Fonts are subset to the characters in use and render antialiased.
 
 Fonts are choices, not delivered assets. Bundle licensed files locally in the new
 system, verify glyph coverage and inspect fallback layout. Preserve the explicit
@@ -99,16 +99,15 @@ text-size preference. Content must grow rather than clip.
 | Control horizontal padding | 12 / 16 / 20px |
 | Button / Input / Card / Dialog radius | 8 / 8 / 12 / 16px |
 | Card padding / row gap | 24 / 16px |
-| Card shadow | light 0 1px 2px rgba(23,32,36,0.06), 0 4px 12px rgba(23,32,36,0.05); dark none |
+| Card shadow | light 0 1px 1px rgba(23,32,36,0.04), 0 2px 4px rgba(23,32,36,0.04), 0 6px 16px rgba(23,32,36,0.05); dark none, surfaces step up instead |
 | Dialog widths | 400 / 520 / 680px |
 | Dialog header, body, footer padding | 24px each |
-| Dialog scrim / shadow | rgba(13,20,22,0.40) light, rgba(0,0,0,0.60) dark / 0 20px 48px rgba(23,32,36,0.18) |
+| Dialog scrim / shadow | rgba(13,20,22,0.40) light, rgba(0,0,0,0.60) dark / 0 1px 2px rgba(23,32,36,0.06), 0 8px 24px rgba(23,32,36,0.10), 0 24px 56px rgba(23,32,36,0.14) |
 | State / Dialog duration | 120 / 240ms |
-| Dialog exit duration | 160ms |
-| Dialog entry | from opacity 0, 4px lower and scale 0.98 to rest; origin center |
-| Press and hover timing | pressed color applies at once; hover and release ease back over 120ms |
-| Transitioned properties | background-color, border-color, color, opacity, transform; never all |
-| Pending arc | one turn every 800ms, linear |
+| Dialog exit duration | 180ms, about a quarter quicker than entry |
+| Dialog entry | fade with scale 0.97 to 1, origin center; the scrim fades on the same duration and easing; a transition, not keyframes, so closing mid-entry reverses smoothly |
+| Hover and pressed timing | background-color, border-color and color over 120ms; never all; no transition on the focus outline |
+| Hit area | 40px minimum on desktop, 44px on touch; the 32px size extends its target with a pseudo-element where neighbours allow |
 
 Use the spacing scale and preference rules below. A label wrapping to two lines
 increases height. Small controls do not justify small editable text. Provide
@@ -122,7 +121,7 @@ at least 44px hit areas for standalone compact icon actions without overlap.
 - **Card:** 12px panel, 24px padding, soft shadow on the light page and stepped surfaces in dark. An overview Card shows a quiet label, the figure in Newsreader 30/36px and one supporting line with sign and period. A transaction-list Card uses flush rows with 16px horizontal and 12px vertical padding, at least 44px tall. The needs-you Card uses accent-wash with an `accent` marker and one named action per item.
 - **Dialog:** a 16px panel with 24px padding. The title restates the amount and payee; the description names the source account, the payment date and the cancellation cut-off. Footer: Cancel, then the named action (Approve payment).
 
-Motion is calm but never slow. Buttons and fields change color only (hover over 120ms, pressed at once), so a hover that sticks after a tap on a touch screen is harmless. The focus outline appears with no transition. The Dialog rises 4px and settles from 0.98 scale over 240ms, then leaves in 160ms. An approved item in the needs-you Card fades out over 160ms; the list then closes the gap without animating height. Summary figures never count or roll.
+Look and feel. Motion is calm and still lands under 300ms. Nothing on the overview plays an entrance on first paint; motion is reserved for what the user causes. A resolved needs-you item fades out over 180ms while the items below move up with a transform, never by animating height. Switching between light and dark swaps colors with transitions off. The focus outline is neutral, not teal, so it never competes with the action color. Selected nav items and tabs keep their weight; color and a marker carry the state. Overview Cards link through a named action rather than making the whole Card a link. Buttons with a trailing icon take 2px less padding on that side. Lists that take more than 400ms to load show skeleton rows at the 44px row height.
 
 All Button and Input variants, sizes, focus, invalid, pending and disabled
 treatments are defined by the component rules below plus these values. Use the explicit
@@ -134,7 +133,7 @@ The overview leads with four summary Cards (cash with a 30-day line, bills due i
 
 ## Proving screen and flow
 
-Overview → open the approvals item → review the Pallet & Crate Ltd bill → Approve payment in Dialog → the result is announced outside the button and the item leaves the needs-you strip. Cover nothing waiting, an approval pending, a returned debit whose retry fails and then succeeds, and a long payee name. The fixture moves no real money. Step through the Dialog entry and exit at reduced speed in the browser's animation inspector: it scales from its center and leaves faster than it arrives.
+Overview → open the approvals item → review the Pallet & Crate Ltd bill → Approve payment in Dialog → the result is announced outside the button and the item leaves the needs-you strip. Cover nothing waiting, an approval pending, a returned debit whose retry fails and then succeeds, and a long payee name. The fixture moves no real money. Use this copy. Empty: “No bills waiting”, then “Forward bills to bills@halden.example or upload a PDF. We’ll read the amount and due date for you.” with an Upload a bill button, sized like the filled list. Returned debit: “Payment to Ardent Insurance didn’t go through”, then “The bank returned the $6,115.00 debit on Dec 10 because the payee’s account details changed. Nothing was taken from Operating ••4021.”
 
 Use the same fixture data across light/dark and width comparisons. This is a
 proposed implementation exercise, not a flow observed end-to-end in either tool.
@@ -143,11 +142,11 @@ this recipe specifies a more specific threshold.
 
 ## Rejects
 
-Reject red or green tints on summary Cards to show change, abbreviated amounts in tables, row actions that appear only on hover, the serif in tables or fields, and illustrations in empty states. Red is for errors only, never for money out. Reject bounce or overshoot, entry from scale 0, any motion over 300ms and transitions on `all`.
+Reject red or green tints on summary Cards to show change, abbreviated amounts in tables, row actions that appear only on hover, the serif in tables or fields, and illustrations in empty states. Red is for errors only, never for money out. Reject bounce or overshoot, entry from scale 0, motion over 300ms, transitions on `all`, entrance animation on page load, a colored focus outline and weight changes on selection.
 
 ## Authored gaps and acceptance
 
-Exact tokens, state colors, the needs-you composition, the approval flow and every error and pending state are authored. Adapted from the exploration's foundation: muted and link text were darkened to reach APCA body 75; the dark default Button became pale teal with a dark label because the mid-teal fill gave its label only Lc 46; pressed states were added; Card padding moved from 20 to 24px to stay on the spacing scale. Look and feel review (emil-design-eng skill): the Dialog now enters in 240ms and leaves in 160ms (was 280ms both ways), because interface motion stays under 300ms and exits should be quicker than entries; it enters from 0.98 scale and 4px lower rather than from nothing; pressed color applies at once for immediate feedback, since the shared rules forbid a press scale; transitions name their properties; the pending arc turns every 800ms; a resolved needs-you item fades before its gap closes. Colors are unchanged.
+Exact tokens, state colors, the needs-you composition, the approval flow and every error and pending state are authored. Adapted from the exploration's foundation: muted and link text were darkened to reach APCA body 75; the dark default Button became pale teal with a dark label because the mid-teal fill gave its label only Lc 46; pressed states were added; Card padding moved from 20 to 24px to stay on the spacing scale. Look and feel review (ask-emil, run as emil-design-foundations, then emil-animations and emil-ui-polish): `line` in light became an alpha of `text`, so borders recede on every surface; `focus` became neutral (near-black, near-white), because colored focus outlines clash; `success` moved from green to an olive green so it can't be mistaken for the teal primary; Card and Dialog shadows became layered; the Dialog now enters in 240ms from scale 0.97 and leaves in 180ms (was 280ms both ways), with the scrim on identical timing; transitions name their properties; nothing animates on first paint or on a theme switch; selected items keep their weight; controls under 40px extend their hit area; empty-state and error copy is specified. Contrast and state checks were re-run after the color changes.
 
 Apply every item in Implementation acceptance below.
 Before accepting this system, render the five components together and compare
