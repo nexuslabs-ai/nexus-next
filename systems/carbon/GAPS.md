@@ -668,6 +668,45 @@ data attributes and slots match Sodium's Button. Each variant sets only the
 - **Used scans.** Every class in the component is written whole, and the
   used-classes and spacing scans read the file.
 
+## InputGroup
+
+`components/input-group/input-group.tsx` holds the whole component. It ports
+Sodium's named exports. The group is a `field` with `flex-wrap`, so it takes
+every state from `styles/field.css`.
+
+- **Variant and size on the group.** `variant` is `bordered`, `borderless`,
+  `ghost` or `mono`. `size` is `sm`, `default` or `lg`. They replace Sodium's
+  `mono` prop. The group sets the same slots as Input, so its edge, fill and
+  focus edge follow the same per-variant rules. Its inner input and textarea
+  read the variant and size through context.
+- **How the inner input paints nothing.** The group draws the one box. The
+  inner Input keeps its `field` class for its own states, then overrides its
+  slots with important classes: `border: 0`, `padding: 0`,
+  `background: transparent` and `outline: none`. Its `--nx-field-fill` is
+  `inherit`, so autofill paint follows the group's fill. A story checks that
+  the input has no border, fill or outline while the group draws all three.
+- **Wrap outside.** The recipe says long content wraps outside. That is read as
+  onto its own row inside the shell. A long prefix keeps its text and wraps in
+  its own row, and the input stays at least 96px wide. Addons use
+  `flex: 0 1 auto` with `overflow-wrap: anywhere`. Nothing truncates.
+- **Copy button.** An InputGroupButton is a ghost Button at size `sm`. Its
+  minimum height is the field height minus twice `--nx-input-group-inset`:
+  28, 32 and 40px. Its vertical padding is zero so the label does not push it
+  past that height. It sits 4px from the shell on every side. An end Button
+  pulls out of the group's side padding by the difference. Its sizes are
+  `default` and `icon`, a square of the same height. It never takes `hit-area`
+  or the icon sizes, because the 44px target would reach past the shell.
+- **Focus.** Focusing the input outlines the shell. A Button inside keeps its
+  own outline, and the shell draws none then. Text addons are not focusable.
+- **First line.** Inline addons are as tall as one field row and sit at the
+  top. A textarea pads its first line to the same row, so an icon stays on the
+  first line. The recipe gives no rule for multiline fields.
+- **Sodium geometry dropped.** The flush action cell, the glyph inset and the
+  keycap inset are gone. Addons use the group's text inset and an 8px gap.
+- **Addon type.** Addon text uses the group's field font in
+  `muted-foreground`, not an uppercase label. A keycap is a 1px edge around the
+  same font.
+
 ## Fonts
 
 - **Sources.** Inter comes from the local `@fontsource-variable/inter` 5.3.0

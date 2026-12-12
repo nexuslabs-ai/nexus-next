@@ -1,0 +1,930 @@
+import * as React from 'react';
+
+import type { Decorator, Meta, StoryObj } from '@storybook/react-vite';
+import { expect, fn, userEvent, within } from 'storybook/test';
+
+import { pointerAway, pointerOver } from '../../.storybook/pointer.ts';
+import { SystemScope } from '../../scope/scope.tsx';
+
+import {
+  InputGroup,
+  InputGroupAddon,
+  InputGroupButton,
+  InputGroupInput,
+  InputGroupText,
+  InputGroupTextarea,
+} from './input-group.tsx';
+
+function Icon({
+  path,
+  ...props
+}: React.ComponentProps<'svg'> & { path: string }) {
+  return (
+    <svg
+      viewBox="0 0 16 16"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="1.5"
+      {...props}
+    >
+      <path d={path} />
+    </svg>
+  );
+}
+const MagnifyingGlassIcon = (props: React.ComponentProps<'svg'>) => (
+  <Icon path="M7 12A5 5 0 1 0 7 2a5 5 0 0 0 0 10zM11 11l3.5 3.5" {...props} />
+);
+const EnvelopeIcon = (props: React.ComponentProps<'svg'>) => (
+  <Icon path="M2 3.5h12v9H2zM2.5 4l5.5 4.5L13.5 4" {...props} />
+);
+const EyeIcon = (props: React.ComponentProps<'svg'>) => (
+  <Icon
+    path="M1.5 8S4 3.5 8 3.5 14.5 8 14.5 8 12 12.5 8 12.5 1.5 8 1.5 8zM8 10a2 2 0 1 0 0-4 2 2 0 0 0 0 4z"
+    {...props}
+  />
+);
+const XIcon = (props: React.ComponentProps<'svg'>) => (
+  <Icon path="M3.5 3.5l9 9M12.5 3.5l-9 9" {...props} />
+);
+
+const variants = ['bordered', 'borderless', 'ghost', 'mono'] as const;
+const sizes = ['sm', 'default', 'lg'] as const;
+const heights = { sm: 36, default: 40, lg: 48 };
+
+const meta = {
+  title: 'Components/InputGroup',
+  component: InputGroup,
+  decorators: [
+    (Story) => (
+      <div className="nx:w-[400px]">
+        <Story />
+      </div>
+    ),
+  ],
+  parameters: {
+    docs: {
+      description: {
+        component:
+          'InputGroup frames an input or textarea with icons, text, buttons or key hints in one field. Use it for search boxes, identifier prefixes and inline actions. Set `variant` on the group, not on the input. For a plain field, use Input.',
+      },
+    },
+  },
+  argTypes: {
+    variant: { control: 'select', options: variants },
+    size: { control: 'select', options: sizes },
+  },
+} satisfies Meta<typeof InputGroup>;
+export default meta;
+type Story = StoryObj<typeof meta>;
+
+const captionClasses =
+  'nx:m-0 nx:[font:var(--nx-typography-font-caption)] nx:[color:var(--nx-color-muted-foreground)]';
+
+/** Reduce motion settles each state at once, so a play reads its final look. */
+const settledScope: Decorator = (Story) => (
+  <SystemScope
+    mode="dark"
+    preferences={{ reduceMotion: true }}
+    className="nx:p-6"
+  >
+    <Story />
+  </SystemScope>
+);
+
+/** The painted shell: what a state changes. */
+function shellLook(element: Element) {
+  const style = getComputedStyle(element);
+  return {
+    fill: style.backgroundColor,
+    edge: style.borderTopColor,
+    text: style.color,
+  };
+}
+
+/** A color token from the element's scope, as the browser computes it. */
+function scopeColor(element: Element, name: string) {
+  const scope = element.closest('[data-nx-scope]') as HTMLElement;
+  const probe = document.createElement('span');
+  probe.style.color = getComputedStyle(scope).getPropertyValue(name);
+  scope.append(probe);
+  const color = getComputedStyle(probe).color;
+  probe.remove();
+  return color;
+}
+
+function groupOf(element: Element) {
+  const group = element.closest('[data-slot="input-group"]');
+  if (!group) throw new Error('Missing input group');
+  return group;
+}
+
+const transparent = 'rgba(0, 0, 0, 0)';
+
+export const Default: Story = {
+  tags: ['docs'],
+  render: (args) => (
+    <InputGroup {...args}>
+      <InputGroupAddon>
+        <MagnifyingGlassIcon aria-hidden />
+      </InputGroupAddon>
+      <InputGroupInput aria-label="Search" placeholder="Search…" />
+    </InputGroup>
+  ),
+};
+
+export const WithButton: Story = {
+  tags: ['docs'],
+  parameters: {
+    docs: {
+      description: {
+        story: "Add a trailing button for an action on the field's value.",
+      },
+    },
+  },
+  render: () => (
+    <InputGroup>
+      <InputGroupInput aria-label="Email" placeholder="you@example.com" />
+      <InputGroupAddon align="inline-end">
+        <InputGroupButton>Subscribe</InputGroupButton>
+      </InputGroupAddon>
+    </InputGroup>
+  ),
+};
+
+export const WithText: Story = {
+  tags: ['docs'],
+  parameters: {
+    docs: {
+      description: {
+        story:
+          'Show a fixed text prefix, such as a URL scheme, before the input.',
+      },
+    },
+  },
+  render: () => (
+    <InputGroup>
+      <InputGroupAddon>
+        <InputGroupText>https://</InputGroupText>
+      </InputGroupAddon>
+      <InputGroupInput aria-label="Site URL" placeholder="example.com" />
+    </InputGroup>
+  ),
+};
+
+export const Mono: Story = {
+  tags: ['docs'],
+  parameters: {
+    docs: {
+      description: {
+        story: 'Set `variant="mono"` on the group for technical values.',
+      },
+    },
+  },
+  render: () => (
+    <InputGroup variant="mono">
+      <InputGroupAddon>
+        <InputGroupText>Commit</InputGroupText>
+      </InputGroupAddon>
+      <InputGroupInput aria-label="Commit" defaultValue="a1b2c3d" />
+    </InputGroup>
+  ),
+  play: async ({ canvasElement }) => {
+    const input = within(canvasElement).getByRole('textbox');
+    const style = getComputedStyle(input);
+    await expect(style.fontFamily.startsWith('"IBM Plex Mono"')).toBe(true);
+    await expect(input).toHaveValue('a1b2c3d');
+    await expect(input).toHaveAttribute('data-variant', 'mono');
+    await expect(groupOf(input).getBoundingClientRect().height).toBe(40);
+  },
+};
+
+export const MonoTextarea: Story = {
+  render: () => (
+    <InputGroup variant="mono">
+      <InputGroupTextarea aria-label="Query" defaultValue="select 1;" />
+    </InputGroup>
+  ),
+  play: async ({ canvasElement }) => {
+    const style = getComputedStyle(within(canvasElement).getByRole('textbox'));
+    await expect(style.fontFamily.startsWith('"IBM Plex Mono"')).toBe(true);
+  },
+};
+
+export const Alignments: Story = {
+  tags: ['docs'],
+  parameters: {
+    docs: {
+      description: {
+        story: 'Place addons at the start, end, top or bottom of the field.',
+      },
+    },
+  },
+  render: () => (
+    <div className="nx:flex nx:flex-col nx:gap-3">
+      <InputGroup>
+        <InputGroupAddon align="inline-start">
+          <EnvelopeIcon aria-hidden />
+        </InputGroupAddon>
+        <InputGroupInput aria-label="Email" placeholder="you@example.com" />
+      </InputGroup>
+      <InputGroup>
+        <InputGroupInput aria-label="Search" placeholder="Search projects" />
+        <InputGroupAddon align="inline-end">
+          <InputGroupButton size="icon" aria-label="Clear">
+            <XIcon aria-hidden />
+          </InputGroupButton>
+        </InputGroupAddon>
+      </InputGroup>
+      <InputGroup>
+        <InputGroupAddon align="block-start">
+          <InputGroupText>Bio</InputGroupText>
+        </InputGroupAddon>
+        <InputGroupInput aria-label="Bio" placeholder="A few words about you" />
+      </InputGroup>
+      <InputGroup>
+        <InputGroupInput
+          aria-label="Status"
+          placeholder="What are you working on?"
+        />
+        <InputGroupAddon align="block-end">
+          <InputGroupText>0 / 200</InputGroupText>
+        </InputGroupAddon>
+      </InputGroup>
+    </div>
+  ),
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const bio = canvas.getByRole('textbox', { name: 'Bio' });
+    const status = canvas.getByRole('textbox', { name: 'Status' });
+    const bioLabel = canvas.getByText('Bio');
+    const count = canvas.getByText('0 / 200');
+    await expect(bioLabel.getBoundingClientRect().bottom).toBeLessThanOrEqual(
+      bio.getBoundingClientRect().top
+    );
+    await expect(count.getBoundingClientRect().top).toBeGreaterThanOrEqual(
+      status.getBoundingClientRect().bottom
+    );
+  },
+};
+
+export const Sizes: Story = {
+  render: () => (
+    <div className="nx:flex nx:flex-col nx:gap-3">
+      {sizes.map((size) => (
+        <InputGroup key={size} size={size}>
+          <InputGroupAddon>
+            <MagnifyingGlassIcon aria-hidden />
+          </InputGroupAddon>
+          <InputGroupInput aria-label={`Search, ${size}`} />
+          <InputGroupAddon align="inline-end">
+            <InputGroupButton>Go</InputGroupButton>
+          </InputGroupAddon>
+        </InputGroup>
+      ))}
+    </div>
+  ),
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    for (const size of sizes) {
+      const input = canvas.getByRole('textbox', { name: `Search, ${size}` });
+      const group = groupOf(input);
+      const button = within(group as HTMLElement).getByRole('button');
+      await expect(input).toHaveAttribute('data-size', size);
+      await expect(group.getBoundingClientRect().height, size).toBe(
+        heights[size]
+      );
+      await expect(button.getBoundingClientRect().height, size).toBe(
+        heights[size] - 8
+      );
+    }
+  },
+};
+
+export const Variants: Story = {
+  parameters: { systemScope: false },
+  decorators: [settledScope],
+  render: () => (
+    <div className="nx:flex nx:w-80 nx:flex-col nx:gap-3">
+      {variants.map((variant) => (
+        <InputGroup key={variant} variant={variant}>
+          <InputGroupAddon>
+            <MagnifyingGlassIcon aria-hidden />
+          </InputGroupAddon>
+          <InputGroupInput aria-label={variant} defaultValue="Value" />
+        </InputGroup>
+      ))}
+    </div>
+  ),
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const look = (name: string) =>
+      shellLook(groupOf(canvas.getByRole('textbox', { name })));
+    const scoped = groupOf(canvas.getByRole('textbox', { name: 'bordered' }));
+
+    await expect(look('bordered').edge).toBe(
+      scopeColor(scoped, '--nx-color-control-border')
+    );
+    await expect(look('mono').edge).toBe(look('bordered').edge);
+    await expect(look('borderless').edge).toBe(transparent);
+    await expect(look('borderless').fill).toBe(look('bordered').fill);
+    await expect(look('ghost').edge).toBe(transparent);
+    await expect(look('ghost').fill).toBe(transparent);
+
+    const focusEdge = scopeColor(scoped, '--nx-color-focus-default');
+    for (const name of ['bordered', 'mono']) {
+      await userEvent.click(canvas.getByRole('textbox', { name }));
+      await expect(look(name).edge, name).toBe(focusEdge);
+    }
+    for (const name of ['borderless', 'ghost']) {
+      await userEvent.click(canvas.getByRole('textbox', { name }));
+      await expect(look(name).edge, name).toBe(transparent);
+      await expect(
+        getComputedStyle(groupOf(canvas.getByRole('textbox', { name })))
+          .outlineStyle,
+        name
+      ).toBe('solid');
+    }
+  },
+};
+
+// The prefix is muted text, not focusable. The input takes the remaining width
+// and Copy sits 4px from the shell on every side.
+export const IdentifierPrefixAndCopy: Story = {
+  render: () => (
+    <InputGroup variant="mono">
+      <InputGroupAddon>
+        <InputGroupText data-testid="prefix">run_</InputGroupText>
+      </InputGroupAddon>
+      <InputGroupInput aria-label="Run ID" defaultValue="8f2a91" />
+      <InputGroupAddon align="inline-end">
+        <InputGroupButton>Copy</InputGroupButton>
+      </InputGroupAddon>
+    </InputGroup>
+  ),
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const prefix = canvas.getByTestId('prefix');
+    const input = canvas.getByRole('textbox', { name: 'Run ID' });
+    const copy = canvas.getByRole('button', { name: 'Copy' });
+    const group = groupOf(input).getBoundingClientRect();
+
+    await expect(getComputedStyle(prefix).color).toBe(
+      scopeColor(prefix, '--nx-color-muted-foreground')
+    );
+    await expect(prefix.closest('[tabindex], button, a, input')).toBeNull();
+    await expect(input.getBoundingClientRect().left).toBeGreaterThanOrEqual(
+      prefix.getBoundingClientRect().right
+    );
+    await expect(input.getBoundingClientRect().width).toBeGreaterThan(
+      group.width / 2
+    );
+
+    const box = copy.getBoundingClientRect();
+    await expect(box.top - group.top).toBe(4);
+    await expect(group.bottom - box.bottom).toBe(4);
+    await expect(group.right - box.right).toBe(4);
+    await expect(getComputedStyle(copy).backgroundColor).toBe(transparent);
+  },
+};
+
+// Tab moves from the input to Copy. Copy draws its own outline and the shell
+// draws none.
+export const CopyHasItsOwnFocus: Story = {
+  parameters: { systemScope: false },
+  decorators: [settledScope],
+  render: () => (
+    <div className="nx:w-80">
+      <InputGroup>
+        <InputGroupInput aria-label="Token" defaultValue="tok_8f2a91" />
+        <InputGroupAddon align="inline-end">
+          <InputGroupButton>Copy</InputGroupButton>
+        </InputGroupAddon>
+      </InputGroup>
+    </div>
+  ),
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const input = canvas.getByRole('textbox', { name: 'Token' });
+    const copy = canvas.getByRole('button', { name: 'Copy' });
+    const group = getComputedStyle(groupOf(input));
+
+    await userEvent.tab();
+    await expect(input).toHaveFocus();
+    await expect(group.outlineStyle).toBe('solid');
+
+    await userEvent.tab();
+    await expect(copy).toHaveFocus();
+    const outline = getComputedStyle(copy);
+    await expect(outline.outlineStyle).toBe('solid');
+    await expect(outline.outlineWidth).toBe('2px');
+    await expect(outline.outlineColor).toBe(
+      scopeColor(copy, '--nx-color-focus-default')
+    );
+    await expect(group.outlineStyle).toBe('none');
+  },
+};
+
+// Focusing the input outlines the shell, 2px at a 2px offset. The input draws
+// no outline of its own.
+export const ShellFocusOutline: Story = {
+  parameters: { systemScope: false },
+  decorators: [settledScope],
+  render: () => (
+    <div className="nx:w-80">
+      <InputGroup>
+        <InputGroupAddon>
+          <MagnifyingGlassIcon aria-hidden />
+        </InputGroupAddon>
+        <InputGroupInput aria-label="Search" />
+      </InputGroup>
+    </div>
+  ),
+  play: async ({ canvasElement }) => {
+    const input = within(canvasElement).getByRole('textbox');
+    const group = getComputedStyle(groupOf(input));
+
+    await expect(group.outlineStyle).toBe('none');
+    await userEvent.tab();
+    await expect(input).toHaveFocus();
+    await expect(group.outlineStyle).toBe('solid');
+    await expect(group.outlineWidth).toBe('2px');
+    await expect(group.outlineOffset).toBe('2px');
+    await expect(group.outlineColor).toBe(
+      scopeColor(input, '--nx-color-focus-default')
+    );
+    await expect(getComputedStyle(input).outlineStyle).toBe('none');
+  },
+};
+
+// A long prefix wraps onto its own row inside the shell. The input keeps at
+// least 96px.
+export const LongPrefixWraps: Story = {
+  decorators: [
+    (Story) => (
+      <div className="nx:w-[320px]">
+        <Story />
+      </div>
+    ),
+  ],
+  render: () => (
+    <InputGroup>
+      <InputGroupAddon>
+        <InputGroupText data-testid="prefix">
+          https://workspace-with-a-very-long-name.internal.example-company.com/projects/
+        </InputGroupText>
+      </InputGroupAddon>
+      <InputGroupInput aria-label="Path" placeholder="path" />
+    </InputGroup>
+  ),
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const prefix = canvas.getByTestId('prefix').getBoundingClientRect();
+    const input = canvas.getByRole('textbox', { name: 'Path' });
+    const group = groupOf(input);
+    const box = input.getBoundingClientRect();
+
+    await expect(prefix.bottom).toBeLessThanOrEqual(box.top);
+    await expect(box.width).toBeGreaterThanOrEqual(96);
+    await expect(group.scrollWidth).toBeLessThanOrEqual(group.clientWidth);
+    await expect(prefix.right).toBeLessThanOrEqual(
+      group.getBoundingClientRect().right
+    );
+  },
+};
+
+// The group holds no interactive element inside another.
+export const NoNestedInteractive: Story = {
+  render: () => (
+    <InputGroup>
+      <InputGroupAddon>
+        <InputGroupText>https://</InputGroupText>
+      </InputGroupAddon>
+      <InputGroupInput aria-label="Site" defaultValue="example.com" />
+      <InputGroupAddon align="inline-end">
+        <InputGroupButton size="icon" aria-label="Clear">
+          <XIcon aria-hidden />
+        </InputGroupButton>
+        <InputGroupButton>Copy</InputGroupButton>
+      </InputGroupAddon>
+    </InputGroup>
+  ),
+  play: async ({ canvasElement }) => {
+    const selector = 'a[href], button, input, select, textarea, [tabindex]';
+    const controls = [...canvasElement.querySelectorAll(selector)];
+    await expect(controls).toHaveLength(3);
+    for (const control of controls) {
+      await expect(control.querySelector(selector)).toBeNull();
+      await expect(control.parentElement?.closest(selector) ?? null).toBeNull();
+    }
+    const text = canvasElement.querySelector('[data-slot="input-group-text"]');
+    await expect(text?.matches(selector)).toBe(false);
+  },
+};
+
+// The icon's centre sits on the first text line's centre.
+export const SearchIconOnFirstLine: Story = {
+  render: () => (
+    <InputGroup>
+      <InputGroupAddon data-testid="addon">
+        <MagnifyingGlassIcon aria-hidden />
+      </InputGroupAddon>
+      <InputGroupTextarea
+        aria-label="Notes"
+        defaultValue={'First line\nSecond line'}
+      />
+    </InputGroup>
+  ),
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const icon = canvas.getByTestId('addon').querySelector('svg');
+    const textarea = canvas.getByRole('textbox', { name: 'Notes' });
+    if (!icon) throw new Error('Missing icon');
+    const style = getComputedStyle(textarea);
+    const lineHeight = Number.parseFloat(style.lineHeight);
+    const firstLineCenter =
+      textarea.getBoundingClientRect().top +
+      Number.parseFloat(style.paddingTop) +
+      lineHeight / 2;
+    const box = icon.getBoundingClientRect();
+
+    await expect(
+      Math.abs(box.top + box.height / 2 - firstLineCenter)
+    ).toBeLessThanOrEqual(1);
+    await expect(textarea.scrollHeight).toBeGreaterThan(lineHeight * 1.5);
+  },
+};
+
+// The hint renders below the shell and names the input through
+// `aria-describedby`.
+export const HintBelowShell: Story = {
+  render: () => (
+    <div className="nx:grid nx:gap-2">
+      <InputGroup>
+        <InputGroupAddon>
+          <InputGroupText>https://</InputGroupText>
+        </InputGroupAddon>
+        <InputGroupInput
+          aria-label="Site"
+          aria-describedby="site-hint"
+          defaultValue="example.com"
+        />
+      </InputGroup>
+      <p id="site-hint" className={captionClasses}>
+        Use the public address.
+      </p>
+    </div>
+  ),
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const input = canvas.getByRole('textbox', { name: 'Site' });
+    const hint = canvas.getByText('Use the public address.');
+    await expect(input).toHaveAccessibleDescription('Use the public address.');
+    await expect(groupOf(input).contains(hint)).toBe(false);
+    await expect(hint.getBoundingClientRect().top).toBeGreaterThanOrEqual(
+      groupOf(input).getBoundingClientRect().bottom
+    );
+  },
+};
+
+export const WithKbd: Story = {
+  render: () => (
+    <InputGroup>
+      <InputGroupInput aria-label="Search" placeholder="Search…" />
+      <InputGroupAddon align="inline-end" data-testid="kbd-addon">
+        <kbd>⌘K</kbd>
+      </InputGroupAddon>
+    </InputGroup>
+  ),
+  play: async ({ canvasElement }) => {
+    const addon = within(canvasElement).getByTestId('kbd-addon');
+    await expect(addon.getBoundingClientRect().right).toBeLessThanOrEqual(
+      groupOf(addon).getBoundingClientRect().right
+    );
+  },
+};
+
+export const WithTextarea: Story = {
+  tags: ['docs'],
+  parameters: {
+    docs: {
+      description: { story: 'Pair a textarea with a footer addon below it.' },
+    },
+  },
+  render: () => (
+    <InputGroup>
+      <InputGroupTextarea aria-label="Message" placeholder="Your message…" />
+      <InputGroupAddon align="block-end">
+        <InputGroupText>Markdown supported</InputGroupText>
+      </InputGroupAddon>
+    </InputGroup>
+  ),
+  play: async ({ canvasElement }) => {
+    const textarea = within(canvasElement).getByRole('textbox', {
+      name: 'Message',
+    });
+    await userEvent.type(textarea, 'Release notes');
+    await expect(textarea).toHaveValue('Release notes');
+  },
+};
+
+export const WithDataAttributes: Story = {
+  render: () => (
+    <InputGroup variant="ghost" size="lg">
+      <InputGroupAddon>
+        <InputGroupText>https://</InputGroupText>
+      </InputGroupAddon>
+      <InputGroupInput aria-label="Site URL" placeholder="example.com" />
+      <InputGroupAddon align="inline-end">
+        <InputGroupButton>Clear</InputGroupButton>
+      </InputGroupAddon>
+    </InputGroup>
+  ),
+  play: async ({ canvasElement }) => {
+    const group = canvasElement.querySelector('[data-slot="input-group"]');
+    await expect(group).toHaveAttribute('role', 'group');
+    await expect(group).toHaveAttribute('data-variant', 'ghost');
+    await expect(group).toHaveAttribute('data-size', 'lg');
+    await expect(
+      canvasElement.querySelector('[data-slot="input-group-addon"]')
+    ).toBeInTheDocument();
+    await expect(
+      canvasElement.querySelector('[data-slot="input-group-text"]')
+    ).toBeInTheDocument();
+    const control = canvasElement.querySelector(
+      '[data-slot="input-group-control"]'
+    );
+    await expect(control).toHaveAttribute('data-variant', 'ghost');
+    await expect(control).toHaveAttribute('data-size', 'lg');
+    await expect(
+      canvasElement.querySelector('[data-slot="input-group-button"]')
+    ).toBeInTheDocument();
+  },
+};
+
+export const ClickInteraction: Story = {
+  args: { onClick: fn() },
+  render: (args) => (
+    <InputGroup onClick={args.onClick}>
+      <InputGroupInput aria-label="Email" placeholder="you@example.com" />
+      <InputGroupAddon align="inline-end">
+        <InputGroupButton>Subscribe</InputGroupButton>
+      </InputGroupAddon>
+    </InputGroup>
+  ),
+  play: async ({ canvasElement, args }) => {
+    await userEvent.click(
+      within(canvasElement).getByRole('button', { name: 'Subscribe' })
+    );
+    await expect(args.onClick).toHaveBeenCalledTimes(1);
+  },
+};
+
+export const KeyboardInteraction: Story = {
+  render: () => (
+    <InputGroup>
+      <InputGroupAddon>
+        <MagnifyingGlassIcon aria-hidden />
+      </InputGroupAddon>
+      <InputGroupInput aria-label="Search" placeholder="Search…" />
+    </InputGroup>
+  ),
+  play: async ({ canvasElement }) => {
+    const input = within(canvasElement).getByRole('textbox', {
+      name: 'Search',
+    });
+    await userEvent.type(input, 'carbon');
+    await expect(input).toHaveValue('carbon');
+  },
+};
+
+export const KeyboardActionOrder: Story = {
+  args: { onClick: fn() },
+  render: (args) => (
+    <InputGroup onClick={args.onClick}>
+      <InputGroupAddon>
+        <MagnifyingGlassIcon aria-hidden />
+      </InputGroupAddon>
+      <InputGroupInput aria-label="Pipeline" defaultValue="orders-daily" />
+      <InputGroupAddon align="inline-end">
+        <InputGroupButton>Inspect</InputGroupButton>
+      </InputGroupAddon>
+    </InputGroup>
+  ),
+  play: async ({ canvasElement, args }) => {
+    const canvas = within(canvasElement);
+    const input = canvas.getByRole('textbox', { name: 'Pipeline' });
+    input.focus();
+    await userEvent.tab();
+    await expect(canvas.getByRole('button', { name: 'Inspect' })).toHaveFocus();
+    await userEvent.keyboard('{Enter}');
+    await expect(args.onClick).toHaveBeenCalledTimes(1);
+    await userEvent.tab({ shift: true });
+    await expect(input).toHaveFocus();
+  },
+};
+
+// The inner input paints no shell of its own: the group draws the one box.
+export const InnerInputPaintsNothing: Story = {
+  parameters: { systemScope: false },
+  decorators: [settledScope],
+  render: () => (
+    <div className="nx:w-80">
+      <InputGroup>
+        <InputGroupInput aria-label="Email" aria-invalid defaultValue="jane@" />
+      </InputGroup>
+    </div>
+  ),
+  play: async ({ canvasElement }) => {
+    const input = within(canvasElement).getByRole('textbox');
+    const group = getComputedStyle(groupOf(input));
+    await expect(group.borderTopColor).toBe(
+      scopeColor(input, '--nx-color-error-border')
+    );
+    await expect(getComputedStyle(input).borderTopWidth).toBe('0px');
+    await expect(getComputedStyle(input).backgroundColor).toBe(transparent);
+    await userEvent.click(input);
+    await expect(getComputedStyle(input).outlineStyle).toBe('none');
+    await expect(getComputedStyle(input).borderTopWidth).toBe('0px');
+    await expect(getComputedStyle(input).backgroundColor).toBe(transparent);
+    await expect(group.outlineStyle).toBe('solid');
+  },
+};
+
+export const Invalid: Story = {
+  render: () => (
+    <InputGroup data-testid="invalid">
+      <InputGroupInput aria-label="Email" aria-invalid defaultValue="jane@" />
+    </InputGroup>
+  ),
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const group = canvas.getByTestId('invalid');
+    await expect(getComputedStyle(group).borderTopColor).toBe(
+      scopeColor(group, '--nx-color-error-border')
+    );
+    await expect(getComputedStyle(group).backgroundColor).toBe(
+      scopeColor(group, '--nx-color-error-subtle')
+    );
+  },
+};
+
+export const Disabled: Story = {
+  tags: ['docs'],
+  parameters: {
+    docs: {
+      description: {
+        story: 'Disable the control and the group dims along with it.',
+      },
+    },
+  },
+  render: () => (
+    <div className="nx:flex nx:flex-col nx:gap-3">
+      <InputGroup>
+        <InputGroupInput
+          aria-label="Email"
+          placeholder="you@example.com"
+          disabled
+        />
+        <InputGroupAddon align="inline-end">
+          <InputGroupButton disabled>Subscribe</InputGroupButton>
+        </InputGroupAddon>
+      </InputGroup>
+      <InputGroup>
+        <InputGroupTextarea aria-label="Message" disabled />
+      </InputGroup>
+    </div>
+  ),
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const input = canvas.getByRole('textbox', { name: 'Email' });
+    const textarea = canvas.getByRole('textbox', { name: 'Message' });
+    await expect(input).toBeDisabled();
+    await expect(textarea).toBeDisabled();
+    await expect(
+      canvas.getByRole('button', { name: 'Subscribe' })
+    ).toBeDisabled();
+    await expect(getComputedStyle(groupOf(input)).cursor).toBe('not-allowed');
+    await expect(shellLook(groupOf(textarea))).toEqual(
+      shellLook(groupOf(input))
+    );
+    await expect(getComputedStyle(textarea).cursor).toBe('not-allowed');
+  },
+};
+
+// A disabled or pending button leaves its group enabled.
+export const DisabledButtonOnly: Story = {
+  render: () => (
+    <div className="nx:flex nx:flex-col nx:gap-4">
+      {[
+        { label: 'Enabled', disabled: false, loading: false },
+        { label: 'Disabled button', disabled: true, loading: false },
+        { label: 'Pending button', disabled: false, loading: true },
+      ].map(({ label, disabled, loading }) => (
+        <InputGroup key={label} aria-label={label}>
+          <InputGroupInput aria-label="Email" defaultValue="jane@example.com" />
+          <InputGroupAddon align="inline-end">
+            <InputGroupButton disabled={disabled} loading={loading}>
+              Subscribe
+            </InputGroupButton>
+          </InputGroupAddon>
+        </InputGroup>
+      ))}
+    </div>
+  ),
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const enabled = canvas.getByRole('group', { name: 'Enabled' });
+    for (const name of ['Disabled button', 'Pending button']) {
+      const group = canvas.getByRole('group', { name });
+      await expect(within(group).getByRole('button')).toBeDisabled();
+      await expect(shellLook(group)).toEqual(shellLook(enabled));
+      await expect(getComputedStyle(group).cursor).not.toBe('not-allowed');
+    }
+  },
+};
+
+export const ReadOnly: Story = {
+  parameters: { systemScope: false },
+  decorators: [settledScope],
+  render: () => (
+    <div className="nx:flex nx:w-80 nx:flex-col nx:gap-3">
+      <InputGroup>
+        <InputGroupAddon data-testid="editable-addon">
+          <MagnifyingGlassIcon aria-hidden />
+        </InputGroupAddon>
+        <InputGroupInput aria-label="Editable account" defaultValue="acct_1" />
+      </InputGroup>
+      <InputGroup>
+        <InputGroupAddon data-testid="readonly-addon">
+          <MagnifyingGlassIcon aria-hidden />
+        </InputGroupAddon>
+        <InputGroupInput
+          aria-label="Read-only account"
+          defaultValue="acct_2"
+          readOnly
+        />
+      </InputGroup>
+    </div>
+  ),
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const editable = groupOf(
+      canvas.getByRole('textbox', { name: 'Editable account' })
+    );
+    const readOnly = groupOf(
+      canvas.getByRole('textbox', { name: 'Read-only account' })
+    );
+    await expect(shellLook(readOnly).fill).toBe(
+      scopeColor(readOnly, '--nx-color-muted')
+    );
+
+    await pointerAway();
+    const restFill = shellLook(editable).fill;
+    await pointerOver(canvas.getByTestId('editable-addon'));
+    await expect(shellLook(editable).fill).not.toBe(restFill);
+
+    await pointerAway();
+    const readOnlyRest = shellLook(readOnly).fill;
+    await pointerOver(canvas.getByTestId('readonly-addon'));
+    await expect(shellLook(readOnly).fill).toBe(readOnlyRest);
+    await pointerAway();
+  },
+};
+
+export const AllVariants: Story = {
+  render: () => (
+    <div className="nx:flex nx:flex-col nx:gap-3">
+      <InputGroup>
+        <InputGroupAddon>
+          <MagnifyingGlassIcon aria-hidden />
+        </InputGroupAddon>
+        <InputGroupInput aria-label="Search" placeholder="Search…" />
+      </InputGroup>
+      <InputGroup>
+        <InputGroupAddon>
+          <InputGroupText>https://</InputGroupText>
+        </InputGroupAddon>
+        <InputGroupInput aria-label="URL" placeholder="example.com" />
+        <InputGroupAddon align="inline-end">
+          <InputGroupButton size="icon" aria-label="Clear">
+            <XIcon aria-hidden />
+          </InputGroupButton>
+        </InputGroupAddon>
+      </InputGroup>
+      <InputGroup variant="mono">
+        <InputGroupInput aria-label="Run ID" defaultValue="run_8f2a91" />
+        <InputGroupAddon align="inline-end">
+          <InputGroupButton size="icon" aria-label="Reveal">
+            <EyeIcon aria-hidden />
+          </InputGroupButton>
+        </InputGroupAddon>
+      </InputGroup>
+      <InputGroup>
+        <InputGroupTextarea aria-label="Message" placeholder="Your message…" />
+        <InputGroupAddon align="block-end">
+          <InputGroupText>0 / 200</InputGroupText>
+        </InputGroupAddon>
+      </InputGroup>
+    </div>
+  ),
+};
