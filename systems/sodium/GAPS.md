@@ -785,6 +785,107 @@ the rewrite departs from those recipes or from the spec's prose.
 - **Labels in stories.** There is no Label component, so the stories use native
   `<label>` elements.
 
+## Dialog
+
+- **API names.** The spec describes anatomy and gives no API. Dialog keeps
+  Lime's exports, its Radix primitives and its props. `size` is
+  `'sm' | 'default' | 'lg'` (400, 480 and 640px, default 480px), the spec's
+  `--overlay-sm`, `--overlay` and `--overlay-lg`. `showCloseButton` toggles the
+  close action, and Radix's `onOpenAutoFocus` picks the first focus.
+- **Generated parts.** The spec has no generated header or body. Dialog keeps
+  Lime's `title`, `description` and `body` props on `DialogContent`, and
+  `DialogOverlay` and `DialogPortal` as exports.
+- **Height cap.** The spec caps the panel at the viewport height minus 64px,
+  and its source measures the viewport in `dvh`. Dialog caps it at
+  `calc(100svh - 64px)`, as Lime does, so the cap stays steady while mobile
+  browser chrome moves. Only the body scrolls, so the header, close action and
+  footer stay visible. The width is `calc(100% - 32px)` up to the size cap,
+  which keeps the spec's 16px clear at each side.
+- **Centering.** The panel is centered with `left: 50%`, `top: 50%` and
+  `translate: -50% -50%`, as Lime's is. It fades without moving or scaling (see
+  "Dialog motion" under Styles).
+- **Header row.** The spec's header is a 38px row with a 12px inset.
+  `DialogHeader` is a grid: the title takes the free width, and the metadata and
+  close action follow it in columns of their own. It has 5px block padding, as
+  Card's header has, so a row holding the 26px close action is exactly 38px with
+  its bottom line.
+- **Description in the header.** The spec puts the description in the body.
+  Lime's `description` prop and its composed headers put it in the header, so a
+  description there takes a second row under the title. It has 7px below it,
+  so 12px separates it from the header's line. Today's recipe did the same.
+- **Close placement.** The spec's close is a 26px ghost header action with a
+  16px icon, not a floating control. Dialog renders Sodium's ghost `icon-sm`
+  Button in the header row's last column, and Button sets its glyph to 16px. A
+  relative `inset-inline-end` shifts it 5px past the inset, so the glyph ends on
+  the 12px inset, as Card's actions do. Card pulls its actions with a negative
+  margin. In a grid, that margin shrinks the column, and Button's
+  `max-width: 100%` shrinks the Button with it, so the header uses an offset.
+  Alone in a header, the close action keeps the end of the row. In
+  right-to-left text it moves to the left.
+- **Close glyph.** The spec's close uses its own icon set. Dialog draws
+  Phosphor's X at regular weight (MIT), copied from Lime into `close-icon.tsx`.
+- **Long text.** The title truncates with an ellipsis and keeps its full text
+  as the accessible name, as Card's title does. Lime wraps it instead.
+  Descriptions and metadata wrap with `overflow-wrap: anywhere`.
+- **Text colors.** The title inherits `foreground` from the panel. The
+  description and metadata use `muted-foreground`, the spec's text-2. Lime's
+  metadata uses `muted-foreground-subtle`. Both colors have body pairs on
+  `popover`, so no pair was added.
+- **Footer.** The footer is a wrapping row with its metadata at the start and
+  its actions at the end, as Card's footer is. Lime stacks the actions in a
+  reversed column below 640px. The spec gives no narrow layout, so that is
+  dropped.
+- **Footer action size.** The spec's footer actions default to 26px. Button
+  takes no size from the component around it (see "Button group size"), so
+  `DialogFooter` sets none and the stories pass `size="sm"`. The spec's limit of
+  one primary or destructive action is a usage rule, so nothing enforces it.
+- **Body.** The body has a 12px inset and gap and 12px scroll padding, as
+  today's recipe has, so a field scrolled into view keeps clear of the edges. It
+  takes `tabIndex={0}`, as Lime's does, so keyboard users can scroll it. Its
+  focus outline is the general 2px `focus-default` outline at a −2px offset, so
+  it is drawn inside the edge. The outline stays in the body's classes, as in
+  Lime. It is the body's only state, so it is written once there, and a style
+  block would add a utility that one part uses.
+- **Nested dialogs.** The spec dims a dialog under a nested one with a
+  scrim-colored pseudo-element, opacity 0 to 1 over 120ms, and draws no second
+  page scrim. Radix has no nested-dialog state. When a modal Dialog opens, Radix
+  sets `aria-hidden="true"` on every other element in its portal element, the
+  dialog below included. `dialog-presence` draws an `::after` layer in
+  `--nx-color-overlay` over the whole panel, border included, and raises it from
+  opacity 0 to 1 on `[aria-hidden='true']`. The layer ignores the pointer. The
+  spec gives no curve, so the layer uses `ease-enter`, the spec's ease-out.
+- **One page scrim.** `scrim-presence` now paints the scrim fill, so its
+  resting and stacked fills sit in one block. A scrim that follows a hidden
+  dialog in the same portal element (`[role='dialog'][aria-hidden='true'] ~ &`)
+  is transparent, so the page keeps the first scrim. The nested scrim still
+  renders, because it holds Radix's scroll lock. Without it the outer dialog's
+  lock would block wheel scrolling in the nested body.
+- **Dim timing.** Radix lifts `aria-hidden` when the nested dialog unmounts,
+  after its 120ms fade-out. So the lower dialog brightens after the upper one
+  has gone, not while it fades.
+- **Nesting across scopes.** A dialog opened inside another scope's portal
+  element stacks its own scrim. Radix then hides the other portal element, not
+  the panel, so the panel does not dim itself and is darkened once, by the new
+  scrim.
+- **Dimmed text.** Text under the dim layer is inactive, as disabled text is,
+  so no contrast pair covers it.
+- **Stacking.** Every layer uses `--nx-z-index-modal`, so a later layer stacks
+  above by document order in the same portal element, as in Lime.
+- **Forced colors.** The panel draws a real 1px `border-default` line, so
+  forced colors keep its edge with no extra code path. Lime's transparent
+  border and 1px-smaller padding are not needed.
+- **Action states.** The spec's source has pending actions, a failure row,
+  typed confirmation and a footer Enter policy. The spec calls each a separate
+  composition, outside the first visual pilot. Lime's Dialog has none of them,
+  so none is built.
+- **Outside a scope.** `usePortalContainer()` returns undefined outside a
+  scope, and null inside one until the scope's portal element mounts. Inside a
+  scope, Dialog renders nothing while the element is null, so an initially open
+  dialog never mounts in `document.body` first. Outside a scope, Dialog renders
+  in `document.body`, where no tokens apply, as Lime's does.
+- **Labels in stories.** There is no Label component, so the stories use native
+  `<label>` elements.
+
 ## Scope
 
 - **No motion scale.** The spec has no press or enter scale, so the scope
@@ -793,6 +894,6 @@ the rewrite departs from those recipes or from the spec's prose.
   `--nx-preference-motion-duration` and `--nx-preference-motion-iterations`.
 - **Code font size.** Code roles follow `--nx-code-scale`, so `codeFontSize`
   has an effect here, unlike in systems without code text.
-- **Stories.** The scope stories that need Dialog arrive with it. The field
+- **Stories.** The six dialog stories use Dialog, as Lime's do. The field
   stories and `FixedGeometry` use Input. The other stories use plain elements
   that read the tokens.
