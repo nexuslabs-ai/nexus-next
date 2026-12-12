@@ -2,7 +2,8 @@ import betterTailwindcss from 'eslint-plugin-better-tailwindcss';
 import { getDefaultSelectors } from 'eslint-plugin-better-tailwindcss/defaults';
 import path from 'node:path';
 
-// `matchesName` requires a full match, hence the leading `.*`.
+// `matchesName` requires a full match, hence the leading `.*`. It takes the
+// first alternative that matches, so a longer suffix must come before its prefix.
 const tailwindClassSelectors = [
   ...getDefaultSelectors(),
   {
@@ -12,7 +13,7 @@ const tailwindClassSelectors = [
   },
   {
     kind: 'variable',
-    name: '.*(?:ClassName|Class|Classes)',
+    name: '.*(?:ClassName|Classes|Class)',
     match: [{ type: 'strings' }],
   },
   {
