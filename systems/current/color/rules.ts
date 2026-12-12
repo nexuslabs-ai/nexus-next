@@ -14,7 +14,7 @@ const lighter = (of: string, amount: number): Rule => ({
   mix: [of, '#ffffff'],
   amount,
 });
-/** One step from `of` toward `toward`: the hover and pressed paints of a wash or ink. */
+/** `amount`% of `of`, the rest `target`: a state paint, or a color between two others. */
 const toward = (of: string, target: string, amount: number): Rule => ({
   mix: [of, target],
   amount,
@@ -93,11 +93,19 @@ const dark: Record<ColorToken, Rule> = {
   'control-background': { fixed: '#13242C' },
   'control-border': { fixed: '#769DAA' },
 
-  'primary-background': lighter('brand', 91),
-  'primary-background-hover': lighter('brand', 69),
-  'primary-background-active': darker('brand', 94),
+  'primary-background': toward(
+    'primary-background-hover',
+    'primary-background-active',
+    73
+  ),
+  'primary-background-hover': { step: '200' },
+  'primary-background-active': { step: '300' },
   'primary-foreground': label,
-  'primary-subtle-foreground': lighter('brand', 79),
+  'primary-subtle-foreground': toward(
+    'primary-background-hover',
+    'foreground',
+    85
+  ),
   'primary-subtle-foreground-hover': toward(
     'primary-subtle-foreground',
     'foreground',
