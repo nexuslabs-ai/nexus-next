@@ -22,6 +22,7 @@ const nameGlobs = [
   'styles/**/*.css',
   'lib/**/*',
   'scope/**/*',
+  'components/**/*.{ts,tsx}',
   'color/brands.ts',
 ];
 
@@ -114,30 +115,20 @@ function filesMatching(pattern: RegExp, globs: string[]): string[] {
 }
 
 // Variables declared by folders this system does not have yet, by folder: the
-// Button and Input classes set their slots. Each folder must not exist. Whoever creates one adds
-// it to the scan and removes its names.
+// Input classes set their slots. Each folder must not exist. Whoever creates one
+// removes its names.
 const declaredInMissingFolders: Record<string, string[]> = {
-  'components/button': [
-    '--nx-button-fill',
-    '--nx-button-fill-hover',
-    '--nx-button-fill-press',
-    '--nx-button-text',
-    '--nx-button-text-hover',
-    '--nx-button-text-press',
-    '--nx-button-edge',
-    '--nx-button-edge-style',
-    '--nx-button-inset-hover',
-    '--nx-button-inset-press',
-    '--nx-button-underline',
-    '--nx-button-underline-hover',
-    '--nx-button-underline-press',
-  ],
   'components/input': ['--nx-field-height', '--nx-field-inset'],
 };
 
 describe('styles', () => {
   it('every referenced variable is declared', () => {
-    const globs = ['styles/*.css', 'lib/**/*', 'scope/**/*'];
+    const globs = [
+      'styles/*.css',
+      'lib/**/*',
+      'scope/**/*',
+      'components/**/*.{ts,tsx}',
+    ];
     const declared = declaredVariables(globs);
     const referenced = referencedVariables(globs);
     expect(referenced.size, 'referenced variables').toBeGreaterThan(0);
@@ -183,7 +174,7 @@ describe('styles', () => {
   });
 
   it('keeps state guards in the style blocks', () => {
-    const globs = ['lib/**/*'];
+    const globs = ['lib/**/*', 'components/**/*.tsx'];
     expect(filesIn(globs).length, 'files scanned').toBeGreaterThan(0);
     expect(filesMatching(/data-force|:not\(:disabled/, globs)).toEqual([]);
   });

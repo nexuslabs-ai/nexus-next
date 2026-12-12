@@ -13,7 +13,7 @@ import { beforeAll, describe, expect, it } from 'vitest';
 const stylesDir = dirname(fileURLToPath(import.meta.url));
 // The folders whose .ts and .tsx files hold nx: classes. A listed folder that
 // does not exist fails the read.
-const CANDIDATE_SOURCES: string[] = ['scope'];
+const CANDIDATE_SOURCES: string[] = ['scope', 'components'];
 const systemRoot = realpathSync(join(stylesDir, '..'));
 const tailwindRoot = dirname(
   realpathSync(
@@ -55,6 +55,14 @@ function isOwned(path: string): boolean {
   return isInside(path, systemRoot) || isInside(path, tailwindRoot);
 }
 
+// An nx: class runs to whitespace, a quote, a backtick or a brace. A bracketed
+// arbitrary value is taken whole, so a quote inside it stays in the class.
+const NX_CANDIDATE = /nx:(?:\[[^\]\s]*\]|[^\s'"`{}[])+/g;
+
+function classesIn(source: string): string[] {
+  return [...source.matchAll(NX_CANDIDATE)].map(([candidate]) => candidate);
+}
+
 // Every nx: class the system's source uses, plus every style-block utility,
 // so the blocks are checked before a component applies them.
 function candidates(): string[] {
@@ -67,9 +75,7 @@ function candidates(): string[] {
     })) {
       if (!/\.tsx?$/.test(file)) continue;
       const source = readFileSync(join(root, file), 'utf8');
-      for (const [candidate] of source.matchAll(/nx:[^\s'"`{}]+/g)) {
-        found.add(candidate);
-      }
+      for (const candidate of classesIn(source)) found.add(candidate);
     }
   }
   for (const file of readdirSync(stylesDir)) {
@@ -178,6 +184,15 @@ beforeAll(async () => {
 }, 60_000);
 
 describe('compiled CSS', () => {
+  it('reads a quoted arbitrary value as part of its class', () => {
+    const source = `className="nx:before:content-[''] nx:font-['DM_Sans'] nx:p-2"`;
+    expect(classesIn(source)).toEqual([
+      "nx:before:content-['']",
+      "nx:font-['DM_Sans']",
+      'nx:p-2',
+    ]);
+  });
+
   it('every nx: class in source produces CSS', () => {
     const classes = [...cssByClass.keys()].filter(
       (name) => !MARKER_CLASSES.test(name)
