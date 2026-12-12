@@ -72,6 +72,7 @@ Compared 256 colors (32 tokens × 2 modes × 4 brands); 25 differ by 0.02 or mor
 | Dialog motion                               | Rise 4px while fading in, sink 4px while fading out                                     | The recipe gives the duration and a 4px limit but no direction.             |
 | Dialog spacing                              | Title to description 4px, header to body 40px (20 + 20), body gap 12px, footer gap 8px  | The recipe gives the 20px padding only.                                     |
 | Dialog close cell                           | A cell one title line tall holds the close, so it centres on the first line             | The recipe puts the close on the title row and gives no alignment.          |
+| Dialog scroll area                          | A child fills the panel and scrolls when the header and footer leave no room            | The recipe caps the height and does not say what scrolls then.              |
 
 ### Brands dropped for contrast
 
@@ -770,9 +771,23 @@ ports Sodium's named exports, Radix primitives and props. `close-icon.tsx` and
   390px viewport every size is 358px wide. Sodium set a width and a separate
   `max-width`. Carbon sets one `width`, as the recipe writes it.
 - **Height cap.** The panel stops at `--nx-overlay-max-height`,
-  `calc(100svh - 64px)`. Only the body scrolls, so the header, close action and
-  footer stay visible. The `svh` unit keeps the cap steady while mobile browser
-  chrome moves.
+  `calc(100svh - 64px)`. While the header and footer fit, only the body
+  scrolls, so the header, close action and footer stay visible. The `svh` unit
+  keeps the cap steady while mobile browser chrome moves.
+- **Panel scroll.** The recipe caps the height but does not say what scrolls
+  when the header and footer fill the panel. That happens at a 320px viewport
+  with 200% text. A `dialog-scroll` element fills the panel and holds the
+  header, body and footer. Normally it has nothing to scroll. When the header
+  and footer leave the body no room, it scrolls them all together, so every
+  control stays reachable. The body then keeps only its 40px of padding and
+  scrolls inside it. `NarrowLargeTextReachesFooter` and
+  `HeaderAndFooterFixedWhenTheyFit` cover both cases.
+- **Why a child scrolls, not the panel.** The panel draws the nested-dialog dim
+  as an `::after` layer over its 1px border. A scrolling panel clips that layer
+  at its padding box. A screenshot showed the dimmed panel's border staying
+  bright, and the layer would scroll away with the content. So the panel never
+  clips, and its one child scrolls. `NestedDialogDimsParent` checks that the
+  panel's overflow is `visible` and the dim starts 1px outside it.
 - **Centering.** The panel is centred with `left: 50%`, `top: 50%` and
   `translate: -50% -50%`. The motion animates `transform`, a separate
   property, so it never undoes the centring.
@@ -809,16 +824,21 @@ ports Sodium's named exports, Radix primitives and props. `close-icon.tsx` and
   keeps the close on its first line.
 - **Close shift.** The Button shifts past the inset by half its width less the
   16px glyph, so the glyph, not the Button, ends on the 20px inset. The cell is
-  as wide as the Button, so `100%` in the shift is the Button's own width. The
-  shift is 10px at 36px and grows with the Button at larger text, so the glyph
-  stays on the inset. Sodium uses the same formula with a different amount. It
-  subtracts `--nx-icon-size-md` from `--nx-control-height-sm`, and Carbon
-  subtracts `--nx-icon-size-sm` from the Button's width. In right-to-left text
-  the close moves to the left. `CloseAtLargeText` checks the glyph at 200% text.
-- **Close at 200% text.** The Button is 56px wide there, so its edge reaches
-  the panel's inner edge. When it is focused, its 2px ring sits just outside
-  the panel's 1px border and ends 3px past the panel's edge. The panel does not
-  clip, so the ring stays whole.
+  as wide as the Button, so `100%` in the shift is the Button's own width.
+  Sodium uses the same formula with a different amount. It subtracts
+  `--nx-icon-size-md` from `--nx-control-height-sm`, and Carbon subtracts
+  `--nx-icon-size-sm` from the Button's width. In right-to-left text the close
+  moves to the left.
+- **Shift cap.** The shift stops at 16px: the 20px padding less the 2px ring
+  and its 2px offset. So the Button and its focus ring always stay inside the
+  panel's padding box, and the scroll area never clips them. At the default
+  size the shift is 10px and the glyph is on the inset. The 44px hit area then
+  ends 6px from the panel's inner end edge and 10px below its inner top, inside
+  the padding box. `CloseOnTitleRow` checks the hit area and the ring.
+- **Close at large text.** At 200% text the Button is 56px wide and the shift
+  is capped at 16px. The Button's end is then 4px inside the panel, its ring
+  ends on the padding box, and its glyph sits 24px from the edge, 4px inside
+  the 20px inset. `CloseAtLargeText` checks all three.
 - **Close glyph.** The recipe's close uses no named icon set. Dialog draws
   Phosphor's X at regular weight (MIT), copied from Sodium into
   `close-icon.tsx`.
@@ -834,9 +854,11 @@ ports Sodium's named exports, Radix primitives and props. `close-icon.tsx` and
   from the `focus-inset` utility in `styles/dialog.css`. It is the 2px
   `focus-default` outline at a −2px offset, drawn inside the body's edge, where
   the header and footer cannot cover it.
-- **Focus rings.** Nothing uses `overflow: clip`, and the panel does not clip.
-  The body clips at its padding box, and its 20px inline padding holds a field's
-  4px focus ring. `BodyKeepsFocusRings` checks a full-width field.
+- **Focus rings.** Nothing uses `overflow: clip` or `hidden`, and the panel
+  does not clip. The body and the scroll area clip at their padding boxes. The
+  body's 20px inline padding holds a field's 4px focus ring, and the 20px
+  padding of the header and footer holds their controls' rings.
+  `BodyKeepsFocusRings` checks a full-width field against both.
 - **Footer.** The footer is a wrapping row with 8px gaps. Its meta sits at the
   start and its actions at the end. The panel is a size container
   (`nx:@container`). Below a 480px container width the footer turns into a
@@ -906,9 +928,10 @@ ports Sodium's named exports, Radix primitives and props. `close-icon.tsx` and
   `<label>` elements.
 - **Stories.** Every Sodium story is ported. `PanelGeometry` now checks
   Carbon's panel. `FadeWithoutScale` became `EntersWithShortTranslate`. New
-  stories cover the side gutters, the height cap, footer stacking, the close
-  row, the close at large text, long titles, focus rings in the body, scroll
-  padding and dismissal without submit.
+  stories cover the side gutters, the height cap, the panel scroll at 320px and
+  200% text, fixed header and footer, footer stacking, the close row, the close
+  at large text, long titles, focus rings in the body, scroll padding and
+  dismissal without submit.
 
 ## Fonts
 

@@ -14,9 +14,14 @@ import { containsComposedSlot } from './overlay-layout.ts';
 const partClasses = {
   overlay:
     'nx:fixed nx:[inset:0] nx:[z-index:var(--nx-z-index-modal)] nx:scrim-presence',
-  // The panel is the container its footer queries.
+  // The panel is the container its footer queries. It never clips, so the
+  // dim layer that dialog-presence draws covers its border.
   content:
     'nx:@container nx:fixed nx:top-1/2 nx:left-1/2 nx:-translate-x-1/2 nx:-translate-y-1/2 nx:flex nx:flex-col nx:box-border nx:[min-height:0] nx:[max-height:var(--nx-overlay-max-height)] nx:[border:var(--nx-borderwidth-default)_solid_var(--nx-color-border-default)] nx:[border-radius:var(--nx-radius-overlay)] nx:[background:var(--nx-color-container)] nx:[color:var(--nx-color-foreground)] nx:[box-shadow:var(--nx-shadow-overlay)] nx:[font:var(--nx-typography-font-body)] nx:[z-index:var(--nx-z-index-modal)] nx:outline-hidden nx:dialog-presence',
+  // Fills the panel. The body scrolls while the header and footer fit. When
+  // they leave the body no room, this scrolls instead, so every control stays
+  // reachable.
+  scroll: 'nx:flex nx:flex-col nx:[min-height:0] nx:overflow-y-auto',
   // Row 1 holds the title, meta and close action. The title and meta share
   // their first baseline. A description takes row 2.
   header:
@@ -38,9 +43,11 @@ const partClasses = {
   closeCell:
     'nx:[grid-row:1] nx:self-start nx:flex nx:items-center nx:[height:1lh] nx:[margin-inline-start:auto] nx:[font:var(--nx-typography-font-title)]',
   // The cell is as wide as the button, so 100% is the button's width. The
-  // shift puts the glyph, not the button, on the inset at any text size.
+  // shift puts the glyph, not the button, on the inset. It stops where the
+  // focus ring meets the panel's padding box, so the scroll area never clips
+  // the button or its ring.
   close:
-    'nx:relative nx:[inset-inline-end:calc((100%-var(--nx-icon-size-sm))/-2)]',
+    'nx:relative nx:[inset-inline-end:calc(min((100%-var(--nx-icon-size-sm))/2,var(--nx-overlay-padding)-var(--nx-borderwidth-focus)-var(--nx-focus-offset))*-1)]',
 };
 
 const sizeClasses = {
@@ -172,18 +179,20 @@ function DialogContent({
         className={cn(partClasses.content, sizeClasses[size], className)}
         {...props}
       >
-        <DialogCloseContext value={showCloseButton}>
-          {showGeneratedHeader && (
-            <DialogHeader>
-              {title != null && <DialogTitle>{title}</DialogTitle>}
-              {description != null && (
-                <DialogDescription>{description}</DialogDescription>
-              )}
-            </DialogHeader>
-          )}
-          {showGeneratedBody && <DialogBody>{body}</DialogBody>}
-          {children}
-        </DialogCloseContext>
+        <div data-slot="dialog-scroll" className={partClasses.scroll}>
+          <DialogCloseContext value={showCloseButton}>
+            {showGeneratedHeader && (
+              <DialogHeader>
+                {title != null && <DialogTitle>{title}</DialogTitle>}
+                {description != null && (
+                  <DialogDescription>{description}</DialogDescription>
+                )}
+              </DialogHeader>
+            )}
+            {showGeneratedBody && <DialogBody>{body}</DialogBody>}
+            {children}
+          </DialogCloseContext>
+        </div>
       </DialogPrimitive.Content>
     </DialogPortal>
   );

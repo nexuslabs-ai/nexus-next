@@ -108,6 +108,65 @@ function closeGlyphInset(dialog: HTMLElement) {
 /** The vertical centre of a box. */
 const middle = (rect: DOMRect) => rect.top + rect.height / 2;
 
+type Box = { left: number; top: number; right: number; bottom: number };
+
+/** A box grown by `by` on every side, as a focus ring grows a control. */
+const grown = (rect: Box, by: number): Box => ({
+  left: rect.left - by,
+  top: rect.top - by,
+  right: rect.right + by,
+  bottom: rect.bottom + by,
+});
+
+/** The part of a box that it shows, inside its border and scrollbars. */
+function visibleBox(element: HTMLElement): Box {
+  const rect = element.getBoundingClientRect();
+  const left = rect.left + element.clientLeft;
+  const top = rect.top + element.clientTop;
+  return {
+    left,
+    top,
+    right: left + element.clientWidth,
+    bottom: top + element.clientHeight,
+  };
+}
+
+/** How far a focus ring reaches past its control: outline width plus offset. */
+const ringReach = (element: Element) =>
+  parseFloat(token(element, '--nx-borderwidth-focus')) +
+  parseFloat(token(element, '--nx-focus-offset'));
+
+async function expectInside(inner: Box, outer: Box, label: string) {
+  await expect(inner.left, `${label} left`).toBeGreaterThanOrEqual(
+    outer.left - 0.01
+  );
+  await expect(inner.top, `${label} top`).toBeGreaterThanOrEqual(
+    outer.top - 0.01
+  );
+  await expect(inner.right, `${label} right`).toBeLessThanOrEqual(
+    outer.right + 0.01
+  );
+  await expect(inner.bottom, `${label} bottom`).toBeLessThanOrEqual(
+    outer.bottom + 0.01
+  );
+}
+
+/** The close button's 44px hit area, centred on the button. */
+function hitArea(close: HTMLElement): Box {
+  const rect = close.getBoundingClientRect();
+  const area = getComputedStyle(close, '::after');
+  const halfWidth = parseFloat(area.width) / 2;
+  const halfHeight = parseFloat(area.height) / 2;
+  const x = rect.left + rect.width / 2;
+  const y = middle(rect);
+  return {
+    left: x - halfWidth,
+    top: y - halfHeight,
+    right: x + halfWidth,
+    bottom: y + halfHeight,
+  };
+}
+
 // ============================================
 // BASIC STORIES
 // ============================================
@@ -904,9 +963,9 @@ export const CloseOnTitleRow: Story = {
     ).getBoundingClientRect();
     await expect(glyph.width).toBe(16);
     await expect(glyph.height).toBe(16);
-    const hitArea = getComputedStyle(close, '::after');
-    await expect(parseFloat(hitArea.width)).toBeGreaterThanOrEqual(44);
-    await expect(parseFloat(hitArea.height)).toBeGreaterThanOrEqual(44);
+    const area = getComputedStyle(close, '::after');
+    await expect(parseFloat(area.width)).toBeGreaterThanOrEqual(44);
+    await expect(parseFloat(area.height)).toBeGreaterThanOrEqual(44);
 
     // The glyph sits on the title's line, and the title keeps the 20px padding.
     const headerRect = header.getBoundingClientRect();
@@ -914,6 +973,12 @@ export const CloseOnTitleRow: Story = {
     await expect(middle(glyph)).toBeCloseTo(middle(title), 1);
     await expect(title.top - headerRect.top).toBeCloseTo(20, 1);
     await expect(closeGlyphInset(dialog)).toBeCloseTo(20, 1);
+
+    // The hit area and the focus ring stay inside the panel's padding box, so
+    // a scrolling panel never clips them.
+    const panel = visibleBox(dialog);
+    await expectInside(hitArea(close), panel, 'hit area');
+    await expectInside(grown(closeRect, ringReach(close)), panel, 'ring');
 
     // The description takes the row below, beside nothing.
     const description = part(
@@ -1013,7 +1078,8 @@ function RunLabelDialog({
 
 /**
  * At 200% text the close Button grows. Its glyph still centres on the title's
- * first line and ends on the 20px inset.
+ * first line. Its shift stops where its focus ring meets the panel's padding
+ * box, so the glyph sits 4px inside the 20px inset.
  */
 export const CloseAtLargeText: Story = {
   parameters: { systemScope: false },
@@ -1037,7 +1103,17 @@ export const CloseAtLargeText: Story = {
     const glyph = (
       close.querySelector('svg') as SVGElement
     ).getBoundingClientRect();
-    await expect(closeGlyphInset(dialog)).toBeCloseTo(20, 1);
+    // The shift stops at 16px: the 20px padding less the 2px ring and its 2px
+    // offset. The Button's end is then 4px inside the panel, and its glyph
+    // 4px + (56px - 16px) / 2 = 24px.
+    await expect(closeGlyphInset(dialog)).toBeCloseTo(24, 1);
+    const panel = visibleBox(dialog);
+    await expectInside(hitArea(close), panel, 'hit area');
+    await expectInside(
+      grown(close.getBoundingClientRect(), ringReach(close)),
+      panel,
+      'ring'
+    );
     await expect(middle(glyph)).toBeCloseTo(
       title.top + parseFloat(getComputedStyle(heading).lineHeight) / 2,
       1
@@ -1201,6 +1277,159 @@ export const HeightCap: Story = {
   },
 };
 
+/**
+ * When the header and footer fit, only the body scrolls. The panel's scroll
+ * area has nothing to scroll, so the header and footer stay put.
+ */
+export const HeaderAndFooterFixedWhenTheyFit: Story = {
+  render: () => (
+    <Dialog>
+      <DialogTrigger asChild>
+        <Button variant="secondary">Open run history</Button>
+      </DialogTrigger>
+      <DialogContent
+        title="Run history"
+        description="Every run of the nightly export."
+      >
+        <DialogBody>
+          {Array.from({ length: 60 }).map((_, i) => (
+            <p key={i} className="nx:[margin:0]">
+              Run {4812 - i}: copied the night&apos;s customer events.
+            </p>
+          ))}
+        </DialogBody>
+        <DialogFooter>
+          <DialogClose asChild>
+            <Button variant="secondary">Close history</Button>
+          </DialogClose>
+        </DialogFooter>
+      </DialogContent>
+    </Dialog>
+  ),
+  play: async ({ canvasElement }) => {
+    await userEvent.click(
+      within(canvasElement).getByRole('button', { name: 'Open run history' })
+    );
+    const dialog = await within(document.body).findByRole('dialog', {
+      name: 'Run history',
+    });
+    await settled(dialog);
+    const scroll = part(dialog, 'dialog-scroll');
+    const body = part(dialog, 'dialog-body');
+    await expect(scroll.scrollHeight).toBe(scroll.clientHeight);
+    await expect(scroll.scrollWidth).toBe(scroll.clientWidth);
+    await expect(body.scrollHeight).toBeGreaterThan(body.clientHeight);
+
+    const header = part(dialog, 'dialog-header');
+    const footer = part(dialog, 'dialog-footer');
+    const headerTop = header.getBoundingClientRect().top;
+    const footerBottom = footer.getBoundingClientRect().bottom;
+    body.scrollTop = body.scrollHeight;
+    await expect(body.scrollTop).toBeGreaterThan(0);
+    await expect(scroll.scrollTop).toBe(0);
+    await expect(header.getBoundingClientRect().top).toBe(headerTop);
+    await expect(footer.getBoundingClientRect().bottom).toBe(footerBottom);
+
+    await userEvent.keyboard('{Escape}');
+    await waitFor(() => expect(dialog).not.toBeInTheDocument());
+  },
+};
+
+const narrowTitle =
+  'Edit the label of run 4812 in the nightly warehouse export';
+
+/**
+ * At a 320px viewport with 200% text, the header and footer leave the body no
+ * room. The panel's scroll area then scrolls, so every footer action stays
+ * reachable, by scrolling and by Tab, with its focus ring in view.
+ */
+export const NarrowLargeTextReachesFooter: Story = {
+  parameters: { systemScope: false },
+  render: () => (
+    <SystemScope mode="dark" preferences={{ uiFontSize: 28 }}>
+      <Dialog>
+        <DialogTrigger asChild>
+          <Button variant="secondary">Open narrow label</Button>
+        </DialogTrigger>
+        <DialogContent
+          title={narrowTitle}
+          description="The label shows in the run list for everyone on the project, and in every alert about this run."
+        >
+          <DialogFooter>
+            <DialogClose asChild>
+              <Button variant="secondary">Cancel</Button>
+            </DialogClose>
+            <Button>Save label</Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
+    </SystemScope>
+  ),
+  play: async ({ canvasElement }) => {
+    const { page: browserPage } = await import('vitest/browser');
+    const restore = { width: window.innerWidth, height: window.innerHeight };
+    await browserPage.viewport(320, 640);
+    try {
+      await expect(document.documentElement.clientWidth).toBe(320);
+      await userEvent.click(
+        within(canvasElement).getByRole('button', {
+          name: 'Open narrow label',
+        })
+      );
+      const dialog = await within(document.body).findByRole('dialog', {
+        name: narrowTitle,
+      });
+      await settled(dialog);
+
+      // The panel fits the viewport.
+      await expectInside(
+        dialog.getBoundingClientRect(),
+        { left: 0, top: 0, right: 320, bottom: 640 },
+        'panel'
+      );
+
+      // The header and footer overflow the panel, so its scroll area scrolls.
+      const scroll = part(dialog, 'dialog-scroll');
+      await expect(scroll.scrollHeight).toBeGreaterThan(scroll.clientHeight);
+
+      // Each footer action scrolls into view inside the panel.
+      const actions = [
+        within(dialog).getByRole('button', { name: 'Cancel' }),
+        within(dialog).getByRole('button', { name: 'Save label' }),
+      ];
+      for (const action of actions) {
+        scroll.scrollTop = 0;
+        action.scrollIntoView({ block: 'nearest' });
+        await expectInside(
+          action.getBoundingClientRect(),
+          visibleBox(scroll),
+          `${action.textContent} in view`
+        );
+      }
+
+      // Tab reaches each one from the close, its whole ring in view.
+      scroll.scrollTop = 0;
+      const close = within(dialog).getByRole('button', { name: 'Close' });
+      close.focus();
+      for (const action of actions) {
+        await userEvent.tab();
+        await expect(action).toHaveFocus();
+        await expect(getComputedStyle(action).outlineStyle).toBe('solid');
+        await expectInside(
+          grown(action.getBoundingClientRect(), ringReach(action)),
+          visibleBox(scroll),
+          `${action.textContent} ring`
+        );
+      }
+
+      await userEvent.keyboard('{Escape}');
+      await waitFor(() => expect(dialog).not.toBeInTheDocument());
+    } finally {
+      await browserPage.viewport(restore.width, restore.height);
+    }
+  },
+};
+
 /** A focused field in the body keeps its whole focus ring. Nothing clips it. */
 export const BodyKeepsFocusRings: Story = {
   render: () => (
@@ -1242,8 +1471,14 @@ export const BodyKeepsFocusRings: Story = {
     const body = part(dialog, 'dialog-body');
     const bodyRect = body.getBoundingClientRect();
 
-    // The body clips at its padding box. The panel clips nothing.
+    // The body and the panel's scroll area clip at their padding boxes, and
+    // both hold the whole ring. The panel itself clips nothing.
     await expect(getComputedStyle(dialog).overflow).toBe('visible');
+    await expectInside(
+      grown(field.getBoundingClientRect(), reach),
+      visibleBox(part(dialog, 'dialog-scroll')),
+      'ring in the scroll area'
+    );
     await expect(box.left - reach).toBeGreaterThanOrEqual(bodyRect.left);
     await expect(box.right + reach).toBeLessThanOrEqual(
       bodyRect.left + body.clientWidth
@@ -1560,6 +1795,11 @@ export const NestedDialogDimsParent: Story = {
     const dim = getComputedStyle(parent, '::after');
     await expect(dim.opacity).toBe('0');
     await expect(dim.pointerEvents).toBe('none');
+    // The panel is not a scroll container, so the dim covers its border, and
+    // a scrolling panel could not carry the dim away.
+    await expect(getComputedStyle(parent).overflow).toBe('visible');
+    await expect(dim.top).toBe('-1px');
+    await expect(dim.left).toBe('-1px');
     await expect(dim.transitionDuration).toBe('0.16s');
     await expect(dim.borderRadius).toBe('8px');
     await expect(dim.backgroundColor).toBe(
