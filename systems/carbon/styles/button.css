@@ -1,7 +1,8 @@
-/* The edge is always 1px wide, so no state moves the label. The cleared
-   underline sits at zero specificity, so the link's class draws it. */
+/* The edge is always 1px wide, so no state moves the label. The label font and
+   the cleared underline sit at zero specificity, so the link's classes win. */
 @utility button-base {
   :where(&) {
+    font: var(--nx-typography-font-label);
     text-decoration-line: none;
   }
   position: relative;
@@ -15,7 +16,6 @@
   padding-block: 4px;
   border-width: var(--nx-borderwidth-default);
   border-radius: var(--nx-radius-control);
-  font: var(--nx-typography-font-label);
   text-align: center;
   overflow-wrap: anywhere;
   -webkit-user-select: none;

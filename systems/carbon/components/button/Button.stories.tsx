@@ -366,6 +366,9 @@ export const AsChildRendersNoIconSlots: Story = {
         element.querySelector('[data-slot="button-end-icon"]') !== null,
         name
       ).toBe(role === 'button');
+      await expect(element.hasAttribute('data-end-icon'), name).toBe(
+        role === 'button'
+      );
     }
   },
 };
@@ -728,8 +731,71 @@ export const StatesDoNotMoveText: Story = {
       await expect(labelBox(button), `${name} on hover`).toEqual(rest);
 
       const release = await holdPress(button);
-      await expect(labelBox(button), `${name} pressed`).toEqual(rest);
-      await release();
+      try {
+        await expect(labelBox(button), `${name} pressed`).toEqual(rest);
+      } finally {
+        await release();
+      }
+      await pointerAway();
+    }
+  },
+};
+
+// Hover and press change nothing on a disabled or pending Button.
+export const BlockedButtonsIgnorePointer: Story = {
+  render: () => (
+    <div className="nx:flex nx:items-center nx:gap-6">
+      <Button variant="error" disabled>
+        Disabled
+      </Button>
+      <Button variant="error" loading>
+        Pending
+      </Button>
+    </div>
+  ),
+  play: async ({ canvasElement }) => {
+    const { cdp } = await import('vitest/browser');
+    const wait = () => new Promise((resolve) => setTimeout(resolve, 200));
+    const look = (button: HTMLElement) => {
+      const style = getComputedStyle(button);
+      return {
+        background: style.backgroundColor,
+        text: style.color,
+        border: style.borderTopColor,
+        shadow: style.boxShadow,
+      };
+    };
+
+    for (const name of ['Disabled', 'Pending']) {
+      const button = within(canvasElement).getByRole('button', { name });
+      await pointerAway();
+      const rest = look(button);
+
+      await pointerOver(button);
+      await wait();
+      await expect(look(button), `${name} on hover`).toEqual(rest);
+
+      const box = button.getBoundingClientRect();
+      const frame = window.frameElement?.getBoundingClientRect();
+      const scale = frame ? frame.width / window.innerWidth : 1;
+      const point = {
+        x: (frame?.left ?? 0) + (box.left + box.width / 2) * scale,
+        y: (frame?.top ?? 0) + (box.top + box.height / 2) * scale,
+      };
+      const input = (type: string) =>
+        cdp().send('Input.dispatchMouseEvent', {
+          type,
+          button: 'left',
+          clickCount: 1,
+          ...point,
+        });
+      await input('mousePressed');
+      try {
+        await wait();
+        await expect(look(button), `${name} pressed`).toEqual(rest);
+      } finally {
+        await input('mouseReleased');
+      }
       await pointerAway();
     }
   },
@@ -747,8 +813,11 @@ export const ErrorInsetEdges: Story = {
     await waitFor(() => expect(shadowSpread(button)).toBe('1px'));
 
     const release = await holdPress(button);
-    await waitFor(() => expect(shadowSpread(button)).toBe('2px'));
-    await release();
+    try {
+      await waitFor(() => expect(shadowSpread(button)).toBe('2px'));
+    } finally {
+      await release();
+    }
     await pointerAway();
   },
 };
@@ -770,9 +839,12 @@ export const LinkUnderlines: Story = {
     await waitFor(() => expect(thickness()).toBe('2px'));
 
     const release = await holdPress(button);
-    await waitFor(() => expect(thickness()).toBe('3px'));
-    await expect(getComputedStyle(button).textUnderlineOffset).toBe('3px');
-    await release();
+    try {
+      await waitFor(() => expect(thickness()).toBe('3px'));
+      await expect(getComputedStyle(button).textUnderlineOffset).toBe('3px');
+    } finally {
+      await release();
+    }
     await pointerAway();
   },
 };

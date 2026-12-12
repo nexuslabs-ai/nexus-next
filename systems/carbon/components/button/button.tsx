@@ -197,19 +197,20 @@ function Button({
     onKeyDownCapture?.(event);
   }
 
+  const slotted = asChild && React.isValidElement(children);
   const sharedProps = {
     'data-slot': 'button',
     'data-variant': variant,
     'data-size': size,
     'data-icon-only': iconOnly || undefined,
     'data-loading': loading || undefined,
-    'data-end-icon': hasIconSlot(endIcon) || undefined,
+    'data-end-icon': (!slotted && hasIconSlot(endIcon)) || undefined,
     className: cn(buttonVariants({ variant, size }), className),
     'aria-busy': loading || ariaBusy || undefined,
     'aria-disabled': isDisabled || ariaDisabled || undefined,
   };
 
-  if (asChild && React.isValidElement(children)) {
+  if (slotted) {
     // Slot composes child handlers first, including capture handlers. Remove those
     // two child capture hooks while blocked so the guard runs before any action.
     const child = blocked

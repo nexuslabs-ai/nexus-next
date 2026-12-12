@@ -581,7 +581,8 @@ gap the recipe leaves.
   `scrim-presence`. Keyframes: `nx-arc`, `nx-dialog-in`, `nx-dialog-out`,
   `nx-fade-in` and `nx-fade-out`. Variables: the eleven `--nx-button-*` slots,
   the five `--nx-field-*` slots and `--nx-field-text`, which the disabled state
-  sets.
+  sets. `--nx-button-pad-inline` is the one component variable that is not a
+  slot. Only the link Button sets it.
 
 ## Button
 

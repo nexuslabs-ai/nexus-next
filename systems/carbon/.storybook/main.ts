@@ -23,7 +23,14 @@ const config: StorybookConfig = {
       plugins: [react(), tailwindcss()],
       // Pre-bundled at startup, so a run never re-optimizes and reloads mid-test.
       optimizeDeps: {
-        include: ['@radix-ui/react-dialog', '@radix-ui/react-slot'],
+        include: [
+          '@radix-ui/react-dialog',
+          '@radix-ui/react-slot',
+          'class-variance-authority',
+          'clsx',
+          'tailwind-merge',
+          'vitest/browser',
+        ],
       },
     });
   },
