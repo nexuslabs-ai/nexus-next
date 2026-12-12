@@ -52,24 +52,24 @@ as course categories, series colors or decoration.
 | field | #FFFFFF | #1A2220 |
 | surface-hover | #D2DCD8 | #2E3A36 |
 | surface-pressed | #C3D0CB | #35433F |
-| text | #111715 | #E1E8E5 |
-| muted | #465751 | #9DB0A9 |
+| text | #111715 | #F1F5F3 |
+| muted | #35433F | #E1E8E5 |
 | line | #C3D0CB | #26312E |
 | control-edge | #5B6F68 | #778C85 |
 | action | #1A2220 | #F1F5F3 |
 | on-action | #FFFFFF | #111715 |
-| action-hover | #35433F | #C3D0CB |
-| action-pressed | #465751 | #9DB0A9 |
-| link | #1A5FBF | #7CC4FF |
+| action-hover | #35433F | #E1E8E5 |
+| action-pressed | #465751 | #C3D0CB |
+| link | #0E438B | #BBE0FF |
 | focus | #0071D9 | #7CC4FF |
-| danger | #B42318 | #FFABA0 |
+| danger | #83140C | #FFCDC6 |
 | on-danger | #FFFFFF | #3E100B |
-| danger-hover | #83140C | #FFCDC6 |
-| danger-pressed | #5D150E | #FFE6E3 |
+| danger-hover | #5D150E | #FFE6E3 |
+| danger-pressed | #3E100B | #FFF4F2 |
 | danger-wash | #FFF4F2 | #3E100B |
-| success | #176B3A | #7FDBA3 |
+| success | #176B3A | #AEECC4 |
 | success-wash | #EDFBF1 | #042A13 |
-| warning | #8C5A00 | #FFC145 |
+| warning | #693800 | #F8D69B |
 | warning-wash | #FEF6E8 | #381802 |
 
 These colors require pair-by-pair contrast verification before implementation is
@@ -84,10 +84,10 @@ its GAPS.md when it is built.
 | on-accent | #FFFFFF | #111715 | Text on accent fills |
 | accent-wash | #F0F8FF | #0C2141 | Soft accent background |
 | selected | #F0F8FF | #0C2141 | Selected rows and items |
-| info | #1A5FBF | #7CC4FF | Information text and icons |
+| info | #1A5FBF | #BBE0FF | Information text and icons |
 | info-wash | #F0F8FF | #0C2141 | Information wash |
 | nav | #1A2220 | #111715 | Navigation background |
-| nav-text | #C3D0CB | #9DB0A9 | Navigation items |
+| nav-text | #E1E8E5 | #E1E8E5 | Navigation items |
 | nav-active | #35433F | #26312E | Current navigation item |
 | nav-active-text | #FFFFFF | #F1F5F3 | Text of the current navigation item |
 | header | #FFFFFF | #1A2220 | Page header band |
@@ -96,21 +96,23 @@ its GAPS.md when it is built.
 | on-inverse | #F1F5F3 | #111715 | Text on the inverse fill |
 
 Accent is plan blue: selection, focus and planned (not actual) data, such as an
-outlined dock slot. Info shares it. Status colors never appear on chrome, charts
-or badges that do not report a status.
+outlined dock slot. Accent fills carry only short bold labels. Info shares the
+same hue. Status colors never appear on chrome, charts or badges that do not
+report a status.
 
-Values trace to the foundation's semantic tokens: page is `color.bg.canvas`,
-surface and field are `color.bg.surface`, well is `color.bg.subtle`, line is
-`color.border.default`, control-edge is `color.border.strong`, action, on-action
-and action-hover are `color.primary.default`, `color.text.on-primary` and
-`color.primary.hover`, link and focus are `color.text.link` and
-`color.border.focus`, and each status role is that status's `text`, `bg`, `solid`
-or `on-solid` token. Five roles have no foundation token and are derived on the
-same scales: surface-hover is the midpoint of well and the next neutral step,
-surface-pressed is that next step, action-pressed is one step past action-hover,
-and danger-hover and danger-pressed are one and two steps past danger. Every pair
-the components use in both tables passes WCAG 2.x AA by script (4.5:1 for text,
-3:1 for control-edge and focus). APCA has not been measured.
+Values trace to the foundation's semantic tokens, apart from the moves listed
+in Authored gaps and acceptance: page is `color.bg.canvas`, surface and field
+are `color.bg.surface`, well is `color.bg.subtle`, line is `color.border.default`,
+control-edge is `color.border.strong`, action, on-action and action-hover are
+`color.primary.default`, `color.text.on-primary` and `color.primary.hover`, link
+and focus are `color.text.link` and `color.border.focus`, and each status role is
+that status's `text`, `bg`, `solid` or `on-solid` token. Five roles have no
+foundation token and are derived on the same scales: surface-hover is the
+midpoint of well and the next neutral step, surface-pressed is that next step,
+action-pressed is one step past action-hover, and danger-hover and
+danger-pressed are one and two steps past danger. Where a midpoint sat too close
+to its neighbours, surface-hover and surface-pressed use whole steps instead.
+Authored gaps and acceptance also records every contrast measurement.
 
 Proposed brand list: plan blue #1A5FBF first. The brand color drives accent, link,
 focus and selected. The slate neutrals and the monochrome action stay fixed colors.
@@ -178,7 +180,13 @@ Reject color used for chrome, branding or chart series in status hues; looping a
 
 ## Authored gaps and acceptance
 
-The light theme, the derived roles (surface-hover, surface-pressed, action-pressed, danger-hover, danger-pressed), the large control size, control padding, Dialog widths, padding and scrim, the InputGroup and Dialog anatomy, keyboard shortcuts and the proving flow are authored. The foundation used 13px field text and breakpoints at 600, 960 and 1440px; this recipe raises editable text to 16px and adopts the 768px navigation rule below, keeping 960 and 1440px for side-panel behavior. The foundation's Select, Table, Badge and Toast are outside the five components and need separate component work; the proving flow's undo confirmation depends on that Toast. Contrast was checked against WCAG 2.x AA only.
+The light theme, the derived roles (surface-hover, surface-pressed, action-pressed, danger-hover, danger-pressed), the large control size, control padding, Dialog widths, padding and scrim, the InputGroup and Dialog anatomy, keyboard shortcuts and the proving flow are authored. The foundation used 13px field text and breakpoints at 600, 960 and 1440px; this recipe raises editable text to 16px and adopts the 768px navigation rule below, keeping 960 and 1440px for side-panel behavior. The foundation's Select, Table, Badge and Toast are outside the five components and need separate component work; the proving flow's undo confirmation depends on that Toast.
+
+Changed from the published foundation to meet this repository's floors, each by moving along its own scale. Light: muted moves from slate 600 to 700 (#465751 to #35433F); it was Lc 72 on the well. Danger moves from red 700 to 800 (#B42318 to #83140C), with hover 800 to 900 and pressed 900 to 950; danger text was Lc 66.3 on the well and 74.3 on the page. Link moves from blue 700 to 800 (#1A5FBF to #0E438B; Lc 73.4 on the page), warning from amber 700 to 800 (#8C5A00 to #693800; Lc 74.1 on its wash) and nav text from slate 200 to 100 (#C3D0CB to #E1E8E5; Lc 74.1). Dark: muted was Lc 52–56 and slate 200 still reached only Lc 71–74, so text moves from slate 100 to 50 (#E1E8E5 to #F1F5F3) and muted from slate 300 to 100 (#9DB0A9 to #E1E8E5), one step below text. Danger moves from red 300 to 200 (#FFABA0 to #FFCDC6), with hover 200 to 100 and pressed 100 to 50, because danger text was Lc 64–68; one danger role serves text, the invalid edge and the destructive fill, with a red-950 label. Link moves from blue 300 to 200 (#7CC4FF to #BBE0FF; Lc 65–66), success from green 300 to 200 (#7FDBA3 to #AEECC4; Lc 71), warning from amber 300 to 200 (#FFC145 to #F8D69B; Lc 73), info from blue 300 to 200 (#7CC4FF to #BBE0FF; Lc 64.7) and nav text from slate 300 to 100 (#9DB0A9 to #E1E8E5; Lc 56.3). Action hover moves from slate 200 to 100 (#C3D0CB to #E1E8E5) and pressed from slate 300 to 200 (#9DB0A9 to #C3D0CB), because the slate-950 label on slate 300 was Lc 57.8.
+
+Measured on the hex values above with the generator's APCA 0.0.98G-4g formula (the apca-w3 constants that `systems/lime/color/engine/measure.ts` uses) and the WCAG 2 ratio. Each mode has 61 checks. 27 body pairs need Lc 75 and 4.5:1: text, muted and danger on page, surface, well and field; danger and text on danger-wash; link on page and surface; success and warning on their wash and on surface; text on selected and accent-wash; and the local nav, current nav, inverse, info and header text. Ten ui pairs need Lc 60 and 4.5:1: text on surface-hover and surface-pressed, muted on surface-hover, on-action and on-danger on rest, hover and pressed, and on-accent on accent, because accent fills carry only short bold labels. Fifteen edges need 3:1: control-edge, focus and the invalid danger edge on page, surface, well and field, the danger edge on danger-wash, focus on selected, and the plan-blue accent mark on surface. Nine rest/hover/pressed neighbours need an OKLab distance of 0.02: action, danger and the surface states, including hover against page, surface, well and field. No text uses the incidental tier. All 122 checks pass. The lowest results are body Lc 75.1 (light info on info-wash), ui Lc 67.3 (dark on-accent on accent), text 5.7:1, edge 3.76:1 and state distance 0.033. These are document measurements of authored values; the system's own check runs later on generated colors.
+
+Brand and accent fills: plan blue #1A5FBF takes white at Lc 85.1 (6.12:1), and ink reaches only Lc 22.9, so nothing dark sits on it; Tower's default Button stays monochrome and never uses the brand fill. The dark accent #7CC4FF carries only short bold labels in slate 950, at Lc 67.3.
 
 Apply every item in Implementation acceptance below.
 Before accepting this system, render the five components together and compare

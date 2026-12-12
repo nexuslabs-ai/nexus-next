@@ -50,26 +50,26 @@ as course categories, series colors or decoration.
 | surface | #FFFFFF | #1A1D38 |
 | well | #F7F8FA | #23274A |
 | field | #FFFFFF | #1A1D38 |
-| surface-hover | #F2F4F6 | #2C305A |
-| surface-pressed | #EEF0F3 | #34396A |
+| surface-hover | #DDE1E6 | #2C305A |
+| surface-pressed | #C2C8D0 | #34396A |
 | text | #13161A | #EEF0F3 |
-| muted | #5A626D | #A8AECF |
+| muted | #444B55 | #D6DAEA |
 | line | #C2C8D0 | #34396A |
 | control-edge | #747D89 | #7F85AD |
 | action | #3A3F9E | #B4B8FF |
 | on-action | #FFFFFF | #12142A |
 | action-hover | #252969 | #D4D7FF |
 | action-pressed | #181C45 | #E9EBFF |
-| link | #3A3F9E | #B4B8FF |
+| link | #3A3F9E | #D4D7FF |
 | focus | #3A3F9E | #B4B8FF |
-| danger | #B42318 | #FFAB9F |
+| danger | #83150D | #FFCDC5 |
 | on-danger | #FFFFFF | #3E100B |
-| danger-hover | #83150D | #FFCDC5 |
-| danger-pressed | #5D150E | #FFE6E3 |
+| danger-hover | #5D150E | #FFE6E3 |
+| danger-pressed | #3E100B | #FFF4F2 |
 | danger-wash | #FFF4F2 | #3E100B |
-| success | #176B3A | #89D9A8 |
+| success | #176B3A | #B4EAC7 |
 | success-wash | #EEFBF2 | #0A2915 |
-| warning | #8F5200 | #F5B94A |
+| warning | #8F5200 | #F7D69F |
 | warning-wash | #FEF6E9 | #371709 |
 
 These colors require pair-by-pair contrast verification before implementation is
@@ -84,10 +84,10 @@ in its GAPS.md when it is built.
 | on-accent | #13161A | #13161A | Text on accent fills |
 | accent-wash | #FDF7E0 | #452E00 | Soft accent background |
 | selected | #FFE27A | #452E00 | Selected rows and items |
-| info | #0F6A8C | #6FC3E8 | Information text and icons |
+| info | #0F6A8C | #B6E2F7 | Information text and icons |
 | info-wash | #EEF9FE | #0A2531 | Information wash |
 | nav | #F7F8FA | #12142A | Navigation background |
-| nav-text | #444B55 | #C2C6E4 | Navigation items |
+| nav-text | #444B55 | #D6DAEA | Navigation items |
 | nav-active | #FFFFFF | #23274A | Current navigation item |
 | nav-active-text | #13161A | #FFFFFF | Text of the current navigation item |
 | header | #FFFFFF | #1A1D38 | Page header band |
@@ -102,18 +102,19 @@ Rule is the document line around tables and ledgers; line stays for dividers
 inside them. The dark neutral is called carbon-paper ink in prose so it is not
 confused with the Carbon recipe; its scale is named `carbon` in the foundation.
 
-Values trace to the foundation's semantic tokens: page is `color.bg.canvas`,
-surface and field are `color.bg.surface`, well is `color.bg.subtle`, line is
-`color.border.default`, control-edge is `color.border.strong`, action, on-action
-and action-hover are `color.primary.default`, `color.text.on-primary` and
-`color.primary.hover`, link and focus are `color.text.link` and
-`color.border.focus`, and each status role is that status's `text`, `bg`, `solid`
-or `on-solid` token. Five roles have no foundation token and are derived on the
-same scales: surface-hover is the midpoint of well and the next neutral step,
-surface-pressed is that next step, action-pressed is one step past action-hover,
-and danger-hover and danger-pressed are one and two steps past danger. Every pair
-the components use in both tables passes WCAG 2.x AA by script (4.5:1 for text,
-3:1 for control-edge and focus). APCA has not been measured.
+Values trace to the foundation's semantic tokens, apart from the moves listed
+in Authored gaps and acceptance: page is `color.bg.canvas`, surface and field
+are `color.bg.surface`, well is `color.bg.subtle`, line is `color.border.default`,
+control-edge is `color.border.strong`, action, on-action and action-hover are
+`color.primary.default`, `color.text.on-primary` and `color.primary.hover`, link
+and focus are `color.text.link` and `color.border.focus`, and each status role is
+that status's `text`, `bg`, `solid` or `on-solid` token. Five roles have no
+foundation token and are derived on the same scales: surface-hover is the
+midpoint of well and the next neutral step, surface-pressed is that next step,
+action-pressed is one step past action-hover, and danger-hover and
+danger-pressed are one and two steps past danger. Where a midpoint sat too close
+to its neighbours, surface-hover and surface-pressed use whole steps instead.
+Authored gaps and acceptance also records every contrast measurement.
 
 Proposed brand list: carbon indigo #3A3F9E first. The brand color drives action,
 link and focus. Graphite, carbon-paper ink, canary and the status colors stay
@@ -180,7 +181,13 @@ Reject canary on buttons, banners or brand fills; rounded or pill fields; blurre
 
 ## Authored gaps and acceptance
 
-The carbon-paper dark theme, the derived roles (surface-hover, surface-pressed, action-pressed, danger-hover, danger-pressed), the large control size, control padding, Dialog widths, padding and scrim, the InputGroup and Dialog anatomy, signing and the proving flow are authored. The indigo-and-canary pairing comes from shipping-paper vernacular, not a screenshot. The foundation used 14px field text and breakpoints at 600, 960 and 1440px; this recipe raises editable text to 16px and adopts the 768px navigation rule below. The foundation's Select, Table, Badge and Toast are outside the five components and need separate component work. This recipe's easing replaces the shared ease in the motion rule below. Contrast was checked against WCAG 2.x AA only.
+The carbon-paper dark theme, the derived roles (surface-hover, surface-pressed, action-pressed, danger-hover, danger-pressed), the large control size, control padding, Dialog widths, padding and scrim, the InputGroup and Dialog anatomy, signing and the proving flow are authored. The indigo-and-canary pairing comes from shipping-paper vernacular, not a screenshot. The foundation used 14px field text and breakpoints at 600, 960 and 1440px; this recipe raises editable text to 16px and adopts the 768px navigation rule below. The foundation's Select, Table, Badge and Toast are outside the five components and need separate component work. This recipe's easing replaces the shared ease in the motion rule below.
+
+Changed from the published foundation to meet this repository's floors, each by moving along its own scale. Light: muted moves from graphite 600 to 700 (#5A626D to #444B55) and danger from red 700 to 800 (#B42318 to #83150D), with hover 800 to 900 and pressed 900 to 950; both were Lc 71.8 on the page. surface-hover moves from the midpoint of graphite 50 and graphite 100 to graphite 200 (#F2F4F6 to #DDE1E6) and surface-pressed from graphite 100 to 300 (#EEF0F3 to #C2C8D0), because the old fills were 0.012–0.013 apart in OKLab, under the 0.02 floor. Dark: muted moves from carbon 400 to 200 (#A8AECF to #D6DAEA); it was Lc 55–58 and carbon 300 still reached only Lc 69–72. Danger moves from red 300 to 200 (#FFAB9F to #FFCDC5), with hover 200 to 100 and pressed 100 to 50, because danger text was Lc 65–68; one danger role serves text, the invalid edge and the destructive fill, with a red-950 label. Link moves from indigo 300 to 200 (#B4B8FF to #D4D7FF; Lc 65–66), so it is now one step lighter than the action; success from green 300 to 200 (#89D9A8 to #B4EAC7; Lc 71), warning from amber 300 to 200 (#F5B94A to #F7D69F; Lc 68), info from petrol 300 to 200 (#6FC3E8 to #B6E2F7; Lc 62) and nav text from carbon 300 to 200 (#C2C6E4 to #D6DAEA; Lc 72.1).
+
+Measured on the hex values above with the generator's APCA 0.0.98G-4g formula (the apca-w3 constants that `systems/lime/color/engine/measure.ts` uses) and the WCAG 2 ratio. Each mode has 61 checks. 27 body pairs need Lc 75 and 4.5:1: text, muted and danger on page, surface, well and field; danger and text on danger-wash; link on page and surface; success and warning on their wash and on surface; text on selected and accent-wash; and the local nav, current nav, inverse, info and header text. Ten ui pairs need Lc 60 and 4.5:1: text on surface-hover and surface-pressed, muted on surface-hover, on-action and on-danger on rest, hover and pressed, and on-accent on accent, because accent fills carry only short bold labels. Fifteen edges need 3:1: control-edge, focus and the invalid danger edge on page, surface, well and field, the danger edge on danger-wash, focus on selected, and the document rule on surface. Nine rest/hover/pressed neighbours need an OKLab distance of 0.02: action, danger and the surface states, including hover against page, surface, well and field. No text uses the incidental tier. All 122 checks pass. The lowest results are body Lc 75.1 (light info on info-wash), ui Lc 67.3 (dark on-action on action), text 5.67:1, edge 3.65:1 and state distance 0.035. These are document measurements of authored values; the system's own check runs later on generated colors.
+
+Brand and accent fills: carbon indigo #3A3F9E takes white at Lc 94.2 (8.81:1), and ink reaches only Lc 13.1. Canary #FFE27A takes only ink: Lc 88.6, while white is Lc 15.9, so on-accent is ink in both modes.
 
 Apply every item in Implementation acceptance below.
 Before accepting this system, render the five components together and compare

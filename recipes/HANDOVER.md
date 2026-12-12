@@ -50,26 +50,26 @@ as course categories, series colors or decoration.
 | surface | #FFFFFF | #24211E |
 | well | #F8F7F5 | #35312D |
 | field | #FFFFFF | #24211E |
-| surface-hover | #F4F2F0 | #403C36 |
-| surface-pressed | #F0EEEA | #4B4640 |
+| surface-hover | #E1DDD6 | #403C36 |
+| surface-pressed | #C9C3B9 | #4B4640 |
 | text | #24211E | #F0EEEA |
-| muted | #635D54 | #C9C3B9 |
+| muted | #4B4640 | #E1DDD6 |
 | line | #E1DDD6 | #35312D |
-| control-edge | #7F786D | #7F786D |
+| control-edge | #7F786D | #A39C90 |
 | action | #0B6E69 | #3CC2B5 |
 | on-action | #FFFFFF | #171513 |
 | action-hover | #00524E | #79D8CC |
 | action-pressed | #003C39 | #ABE9E1 |
-| link | #0B6E69 | #79D8CC |
+| link | #00524E | #ABE9E1 |
 | focus | #0B6E69 | #79D8CC |
-| danger | #B3261E | #FFABA1 |
+| danger | #821711 | #FFCDC6 |
 | on-danger | #FFFFFF | #3D100C |
-| danger-hover | #821711 | #FFCDC6 |
-| danger-pressed | #5C1611 | #FFE6E3 |
+| danger-hover | #5C1611 | #FFE6E3 |
+| danger-pressed | #3D100C | #FFF4F2 |
 | danger-wash | #FFF4F2 | #3D100C |
-| success | #23693F | #8ED8A9 |
+| success | #23693F | #B7E9C8 |
 | success-wash | #EFFAF2 | #0B2816 |
-| warning | #7C5300 | #F5B700 |
+| warning | #7C5300 | #FFD47E |
 | warning-wash | #FFF6E4 | #341B00 |
 
 These colors require pair-by-pair contrast verification before implementation is
@@ -84,10 +84,10 @@ in its GAPS.md when it is built.
 | on-accent | #24211E | #24211E | Text on accent fills |
 | accent-wash | #FFF6E4 | #341B00 | Soft accent background |
 | selected | #ECFAF8 | #002826 | Selected rows and items |
-| info | #2957AD | #A8C4FF | Information text and icons |
+| info | #2957AD | #CADBFF | Information text and icons |
 | info-wash | #F3F7FF | #11213E | Information wash |
 | nav | #F8F7F5 | #171513 | Navigation background |
-| nav-text | #4B4640 | #C9C3B9 | Navigation items |
+| nav-text | #4B4640 | #E1DDD6 | Navigation items |
 | nav-active | #ECFAF8 | #002826 | Current navigation item |
 | nav-active-text | #00524E | #ABE9E1 | Text of the current navigation item |
 | header | #0B6E69 | #003C39 | Page header band |
@@ -96,23 +96,24 @@ in its GAPS.md when it is built.
 | on-inverse | #F8F7F5 | #171513 | Text on the inverse fill |
 
 Accent is marigold and means "yours to act on": the needs-you count and owner
-chips, always with dark text. Warning reuses the marigold scale only as dark text
-on a pale wash, never as the bright chip. Teal sits near success green, so success
+chips, always with dark text. Warning reuses the marigold scale only as text on
+its own wash, never as the bright chip. Teal sits near success green, so success
 always carries its check icon. Info stays blue so it never competes with teal
 actions.
 
-Values trace to the foundation's semantic tokens: page is `color.bg.canvas`,
-surface and field are `color.bg.surface`, well is `color.bg.subtle`, line is
-`color.border.default`, control-edge is `color.border.strong`, action, on-action
-and action-hover are `color.primary.default`, `color.text.on-primary` and
-`color.primary.hover`, link and focus are `color.text.link` and
-`color.border.focus`, and each status role is that status's `text`, `bg`, `solid`
-or `on-solid` token. Five roles have no foundation token and are derived on the
-same scales: surface-hover is the midpoint of well and the next neutral step,
-surface-pressed is that next step, action-pressed is one step past action-hover,
-and danger-hover and danger-pressed are one and two steps past danger. Every pair
-the components use in both tables passes WCAG 2.x AA by script (4.5:1 for text,
-3:1 for control-edge and focus). APCA has not been measured.
+Values trace to the foundation's semantic tokens, apart from the moves listed
+in Authored gaps and acceptance: page is `color.bg.canvas`, surface and field
+are `color.bg.surface`, well is `color.bg.subtle`, line is `color.border.default`,
+control-edge is `color.border.strong`, action, on-action and action-hover are
+`color.primary.default`, `color.text.on-primary` and `color.primary.hover`, link
+and focus are `color.text.link` and `color.border.focus`, and each status role is
+that status's `text`, `bg`, `solid` or `on-solid` token. Five roles have no
+foundation token and are derived on the same scales: surface-hover is the
+midpoint of well and the next neutral step, surface-pressed is that next step,
+action-pressed is one step past action-hover, and danger-hover and
+danger-pressed are one and two steps past danger. Where a midpoint sat too close
+to its neighbours, surface-hover and surface-pressed use whole steps instead.
+Authored gaps and acceptance also records every contrast measurement.
 
 Proposed brand list: harbor teal #0B6E69 first. The brand color drives action,
 link, focus, selected and the header band. Stone, marigold and the status colors
@@ -179,7 +180,13 @@ Reject marigold for warnings, promotions or general highlights; error codes with
 
 ## Authored gaps and acceptance
 
-The dark theme, the derived roles (surface-hover, surface-pressed, action-pressed, danger-hover, danger-pressed), the large control size, control padding, Dialog widths, padding and scrim, the InputGroup and Dialog anatomy, all plain-language copy and the proving flow are authored. The foundation used 15px field text and breakpoints at 600, 960 and 1440px; this recipe raises editable text to 16px and adopts the 768px navigation rule below. The foundation's Select, Table, Badge and Toast are outside the five components and need separate component work. This recipe's easing replaces the shared ease in the motion rule below. Contrast was checked against WCAG 2.x AA only.
+The dark theme, the derived roles (surface-hover, surface-pressed, action-pressed, danger-hover, danger-pressed), the large control size, control padding, Dialog widths, padding and scrim, the InputGroup and Dialog anatomy, all plain-language copy and the proving flow are authored. The foundation used 15px field text and breakpoints at 600, 960 and 1440px; this recipe raises editable text to 16px and adopts the 768px navigation rule below. The foundation's Select, Table, Badge and Toast are outside the five components and need separate component work. This recipe's easing replaces the shared ease in the motion rule below.
+
+Changed from the published foundation to meet this repository's floors, each by moving along its own scale. Light: muted moves from stone 600 to 700 (#635D54 to #4B4640; Lc 72.3 on the page), danger from red 700 to 800 (#B3261E to #821711) with hover 800 to 900 and pressed 900 to 950 (Lc 70.8), and link from teal 700 to 800 (#0B6E69 to #00524E; Lc 70 on the page), so links are one step darker than the action. surface-hover moves from the midpoint of stone 50 and stone 100 to stone 200 (#F4F2F0 to #E1DDD6) and surface-pressed from stone 100 to 300 (#F0EEEA to #C9C3B9), because the old fills were 0.013–0.014 apart in OKLab, under the 0.02 floor. Dark: muted moves from stone 300 to 200 (#C9C3B9 to #E1DDD6; Lc 65–70). Danger moves from red 300 to 200 (#FFABA1 to #FFCDC6), with hover 200 to 100 and pressed 100 to 50, because danger text was Lc 63.5–68; one danger role serves text, the invalid edge and the destructive fill, with a red-950 label. Link moves from teal 300 to 200 (#79D8CC to #ABE9E1; Lc 71–72), success from green 300 to 200 (#8ED8A9 to #B7E9C8; Lc 71), warning from marigold 300 to 200 (#F5B700 to #FFD47E; Lc 67), info from blue 300 to 200 (#A8C4FF to #CADBFF; Lc 68.4) and nav text from stone 300 to 200 (#C9C3B9 to #E1DDD6; Lc 69.9). The dark control-edge moves from stone 500 to 400 (#7F786D to #A39C90), because it was 2.95:1 on the well.
+
+Measured on the hex values above with the generator's APCA 0.0.98G-4g formula (the apca-w3 constants that `systems/lime/color/engine/measure.ts` uses) and the WCAG 2 ratio. Each mode has 60 checks. 27 body pairs need Lc 75 and 4.5:1: text, muted and danger on page, surface, well and field; danger and text on danger-wash; link on page and surface; success and warning on their wash and on surface; text on selected and accent-wash; and the local nav, current nav, inverse, info and header text. Ten ui pairs need Lc 60 and 4.5:1: text on surface-hover and surface-pressed, muted on surface-hover, on-action and on-danger on rest, hover and pressed, and on-accent on accent, because accent fills carry only short bold labels. Fourteen edges need 3:1: control-edge, focus and the invalid danger edge on page, surface, well and field, the danger edge on danger-wash, and focus on selected. Nine rest/hover/pressed neighbours need an OKLab distance of 0.02: action, danger and the surface states, including hover against page, surface, well and field. No text uses the incidental tier. All 120 checks pass. The lowest results are body Lc 77.8 (light success on success-wash), ui Lc 60.04 (dark on-action on action, a pass with almost no margin; teal 300 is the next step if the generator moves it), text 6.09:1, edge 3.77:1 and state distance 0.035. These are document measurements of authored values; the system's own check runs later on generated colors.
+
+Brand and accent fills: harbor teal #0B6E69 takes white at Lc 85.2 (6.09:1), and ink reaches only Lc 21. Marigold #F5B700 is the one fill where no text reaches the body floor: white is Lc 37.2 and ink Lc 67.7. The recipe handles it by putting only the short bold "Yours" label and the needs-you count on marigold, in ink, checked at the ui tier; body text about ownership sits beside the chip on surface, never on it.
 
 Apply every item in Implementation acceptance below.
 Before accepting this system, render the five components together and compare
