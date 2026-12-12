@@ -74,6 +74,10 @@ const MARKER = /^nx:(?:group|peer)(?:\/.*)?$/;
  * inside the box of its parent `[data-slot]` control, on both the left and
  * right edges. While a dialog is open, only the dialog is searched.
  *
+ * Vertical rule: a part with text also fails when its content is taller than its
+ * box, unless it scrolls on purpose. A part with no text fails when a child
+ * element extends past its box. Fields get the viewport and parent-box checks.
+ *
  * Squeezed-field rule: every rendered input and textarea must be at least
  * MIN_FIELD_WIDTH (96px) wide, so a field never shrinks to an unusable sliver.
  * A dialog must also fit the viewport height; a long body scrolls inside it.
@@ -84,28 +88,35 @@ function findOverflows(minFieldWidth) {
   const failures = [];
   let measured = 0;
   const scope = document.querySelector('[role=dialog]') ?? document;
-  for (const el of scope.querySelectorAll('[data-slot]')) {
-    if (el.matches('input, textarea')) {
-      measured++;
-      if (el.clientWidth > 0 && el.clientWidth < minFieldWidth) {
-        failures.push(
-          `${el.getAttribute('data-slot')} "${el.getAttribute('aria-label')}" is ${el.clientWidth}px wide, under the ${minFieldWidth}px floor`
-        );
-      }
-      continue;
-    }
+  const elements = [...scope.querySelectorAll('[data-slot]')];
+  if (scope !== document && scope.hasAttribute('data-slot')) {
+    elements.unshift(scope);
+  }
+  for (const el of elements) {
     if (el.clientWidth === 0) continue;
     measured++;
+    const slot = el.getAttribute('data-slot');
+    const isField = el.matches('input, textarea');
+    if (isField && el.clientWidth < minFieldWidth) {
+      failures.push(
+        `${slot} "${el.getAttribute('aria-label')}" is ${el.clientWidth}px wide, under the ${minFieldWidth}px floor`
+      );
+    }
     const box = el.getBoundingClientRect();
     // The dialog close button hangs into the header padding on purpose, so it
     // is held to the dialog panel, not to its own cell.
+    const isClose = el.matches('[data-slot=dialog-close-button]');
     const parent = el.parentElement?.closest(
-      el.matches('[data-slot=dialog-close-button]')
-        ? '[data-slot=dialog-content]'
-        : '[data-slot]'
+      isClose ? '[data-slot=dialog-content]' : '[data-slot]'
     );
+    if (isClose && !parent) {
+      failures.push(
+        `${slot} has no dialog-content ancestor to measure against`
+      );
+    }
     const parentBox = parent?.getBoundingClientRect();
-    const name = `${el.getAttribute('data-slot')} "${(el.textContent || '').trim().slice(0, 40)}"`;
+    const text = (el.textContent || '').trim();
+    const name = `${slot} "${text.slice(0, 40)}"`;
     if (box.right > window.innerWidth + 1 || box.left < -1) {
       failures.push(
         `${name} box ${Math.round(box.left)}-${Math.round(box.right)}px leaves the ${window.innerWidth}px viewport`
@@ -119,12 +130,39 @@ function findOverflows(minFieldWidth) {
         `${name} box ${Math.round(box.left)}-${Math.round(box.right)}px is outside its control's ${Math.round(parentBox.left)}-${Math.round(parentBox.right)}px`
       );
     }
-    // An icon-only control has no text to clip. Its 44px hit area is an
-    // invisible pseudo-element that makes scrollWidth exceed the box.
-    const text = (el.textContent || '').trim();
-    if (text !== '' && el.scrollWidth > el.clientWidth + 1) {
+    // A text field scrolls a long value by design.
+    if (isField) continue;
+    // A part that is meant to scroll, such as the Dialog body, may be taller.
+    const overflowY = getComputedStyle(el).overflowY;
+    const scrolls = overflowY === 'auto' || overflowY === 'scroll';
+    if (text === '') {
+      // No text to clip. The 44px hit area is a pseudo-element, not a child,
+      // so it is ignored here. The close cell holds the button that hangs out
+      // on purpose.
+      if (slot === 'dialog-close' || scrolls) continue;
+      for (const child of el.children) {
+        const rect = child.getBoundingClientRect();
+        if (
+          rect.right > box.right + 1 ||
+          rect.left < box.left - 1 ||
+          rect.bottom > box.bottom + 1 ||
+          rect.top < box.top - 1
+        ) {
+          failures.push(
+            `${slot} child <${child.tagName.toLowerCase()}> extends past its ${Math.round(box.width)}x${Math.round(box.height)}px box`
+          );
+        }
+      }
+      continue;
+    }
+    if (el.scrollWidth > el.clientWidth + 1) {
       failures.push(
-        `${el.getAttribute('data-slot')} "${text.slice(0, 40)}" content ${el.scrollWidth}px > box ${el.clientWidth}px`
+        `${slot} "${text.slice(0, 40)}" content ${el.scrollWidth}px > box ${el.clientWidth}px`
+      );
+    }
+    if (!scrolls && el.scrollHeight > el.clientHeight + 1) {
+      failures.push(
+        `${slot} "${text.slice(0, 40)}" content ${el.scrollHeight}px tall > box ${el.clientHeight}px`
       );
     }
   }
@@ -251,7 +289,9 @@ async function checkRun(browser, viewport, text) {
       const triggers = page.locator(`[data-lab-mode=${mode}] button`, {
         hasText: /^Open .* dialog$/,
       });
-      for (let i = 0; i < (await triggers.count()); i++) {
+      const count = await triggers.count();
+      if (count === 0) failures.push(`no dialog triggers in ${mode} mode`);
+      for (let i = 0; i < count; i++) {
         const trigger = triggers.nth(i);
         const name = await trigger.innerText();
         const dialog = await openDialog(page, trigger);
@@ -349,23 +389,28 @@ async function checkForcedColors(browser, mode) {
 
     // Tab through this mode's panel, until focus leaves it.
     let tabs = 0;
-    for (let guard = 0; guard < 1000; guard++) {
+    let left = false;
+    for (let guard = 0; guard < 1000 && !left; guard++) {
       const focus = await record();
-      if (!focus || focus.mode !== mode) break;
+      left = !focus || focus.mode !== mode;
+      if (left) break;
       tabs++;
       await page.keyboard.press('Tab');
     }
+    if (!left) failures.push(`focus never left the ${mode} panel in 1000 tabs`);
 
     // Open one dialog so its close button is reached.
     const trigger = panel.locator('button', {
       hasText: /^Open default dialog$/,
     });
     const dialog = await openDialog(page, trigger, { byKeyboard: true });
-    for (let guard = 0; guard < 10; guard++) {
+    let reachedClose = false;
+    for (let guard = 0; guard < 10 && !reachedClose; guard++) {
       await record();
-      if (seen.has('dialog-close-button ghost')) break;
-      await page.keyboard.press('Tab');
+      reachedClose = seen.has('dialog-close-button ghost');
+      if (!reachedClose) await page.keyboard.press('Tab');
     }
+    if (!reachedClose) failures.push('Tab never reached the dialog close');
     await page.keyboard.press('Escape');
     await dialog.waitFor({ state: 'detached' });
 
@@ -392,7 +437,7 @@ try {
         run = await checkRun(browser, viewport, text);
       } catch (error) {
         run = {
-          failures: [`run aborted: ${error.message.split('\n')[0]}`],
+          failures: [`run aborted: ${error.message}`],
         };
       }
       if (run.failures.length === 0) {
@@ -415,7 +460,7 @@ try {
       result = await checkForcedColors(browser, mode);
     } catch (error) {
       result = {
-        failures: [`run aborted: ${error.message.split('\n')[0]}`],
+        failures: [`run aborted: ${error.message}`],
       };
     }
     if (result.failures.length === 0) {
@@ -432,7 +477,7 @@ try {
   }
 } catch (error) {
   failed = true;
-  console.log(`FAIL setup: ${error.message.split('\n')[0]}`);
+  console.log(`FAIL setup: ${error.message}`);
 } finally {
   await browser?.close();
   server.close();
