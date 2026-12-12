@@ -53,7 +53,7 @@ describe('generatePalette', () => {
     }
   });
 
-  it('starts both field edges above 3:1, so the fixer keeps them apart', () => {
+  it('leaves both field edges at their rule values for every brand', () => {
     for (const { value } of brands)
       for (const mode of ['light', 'dark'] as const) {
         const start = evaluateRules(value, rules, mode);
@@ -108,6 +108,26 @@ describe('pairs', () => {
           fg: 'control-border',
           bg,
         });
+  });
+
+  it('checks ghost InputGroup button labels on every field fill', () => {
+    for (const mode of ['light', 'dark'] as const)
+      for (const bg of [
+        'control-background',
+        'control-background-hover',
+        'control-background-focus',
+      ]) {
+        const rest = { kind: 'text', fg: 'muted-foreground', bg, tier: 'ui' };
+        expect(pairs[mode]).toContainEqual(rest);
+        for (const layer of ['background-hover', 'background-active'])
+          expect(pairs[mode]).toContainEqual({
+            kind: 'text',
+            fg: 'foreground',
+            bg,
+            tier: 'ui',
+            layers: [layer],
+          });
+      }
   });
 
   it('checks placeholder and addon text on every field fill', () => {

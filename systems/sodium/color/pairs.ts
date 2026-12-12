@@ -63,9 +63,12 @@ const FIELD_FILLS: readonly ColorToken[] = [
 const pairList: readonly (TextPair | EdgePair)[] = [
   ...litLabel('primary-foreground', 'primary'),
   ...litLabel('foreground', 'secondary'),
-  // Ghost Button at rest, then on hover and held.
+  // Ghost Button at rest, then on hover and held, on each surface, then as an
+  // InputGroup button on each field fill.
   ...SURFACES.map((bg) => text('muted-foreground', bg, 'ui')),
   ...SURFACES.flatMap((bg) => washed(text('foreground', bg, 'ui'))),
+  ...FIELD_FILLS.map((bg) => text('muted-foreground', bg, 'ui')),
+  ...FIELD_FILLS.flatMap((bg) => washed(text('foreground', bg, 'ui'))),
   // Destructive Button at rest, then on hover and held.
   destructiveLabel,
   ...washed(destructiveLabel),

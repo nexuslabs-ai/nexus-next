@@ -317,7 +317,11 @@ Pairs live in `color/pairs.ts`. Light and dark use the same list.
   the `background-hover` and `background-active` washes that the hover and held
   states lay over the fill.
 - **Ghost label.** `muted-foreground` on each surface at rest, then
-  `foreground` under each wash on each surface for hover and held.
+  `foreground` under each wash on each surface for hover and held. A ghost
+  InputGroup button sits on the field's fill, so the same pairs run on the
+  resting, hovered and focused fills. They pass as generated, so the fixer moves
+  nothing for them. The lowest is dark `muted-foreground` on the hovered fill,
+  Lc 74.37 against ui 60.
 - **Brand fill.** `primary-foreground` on the bare `primary-background` is the
   gate for a brand color. An unreadable brand, such as teal `#14b8a6`, throws.
 - **Field text.** The value is checked on the field's rest, hover and focus

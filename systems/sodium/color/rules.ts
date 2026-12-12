@@ -43,6 +43,22 @@ const fieldEdgeHover: Rule = {
   amount: 70,
 };
 
+/** Each button light's alpha, shared by the light and its share under the label. */
+const LIGHT_ALPHA = {
+  light: {
+    primary: 0.55,
+    primaryHover: 0.85,
+    secondary: 0.95,
+    secondaryHover: 1,
+  },
+  dark: {
+    primary: 0.22,
+    primaryHover: 0.36,
+    secondary: 0.06,
+    secondaryHover: 0.11,
+  },
+} as const;
+
 const light = {
   background: { fixed: '#ffffff' },
   container: { fixed: '#fafaf7' },
@@ -74,10 +90,13 @@ const light = {
   'primary-foreground': label,
   'primary-border': darker('brand', 89),
   'primary-border-hover': darker('brand', 97),
-  'primary-light': sheen(0.55),
-  'primary-light-hover': sheen(0.85),
-  'primary-light-label': underLabel('primary-light', 0.55),
-  'primary-light-label-hover': underLabel('primary-light-hover', 0.85),
+  'primary-light': sheen(LIGHT_ALPHA.light.primary),
+  'primary-light-hover': sheen(LIGHT_ALPHA.light.primaryHover),
+  'primary-light-label': underLabel('primary-light', LIGHT_ALPHA.light.primary),
+  'primary-light-label-hover': underLabel(
+    'primary-light-hover',
+    LIGHT_ALPHA.light.primaryHover
+  ),
   'primary-ring': lighter('brand', 19),
 
   'secondary-background': { fixed: '#f8f7f3' },
@@ -85,10 +104,16 @@ const light = {
   'secondary-background-active': { fixed: '#f8f7f3' },
   'secondary-border': { fixed: '#e2dfd5' },
   'secondary-border-hover': { fixed: '#ecebe5' },
-  'secondary-light': sheen(0.95),
-  'secondary-light-hover': sheen(1),
-  'secondary-light-label': underLabel('secondary-light', 0.95),
-  'secondary-light-label-hover': underLabel('secondary-light-hover', 1),
+  'secondary-light': sheen(LIGHT_ALPHA.light.secondary),
+  'secondary-light-hover': sheen(LIGHT_ALPHA.light.secondaryHover),
+  'secondary-light-label': underLabel(
+    'secondary-light',
+    LIGHT_ALPHA.light.secondary
+  ),
+  'secondary-light-label-hover': underLabel(
+    'secondary-light-hover',
+    LIGHT_ALPHA.light.secondaryHover
+  ),
   'secondary-ring': { fixed: '#f4f3ee' },
 
   'error-border': { fixed: '#b3261e' },
@@ -131,10 +156,13 @@ const dark: Record<ColorToken, Rule> = {
   'primary-foreground': brandColor,
   'primary-border': brandColor,
   'primary-border-hover': brandColor,
-  'primary-light': { alpha: 0.22, of: 'brand' },
-  'primary-light-hover': { alpha: 0.36, of: 'brand' },
-  'primary-light-label': underLabel('primary-light', 0.22),
-  'primary-light-label-hover': underLabel('primary-light-hover', 0.36),
+  'primary-light': { alpha: LIGHT_ALPHA.dark.primary, of: 'brand' },
+  'primary-light-hover': { alpha: LIGHT_ALPHA.dark.primaryHover, of: 'brand' },
+  'primary-light-label': underLabel('primary-light', LIGHT_ALPHA.dark.primary),
+  'primary-light-label-hover': underLabel(
+    'primary-light-hover',
+    LIGHT_ALPHA.dark.primaryHover
+  ),
   'primary-ring': { alpha: 0.1, of: 'brand' },
 
   'secondary-background': { fixed: '#181715' },
@@ -142,10 +170,20 @@ const dark: Record<ColorToken, Rule> = {
   'secondary-background-active': { fixed: '#2a2926' },
   'secondary-border': { fixed: '#2c2a25' },
   'secondary-border-hover': { fixed: '#2c2a25' },
-  'secondary-light': { fixed: 'rgb(245 243 238 / 0.06)' },
-  'secondary-light-hover': { fixed: 'rgb(245 243 238 / 0.11)' },
-  'secondary-light-label': underLabel('secondary-light', 0.06),
-  'secondary-light-label-hover': underLabel('secondary-light-hover', 0.11),
+  'secondary-light': {
+    fixed: `rgb(245 243 238 / ${LIGHT_ALPHA.dark.secondary})`,
+  },
+  'secondary-light-hover': {
+    fixed: `rgb(245 243 238 / ${LIGHT_ALPHA.dark.secondaryHover})`,
+  },
+  'secondary-light-label': underLabel(
+    'secondary-light',
+    LIGHT_ALPHA.dark.secondary
+  ),
+  'secondary-light-label-hover': underLabel(
+    'secondary-light-hover',
+    LIGHT_ALPHA.dark.secondaryHover
+  ),
   'secondary-ring': { fixed: 'rgb(245 243 238 / 0.045)' },
 
   'error-border': { fixed: '#ff6b57' },
