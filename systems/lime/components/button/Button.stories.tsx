@@ -980,3 +980,50 @@ export const LongLabelWraps: Story = {
     }
   },
 };
+
+/**
+ * Runs `check` with forced colors emulated through the test browser's
+ * DevTools session, then turns the emulation off.
+ */
+async function withForcedColors(check: () => Promise<void>) {
+  const { cdp } = await import('vitest/browser');
+  const session = cdp();
+  const emulate = (value: string) =>
+    session.send('Emulation.setEmulatedMedia', {
+      features: [{ name: 'forced-colors', value }],
+    });
+  await emulate('active');
+  try {
+    await expect(matchMedia('(forced-colors: active)').matches).toBe(true);
+    await check();
+  } finally {
+    await emulate('');
+  }
+}
+
+// Forced colors repaint every border side in one system color, so a border
+// side cannot hold the ring's gap. The mask's clear quarter, from 45deg to
+// 135deg, holds it. Computed style only: a screenshot here would disturb
+// other stories that share the page.
+export const PendingRingUnderForcedColors: Story = {
+  render: () => <Button loading>Save changes</Button>,
+  play: async ({ canvasElement }) => {
+    const ring = within(canvasElement)
+      .getByRole('button', { name: 'Save changes' })
+      .querySelector('[data-slot="button-loading-indicator"]') as HTMLElement;
+
+    await withForcedColors(async () => {
+      const style = getComputedStyle(ring);
+      const sides = new Set([
+        style.borderTopColor,
+        style.borderRightColor,
+        style.borderBottomColor,
+        style.borderLeftColor,
+      ]);
+      await expect(sides.size).toBe(1);
+      await expect(style.maskImage).toMatch(
+        /^conic-gradient\(.+ 45deg, rgba\(0, 0, 0, 0\) 0deg, rgba\(0, 0, 0, 0\) 135deg, .+\)$/
+      );
+    });
+  },
+};

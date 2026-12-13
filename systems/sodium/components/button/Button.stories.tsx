@@ -1033,3 +1033,50 @@ export const TapActsAtOnce: Story = {
     await expect(getComputedStyle(button).touchAction).toBe('manipulation');
   },
 };
+
+/**
+ * Runs `check` with forced colors emulated through the test browser's
+ * DevTools session, then turns the emulation off.
+ */
+async function withForcedColors(check: () => Promise<void>) {
+  const { cdp } = await import('vitest/browser');
+  const session = cdp();
+  const emulate = (value: string) =>
+    session.send('Emulation.setEmulatedMedia', {
+      features: [{ name: 'forced-colors', value }],
+    });
+  await emulate('active');
+  try {
+    await expect(matchMedia('(forced-colors: active)').matches).toBe(true);
+    await check();
+  } finally {
+    await emulate('');
+  }
+}
+
+// Forced colors drop a gradient background, so cells painted that way vanish.
+// The cells are a top border in the label color, which forced colors repaint
+// and keep, cut apart by a mask: the lit cell whole, the others dimmed.
+// Computed style only: a screenshot here would disturb other stories that
+// share the page.
+export const PendingMarkUnderForcedColors: Story = {
+  render: () => <Button loading>Save changes</Button>,
+  play: async ({ canvasElement }) => {
+    const button = within(canvasElement).getByRole('button', {
+      name: 'Save changes',
+    });
+    const mark = button.querySelector(
+      '[data-slot="button-loading-indicator"]'
+    ) as HTMLElement;
+
+    await withForcedColors(async () => {
+      const style = getComputedStyle(mark);
+      await expect(style.borderTopWidth).toBe('3px');
+      await expect(style.borderTopColor).toBe(getComputedStyle(button).color);
+      await expect(style.borderTopColor).not.toBe('rgba(0, 0, 0, 0)');
+      await expect(style.maskImage).toMatch(
+        /^linear-gradient\(.+\), repeating-linear-gradient\(to right, rgba\(0, 0, 0, 0\.32\) 0px, /
+      );
+    });
+  },
+};

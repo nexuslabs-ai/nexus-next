@@ -498,7 +498,7 @@ Carbon's on `claude/carbon-system-a76314` and Current's on
 | An in-group button takes a press across the field's full height                                                                                       | Ledger `e0754f7d`                                               | InputGroup `InGroupButtonHitArea`                                                                                                                             |
 | A press on the scrim of a Dialog that refuses to close keeps focus where it was                                                                       | Current `86193b2c` (`DialogOverlay`)                            | Dialog `ScrimPressKeepsFocus`                                                                                                                                 |
 | A Dialog footer that swaps in place takes a distinct `key` per footer                                                                                 | Current `86193b2c` (lab `GoalDialog`)                           | Not applicable: no lab Dialog footer swaps in place                                                                                                           |
-| Under forced colors the pending ring keeps its gap: a conic mask cuts it, not a transparent border side                                               | Ledger `8a0e1043`, a forced-colors bug in Current's round 4     | `lab/check-layout.mjs` (`pending mark under forced colors`)                                                                                                   |
+| Under forced colors the pending ring keeps its gap: a conic mask cuts it, not a transparent border side                                               | Ledger `8a0e1043`, a forced-colors bug in Current's round 4     | Button `PendingRingUnderForcedColors`                                                                                                                         |
 
 - **Pending against the spec.** `spec/LIME.md` (Deliberate adaptations) keeps
   the native-disabled pending policy and says focusable pending is not
@@ -545,9 +545,11 @@ Carbon's on `claude/carbon-system-a76314` and Current's on
   looked still while it turned. The ring is now whole, and a conic mask cuts
   the quarter gap, as Ledger's arc does. The gap moves from the inline end to
   the right in right-to-left text. A turning ring has no reading direction.
-  The layout check emulates forced colors in Chromium, screenshots each
-  pending ring, and needs its gap to match the ring's inside. It failed on the
-  border gap. Without forced colors the ring looks as before.
+  `PendingRingUnderForcedColors` emulates forced colors through the test
+  browser's DevTools session, as Carbon's `PendingArcUnderForcedColors`
+  (`52308335`) does. It reads computed style: all four sides take one color,
+  and the mask clears 45deg to 135deg. It fails on the border gap, whose mask
+  is none. Without forced colors the ring looks as before.
 - **Not ported.** Ledger's presentation rows stay with Ledger: the link Button
   capsule (`a0aa8d4c`) and the hovered in-group button (`7b7c8465`). The arc
   mask (`8a0e1043`) is ported above, as a forced-colors fix.

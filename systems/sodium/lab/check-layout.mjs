@@ -1,7 +1,6 @@
 // Opens the built lab's gallery and screen at 320px, phone and desktop widths,
 // at 100% and 200% text, and fails on horizontal page scroll or text that
-// overflows its control. It also checks that each lab option is one toggle,
-// and that a pending mark still reads as pending under forced colors.
+// overflows its control. It also checks that each lab option is one toggle.
 // The lab's layout script builds the lab, then runs this check.
 import { createReadStream, existsSync, statSync } from 'node:fs';
 import { createServer } from 'node:http';
@@ -290,131 +289,10 @@ async function checkToggles(browser) {
   return failures;
 }
 
-/**
- * Settles each pending mark in the page: its hold ends and its motion stops at
- * the start, so a screenshot shows the mark as it first appears.
- */
-async function settlePendingMarks(page) {
-  await page.evaluate(() => {
-    for (const mark of document.querySelectorAll(
-      '[data-slot="button-loading-indicator"]'
-    )) {
-      const button = mark.closest('button');
-      const label = button.querySelector('[data-slot="button-loading-label"]');
-      for (const motion of [
-        ...mark.getAnimations(),
-        ...label.getAnimations(),
-      ]) {
-        if (motion.animationName === 'nx-pending') {
-          motion.pause();
-          motion.currentTime = 0;
-        } else {
-          motion.finish();
-        }
-      }
-    }
-  });
-}
-
-/** The RGB of each CSS-pixel point in a device-scale screenshot of `box`. */
-async function pixelsIn(page, box, points) {
-  const png = await page.screenshot({ clip: box, scale: 'device' });
-  return page.evaluate(
-    async ({ data, points, width }) => {
-      const image = new Image();
-      image.src = `data:image/png;base64,${data}`;
-      await image.decode();
-      const canvas = document.createElement('canvas');
-      canvas.width = image.width;
-      canvas.height = image.height;
-      const context = canvas.getContext('2d');
-      context.drawImage(image, 0, 0);
-      const scale = image.width / width;
-      return points.map(([x, y]) => [
-        ...context
-          .getImageData(Math.floor(x * scale), Math.floor(y * scale), 1, 1)
-          .data.slice(0, 3),
-      ]);
-    },
-    { data: png.toString('base64'), points, width: box.width }
-  );
-}
-
-/** How far apart two RGB colors are, summed over the channels. */
-const colorDistance = (a, b) =>
-  a.reduce((sum, channel, index) => sum + Math.abs(channel - b[index]), 0);
-
-/**
- * Under forced colors, every pending mark still reads as pending: the lit cell
- * stands out from the dim cells, and every cell shows against the background
- * in the gaps between them.
- */
-async function checkPendingUnderForcedColors(browser) {
-  const page = await browser.newPage({
-    viewport: { width: 1280, height: 800 },
-    deviceScaleFactor: 2,
-  });
-  const failures = [];
-  try {
-    await page.emulateMedia({ forcedColors: 'active' });
-    await page.goto(`${origin}/`);
-    const forced = await page.evaluate(
-      () => window.matchMedia('(forced-colors: active)').matches
-    );
-    if (!forced) failures.push('forced colors did not apply');
-    await settlePendingMarks(page);
-    const marks = page.locator('[data-slot="button-loading-indicator"]');
-    const count = await marks.count();
-    if (count === 0) failures.push('no pending mark in the gallery');
-    for (let index = 0; index < count; index += 1) {
-      const mark = marks.nth(index);
-      await mark.scrollIntoViewIfNeeded();
-      const box = await mark.boundingBox();
-      const name = await mark.evaluate((element) =>
-        element.closest('button').textContent.trim()
-      );
-      // Four 3px cells with 2px gaps. At the start the first cell is lit.
-      const middle = box.height / 2;
-      const [lit, ...rest] = await pixelsIn(page, box, [
-        [1.5, middle],
-        [6.5, middle],
-        [11.5, middle],
-        [16.5, middle],
-        [4, middle],
-      ]);
-      const gap = rest.pop();
-      if (colorDistance(lit, gap) < 60) {
-        failures.push(`${name}: the lit cell does not show`);
-      }
-      for (const dim of rest) {
-        if (colorDistance(dim, gap) < 20) {
-          failures.push(`${name}: a dim cell does not show`);
-        }
-        if (colorDistance(lit, dim) < 60) {
-          failures.push(`${name}: the lit cell looks like the dim cells`);
-        }
-      }
-    }
-  } finally {
-    await page.close();
-  }
-  return failures;
-}
-
 let failed = false;
 let browser;
 try {
   browser = await chromium.launch({ headless: true });
-  const pendingFailures = await checkPendingUnderForcedColors(browser);
-  if (pendingFailures.length === 0) {
-    console.log('PASS pending mark under forced colors');
-  } else {
-    failed = true;
-    console.log('FAIL pending mark under forced colors');
-    for (const failure of [...new Set(pendingFailures)]) {
-      console.log(`  ${failure}`);
-    }
-  }
   const toggleFailures = await checkToggles(browser);
   if (toggleFailures.length === 0) {
     console.log('PASS lab toggles');

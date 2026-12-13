@@ -1004,7 +1004,7 @@ Carbon's on `claude/carbon-system-a76314` and Current's on
 | An in-group button takes a press across the field's full height                                                                                       | Ledger `e0754f7d`                                                      | InputGroup `InGroupButtonHitArea`                                                                                                                             |
 | A press on the scrim of a Dialog that refuses to close keeps focus where it was                                                                       | Current `86193b2c` (`DialogOverlay`)                                   | Dialog `ScrimPressKeepsFocus`                                                                                                                                 |
 | A Dialog footer that swaps in place takes a distinct `key` per footer                                                                                 | Current `86193b2c` (lab `GoalDialog`)                                  | Not applicable: no lab Dialog footer swaps in place                                                                                                           |
-| Under forced colors the pending mark still reads as pending: its cells are a masked border, not a background gradient                                 | Ledger `8a0e1043` (the mask), a forced-colors bug in Current's round 4 | `lab/check-layout.mjs` (`pending mark under forced colors`)                                                                                                   |
+| Under forced colors the pending mark still reads as pending: its cells are a masked border, not a background gradient                                 | Ledger `8a0e1043` (the mask), a forced-colors bug in Current's round 4 | Button `PendingMarkUnderForcedColors`                                                                                                                         |
 
 - **Pending against the spec.** The spec's Deliberate adaptations say no
   change to pending focus is approved there. Main approved it for every system.
@@ -1042,10 +1042,12 @@ Carbon's on `claude/carbon-system-a76314` and Current's on
   the mark vanished and a pending Button showed nothing but its fill. Forced
   colors repaint a border and keep a mask, so the cells are now a masked top
   border, the same idea as Ledger's masked arc (`8a0e1043`). The cycle moves
-  the mask, not the background. The layout check emulates forced colors in
-  Chromium, screenshots each pending mark, and needs the lit cell, the dim
-  cells and the gaps between them to differ. It failed on the gradient cells.
-  Without forced colors the mark looks as before.
+  the mask, not the background. `PendingMarkUnderForcedColors` emulates
+  forced colors through the test browser's DevTools session, as Carbon's
+  `PendingArcUnderForcedColors` (`52308335`) does. It reads computed style: a
+  3px top border in the label color and the cell mask. It fails on the
+  gradient cells, which draw no border. Without forced colors the mark looks
+  as before.
 - **Not ported.** Ledger's presentation rows stay with Ledger: the link Button
   capsule (`a0aa8d4c`) and the hovered in-group button (`7b7c8465`). The arc
   mask (`8a0e1043`) informs the forced-colors fix above.
