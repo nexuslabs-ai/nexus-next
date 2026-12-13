@@ -1,20 +1,55 @@
-// Opens the built lab's two pages, the gallery and the proving screen, at five
+// Before any run, the gallery must import every folder in components/, so a
+// component missing from the gallery fails instead of passing unseen. Then it
+// opens the built lab's two pages, the gallery and the proving screen, at five
 // widths, at 100% and 200% text. Each run checks the gallery's light and dark
 // scopes, then the screen in light and, after its Dark toggle, in dark, with
 // every dialog open in turn. A run fails on horizontal page scroll, text that
 // overflows its control, a squeezed field, a dialog taller than the viewport,
 // overlapping 44px hit areas, a rendered nx: class with no CSS rule, a media
-// slot painted like its card, or screen navigation in the wrong form for the
-// width. Two more runs, at 320 and 390px with 200% text, block the DM Sans
-// files, so the same rules check the system-ui fallback layout. A glyph probe
-// checks that DM Sans draws every character of both pages' text. Then it tabs
-// through each page, and each of its dialogs, in normal and in forced colors,
-// and fails on a focus stop without a 2px solid outline at a 2px offset.
+// slot painted like its card, screen navigation in the wrong form for the
+// width, an Input and a Button of one size at different heights, or a pending
+// Button narrower or wider than its idle twin. Two more runs, at 320 and 390px
+// with 200% text, block the DM Sans files, so the same rules check the
+// system-ui fallback layout. A glyph probe checks that DM Sans draws every
+// character of both pages' text. Each lab toggle is pressed twice and must
+// flip its aria-pressed and its scope each time. Then it tabs through each
+// page, and each of its dialogs, in normal and in forced colors, and fails on
+// a focus stop without a 2px solid outline at a 2px offset.
 // The lab's layout script builds the lab, then runs this check.
-import { createReadStream, existsSync, statSync } from 'node:fs';
+import {
+  createReadStream,
+  existsSync,
+  readdirSync,
+  readFileSync,
+  statSync,
+} from 'node:fs';
 import { createServer } from 'node:http';
 import { extname, join, normalize, sep } from 'node:path';
 import { chromium } from 'playwright';
+
+const componentNames = readdirSync(join(import.meta.dirname, '../components'), {
+  withFileTypes: true,
+})
+  .filter((entry) => entry.isDirectory())
+  .map((entry) => entry.name);
+const gallerySource = readFileSync(
+  join(import.meta.dirname, 'gallery.tsx'),
+  'utf8'
+);
+const notInGallery = componentNames.filter(
+  (name) => !gallerySource.includes(`'../components/${name}/${name}.tsx'`)
+);
+if (componentNames.length === 0 || notInGallery.length > 0) {
+  console.error(
+    componentNames.length === 0
+      ? 'FAIL gallery imports: no component folders found'
+      : `FAIL gallery imports: the gallery does not import ${notInGallery.join(', ')}`
+  );
+  process.exit(1);
+}
+console.log(
+  `PASS gallery imports ${componentNames.length} of ${componentNames.length} components: ${componentNames.join(', ')}`
+);
 
 const root = join(import.meta.dirname, 'dist');
 if (!existsSync(join(root, 'index.html'))) {
@@ -72,9 +107,12 @@ const pages = [
       'classes',
       'hit-area pairs',
       'media slots',
+      'size cells',
+      'pending twins',
     ],
     focusRequires: ['stops', 'dialogs', 'grouped fields'],
     navigation: false,
+    sizePairs: true,
   },
   {
     name: 'screen',
@@ -94,6 +132,7 @@ const pages = [
     ],
     focusRequires: ['stops', 'dialogs'],
     navigation: true,
+    sizePairs: false,
   },
 ];
 
@@ -320,6 +359,53 @@ function findMediaProblems() {
   return { failures, slots };
 }
 
+/**
+ * Size-pair rule: in each rendered `[data-lab-size-cell]`, the Input and the
+ * Button of one size are the same height. In each `[data-lab-twins]` pair, the
+ * pending Button is as wide as its idle twin with the same label. While a
+ * dialog is open, only the dialog is searched.
+ */
+function findSizePairProblems() {
+  const failures = [];
+  let cells = 0;
+  let twins = 0;
+  const scope = document.querySelector('[role=dialog]') ?? document;
+  const rendered = (el) => el.getClientRects().length > 0;
+  const size = (el) => el.getBoundingClientRect();
+  for (const cell of scope.querySelectorAll('[data-lab-size-cell]')) {
+    if (!rendered(cell)) continue;
+    cells += 1;
+    const name = `size cell "${cell.getAttribute('data-lab-size-cell')}"`;
+    const input = cell.querySelector('input');
+    const button = cell.querySelector('button');
+    if (!input || !button) {
+      failures.push(`${name} lacks an Input or a Button`);
+      continue;
+    }
+    const [field, action] = [size(input).height, size(button).height];
+    if (Math.abs(field - action) > 0.5) {
+      failures.push(`${name}: Input ${field}px tall, Button ${action}px`);
+    }
+  }
+  for (const pair of scope.querySelectorAll('[data-lab-twins]')) {
+    if (!rendered(pair)) continue;
+    twins += 1;
+    const idle = pair.querySelector('[data-lab-twin=idle]');
+    const pending = pair.querySelector('[data-lab-twin=pending]');
+    if (!idle || !pending) {
+      failures.push('a pending twin pair lacks its idle or pending Button');
+      continue;
+    }
+    const [rest, busy] = [size(idle).width, size(pending).width];
+    if (Math.abs(rest - busy) > 0.5) {
+      failures.push(
+        `pending twin "${idle.textContent}" (${idle.getAttribute('data-variant')}): idle ${rest}px wide, pending ${busy}px`
+      );
+    }
+  }
+  return { failures, cells, twins };
+}
+
 /** Every nx: class on a rendered element, open dialogs included. */
 function renderedClasses() {
   const names = new Set();
@@ -370,20 +456,80 @@ function findClassesWithoutRules({ names, marker }) {
   return { checked: checked.length, missing };
 }
 
-/** Presses the screen's Light or Dark toggle and waits for its scope to follow. */
+/**
+ * Sets the screen's mode with its one Dark toggle, pressing it only when it
+ * reads the other mode, and waits for its scope to follow. The toggle must
+ * then read `aria-pressed` true in dark and false in light.
+ */
 async function enterScreenMode(page, mode) {
-  const label = mode === 'dark' ? 'Dark' : 'Light';
+  const dark = mode === 'dark';
   const toggle = page
     .getByRole('group', { name: 'Screen options' })
-    .getByRole('button', { name: label, exact: true });
-  await toggle.click();
-  const scope = page.locator('[data-nx-scope]:not([data-nx-portal])');
-  const dark = scope.and(page.locator('.dark'));
-  if (mode === 'dark') await dark.waitFor();
-  else await dark.waitFor({ state: 'detached' });
-  if ((await toggle.getAttribute('aria-pressed')) !== 'true') {
-    throw new Error(`the ${label} toggle is not pressed after a press`);
+    .getByRole('button', { name: 'Dark', exact: true });
+  if ((await toggle.getAttribute('aria-pressed')) !== String(dark)) {
+    await toggle.click();
   }
+  const scope = page.locator('[data-nx-scope]:not([data-nx-portal])');
+  const darkScope = scope.and(page.locator('.dark'));
+  if (dark) await darkScope.waitFor();
+  else await darkScope.waitFor({ state: 'detached' });
+  const pressed = await toggle.getAttribute('aria-pressed');
+  if (pressed !== String(dark)) {
+    throw new Error(`the Dark toggle reads aria-pressed ${pressed} in ${mode}`);
+  }
+}
+
+/** The lab toggles: the page, the toggle's name and what it switches. */
+const labToggles = [
+  { path: '/', name: '200% text', switches: 'text' },
+  { path: '/?view=screen', name: 'Dark', switches: 'mode' },
+  { path: '/?view=screen', name: '200% text', switches: 'text' },
+];
+
+/** Whether the page's first scope is in the toggle's on state. */
+const scopeIsOn = (switches) => {
+  const scope = document.querySelector('[data-nx-scope]:not([data-nx-portal])');
+  if (switches === 'mode') return scope.classList.contains('dark');
+  return (
+    getComputedStyle(scope).getPropertyValue('--nx-ui-scale').trim() === '2'
+  );
+};
+
+/**
+ * Toggle rule: each lab option is one toggle. Pressed twice from off, it must
+ * read `aria-pressed` true and then false, and its scope must follow each
+ * press: "Dark" switches the scope to dark, "200% text" doubles its text
+ * scale.
+ */
+async function checkToggles(browser) {
+  const page = await browser.newPage({ viewport: FOCUS_VIEWPORT });
+  const failures = [];
+  let presses = 0;
+  try {
+    for (const toggle of labToggles) {
+      await page.goto(pageUrl(toggle.path, '100'));
+      const button = page.getByRole('button', {
+        name: toggle.name,
+        exact: true,
+      });
+      const name = `${toggle.path} "${toggle.name}"`;
+      for (const expected of [true, false]) {
+        await button.click();
+        presses += 1;
+        const pressed = await button.getAttribute('aria-pressed');
+        const on = await page.evaluate(scopeIsOn, toggle.switches);
+        if (pressed !== String(expected) || on !== expected) {
+          failures.push(
+            `${name}: after press ${presses % 2 === 1 ? 1 : 2}, aria-pressed is ${pressed} and the scope is ${on ? 'on' : 'off'}`
+          );
+        }
+      }
+    }
+  } finally {
+    await page.close();
+  }
+  if (presses === 0) failures.push('pressed 0 toggles');
+  return { failures, presses };
 }
 
 /**
@@ -468,17 +614,23 @@ async function checkRun(browser, viewport, text, { blockFonts = false } = {}) {
     const overflow = await page.evaluate(findOverflows, MIN_FIELD_WIDTH);
     const hitAreas = await page.evaluate(findHitAreaOverlaps, MIN_TARGET_SIZE);
     const media = await page.evaluate(findMediaProblems);
+    const pairs = await page.evaluate(findSizePairProblems);
     const found = [
       ...(await page.evaluate(pageOverflow)),
       ...overflow.failures,
       ...hitAreas.failures,
       ...media.failures,
+      ...pairs.failures,
     ];
     failures.push(...found.map((message) => `${prefix}${message}`));
     pageCounts.elements += overflow.elements;
     pageCounts.fields += overflow.fields;
     pageCounts['hit-area pairs'] += hitAreas.pairs;
     pageCounts['media slots'] += media.slots;
+    if ('size cells' in pageCounts) {
+      pageCounts['size cells'] += pairs.cells;
+      pageCounts['pending twins'] += pairs.twins;
+    }
     for (const name of await page.evaluate(renderedClasses)) classes.add(name);
   }
 
@@ -493,6 +645,10 @@ async function checkRun(browser, viewport, text, { blockFonts = false } = {}) {
         'media slots': 0,
       };
       if (target.navigation) pageCounts['navigation checks'] = 0;
+      if (target.sizePairs) {
+        pageCounts['size cells'] = 0;
+        pageCounts['pending twins'] = 0;
+      }
       if (blockFonts) pageCounts['blocked font faces'] = 0;
       counts[target.name] = pageCounts;
       const classes = new Set();
@@ -943,6 +1099,22 @@ try {
     failed = true;
     console.log('FAIL glyph coverage');
     for (const failure of glyphs.failures) console.log(`  ${failure}`);
+  }
+
+  let toggles;
+  try {
+    toggles = await checkToggles(browser);
+  } catch (error) {
+    toggles = { failures: [abortMessage(error)], presses: 0 };
+  }
+  if (toggles.failures.length === 0) {
+    console.log(
+      `PASS toggles: ${labToggles.length} toggles pressed twice each (${toggles.presses} presses); aria-pressed and the scope followed every press`
+    );
+  } else {
+    failed = true;
+    console.log('FAIL toggles');
+    for (const failure of toggles.failures) console.log(`  ${failure}`);
   }
 
   const focusFailures = [];

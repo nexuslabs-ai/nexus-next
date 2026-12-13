@@ -31,7 +31,13 @@ import {
   enrolledCourses,
   type Lesson,
 } from './course-fixture.ts';
-import { initialTextSize, textPreferences, type TextSize } from './gallery.tsx';
+import {
+  initialTextSize,
+  textPreferences,
+  type TextSize,
+  toggledTextSize,
+  ToolbarToggle,
+} from './gallery.tsx';
 
 export type CourseOverviewProps = {
   courses: Course[];
@@ -104,6 +110,8 @@ const alertClasses =
   'nx:m-0 nx:flex nx:items-start nx:[gap:var(--nx-spacing-2)] nx:[padding:var(--nx-spacing-3)] nx:[border-radius:var(--nx-radius-control)] nx:[background:var(--nx-color-error-subtle)] nx:[color:var(--nx-color-error-subtle-foreground)] nx:[font:var(--nx-typography-font-body)]';
 const questionClasses =
   'nx:[margin:0_auto_0_0] nx:[font:var(--nx-typography-font-label)] nx:[color:var(--nx-color-foreground)]';
+// "Saving your goal…" shows on the Save arc's beat, one state duration in.
+const pendingStatusClasses = 'nx:show-after-state';
 
 function Icon({ path }: { path: string }) {
   return (
@@ -438,6 +446,7 @@ function GoalDialog({
                 id={fieldId}
                 autoComplete="off"
                 value={draft}
+                readOnly={saving}
                 aria-describedby={failed ? `${hintId} ${errorId}` : hintId}
                 onChange={(event) => setDraft(event.target.value)}
               />
@@ -472,7 +481,12 @@ function GoalDialog({
           ) : (
             <DialogFooter
               meta={
-                <span role="status">{saving ? 'Saving your goal…' : ''}</span>
+                <span
+                  role="status"
+                  className={saving ? pendingStatusClasses : undefined}
+                >
+                  {saving ? 'Saving your goal…' : ''}
+                </span>
               }
             >
               <DialogClose asChild>
@@ -507,13 +521,16 @@ function CourseCard({
   // the one Continue lesson and the goal act on.
   const [chosenId, setChosenId] = useState(nextLesson?.id ?? null);
   const [goals, setGoals] = useState<Record<string, string>>({});
-  const [goalSaved, setGoalSaved] = useState(false);
+  const [savedLessonId, setSavedLessonId] = useState<string | null>(null);
   const [resumed, setResumed] = useState<Lesson | null>(null);
   const target = course.lessons.find((lesson) => lesson.id === chosenId);
+  const savedLesson = course.lessons.find(
+    (lesson) => lesson.id === savedLessonId
+  );
 
   function recordGoal(lessonId: string, goal: string) {
     setGoals((saved) => ({ ...saved, [lessonId]: goal }));
-    setGoalSaved(true);
+    setSavedLessonId(lessonId);
   }
 
   return (
@@ -557,10 +574,10 @@ function CourseCard({
                 />
               </div>
               <div role="status" className={statusClasses}>
-                {goalSaved && (
+                {savedLesson && (
                   <p className={savedClasses}>
                     <CheckIcon />
-                    Goal saved
+                    Goal saved for lesson {savedLesson.number}
                   </p>
                 )}
                 {resumed && (
@@ -649,27 +666,6 @@ function createLabSave(): CourseOverviewProps['saveGoal'] {
   };
 }
 
-function ToolbarToggle({
-  pressed,
-  onPress,
-  children,
-}: {
-  pressed: boolean;
-  onPress: () => void;
-  children: string;
-}) {
-  return (
-    <Button
-      size="sm"
-      variant={pressed ? 'outline' : 'ghost'}
-      aria-pressed={pressed}
-      onClick={onPress}
-    >
-      {children}
-    </Button>
-  );
-}
-
 /** The proving screen in the lab, with its mode and text-size options. */
 export function Screen() {
   const [mode, setMode] = useState<'light' | 'dark'>('light');
@@ -688,22 +684,16 @@ export function Screen() {
         </Button>
         <div role="group" aria-label="Screen options" className={rowClasses}>
           <ToolbarToggle
-            pressed={mode === 'light'}
-            onPress={() => setMode('light')}
-          >
-            Light
-          </ToolbarToggle>
-          <ToolbarToggle
             pressed={mode === 'dark'}
-            onPress={() => setMode('dark')}
+            onPress={() =>
+              setMode((current) => (current === 'dark' ? 'light' : 'dark'))
+            }
           >
             Dark
           </ToolbarToggle>
           <ToolbarToggle
             pressed={textSize === '200'}
-            onPress={() =>
-              setTextSize((size) => (size === '100' ? '200' : '100'))
-            }
+            onPress={() => setTextSize(toggledTextSize)}
           >
             200% text
           </ToolbarToggle>

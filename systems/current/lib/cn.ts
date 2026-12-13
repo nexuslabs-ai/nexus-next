@@ -6,6 +6,7 @@ const utilityNames = [
   'button-state',
   'pending-arc',
   'pending-label',
+  'show-after-state',
   'hit-area',
   'field',
   'field-input',

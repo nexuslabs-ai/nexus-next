@@ -96,6 +96,11 @@
 @utility pending-label {
   animation: nx-fade-out 0ms var(--nx-motion-duration-fast) both;
 }
+/* Hidden for the state duration after it appears, then shown at once, on the
+   pending arc's beat. Used for a pending status beside a pending Button. */
+@utility show-after-state {
+  animation: nx-fade-in 0ms var(--nx-motion-duration-fast) both;
+}
 @keyframes nx-arc-spin {
   to {
     rotate: 1turn;

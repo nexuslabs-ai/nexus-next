@@ -8,7 +8,7 @@ import {
   enrolledCourses,
   noCourses,
 } from './course-fixture.ts';
-import { CourseOverview, type CourseOverviewProps } from './screen.tsx';
+import { CourseOverview, type CourseOverviewProps, Screen } from './screen.tsx';
 
 const meta = {
   title: 'Lab/Screen',
@@ -154,6 +154,16 @@ async function realKeyboard() {
   return keyboard;
 }
 
+/**
+ * Waits two frames. The browser blurs a focused control that turned disabled
+ * when it next updates the rendering, so a focus check after this sees it.
+ */
+async function afterFocusFixup() {
+  for (let frame = 0; frame < 2; frame += 1) {
+    await new Promise((resolve) => requestAnimationFrame(resolve));
+  }
+}
+
 /** Presses Tab, or Shift+Tab, until `target` has focus. */
 async function tabTo(
   target: HTMLElement,
@@ -264,15 +274,59 @@ async function expectSaveAlert(dialog: HTMLElement, field: HTMLElement) {
   await expect(field.getAttribute('aria-describedby')).toContain(alert.id);
 }
 
-/** Checks the card's "Goal saved" status and its colors. */
-async function expectGoalSaved(card: HTMLElement) {
+/** Checks the card's "Goal saved" status names the lesson, and its colors. */
+async function expectGoalSaved(card: HTMLElement, lesson: number) {
   const status = within(card).getByRole('status');
-  const saved = within(status).getByText('Goal saved');
+  const saved = within(status).getByText(`Goal saved for lesson ${lesson}`);
   const style = getComputedStyle(saved);
   await expect(style.color).toBe(
     scopeColor(saved, 'success-subtle-foreground')
   );
   await expect(style.backgroundColor).toBe(scopeColor(saved, 'success-subtle'));
+}
+
+/**
+ * The status's opacity at `time` ms into its pending hold, with its motions
+ * paused there. Returns '1' when nothing holds it.
+ */
+function statusOpacityAt(status: Element, time: number) {
+  for (const motion of status.getAnimations()) {
+    motion.pause();
+    motion.currentTime = time;
+  }
+  return getComputedStyle(status).opacity;
+}
+
+/**
+ * While a save is in flight the field is read-only, so typing changes
+ * nothing, and Escape, the close control and the scrim leave the Dialog open
+ * with no discard question.
+ */
+async function expectSaveHoldsDialog(dialog: HTMLElement, field: HTMLElement) {
+  await expect(field).toHaveAttribute('readonly');
+  await userEvent.type(field, ' twice');
+  await expect(field).toHaveValue(GOAL);
+  const dismissals: [string, () => Promise<unknown>][] = [
+    ['Escape', () => userEvent.keyboard('{Escape}')],
+    [
+      'the close control',
+      () =>
+        userEvent.click(within(dialog).getByRole('button', { name: 'Close' })),
+    ],
+    [
+      'the scrim',
+      () => userEvent.click(dialog.previousElementSibling as Element),
+    ],
+  ];
+  await expect(dismissals).toHaveLength(3);
+  for (const [name, dismiss] of dismissals) {
+    await dismiss();
+    await expect(dialog, name).toHaveAttribute('data-state', 'open');
+    await expect(
+      within(dialog).queryByRole('group', { name: 'Discard your goal?' }),
+      name
+    ).toBeNull();
+  }
 }
 
 /**
@@ -322,14 +376,17 @@ export const ProvingFlow: Story = {
     const save = within(dialog).getByRole('button', { name: 'Save' });
     await userEvent.click(save);
     await expect(save).toHaveAttribute('aria-busy', 'true');
-    await expect(within(dialog).getByRole('status')).toHaveTextContent(
-      'Saving your goal…'
-    );
+    const status = within(dialog).getByRole('status');
+    await expect(status).toHaveTextContent('Saving your goal…');
+    // The status shows on the arc's beat, one state duration in.
+    await expect(statusOpacityAt(status, 100), 'status at 100ms').toBe('0');
+    await expect(statusOpacityAt(status, 200), 'status at 200ms').toBe('1');
     await expect(calls).toHaveLength(1);
     await expect(call(calls, 0)).toMatchObject({
       lessonId: 'cast-shadows',
       goal: GOAL,
     });
+    await expectSaveHoldsDialog(dialog, field);
     reached.push('busy');
 
     call(calls, 0).reject(new Error('The network request failed.'));
@@ -356,7 +413,7 @@ export const ProvingFlow: Story = {
         within(card).getByRole('button', { name: 'Set learning goal' })
       ).toHaveFocus()
     );
-    await expectGoalSaved(card);
+    await expectGoalSaved(card, 3);
     reached.push('success');
 
     await userEvent.click(
@@ -368,6 +425,19 @@ export const ProvingFlow: Story = {
     reached.push('resumed');
 
     await expect(reached).toEqual(steps);
+
+    // The goal reopens as saved: the text typed while saving was never added.
+    await userEvent.click(
+      within(card).getByRole('button', { name: 'Set learning goal' })
+    );
+    const reopened = await page.findByRole('dialog', {
+      name: 'Set learning goal',
+    });
+    await expect(
+      within(reopened).getByRole('textbox', { name: 'Learning goal' })
+    ).toHaveValue(GOAL);
+    await userEvent.keyboard('{Escape}');
+    await waitFor(() => expect(reopened).not.toBeInTheDocument());
   },
 };
 
@@ -418,6 +488,10 @@ export const KeyboardFlow: Story = {
     await expect(within(dialog).getByRole('status')).toHaveTextContent(
       'Saving your goal…'
     );
+    // The field keeps focus and is read-only while it saves.
+    await expect(field).toHaveFocus();
+    await keyboard.keyboard(' twice');
+    await expect(field).toHaveValue(GOAL);
     reached.push('busy');
 
     call(calls, 0).reject(new Error('The network request failed.'));
@@ -449,12 +523,20 @@ export const KeyboardFlow: Story = {
     await keyboard.keyboard(' ');
     await expect(save).toHaveAttribute('aria-busy', 'true');
     await expect(calls).toHaveLength(2);
+    // Save is busy, not natively disabled, so it keeps focus, and Tab stays
+    // in the dialog.
+    await afterFocusFixup();
+    await expect(save).toHaveFocus();
+    await keyboard.tab();
+    await expect(dialog).toContainElement(
+      document.activeElement as HTMLElement
+    );
     reached.push('busy');
 
     call(calls, 1).resolve();
     await waitFor(() => expect(dialog).not.toBeInTheDocument());
     await waitFor(() => expect(trigger).toHaveFocus());
-    await expectGoalSaved(card);
+    await expectGoalSaved(card, 3);
     reached.push('success');
 
     await tabTo(within(card).getByRole('button', { name: 'Continue lesson' }), {
@@ -754,7 +836,7 @@ export const ChosenLessonDrivesActions: Story = {
     });
     call(calls, 0).resolve();
     await waitFor(() => expect(dialog).not.toBeInTheDocument());
-    await expectGoalSaved(card);
+    await expectGoalSaved(card, 4);
 
     await userEvent.click(
       within(card).getByRole('button', { name: 'Continue lesson' })
@@ -762,6 +844,11 @@ export const ChosenLessonDrivesActions: Story = {
     await expect(within(card).getByRole('status')).toHaveTextContent(
       'Resuming lesson 4: Reflected light'
     );
+
+    // The message keeps naming the lesson saved, after the choice moves.
+    await userEvent.click(lessonControl(card, 3));
+    await expectChosen(card, lessonControl(card, 3));
+    await expectGoalSaved(card, 4);
   },
 };
 
@@ -983,5 +1070,150 @@ export const CardActionsStack: Story = {
       await expect(Math.abs(box(next).top - box(goal).top)).toBeLessThan(1);
       await expect(box(goal).left).toBeGreaterThan(box(next).right);
     });
+  },
+};
+
+/**
+ * A held Enter activates once. On Set learning goal it opens the Dialog, and
+ * the repeats that reach the field submit nothing. On the Course menu at 390px
+ * the repeats that reach the close action leave the menu open.
+ */
+export const HeldEnterOnTriggers: Story = {
+  tags: testOnlyTags,
+  play: async ({ canvasElement, args }) => {
+    const keyboard = await realKeyboard();
+    const repeats: Element[] = [];
+    function recordRepeat(event: KeyboardEvent) {
+      if (event.key === 'Enter' && event.repeat) {
+        repeats.push(event.target as Element);
+      }
+    }
+    async function holdEnterOn(trigger: HTMLElement) {
+      repeats.length = 0;
+      trigger.focus();
+      document.addEventListener('keydown', recordRepeat, true);
+      try {
+        await keyboard.keyboard('{Enter>3/}');
+      } finally {
+        document.removeEventListener('keydown', recordRepeat, true);
+      }
+      await expect(repeats, 'repeated keydowns').toHaveLength(2);
+    }
+
+    const card = courseCard(canvasElement, 'Drawing light and shadow');
+    await holdEnterOn(
+      within(card).getByRole('button', { name: 'Set learning goal' })
+    );
+    const dialog = await page.findByRole('dialog', {
+      name: 'Set learning goal',
+    });
+    const field = within(dialog).getByRole('textbox', {
+      name: 'Learning goal',
+    });
+    await expect(repeats).toContain(field);
+    await expect(args.saveGoal).not.toHaveBeenCalled();
+    await expect(
+      within(dialog).getByRole('button', { name: 'Save' })
+    ).not.toHaveAttribute('aria-busy');
+    await keyboard.keyboard('{Escape}');
+    await waitFor(() => expect(dialog).not.toBeInTheDocument());
+
+    await atViewportWidth(390, async () => {
+      await holdEnterOn(
+        within(canvasElement).getByRole('button', { name: 'Course menu' })
+      );
+      const menu = await page.findByRole('dialog', { name: 'Courses' });
+      await expect(repeats).toContain(
+        within(menu).getByRole('button', { name: 'Close' })
+      );
+      await expect(menu).toHaveAttribute('data-state', 'open');
+      await keyboard.keyboard('{Escape}');
+      await waitFor(() => expect(menu).not.toBeInTheDocument());
+    });
+  },
+};
+
+/**
+ * An Escape that ends an input method's composition in the goal field only
+ * cancels the composition: no discard question. A plain Escape still asks.
+ */
+export const ComposingEscapeKeepsGoal: Story = {
+  play: async ({ canvasElement }) => {
+    const card = courseCard(canvasElement, 'Drawing light and shadow');
+    await userEvent.click(
+      within(card).getByRole('button', { name: 'Set learning goal' })
+    );
+    const dialog = await page.findByRole('dialog', {
+      name: 'Set learning goal',
+    });
+    const field = within(dialog).getByRole('textbox', {
+      name: 'Learning goal',
+    });
+    await userEvent.type(field, GOAL);
+    field.dispatchEvent(
+      new KeyboardEvent('keydown', {
+        key: 'Escape',
+        isComposing: true,
+        bubbles: true,
+        cancelable: true,
+      })
+    );
+    await expect(dialog).toHaveAttribute('data-state', 'open');
+    await expect(
+      within(dialog).queryByRole('group', { name: 'Discard your goal?' })
+    ).toBeNull();
+    await expect(field).toHaveValue(GOAL);
+
+    await userEvent.keyboard('{Escape}');
+    await within(dialog).findByRole('group', { name: 'Discard your goal?' });
+  },
+};
+
+/** The scope element the lab screen draws in. */
+function screenScope(canvasElement: HTMLElement) {
+  const scope = canvasElement.querySelector<HTMLElement>(
+    '[data-nx-scope]:not([data-nx-portal])'
+  );
+  if (!scope) throw new Error('The screen has no scope');
+  return scope;
+}
+
+/**
+ * The lab screen's options are honest toggles. Dark and 200% text each flip
+ * `aria-pressed` on every press, and the scope follows.
+ */
+export const ScreenToggles: Story = {
+  parameters: { systemScope: false },
+  render: () => <Screen />,
+  play: async ({ canvasElement }) => {
+    const options = within(canvasElement).getByRole('group', {
+      name: 'Screen options',
+    });
+    const buttons = within(options).getAllByRole('button');
+    await expect(buttons.map((button) => button.textContent)).toEqual([
+      'Dark',
+      '200% text',
+    ]);
+    const scope = () => screenScope(canvasElement);
+    const dark = within(options).getByRole('button', { name: 'Dark' });
+    const text = within(options).getByRole('button', { name: '200% text' });
+    const scale = () =>
+      getComputedStyle(scope()).getPropertyValue('--nx-ui-scale').trim();
+
+    await expect(dark).toHaveAttribute('aria-pressed', 'false');
+    await expect(scope()).not.toHaveClass('dark');
+    for (const pressed of [true, false]) {
+      await userEvent.click(dark);
+      await expect(dark).toHaveAttribute('aria-pressed', String(pressed));
+      await expect(scope().classList.contains('dark')).toBe(pressed);
+    }
+
+    await expect(text).toHaveAttribute('aria-pressed', 'false');
+    await expect(scale()).toBe('1');
+    for (const pressed of [true, false]) {
+      await userEvent.click(text);
+      await expect(text).toHaveAttribute('aria-pressed', String(pressed));
+      await expect(scale()).toBe(pressed ? '2' : '1');
+    }
   },
 };

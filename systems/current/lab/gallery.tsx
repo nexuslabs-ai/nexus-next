@@ -50,6 +50,12 @@ const buttonVariantNames = [
   'link',
 ] as const;
 const buttonSizes = ['sm', 'default', 'lg'] as const;
+/** Product copy for each Button size in a variant's row. */
+const sizeCopy = {
+  sm: 'Save goal',
+  default: 'Continue lesson',
+  lg: 'Start course',
+} as const;
 const iconSizes = ['icon-sm', 'icon', 'icon-lg'] as const;
 const inputVariantNames = ['bordered', 'borderless', 'ghost', 'mono'] as const;
 const fieldSizes = ['sm', 'default', 'lg'] as const;
@@ -68,6 +74,9 @@ const errorMessageClasses =
 const errorGlyphClasses =
   'nx:shrink-0 nx:size-[var(--nx-icon-size-sm)] nx:[margin-block:calc((1lh-var(--nx-icon-size-sm))/2)]';
 const paragraphClasses = 'nx:m-0';
+// An Input, with a 6rem basis, beside a Button of the same size.
+const pairRowClasses =
+  'nx:flex nx:flex-wrap nx:items-center nx:[gap:var(--nx-control-gap)]';
 const rowClasses =
   'nx:flex nx:flex-wrap nx:items-center nx:[gap:var(--nx-spacing-3)]';
 const compactRowClasses =
@@ -85,6 +94,36 @@ const mediaClasses =
 export function initialTextSize(): TextSize {
   const value = new URLSearchParams(window.location.search).get('text');
   return value === '200' ? '200' : '100';
+}
+
+/** The other text size: 200% from 100%, and back. */
+export function toggledTextSize(textSize: TextSize): TextSize {
+  return textSize === '100' ? '200' : '100';
+}
+
+/**
+ * A lab option that is on or off. Pressing it flips `aria-pressed`. Pressed,
+ * it is outlined, as a chosen lesson is, and ghost when not.
+ */
+export function ToolbarToggle({
+  pressed,
+  onPress,
+  children,
+}: {
+  pressed: boolean;
+  onPress: () => void;
+  children: string;
+}) {
+  return (
+    <Button
+      size="sm"
+      variant={pressed ? 'outline' : 'ghost'}
+      aria-pressed={pressed}
+      onClick={onPress}
+    >
+      {children}
+    </Button>
+  );
 }
 
 /** The text-size preference scales the body and the code text together. */
@@ -163,7 +202,7 @@ function ButtonVariantSection({
       <div className={rowClasses}>
         {buttonSizes.map((size) => (
           <Button key={size} variant={variant} size={size}>
-            {`${size} action`}
+            {sizeCopy[size]}
           </Button>
         ))}
       </div>
@@ -189,9 +228,14 @@ function ButtonVariantSection({
         <Button variant={variant} disabled>
           Unavailable
         </Button>
-        <Button variant={variant} loading>
-          Saving goal
-        </Button>
+        <div data-lab-twins="" className={compactRowClasses}>
+          <Button variant={variant} data-lab-twin="idle">
+            Save goal
+          </Button>
+          <Button variant={variant} loading data-lab-twin="pending">
+            Save goal
+          </Button>
+        </div>
       </div>
     </Section>
   );
@@ -327,6 +371,26 @@ function InputsSection({ scopeId }: { scopeId: string }) {
           scopeId={scopeId}
         />
       ))}
+      <Section title="Input beside Button · sizes">
+        {fieldSizes.map((size) => (
+          <div
+            key={size}
+            data-lab-size-cell={size}
+            className={fieldStackClasses}
+          >
+            <p className={captionClasses}>{size}</p>
+            <div className={pairRowClasses}>
+              <Input
+                size={size}
+                aria-label={`${scopeId} ${size} goal beside Save`}
+                defaultValue="Three lessons"
+                className="nx:grow-1 nx:[flex-basis:6rem]"
+              />
+              <Button size={size}>Save</Button>
+            </div>
+          </div>
+        ))}
+      </Section>
       <Section title="Input · long value">
         <Input
           aria-label={`${scopeId} long value`}
@@ -772,19 +836,12 @@ export function Gallery() {
           <Button asChild variant="ghost" size="sm">
             <a href="?view=screen">Screen</a>
           </Button>
-          <div role="group" aria-label="Text size" className={rowClasses}>
-            {(Object.keys(textSizes) as TextSize[]).map((value) => (
-              <Button
-                key={value}
-                size="sm"
-                variant={value === textSize ? 'outline' : 'ghost'}
-                aria-pressed={value === textSize}
-                onClick={() => setTextSize(value)}
-              >
-                {`${value}% text`}
-              </Button>
-            ))}
-          </div>
+          <ToolbarToggle
+            pressed={textSize === '200'}
+            onPress={() => setTextSize(toggledTextSize)}
+          >
+            200% text
+          </ToolbarToggle>
         </header>
       </SystemScope>
       <div className="nx:grid nx:grid-cols-1 nx:xl:grid-cols-2">
