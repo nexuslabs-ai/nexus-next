@@ -104,15 +104,44 @@ export const WithLabel: Story = {
   },
 };
 
+// Technical text is not prose, so the browser does not mark it as misspelled,
+// capitalize it or correct it. A value the caller passes wins, and a sans
+// field keeps the browser's defaults.
 export const Mono: Story = {
   tags: ['docs'],
-  args: { mono: true, 'aria-label': 'Commit', defaultValue: 'a1b2c3d' },
+  render: () => (
+    <div className="nx:flex nx:flex-col nx:[gap:12px]">
+      <Input mono aria-label="Commit" defaultValue="a1b2c3d" />
+      <Input
+        mono
+        aria-label="Release note"
+        defaultValue="Fixes the export"
+        spellCheck
+        autoCapitalize="sentences"
+      />
+      <Input aria-label="Pipeline" defaultValue="Orders daily" />
+    </div>
+  ),
   play: async ({ canvasElement }) => {
-    const input = within(canvasElement).getByRole('textbox');
+    const canvas = within(canvasElement);
+    const input = canvas.getByRole('textbox', { name: 'Commit' });
     const style = getComputedStyle(input);
     await expect(style.fontFamily.startsWith('"Commit Mono"')).toBe(true);
     await expect(style.textTransform).toBe('none');
     await expect(input).toHaveValue('a1b2c3d');
+    await expect(input).toHaveAttribute('spellcheck', 'false');
+    await expect(input).toHaveAttribute('autocapitalize', 'none');
+    await expect(input).toHaveAttribute('autocorrect', 'off');
+
+    const note = canvas.getByRole('textbox', { name: 'Release note' });
+    await expect(note).toHaveAttribute('spellcheck', 'true');
+    await expect(note).toHaveAttribute('autocapitalize', 'sentences');
+    await expect(note).toHaveAttribute('autocorrect', 'off');
+
+    const sans = canvas.getByRole('textbox', { name: 'Pipeline' });
+    for (const name of ['spellcheck', 'autocapitalize', 'autocorrect']) {
+      await expect(sans, name).not.toHaveAttribute(name);
+    }
   },
 };
 
@@ -441,6 +470,45 @@ export const TypeInteraction: Story = {
     await userEvent.type(input, 'Hello World');
     await expect(input).toHaveValue('Hello World');
     await expect(args.onChange).toHaveBeenCalled();
+  },
+};
+
+const pipelineSubmitted = fn();
+
+function submitPipeline(event: React.FormEvent<HTMLFormElement>) {
+  event.preventDefault();
+  pipelineSubmitted();
+}
+
+// A held Enter in a field submits its form once. The key's repeats submit
+// nothing. Real keys only: Storybook's synthetic keys never repeat.
+export const HeldEnterSubmitsOnce: Story = {
+  tags: ['!dev', '!autodocs'],
+  beforeEach: () => {
+    pipelineSubmitted.mockClear();
+  },
+  render: () => (
+    <form onSubmit={submitPipeline}>
+      <Input aria-label="Pipeline" defaultValue="Orders daily" />
+    </form>
+  ),
+  play: async ({ canvasElement }) => {
+    const { userEvent: keys } = await import('vitest/browser');
+    within(canvasElement).getByRole('textbox', { name: 'Pipeline' }).focus();
+    await keys.keyboard('{Enter>4}');
+    await keys.keyboard('{/Enter}');
+    await expect(pipelineSubmitted).toHaveBeenCalledTimes(1);
+    await keys.keyboard('{Enter}');
+    await expect(pipelineSubmitted).toHaveBeenCalledTimes(2);
+  },
+};
+
+// A tap on a field acts at once, with no wait for a double-tap zoom.
+export const TapActsAtOnce: Story = {
+  args: { 'aria-label': 'Pipeline', defaultValue: 'Orders daily' },
+  play: async ({ canvasElement }) => {
+    const field = within(canvasElement).getByRole('textbox');
+    await expect(getComputedStyle(field).touchAction).toBe('manipulation');
   },
 };
 

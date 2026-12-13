@@ -2,7 +2,7 @@
 import * as React from 'react';
 
 import type { Meta, StoryObj } from '@storybook/react-vite';
-import { expect, userEvent, waitFor, within } from 'storybook/test';
+import { expect, fn, userEvent, waitFor, within } from 'storybook/test';
 
 import tokensCss from '../../styles/tokens.css?raw';
 import { Button } from '../button/button.tsx';
@@ -256,6 +256,17 @@ export const ScrollableContent: Story = {
     const header = part('dialog-header');
     const body = part('dialog-body');
     const footer = part('dialog-footer');
+
+    // A body that scrolls is a tab stop, so keyboard users can scroll it. Its
+    // focus outline is drawn inside its edge.
+    const close = within(dialog).getByRole('button', { name: 'Close' });
+    await waitFor(() => expect(close).toHaveFocus());
+    await expect(body).toHaveAttribute('tabindex', '0');
+    await userEvent.tab();
+    await expect(body).toHaveFocus();
+    await expect(getComputedStyle(body).outlineStyle).toBe('solid');
+    await expect(getComputedStyle(body).outlineWidth).toBe('2px');
+    await expect(getComputedStyle(body).outlineOffset).toBe('-2px');
 
     // Only the body scrolls. The header and footer keep their place in the panel.
     await expect(dialog.getBoundingClientRect().height).toBeLessThanOrEqual(
@@ -611,9 +622,10 @@ export const WithDataAttributes: Story = {
     ).toContainElement(
       document.querySelector('[data-slot="dialog-close-button"]')
     );
+    // One short paragraph does not scroll, so the body is no tab stop.
     await expect(
       document.querySelector('[data-slot="dialog-body"]')
-    ).toHaveAttribute('tabindex', '0');
+    ).not.toHaveAttribute('tabindex');
 
     await userEvent.keyboard('{Escape}');
     await waitFor(() => {
@@ -1443,20 +1455,21 @@ export const FocusTrapAndReturn: Story = {
     await expect(done).toHaveFocus();
     await userEvent.tab();
     await expect(close).toHaveFocus();
-    await userEvent.tab();
-    const body = dialog.querySelector('[data-slot="dialog-body"]') as Element;
-    await expect(body).toHaveFocus();
-    // The body's focus outline is drawn inside its edge.
-    await expect(getComputedStyle(body).outlineStyle).toBe('solid');
-    await expect(getComputedStyle(body).outlineWidth).toBe('2px');
-    await expect(getComputedStyle(body).outlineOffset).toBe('-2px');
+    // The body does not scroll, so it is no tab stop.
+    await expect(
+      dialog.querySelector('[data-slot="dialog-body"]')
+    ).not.toHaveAttribute('tabindex');
     await userEvent.tab();
     await expect(within(dialog).getByRole('textbox')).toHaveFocus();
+    await userEvent.tab();
+    await expect(done).toHaveFocus();
     await userEvent.keyboard('{Escape}');
     await waitFor(() => expect(dialog).not.toBeInTheDocument());
     await waitFor(() => expect(trigger).toHaveFocus());
   },
 };
+
+const composedBodyRef = React.createRef<HTMLDivElement>();
 
 export const ComposedSlotsAndNativeProps: Story = {
   render: function ComposedSlots() {
@@ -1482,7 +1495,7 @@ export const ComposedSlotsAndNativeProps: Story = {
                 <DialogTitle>Composed title</DialogTitle>
                 <DialogDescription>Composed description</DialogDescription>
               </DialogHeader>
-              <DialogBody>Composed body</DialogBody>
+              <DialogBody ref={composedBodyRef}>Composed body</DialogBody>
             </>
           </DialogContent>
         </Dialog>
@@ -1508,8 +1521,13 @@ export const ComposedSlotsAndNativeProps: Story = {
     await expect(
       within(canvasElement).getByText('Ref forwarded')
     ).toBeInTheDocument();
+    // A ref on DialogBody reaches its element beside the body's own ref.
+    await expect(composedBodyRef.current).toBe(
+      dialog.querySelector('[data-slot="dialog-body"]')
+    );
     await userEvent.keyboard('{Escape}');
     await waitFor(() => expect(dialog).not.toBeInTheDocument());
+    await expect(composedBodyRef.current).toBeNull();
   },
 };
 
@@ -1729,5 +1747,421 @@ export const DarkOpenAccessibility: Story = {
     await expect(dim.backgroundColor).toBe(
       getComputedStyle(overlay).backgroundColor
     );
+  },
+};
+
+// ============================================
+// CLOSING, BODY TAB STOP AND KEYS
+// ============================================
+
+const testRunnerOnly = ['!dev', '!autodocs'];
+
+/** Resolves with the element once every animation running on it has finished. */
+async function settled(element: HTMLElement) {
+  await Promise.all(
+    element.getAnimations().map((animation) => animation.finished)
+  );
+  return element;
+}
+
+/** Opens the dialog from the trigger with this name and waits for it to settle. */
+async function openFrom(canvasElement: HTMLElement, trigger: string) {
+  await userEvent.click(
+    within(canvasElement).getByRole('button', { name: trigger })
+  );
+  return settled(await page.findByRole('dialog'));
+}
+
+/** Holds a dialog's exit from the moment it starts. Returns the release. */
+function holdExit(dialog: HTMLElement) {
+  const observer = new MutationObserver(() => {
+    if (dialog.getAttribute('data-state') !== 'closed') return;
+    observer.disconnect();
+    for (const animation of dialog.getAnimations()) animation.pause();
+  });
+  observer.observe(dialog, { attributeFilter: ['data-state'] });
+  return () => {
+    observer.disconnect();
+    for (const animation of dialog.getAnimations()) animation.finish();
+  };
+}
+
+/** Presses keys with real keyboard input, which the browser routes as a person's. */
+async function pressKeys(keys: string) {
+  const { userEvent: realInput } = await import('vitest/browser');
+  await realInput.keyboard(keys);
+}
+
+/**
+ * Waits two frames. The browser moves focus off an element that stopped being
+ * focusable when it next updates the rendering, so a focus check after this
+ * sees it.
+ */
+async function afterFocusFixup() {
+  for (let frame = 0; frame < 2; frame += 1) {
+    await new Promise((resolve) => requestAnimationFrame(resolve));
+  }
+}
+
+const saveLabel = fn();
+
+function handleLabelSubmit(event: React.FormEvent<HTMLFormElement>) {
+  event.preventDefault();
+  saveLabel();
+}
+
+/** A label form whose Save submits it. Cancel closes without saving. */
+function LabelFormDialog() {
+  const formId = React.useId();
+  return (
+    <Dialog>
+      <DialogTrigger asChild>
+        <Button variant="secondary">Edit label</Button>
+      </DialogTrigger>
+      <DialogContent title="Edit pipeline label">
+        <DialogBody>
+          <form id={formId} onSubmit={handleLabelSubmit}>
+            <Input aria-label="Label" defaultValue="orders-daily" />
+          </form>
+        </DialogBody>
+        <DialogFooter>
+          <DialogClose asChild>
+            <Button variant="secondary">Cancel</Button>
+          </DialogClose>
+          <Button type="submit" form={formId}>
+            Save label
+          </Button>
+        </DialogFooter>
+      </DialogContent>
+    </Dialog>
+  );
+}
+
+/**
+ * A closing panel takes no clicks. While it fades out after Cancel, a real
+ * pointer click at Save's center does not reach Save, so it can't save. The
+ * click skips Playwright's checks, which wait for an element that takes
+ * pointer events.
+ */
+export const ClosingPanelTakesNoClicks: Story = {
+  tags: testRunnerOnly,
+  beforeEach: () => {
+    saveLabel.mockClear();
+  },
+  render: () => <LabelFormDialog />,
+  play: async ({ canvasElement }) => {
+    const { userEvent: pointer } = await import('vitest/browser');
+    const dialog = await openFrom(canvasElement, 'Edit label');
+    const save = within(dialog).getByRole('button', { name: 'Save label' });
+    const release = holdExit(dialog);
+    try {
+      await userEvent.click(
+        within(dialog).getByRole('button', { name: 'Cancel' })
+      );
+      await expect(dialog).toHaveAttribute('data-state', 'closed');
+      await expect(dialog.inert).toBe(true);
+      await pointer.click(save, { force: true });
+      await expect(saveLabel).not.toHaveBeenCalled();
+    } finally {
+      release();
+    }
+    await waitFor(() => expect(dialog).not.toBeInTheDocument());
+  },
+};
+
+/**
+ * A closing panel takes no keys. Focus stays in it while it fades out, so
+ * Enter in the field would submit the form, and Enter or Space on Save would
+ * press it. Once the panel is gone, focus returns to the trigger.
+ */
+export const ClosingPanelIgnoresKeys: Story = {
+  tags: testRunnerOnly,
+  beforeEach: () => {
+    saveLabel.mockClear();
+  },
+  render: () => <LabelFormDialog />,
+  play: async ({ canvasElement }) => {
+    const trigger = within(canvasElement).getByRole('button', {
+      name: 'Edit label',
+    });
+    for (const focused of ['Label', 'Save label']) {
+      const dialog = await openFrom(canvasElement, 'Edit label');
+      const target =
+        within(dialog).queryByRole('textbox', { name: focused }) ??
+        within(dialog).getByRole('button', { name: focused });
+      target.focus();
+      const release = holdExit(dialog);
+      try {
+        await pressKeys('{Escape}');
+        await expect(dialog).toHaveAttribute('data-state', 'closed');
+        await pressKeys('{Enter}');
+        await pressKeys(' ');
+        await expect(
+          saveLabel,
+          `${focused} during the exit`
+        ).not.toHaveBeenCalled();
+        await expect(dialog.inert).toBe(true);
+        await expect(dialog.contains(document.activeElement)).toBe(false);
+      } finally {
+        release();
+      }
+      await waitFor(() => expect(dialog).not.toBeInTheDocument());
+      await waitFor(() => expect(trigger).toHaveFocus());
+    }
+  },
+};
+
+/** A keydown for Escape, as an input method sends it while composing text. */
+function composingEscape(flag: 'isComposing' | 'keyCode') {
+  const event = new KeyboardEvent('keydown', {
+    key: 'Escape',
+    bubbles: true,
+    cancelable: true,
+    isComposing: flag === 'isComposing',
+  });
+  if (flag === 'keyCode')
+    Object.defineProperty(event, 'keyCode', { value: 229 });
+  return event;
+}
+
+const escapeHandler = fn();
+
+/**
+ * An Escape that ends text composition belongs to the input method. It keeps
+ * the dialog open and never reaches the caller's Escape handler. A plain
+ * Escape still closes it. A real input method is not tested.
+ */
+export const ComposingEscapeKeepsDialogOpen: Story = {
+  beforeEach: () => {
+    escapeHandler.mockClear();
+  },
+  render: () => (
+    <Dialog>
+      <DialogTrigger asChild>
+        <Button variant="secondary">Name the pipeline</Button>
+      </DialogTrigger>
+      <DialogContent title="Name the pipeline" onEscapeKeyDown={escapeHandler}>
+        <DialogBody>
+          <Input aria-label="Pipeline name" defaultValue="注文の同期" />
+        </DialogBody>
+      </DialogContent>
+    </Dialog>
+  ),
+  play: async ({ canvasElement }) => {
+    const dialog = await openFrom(canvasElement, 'Name the pipeline');
+    const field = within(dialog).getByRole('textbox', {
+      name: 'Pipeline name',
+    });
+    field.focus();
+    for (const flag of ['isComposing', 'keyCode'] as const) {
+      field.dispatchEvent(composingEscape(flag));
+      await new Promise((resolve) => requestAnimationFrame(resolve));
+      await expect(dialog, flag).toHaveAttribute('data-state', 'open');
+    }
+    await expect(escapeHandler).not.toHaveBeenCalled();
+
+    await userEvent.keyboard('{Escape}');
+    await expect(escapeHandler).toHaveBeenCalledTimes(1);
+    await waitFor(() => expect(dialog).not.toBeInTheDocument());
+  },
+};
+
+/**
+ * A list of pipeline runs whose footer adds and removes rows. Its body holds
+ * a fixed height, as a body at the panel's height cap does, so the rows change
+ * what overflows without resizing the body.
+ */
+function GrowingRuns() {
+  const [rows, setRows] = React.useState(1);
+  return (
+    <Dialog>
+      <DialogTrigger asChild>
+        <Button variant="secondary">Open runs</Button>
+      </DialogTrigger>
+      <DialogContent title="Runs">
+        <DialogBody className="nx:[height:120px]">
+          {Array.from({ length: rows }, (_, row) => (
+            <p key={row} className="nx:[margin:0]">
+              {`Run ${row + 1}: orders_daily, 2,140 rows in 38 seconds.`}
+            </p>
+          ))}
+        </DialogBody>
+        <DialogFooter>
+          <Button variant="secondary" onClick={() => setRows(1)}>
+            Fewer rows
+          </Button>
+          <Button onClick={() => setRows(12)}>More rows</Button>
+        </DialogFooter>
+      </DialogContent>
+    </Dialog>
+  );
+}
+
+/**
+ * The body's tab stop follows its content. Rows added while the body keeps
+ * its size make it a stop, and rows removed take the stop away.
+ */
+export const BodyTabStopFollowsContent: Story = {
+  render: () => <GrowingRuns />,
+  play: async ({ canvasElement }) => {
+    const dialog = await openFrom(canvasElement, 'Open runs');
+    const body = dialog.querySelector('[data-slot="dialog-body"]') as Element;
+    const height = body.getBoundingClientRect().height;
+    await expect(body).not.toHaveAttribute('tabindex');
+
+    await userEvent.click(
+      within(dialog).getByRole('button', { name: 'More rows' })
+    );
+    await expect(body.scrollHeight).toBeGreaterThan(body.clientHeight);
+    await expect(body.getBoundingClientRect().height).toBe(height);
+    await waitFor(() => expect(body).toHaveAttribute('tabindex', '0'));
+
+    await userEvent.click(
+      within(dialog).getByRole('button', { name: 'Fewer rows' })
+    );
+    await expect(body.scrollHeight).toBeLessThanOrEqual(body.clientHeight);
+    await waitFor(() => expect(body).not.toHaveAttribute('tabindex'));
+    await userEvent.keyboard('{Escape}');
+    await waitFor(() => expect(dialog).not.toBeInTheDocument());
+  },
+};
+
+/**
+ * A focused body keeps its tab stop when its content stops overflowing, so
+ * focus stays in the dialog. The stop goes once focus leaves.
+ */
+export const FocusedBodyKeepsItsStop: Story = {
+  render: () => <GrowingRuns />,
+  play: async ({ canvasElement }) => {
+    const dialog = await openFrom(canvasElement, 'Open runs');
+    const body = dialog.querySelector(
+      '[data-slot="dialog-body"]'
+    ) as HTMLElement;
+    const fewer = within(dialog).getByRole('button', { name: 'Fewer rows' });
+    await userEvent.click(
+      within(dialog).getByRole('button', { name: 'More rows' })
+    );
+    await waitFor(() => expect(body).toHaveAttribute('tabindex', '0'));
+    body.focus();
+    await expect(body).toHaveFocus();
+
+    // `click()` changes the rows without moving focus.
+    fewer.click();
+    await waitFor(() =>
+      expect(body.scrollHeight).toBeLessThanOrEqual(body.clientHeight)
+    );
+    await afterFocusFixup();
+    await expect(body).toHaveFocus();
+    await expect(body).toHaveAttribute('tabindex', '0');
+
+    await userEvent.tab();
+    await expect(fewer).toHaveFocus();
+    await expect(body).not.toHaveAttribute('tabindex');
+    await userEvent.keyboard('{Escape}');
+    await waitFor(() => expect(dialog).not.toBeInTheDocument());
+  },
+};
+
+const heldEnterChanges = fn();
+const saveHost = fn();
+
+function handleHostSubmit(event: React.FormEvent<HTMLFormElement>) {
+  event.preventDefault();
+  saveHost();
+}
+
+/** One dialog opens on its Close, the other on a form's field. */
+function HeldEnterDialogs() {
+  const fieldRef = React.useRef<HTMLInputElement>(null);
+  const formId = React.useId();
+
+  function focusField(event: Event) {
+    event.preventDefault();
+    fieldRef.current?.focus();
+  }
+
+  return (
+    <div className="nx:flex nx:[gap:8px]">
+      <Dialog onOpenChange={heldEnterChanges}>
+        <DialogTrigger asChild>
+          <Button variant="secondary">View pipeline</Button>
+        </DialogTrigger>
+        <DialogContent
+          title="Pipeline details"
+          description="Syncs orders_daily every 15 minutes."
+        />
+      </Dialog>
+      <Dialog onOpenChange={heldEnterChanges}>
+        <DialogTrigger asChild>
+          <Button variant="secondary">Edit host</Button>
+        </DialogTrigger>
+        <DialogContent
+          title="Edit host"
+          description="The new host applies to this pipeline only."
+          onOpenAutoFocus={focusField}
+        >
+          <DialogBody>
+            <form id={formId} onSubmit={handleHostSubmit}>
+              <Input
+                ref={fieldRef}
+                aria-label="Host"
+                defaultValue="db.internal"
+              />
+            </form>
+          </DialogBody>
+          <DialogFooter>
+            <Button type="submit" form={formId}>
+              Save host
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
+    </div>
+  );
+}
+
+/**
+ * Holding Enter on a trigger opens its dialog once. The key's repeats then
+ * reach what has focus in the dialog. They neither press its Close nor submit
+ * its form. Real keys only: Storybook's synthetic keys never repeat.
+ */
+export const HeldEnterOpensOnce: Story = {
+  tags: testRunnerOnly,
+  beforeEach: () => {
+    heldEnterChanges.mockClear();
+    saveHost.mockClear();
+  },
+  render: () => <HeldEnterDialogs />,
+  play: async ({ canvasElement }) => {
+    const { userEvent: keys } = await import('vitest/browser');
+    const canvas = within(canvasElement);
+
+    canvas.getByRole('button', { name: 'View pipeline' }).focus();
+    await keys.keyboard('{Enter>6}');
+    const details = await page.findByRole('dialog', {
+      name: 'Pipeline details',
+    });
+    await expect(
+      within(details).getByRole('button', { name: 'Close' })
+    ).toHaveFocus();
+    await keys.keyboard('{/Enter}');
+    await expect(details).toHaveAttribute('data-state', 'open');
+    await expect(heldEnterChanges.mock.calls).toEqual([[true]]);
+    await userEvent.keyboard('{Escape}');
+    await waitFor(() => expect(details).not.toBeInTheDocument());
+
+    heldEnterChanges.mockClear();
+    canvas.getByRole('button', { name: 'Edit host' }).focus();
+    await keys.keyboard('{Enter>6}');
+    const host = await page.findByRole('dialog', { name: 'Edit host' });
+    await expect(
+      within(host).getByRole('textbox', { name: 'Host' })
+    ).toHaveFocus();
+    await keys.keyboard('{/Enter}');
+    await expect(host).toHaveAttribute('data-state', 'open');
+    await expect(heldEnterChanges.mock.calls).toEqual([[true]]);
+    await expect(saveHost).not.toHaveBeenCalled();
+    await userEvent.keyboard('{Escape}');
+    await waitFor(() => expect(host).not.toBeInTheDocument());
   },
 };

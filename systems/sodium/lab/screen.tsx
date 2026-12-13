@@ -468,14 +468,8 @@ export function Screen() {
         </Button>
         <div role="group" aria-label="Screen options" className={rowClasses}>
           <ToolbarToggle
-            pressed={mode === 'light'}
-            onPress={() => setMode('light')}
-          >
-            Light
-          </ToolbarToggle>
-          <ToolbarToggle
             pressed={mode === 'dark'}
-            onPress={() => setMode('dark')}
+            onPress={() => setMode(mode === 'dark' ? 'light' : 'dark')}
           >
             Dark
           </ToolbarToggle>

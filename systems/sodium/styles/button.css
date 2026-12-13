@@ -26,6 +26,8 @@
   -webkit-user-select: none;
   user-select: none;
   -webkit-tap-highlight-color: transparent;
+  /* A tap acts at once, with no wait for a double-tap zoom. */
+  touch-action: manipulation;
   &:focus-visible {
     outline: var(--nx-borderwidth-focus) solid var(--nx-color-focus-default);
     outline-offset: var(--nx-focus-offset);
@@ -103,7 +105,12 @@
   --nx-lit-easing: var(--nx-motion-ease-soft);
 }
 
-/* Four cells, the lit one stepping start to end once a cycle. */
+/* Four cells, the lit one stepping start to end once a cycle.
+   Pending holds the label for the state duration before the mark replaces it,
+   so a fast answer never flashes the mark. The mark and `pending-label` each
+   take a 0ms step after that delay, filled both ways. The reduced-motion
+   preference pauses the cycle but not the step, because the hold is a flash
+   guard, not motion. `nx-fade-in` and `nx-fade-out` live in dialog.css. */
 @utility pending-mark {
   display: inline-block;
   flex: none;
@@ -122,11 +129,16 @@
     var(--nx-pending-cell-size) var(--nx-pending-cell-size),
     100% 100%;
   background-repeat: no-repeat;
-  animation: nx-pending var(--nx-motion-duration-pending) steps(4) infinite;
-  animation-play-state: var(--nx-preference-animation-play-state);
+  animation:
+    nx-pending var(--nx-motion-duration-pending) steps(4) infinite,
+    nx-fade-in 0ms var(--nx-motion-duration-fast) both;
+  animation-play-state: var(--nx-preference-animation-play-state), running;
   &:dir(rtl) {
     scale: -1 1;
   }
+}
+@utility pending-label {
+  animation: nx-fade-out 0ms var(--nx-motion-duration-fast) both;
 }
 @keyframes nx-pending {
   from {

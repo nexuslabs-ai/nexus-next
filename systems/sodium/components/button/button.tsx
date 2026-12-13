@@ -12,7 +12,7 @@ const partClasses = {
   icon: 'nx:inline-flex nx:shrink-0',
   loadingContent: 'nx:relative nx:grid nx:[min-width:0] nx:place-items-center',
   loadingLabel:
-    'nx:col-start-1 nx:row-start-1 nx:inline-flex nx:max-w-full nx:[min-width:0] nx:items-center nx:justify-center nx:[gap:6px] nx:group-data-[loading]/button:opacity-0',
+    'nx:col-start-1 nx:row-start-1 nx:inline-flex nx:max-w-full nx:[min-width:0] nx:items-center nx:justify-center nx:[gap:6px] nx:group-data-[loading]/button:pending-label',
   loadingIndicator: 'nx:pending-mark nx:absolute',
 };
 
@@ -65,7 +65,9 @@ interface ButtonProps extends React.ComponentProps<'button'> {
   asChild?: boolean;
 
   /**
-   * Disables the button and shows a pending mark in place of its content.
+   * Marks the button busy and blocks activation, and shows a pending mark in
+   * place of its content. It is not natively disabled, so a focused button
+   * keeps focus and its place in the tab order.
    */
   loading?: boolean;
 
@@ -103,7 +105,10 @@ function ButtonIcon({
   );
 }
 
-/** While loading, the label stays in place at opacity 0, so it still names the button. */
+/**
+ * While loading, the label stays in place and still names the button. After
+ * the state duration it turns to opacity 0 as the pending mark shows over it.
+ */
 function ButtonContent({
   loading,
   startIcon,
@@ -169,10 +174,9 @@ function Button({
   'aria-disabled': ariaDisabled,
   ...props
 }: ButtonProps) {
-  const isDisabled = disabled || loading;
   const iconOnly = isIconButtonSize(size);
   const blocked =
-    isDisabled || ariaDisabled === true || ariaDisabled === 'true';
+    disabled || loading || ariaDisabled === true || ariaDisabled === 'true';
 
   // Capture guards also protect slotted anchors and child handlers without CSS.
   function handleClickCapture(event: React.MouseEvent<HTMLButtonElement>) {
@@ -189,6 +193,9 @@ function Button({
       event.stopPropagation();
       return;
     }
+    // A held Enter presses once. Its repeats would press whatever takes focus
+    // next, such as the Close of the dialog this button opened.
+    if (event.key === 'Enter' && event.repeat) event.preventDefault();
     onKeyDownCapture?.(event);
   }
 
@@ -201,7 +208,7 @@ function Button({
     'data-end-icon': hasIconSlot(endIcon) || undefined,
     className: cn(buttonVariants({ variant, size }), className),
     'aria-busy': loading || ariaBusy || undefined,
-    'aria-disabled': isDisabled || ariaDisabled || undefined,
+    'aria-disabled': disabled || loading || ariaDisabled || undefined,
   };
 
   if (asChild && React.isValidElement(children)) {
@@ -235,7 +242,7 @@ function Button({
       onClickCapture={handleClickCapture}
       onKeyDownCapture={handleKeyDownCapture}
       type={type}
-      disabled={isDisabled}
+      disabled={disabled}
       tabIndex={tabIndex}
     >
       <ButtonContent loading={loading} startIcon={startIcon} endIcon={endIcon}>

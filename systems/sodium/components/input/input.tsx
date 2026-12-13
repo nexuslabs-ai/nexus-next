@@ -25,10 +25,23 @@ const inputMonoClasses = {
   lg: 'nx:[font:var(--nx-typography-font-code)]',
 };
 
+// A mono value is technical text, such as an ID, not prose, so the browser
+// must not mark, capitalize or correct it. Spread before the caller's props,
+// so theirs win.
+const inputMonoProps = {
+  spellCheck: false,
+  autoCapitalize: 'none',
+  autoCorrect: 'off',
+} as const;
+
 type InputProps = Omit<React.ComponentProps<'input'>, 'size'> & {
   size?: 'sm' | 'default' | 'lg';
 
-  /** Sets the value in mono for technical text, such as IDs. The value stays as typed. */
+  /**
+   * Sets the value in mono for technical text, such as IDs. The value stays as
+   * typed: spellcheck, autocapitalize and autocorrect are off unless you set
+   * them.
+   */
   mono?: boolean;
 };
 
@@ -37,8 +50,15 @@ function Input({
   type,
   size = 'default',
   mono = false,
+  onKeyDown,
   ...props
 }: InputProps) {
+  // A held Enter submits the form once. Its repeats would submit it again.
+  function submitOnce(event: React.KeyboardEvent<HTMLInputElement>) {
+    if (event.key === 'Enter' && event.repeat) event.preventDefault();
+    onKeyDown?.(event);
+  }
+
   return (
     <input
       type={type}
@@ -49,9 +69,17 @@ function Input({
         mono && inputMonoClasses[size],
         className
       )}
+      {...(mono ? inputMonoProps : undefined)}
       {...props}
+      onKeyDown={submitOnce}
     />
   );
 }
 
-export { Input, inputMonoClasses, type InputProps, inputVariants };
+export {
+  Input,
+  inputMonoClasses,
+  inputMonoProps,
+  type InputProps,
+  inputVariants,
+};

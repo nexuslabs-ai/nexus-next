@@ -134,6 +134,38 @@ interface DialogContentProps extends Omit<
 }
 
 /**
+ * Makes the panel inert while it closes. Radix keeps a closing panel mounted,
+ * with focus still inside it, until its exit ends. Inert, it takes no pointer
+ * or key input, so a click or Enter or Space can't press a control in it.
+ * Radix still returns focus to the trigger once the panel unmounts. Returns
+ * the cleanup.
+ */
+function inertWhileClosing(panel: HTMLElement) {
+  const update = () => {
+    panel.inert = panel.getAttribute('data-state') === 'closed';
+  };
+  const observer = new MutationObserver(update);
+  observer.observe(panel, { attributeFilter: ['data-state'] });
+  update();
+  return () => observer.disconnect();
+}
+
+/** Hands `element` to a caller's ref and returns how to take it back. */
+function attachRef<T>(ref: React.Ref<T> | undefined, element: T): () => void {
+  if (typeof ref === 'function') {
+    const cleanup = ref(element);
+    return () => {
+      if (typeof cleanup === 'function') cleanup();
+      else ref(null);
+    };
+  }
+  if (ref) ref.current = element;
+  return () => {
+    if (ref) ref.current = null;
+  };
+}
+
+/**
  * The dialog panel. Renders in a portal above an overlay.
  */
 function DialogContent({
@@ -144,6 +176,8 @@ function DialogContent({
   body,
   showCloseButton = true,
   size = 'default',
+  ref,
+  onEscapeKeyDown,
   ...props
 }: DialogContentProps) {
   const showGeneratedHeader =
@@ -151,6 +185,27 @@ function DialogContent({
     (title != null || description != null || showCloseButton);
   const showGeneratedBody =
     !containsComposedSlot(children, DialogBody) && body != null;
+  const panelRef = React.useCallback(
+    (panel: HTMLDivElement) => {
+      const stopWatching = inertWhileClosing(panel);
+      const detach = attachRef(ref, panel);
+      return () => {
+        stopWatching();
+        detach();
+      };
+    },
+    [ref]
+  );
+
+  // An Escape that ends text composition belongs to the input method. It
+  // neither closes the dialog nor reaches the caller.
+  function dismissUnlessComposing(event: KeyboardEvent) {
+    if (event.isComposing || event.keyCode === 229) {
+      event.preventDefault();
+      return;
+    }
+    onEscapeKeyDown?.(event);
+  }
 
   return (
     <DialogPortal>
@@ -161,6 +216,8 @@ function DialogContent({
         data-orientation="horizontal"
         data-size={size}
         className={cn(partClasses.content, sizeClasses[size], className)}
+        ref={panelRef}
+        onEscapeKeyDown={dismissUnlessComposing}
         {...props}
       >
         <DialogCloseContext value={showCloseButton}>
@@ -239,15 +296,60 @@ function DialogHeader({
 type DialogBodyProps = React.ComponentProps<'div'>;
 
 /**
- * Holds the dialog's main content. Scrolls when the content overflows.
+ * Makes the body a tab stop only while its content overflows, so keyboard
+ * users can scroll it and no one tabs through an empty stop. A resize of the
+ * body or a child, or content added, removed or edited, updates it. A body
+ * with focus keeps its stop until focus leaves, so focus never drops out of
+ * the dialog. Returns the cleanup.
  */
-function DialogBody({ className, ...props }: DialogBodyProps) {
+function tabStopWhileOverflowing(body: HTMLElement) {
+  function update() {
+    if (body.scrollHeight > body.clientHeight) body.tabIndex = 0;
+    else if (document.activeElement !== body) body.removeAttribute('tabindex');
+  }
+  const resizes = new ResizeObserver(update);
+  // Observing again is harmless, so every change re-observes every child.
+  function observeContent() {
+    resizes.observe(body);
+    for (const child of body.children) resizes.observe(child);
+    update();
+  }
+  observeContent();
+  const mutations = new MutationObserver(observeContent);
+  mutations.observe(body, {
+    childList: true,
+    characterData: true,
+    subtree: true,
+  });
+  body.addEventListener('blur', update);
+  return () => {
+    resizes.disconnect();
+    mutations.disconnect();
+    body.removeEventListener('blur', update);
+  };
+}
+
+/**
+ * Holds the dialog's main content. Scrolls when the content overflows, and is
+ * then a tab stop.
+ */
+function DialogBody({ className, ref, ...props }: DialogBodyProps) {
+  const bodyRef = React.useCallback(
+    (body: HTMLDivElement) => {
+      const stopTracking = tabStopWhileOverflowing(body);
+      const detach = attachRef(ref, body);
+      return () => {
+        stopTracking();
+        detach();
+      };
+    },
+    [ref]
+  );
   return (
     <div
+      ref={bodyRef}
       data-slot="dialog-body"
       className={cn(partClasses.body, className)}
-      // Overlay bodies own the scroll region, so pure-text overflow must be keyboard reachable.
-      tabIndex={0}
       {...props}
     />
   );
