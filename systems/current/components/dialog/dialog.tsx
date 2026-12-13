@@ -17,14 +17,15 @@ const partClasses = {
   content:
     'nx:@container nx:fixed nx:top-1/2 nx:left-1/2 nx:-translate-x-1/2 nx:-translate-y-1/2 nx:flex nx:flex-col nx:box-border nx:[min-height:0] nx:[max-height:var(--nx-overlay-max-height)] nx:[border:var(--nx-borderwidth-default)_solid_var(--nx-color-border-default)] nx:[border-radius:var(--nx-radius-sheet)] nx:[background:var(--nx-color-popover)] nx:[color:var(--nx-color-foreground)] nx:[box-shadow:var(--nx-shadow-overlay)] nx:[font:var(--nx-typography-font-body)] nx:[z-index:var(--nx-z-index-modal)] nx:outline-hidden nx:dialog-presence',
   // Three columns: the title, which keeps at least 12ch, then the meta and the
-  // close action. An empty column takes no width, as the 12px gaps are their
+  // close action. The 12ch floor gives way to the close action's column in a
+  // narrow header. An empty column takes no width, as the 12px gaps are their
   // start margins. Row 1 is at least one title line and holds the meta and
   // the close action, both on the title's first line. The title runs on
   // through row 2, and a description takes row 3 across the header, 8px
   // under the title or a taller meta. Below a 30rem (480px) panel the meta
   // drops to row 4, so the title keeps the width.
   header:
-    'nx:grid nx:shrink-0 nx:[grid-template-columns:minmax(min(12ch,100%),1fr)_auto_auto] nx:[grid-template-rows:minmax(var(--nx-typography-line-height-title),auto)] nx:items-start nx:box-border nx:[min-width:0] nx:[padding:var(--nx-overlay-padding)]',
+    'nx:grid nx:shrink-0 nx:[grid-template-columns:minmax(min(12ch,100%-var(--nx-spacing-3)-max(var(--nx-control-height-sm),1lh+2*var(--nx-spacing-2))),1fr)_auto_auto] nx:[grid-template-rows:minmax(var(--nx-typography-line-height-title),auto)] nx:items-start nx:box-border nx:[min-width:0] nx:[padding:var(--nx-overlay-padding)]',
   headerMeta:
     'nx:[grid-row:1] nx:[grid-column:2] nx:[margin-inline-start:var(--nx-spacing-3)] nx:@max-[30rem]:[grid-row:4] nx:@max-[30rem]:[grid-column:1/-1] nx:@max-[30rem]:[margin-inline-start:0] nx:[min-width:0] nx:[padding-block:calc((var(--nx-typography-line-height-title)-1lh)/2)] nx:[font:var(--nx-typography-font-caption)] nx:[color:var(--nx-color-muted-foreground)] nx:[overflow-wrap:anywhere]',
   title:

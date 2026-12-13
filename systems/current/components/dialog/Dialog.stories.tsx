@@ -2463,6 +2463,52 @@ export const LongHeaderMeta: Story = {
 };
 
 /**
+ * At 320px with 200% text the title's 12ch floor gives way to the close
+ * action, so the header fits its 238px and the close action stays inside the
+ * panel.
+ */
+export const HeaderFitsNarrowLargeText: Story = {
+  tags: testOnlyTags,
+  parameters: { systemScope: false },
+  render: () => (
+    <SystemScope mode="light" preferences={{ uiFontSize: 32 }}>
+      <Dialog>
+        <DialogTrigger asChild>
+          <Button variant="secondary">Open narrow goal</Button>
+        </DialogTrigger>
+        <DialogContent
+          size="sm"
+          title="Edit learning goal"
+          description="Your goal shows on the course overview."
+        />
+      </Dialog>
+    </SystemScope>
+  ),
+  play: async ({ canvasElement }) => {
+    await document.fonts.ready;
+    await atViewportWidth(320, async () => {
+      await userEvent.click(
+        within(canvasElement).getByRole('button', { name: 'Open narrow goal' })
+      );
+      const dialog = await settled(await page.findByRole('dialog'));
+      const header = part(dialog, 'dialog-header');
+      const close = within(dialog).getByRole('button', { name: 'Close' });
+      await expect(box(dialog).width).toBe(288);
+      await expect(
+        header.scrollWidth,
+        `header content ${header.scrollWidth}px in ${header.clientWidth}px`
+      ).toBeLessThanOrEqual(header.clientWidth);
+      await expect(box(close).right).toBeLessThanOrEqual(
+        box(dialog).right - dialog.clientLeft
+      );
+      await expectOnFirstLine(close, part(dialog, 'dialog-title'));
+      await userEvent.keyboard('{Escape}');
+      await waitFor(() => expect(dialog).not.toBeInTheDocument());
+    });
+  },
+};
+
+/**
  * A body taller than the panel's cap scrolls inside the panel. The header and
  * footer stay at the panel's edges while it scrolls.
  */
