@@ -1147,10 +1147,8 @@ export const LessonTextBesideMarker: Story = {
       const count = enrolledCourses.flatMap((course) => course.lessons).length;
       await expect(lessons).toHaveLength(count);
       for (const lesson of lessons) {
-        const step = lesson.querySelector(
-          '[data-slot="button-loading-label"] > span'
-        );
-        const [marker, text] = step ? [...step.children] : [];
+        const marker = lesson.querySelector('[data-lab-lesson-marker]');
+        const text = lesson.querySelector('[data-lab-lesson-text]');
         if (!marker || !text) throw new Error('A lesson lacks its parts');
         await expect(
           box(text).top,

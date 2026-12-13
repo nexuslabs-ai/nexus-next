@@ -315,11 +315,14 @@ function LessonStrip({
                 onKeyDown={moveChoice}
               >
                 <span className={stepClasses}>
-                  <span className={markerClasses[lesson.progress]}>
+                  <span
+                    data-lab-lesson-marker
+                    className={markerClasses[lesson.progress]}
+                  >
                     <span className="nx:sr-only">Lesson </span>
                     {lesson.number}
                   </span>
-                  <span className={stepTextClasses}>
+                  <span data-lab-lesson-text className={stepTextClasses}>
                     <span>{lesson.title}</span>
                     <StepLabel progress={lesson.progress} />
                   </span>
