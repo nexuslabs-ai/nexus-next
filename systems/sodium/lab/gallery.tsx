@@ -383,6 +383,31 @@ function DialogsSection() {
             </DialogFooter>
           </DialogContent>
         </Dialog>
+        <Dialog>
+          <DialogTrigger asChild>
+            <Button variant="secondary">Open long-title dialog</Button>
+          </DialogTrigger>
+          <DialogContent>
+            <DialogHeader>
+              <DialogTitle>
+                Rename the orders-daily pipeline that syncs Postgres to the
+                warehouse
+              </DialogTitle>
+              <DialogDescription>
+                The new name shows in the pipeline list, in every run of this
+                pipeline and in each alert about its runs. Dashboards and saved
+                queries that use the old name keep working until the next
+                deploy.
+              </DialogDescription>
+            </DialogHeader>
+            <DialogFooter>
+              <DialogClose asChild>
+                <Button variant="secondary">Cancel</Button>
+              </DialogClose>
+              <Button>Rename pipeline</Button>
+            </DialogFooter>
+          </DialogContent>
+        </Dialog>
       </div>
     </Section>
   );
@@ -428,19 +453,14 @@ export function Gallery() {
           <Button asChild variant="ghost" size="sm">
             <a href="?view=screen">Screen</a>
           </Button>
-          <div role="group" aria-label="Text size" className={rowClass}>
-            {(Object.keys(textSizes) as TextSize[]).map((value) => (
-              <Button
-                key={value}
-                size="sm"
-                variant={value === textSize ? 'default' : 'secondary'}
-                aria-pressed={value === textSize}
-                onClick={() => setTextSize(value)}
-              >
-                {`${value}% text`}
-              </Button>
-            ))}
-          </div>
+          <Button
+            size="sm"
+            variant={textSize === '200' ? 'default' : 'secondary'}
+            aria-pressed={textSize === '200'}
+            onClick={() => setTextSize(textSize === '200' ? '100' : '200')}
+          >
+            200% text
+          </Button>
         </header>
       </SystemScope>
       <div className="nx:grid nx:grid-cols-1 nx:xl:grid-cols-2">

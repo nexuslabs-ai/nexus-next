@@ -6,6 +6,7 @@ const utilityNames = [
   'button-state',
   'light',
   'pending-mark',
+  'pending-label',
   'field',
   'field-input',
   'dialog-presence',

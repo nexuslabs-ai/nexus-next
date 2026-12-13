@@ -21,6 +21,8 @@
   transition-duration: var(--nx-motion-duration-moderate);
   transition-timing-function: var(--nx-motion-ease-soft);
   -webkit-tap-highlight-color: transparent;
+  /* A tap acts at once, with no wait for a double-tap zoom. */
+  touch-action: manipulation;
   @variant hover {
     &:not(
       :focus-within,

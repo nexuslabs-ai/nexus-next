@@ -53,7 +53,7 @@ New systems follow `docs/recipe-template.md`.
 | `pnpm -F ./systems/<name> check`     | Generate every listed brand color, check text and edge contrast, and check that `tokens.css` is fresh                   |
 | `pnpm -F ./systems/<name> lab`       | Run the system's lab                                                                                                    |
 | `pnpm -F ./systems/<name> lab:build` | Build the lab into `lab/dist`                                                                                           |
-| `pnpm -F ./systems/<name> layout`    | Build the lab, then check its layout at phone and desktop widths and at 200% text                                       |
+| `pnpm -F ./systems/<name> layout`    | Build the lab, then check its layout at 320px, phone and desktop widths and at 200% text                                |
 | `pnpm -F ./systems/<name> test`      | The system's stories (`components/*/`, `scope/`), run by its own `vitest.config.ts`. Unit tests run in `pnpm test:unit` |
 
 To add a system, create `systems/<name>/` with a package named

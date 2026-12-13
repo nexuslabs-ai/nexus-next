@@ -1,6 +1,6 @@
 import * as React from 'react';
 
-import type { Meta, StoryObj } from '@storybook/react-vite';
+import type { Decorator, Meta, StoryObj } from '@storybook/react-vite';
 import { expect, fn, userEvent, within } from 'storybook/test';
 
 import { SystemScope } from '../../scope/scope.tsx';
@@ -90,6 +90,51 @@ Button triggers an action. Use it for short, visible labels.
 
 export default meta;
 type Story = StoryObj<typeof Button>;
+
+/**
+ * Waits two frames. The browser blurs a focused control that turned disabled
+ * when it next updates the rendering, so a focus check after this sees it.
+ */
+async function afterFocusFixup() {
+  for (let frame = 0; frame < 2; frame += 1) {
+    await new Promise((resolve) => requestAnimationFrame(resolve));
+  }
+}
+
+/** A pending Button's label and mark, and their running motions. */
+function pendingParts(button: Element) {
+  const label = button.querySelector(
+    '[data-slot="button-loading-label"]'
+  ) as HTMLElement;
+  const mark = button.querySelector(
+    '[data-slot="button-loading-indicator"]'
+  ) as HTMLElement;
+  const motions = [...label.getAnimations(), ...mark.getAnimations()].map(
+    (motion) => motion as CSSAnimation
+  );
+  return { label, mark, motions };
+}
+
+/** Pauses the pending motions at `time` ms. Returns the label's and the mark's opacity. */
+function pendingOpacitiesAt(button: Element, time: number) {
+  const { label, mark, motions } = pendingParts(button);
+  for (const motion of motions) {
+    motion.pause();
+    motion.currentTime = time;
+  }
+  return [getComputedStyle(label).opacity, getComputedStyle(mark).opacity];
+}
+
+// The spec's state duration, --dur-state. Pending holds the label this long
+// before the mark shows.
+const PENDING_HOLD_MS = 120;
+
+/** A scope that applies the reduced-motion preference. */
+const reducedMotionScope: Decorator = (Story) => (
+  <SystemScope mode="light" preferences={{ reduceMotion: true }}>
+    <Story />
+  </SystemScope>
+);
 
 // ============================================
 // VARIANT STORIES (visual documentation)
@@ -375,8 +420,8 @@ export const Loading: Story = {
       '[data-slot="button-loading-label"]'
     );
 
-    // Loading button should be disabled
-    await expect(button).toBeDisabled();
+    // A loading button is busy, not natively disabled, so it can keep focus.
+    await expect(button).not.toBeDisabled();
     await expect(button).toHaveAttribute('aria-busy', 'true');
     await expect(button).toHaveAttribute('aria-disabled', 'true');
     await expect(button).toHaveAttribute('data-loading', 'true');
@@ -438,8 +483,9 @@ export const PendingMark: Story = {
     const markStyle = getComputedStyle(mark);
 
     await expect([markBox.width, markBox.height]).toEqual([18, 3]);
-    await expect(markStyle.animationName).toBe('nx-pending');
-    await expect(markStyle.animationTimingFunction).toBe('steps(4)');
+    // The cycle, then the pending hold's step.
+    await expect(markStyle.animationName).toBe('nx-pending, nx-fade-in');
+    await expect(markStyle.animationTimingFunction).toMatch(/^steps\(4\), /);
     await expect(pending.getBoundingClientRect().width).toBe(
       rest.getBoundingClientRect().width
     );
@@ -789,17 +835,91 @@ export const PendingTransition: Story = {
       </>
     );
   },
+  // A pending Button is busy, not natively disabled, so it keeps focus and its
+  // place in the tab order. The capture guards block every further press.
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
     const button = canvas.getByRole('button', { name: 'Save changes' });
     await userEvent.tab();
     await userEvent.keyboard('{Enter}');
-    await expect(button).toBeDisabled();
-    await expect(button).toHaveAccessibleName('Save changes');
+    await afterFocusFixup();
+    await expect(button).toHaveFocus();
     await expect(button).toHaveAttribute('aria-busy', 'true');
+    await expect(button).toHaveAttribute('aria-disabled', 'true');
+    await expect(button).not.toBeDisabled();
+    await expect(button).toHaveAccessibleName('Save changes');
+    await userEvent.keyboard('{Enter}');
+    await userEvent.keyboard(' ');
     await userEvent.click(button);
-    await userEvent.keyboard('{Enter} ');
+    await expect(button).toHaveFocus();
     await expect(canvas.getByLabelText('Request count')).toHaveTextContent('1');
+  },
+};
+
+const deployRun = fn();
+
+function handleDeploySubmit(event: React.FormEvent<HTMLFormElement>) {
+  event.preventDefault();
+  deployRun(event.currentTarget.getAttribute('aria-label'));
+}
+
+// Enter in a field clicks its form's submit button. A pending Button is not
+// natively disabled, so it gets that click, and its capture guard cancels it.
+// The idle form shows that Enter submits here.
+export const PendingBlocksImplicitSubmit: Story = {
+  tags: ['!dev', '!autodocs'],
+  beforeEach: () => {
+    deployRun.mockClear();
+  },
+  render: () => (
+    <div className="nx:flex nx:flex-col nx:[gap:8px]">
+      <form aria-label="Idle deploy" onSubmit={handleDeploySubmit}>
+        <input aria-label="Idle commit" defaultValue="a1b2c3d" />
+        <Button type="submit">Deploy</Button>
+      </form>
+      <form aria-label="Pending deploy" onSubmit={handleDeploySubmit}>
+        <input aria-label="Pending commit" defaultValue="a1b2c3d" />
+        <Button type="submit" loading>
+          Deploying
+        </Button>
+      </form>
+    </div>
+  ),
+  play: async ({ canvasElement }) => {
+    const { userEvent: keys } = await import('vitest/browser');
+    const canvas = within(canvasElement);
+    canvas.getByRole('textbox', { name: 'Idle commit' }).focus();
+    await keys.keyboard('{Enter}');
+    canvas.getByRole('textbox', { name: 'Pending commit' }).focus();
+    await keys.keyboard('{Enter}');
+    await expect(deployRun.mock.calls).toEqual([['Idle deploy']]);
+  },
+};
+
+// Pending holds the label for the state duration, and only then shows the
+// mark, so a fast answer never flashes it. The block applies at once. The
+// motions are paused and stepped, never waited for.
+export const PendingHoldsLabelFirst: Story = {
+  args: { loading: true, children: 'Save changes' },
+  play: async ({ canvasElement }) => {
+    const button = within(canvasElement).getByRole('button', {
+      name: 'Save changes',
+    });
+    const { motions } = pendingParts(button);
+    await expect(motions.map((motion) => motion.animationName).sort()).toEqual([
+      'nx-fade-in',
+      'nx-fade-out',
+      'nx-pending',
+    ]);
+    await expect(button).toHaveAttribute('aria-disabled', 'true');
+    await expect(
+      pendingOpacitiesAt(button, PENDING_HOLD_MS / 2),
+      'label, mark during the hold'
+    ).toEqual(['1', '0']);
+    await expect(
+      pendingOpacitiesAt(button, PENDING_HOLD_MS * 1.5),
+      'label, mark after the hold'
+    ).toEqual(['0', '1']);
   },
 };
 
@@ -837,21 +957,126 @@ export const DisabledChildHandler: Story = {
 export const ReducedMotionStopsPendingMark: Story = {
   args: { loading: true, children: 'Save changes' },
   parameters: { systemScope: false },
-  decorators: [
-    (Story) => (
-      <SystemScope mode="light" preferences={{ reduceMotion: true }}>
-        <Story />
-      </SystemScope>
-    ),
-  ],
+  decorators: [reducedMotionScope],
+  // The cycle stops. The hold is a flash guard, not motion, so it stays: the
+  // mark is hidden during the hold and shows, still, after it.
   play: async ({ canvasElement }) => {
     const button = within(canvasElement).getByRole('button', {
       name: 'Save changes',
     });
     await expect(button).toHaveAttribute('aria-busy', 'true');
+    const { mark, motions } = pendingParts(button);
+    const style = getComputedStyle(mark);
+    await expect(style.animationName).toBe('nx-pending, nx-fade-in');
+    await expect(style.animationPlayState).toBe('paused, running');
+    // The play states above show the steps run. The cycle lasts 0ms here and
+    // fills nothing, so it has no effect and is not listed. The hold's two
+    // steps fill both ways, so they are listed whether or not they finished.
+    await expect(motions.map((motion) => motion.animationName)).toEqual([
+      'nx-fade-out',
+      'nx-fade-in',
+    ]);
+    await expect(
+      pendingOpacitiesAt(button, PENDING_HOLD_MS / 2),
+      'label, mark during the hold'
+    ).toEqual(['1', '0']);
+    await expect(
+      pendingOpacitiesAt(button, PENDING_HOLD_MS * 1.5),
+      'label, mark after the hold'
+    ).toEqual(['0', '1']);
+  },
+};
+
+// The pointer cursor preference reaches every Button that can act. A pending
+// Button keeps the progress cursor, and a disabled one not-allowed. The same
+// holds for a Button rendered as an anchor.
+export const PointerPreferenceSkipsBlocked: Story = {
+  parameters: { systemScope: false },
+  decorators: [
+    (Story) => (
+      <SystemScope mode="light" preferences={{ pointerCursors: true }}>
+        <Story />
+      </SystemScope>
+    ),
+  ],
+  render: () => (
+    <div className="nx:flex nx:[gap:8px]">
+      <Button>Save changes</Button>
+      <Button loading>Deploy</Button>
+      <Button disabled>Unavailable</Button>
+      <Button asChild variant="ghost">
+        <a href="#logs">View logs</a>
+      </Button>
+      <Button asChild variant="ghost" disabled>
+        <a href="#archive">Archived logs</a>
+      </Button>
+    </div>
+  ),
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const cursorOf = (role: 'button' | 'link', name: string) =>
+      getComputedStyle(canvas.getByRole(role, { name })).cursor;
+    await expect(cursorOf('button', 'Save changes')).toBe('pointer');
+    await expect(cursorOf('button', 'Deploy')).toBe('progress');
+    await expect(cursorOf('button', 'Unavailable')).toBe('not-allowed');
+    await expect(cursorOf('link', 'View logs')).toBe('pointer');
+    await expect(cursorOf('link', 'Archived logs')).toBe('not-allowed');
+  },
+};
+
+// A tap acts at once. The Button never waits to see whether a second tap
+// zooms the page.
+export const TapActsAtOnce: Story = {
+  args: { children: 'Deploy' },
+  play: async ({ canvasElement }) => {
+    const button = within(canvasElement).getByRole('button');
+    await expect(getComputedStyle(button).touchAction).toBe('manipulation');
+  },
+};
+
+/**
+ * Runs `check` with forced colors emulated through the test browser's
+ * DevTools session, then turns the emulation off.
+ */
+async function withForcedColors(check: () => Promise<void>) {
+  const { cdp } = await import('vitest/browser');
+  const session = cdp();
+  const emulate = (value: string) =>
+    session.send('Emulation.setEmulatedMedia', {
+      features: [{ name: 'forced-colors', value }],
+    });
+  await emulate('active');
+  try {
+    await expect(matchMedia('(forced-colors: active)').matches).toBe(true);
+    await check();
+  } finally {
+    await emulate('');
+  }
+}
+
+// Forced colors drop a gradient background, so cells painted that way vanish.
+// The cells are a top border in the label color, which forced colors repaint
+// and keep, cut apart by a mask: the lit cell whole, the others dimmed.
+// Computed style only: a screenshot here would disturb other stories that
+// share the page.
+export const PendingMarkUnderForcedColors: Story = {
+  render: () => <Button loading>Save changes</Button>,
+  play: async ({ canvasElement }) => {
+    const button = within(canvasElement).getByRole('button', {
+      name: 'Save changes',
+    });
     const mark = button.querySelector(
       '[data-slot="button-loading-indicator"]'
-    ) as Element;
-    await expect(getComputedStyle(mark).animationPlayState).toBe('paused');
+    ) as HTMLElement;
+
+    await withForcedColors(async () => {
+      const style = getComputedStyle(mark);
+      await expect(style.borderTopWidth).toBe('3px');
+      await expect(style.borderTopColor).toBe(getComputedStyle(button).color);
+      await expect(style.borderTopColor).not.toBe('rgba(0, 0, 0, 0)');
+      await expect(style.maskImage).toMatch(
+        /^linear-gradient\(.+\), repeating-linear-gradient\(to right, rgba\(0, 0, 0, 0\.32\) 0px, /
+      );
+    });
   },
 };

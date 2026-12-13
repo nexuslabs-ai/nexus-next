@@ -346,6 +346,29 @@ function DialogsSection() {
             </DialogFooter>
           </DialogContent>
         </Dialog>
+        <Dialog>
+          <DialogTrigger asChild>
+            <Button variant="outline">Open long-title dialog</Button>
+          </DialogTrigger>
+          <DialogContent>
+            <DialogHeader>
+              <DialogTitle>
+                Rename the warehouse connection that every nightly export
+                pipeline uses
+              </DialogTitle>
+              <DialogDescription>
+                The new name shows in the connection list, in every pipeline
+                that uses this warehouse and in each alert about its runs.
+              </DialogDescription>
+            </DialogHeader>
+            <DialogFooter>
+              <DialogClose asChild>
+                <Button variant="outline">Cancel</Button>
+              </DialogClose>
+              <Button>Rename connection</Button>
+            </DialogFooter>
+          </DialogContent>
+        </Dialog>
       </div>
     </Section>
   );
@@ -387,20 +410,20 @@ export function Gallery() {
         className="nx:[padding:24px]"
       >
         <header className={rowClass}>
-          <h1 className="nx:[margin:0]">Lime lab ({chosenBrand})</h1>
-          <div role="group" aria-label="Text size" className={rowClass}>
-            {(Object.keys(textSizes) as TextSize[]).map((value) => (
-              <Button
-                key={value}
-                size="sm"
-                variant={value === textSize ? 'default' : 'outline'}
-                aria-pressed={value === textSize}
-                onClick={() => setTextSize(value)}
-              >
-                {value}% text
-              </Button>
-            ))}
-          </div>
+          <h1 className="nx:[margin:0] nx:[overflow-wrap:anywhere]">
+            Lime lab ({chosenBrand})
+          </h1>
+          <Button asChild variant="ghost" size="sm">
+            <a href="?view=screen">Screen</a>
+          </Button>
+          <Button
+            size="sm"
+            variant={textSize === '200' ? 'default' : 'outline'}
+            aria-pressed={textSize === '200'}
+            onClick={() => setTextSize(textSize === '200' ? '100' : '200')}
+          >
+            200% text
+          </Button>
         </header>
       </SystemScope>
       <div className="nx:grid nx:grid-cols-1 nx:xl:grid-cols-2">

@@ -89,8 +89,9 @@ Run `pnpm build`, `pnpm typecheck`, `command pnpm run lint` and `pnpm test`.
 `pnpm <name>:check` verifies generation for every brand color.
 `pnpm test:<name>` runs the system's stories. `pnpm test:unit` runs its unit
 tests, including fixed-value checks against its local spec. `pnpm <name>:layout`
-builds the lab and checks it at phone and desktop widths and at 200% text. Do
-not substitute emulation for an iPhone check or claim a screen-reader study.
+builds the lab and checks it at 320px, phone and desktop widths and at 200%
+text. Do not substitute emulation for an iPhone check or claim a screen-reader
+study.
 Phase 6 (`docs/phase-6`) is the history of the first Lime proof. Phases 0–5
 (`docs/phase-0` to `docs/phase-5`) are the history of Sodium in the shared
 packages. Sodium's real-iPhone check from Phase 5 is still open.

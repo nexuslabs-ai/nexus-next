@@ -4,6 +4,7 @@ import { extendTailwindMerge } from 'tailwind-merge';
 const utilityNames = [
   'button-base',
   'spinner',
+  'pending-label',
   'glow',
   'glow-before',
   'glow-subtle',

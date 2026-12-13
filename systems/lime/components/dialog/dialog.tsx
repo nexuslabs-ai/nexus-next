@@ -14,11 +14,17 @@ import { containsComposedSlot } from './overlay-layout.ts';
 const partClasses = {
   overlay:
     'nx:fixed nx:[inset:0] nx:[z-index:var(--nx-z-index-modal)] nx:[background:var(--nx-color-overlay)] nx:scrim-presence',
-  // The transparent border draws the panel edge in forced colors. Padding and
-  // the close offsets are 1px smaller, so content sits 24px and the close 12px
-  // from the outer edge.
+  // The transparent border draws the panel edge in forced colors. The panel
+  // never clips: its scroll area does.
   content:
-    'nx:fixed nx:top-1/2 nx:left-1/2 nx:-translate-x-1/2 nx:-translate-y-1/2 nx:flex nx:[min-height:0] nx:flex-col nx:[gap:16px] nx:[width:calc(100vw-32px)] nx:[max-height:calc(100svh-64px)] nx:[padding:23px] nx:[border:1px_solid_transparent] nx:[border-radius:var(--nx-radius-sheet)] nx:[background:var(--nx-color-popover)] nx:[color:var(--nx-color-foreground)] nx:[box-shadow:var(--nx-shadow-overlay)] nx:[font:var(--nx-typography-font-body)] nx:[z-index:var(--nx-z-index-modal)] nx:outline-hidden nx:dialog-presence',
+    'nx:fixed nx:top-1/2 nx:left-1/2 nx:-translate-x-1/2 nx:-translate-y-1/2 nx:flex nx:[min-height:0] nx:flex-col nx:[width:calc(100vw-32px)] nx:[max-height:calc(100svh-64px)] nx:[border:1px_solid_transparent] nx:[border-radius:var(--nx-radius-sheet)] nx:[background:var(--nx-color-popover)] nx:[color:var(--nx-color-foreground)] nx:[box-shadow:var(--nx-shadow-overlay)] nx:[font:var(--nx-typography-font-body)] nx:[z-index:var(--nx-z-index-modal)] nx:outline-hidden nx:dialog-presence',
+  // Fills the panel. The body scrolls while the header and footer fit. When
+  // they leave the body no room, this scrolls instead, so every control stays
+  // reachable. Its padding and the close offsets are 1px smaller than the
+  // spec's, so content sits 24px and the close 12px from the panel's outer
+  // edge. The close is placed in it, so it scrolls with the header.
+  scroll:
+    'nx:relative nx:flex nx:flex-col nx:[gap:16px] nx:[min-height:0] nx:[padding:23px] nx:overflow-y-auto',
   header:
     'nx:flex nx:shrink-0 nx:flex-col nx:[gap:6px] nx:[padding-inline-end:32px]',
   headerMeta: 'nx:[color:var(--nx-color-muted-foreground-subtle)]',
@@ -85,14 +91,25 @@ const DialogClose = DialogPrimitive.Close;
 type DialogOverlayProps = React.ComponentProps<typeof DialogPrimitive.Overlay>;
 
 /**
- * Semi-transparent backdrop behind the dialog.
+ * Semi-transparent backdrop behind the dialog. A press on it never moves
+ * focus, so a dialog that refuses to close keeps focus where it was.
  */
-function DialogOverlay({ className, ...props }: DialogOverlayProps) {
+function DialogOverlay({
+  className,
+  onMouseDown,
+  ...props
+}: DialogOverlayProps) {
+  function keepFocus(event: React.MouseEvent<HTMLDivElement>) {
+    event.preventDefault();
+    onMouseDown?.(event);
+  }
+
   return (
     <DialogPrimitive.Overlay
       data-slot="dialog-overlay"
       className={cn(partClasses.overlay, className)}
       {...props}
+      onMouseDown={keepFocus}
     />
   );
 }
@@ -134,6 +151,38 @@ interface DialogContentProps extends Omit<
 }
 
 /**
+ * Makes the panel inert while it closes. Radix keeps a closing panel mounted,
+ * with focus still inside it, until its exit ends. Inert, it takes no pointer
+ * or key input, so a click or Enter or Space can't press a control in it.
+ * Radix still returns focus to the trigger once the panel unmounts. Returns
+ * the cleanup.
+ */
+function inertWhileClosing(panel: HTMLElement) {
+  const update = () => {
+    panel.inert = panel.getAttribute('data-state') === 'closed';
+  };
+  const observer = new MutationObserver(update);
+  observer.observe(panel, { attributeFilter: ['data-state'] });
+  update();
+  return () => observer.disconnect();
+}
+
+/** Hands `element` to a caller's ref and returns how to take it back. */
+function attachRef<T>(ref: React.Ref<T> | undefined, element: T): () => void {
+  if (typeof ref === 'function') {
+    const cleanup = ref(element);
+    return () => {
+      if (typeof cleanup === 'function') cleanup();
+      else ref(null);
+    };
+  }
+  if (ref) ref.current = element;
+  return () => {
+    if (ref) ref.current = null;
+  };
+}
+
+/**
  * The dialog panel. Renders in a portal above an overlay.
  */
 function DialogContent({
@@ -144,6 +193,8 @@ function DialogContent({
   body,
   showCloseButton = true,
   size = 'default',
+  ref,
+  onEscapeKeyDown,
   ...props
 }: DialogContentProps) {
   const showGeneratedHeader =
@@ -151,6 +202,27 @@ function DialogContent({
     (title != null || description != null || showCloseButton);
   const showGeneratedBody =
     !containsComposedSlot(children, DialogBody) && body != null;
+  const panelRef = React.useCallback(
+    (panel: HTMLDivElement) => {
+      const stopWatching = inertWhileClosing(panel);
+      const detach = attachRef(ref, panel);
+      return () => {
+        stopWatching();
+        detach();
+      };
+    },
+    [ref]
+  );
+
+  // An Escape that ends text composition belongs to the input method. It
+  // neither closes the dialog nor reaches the caller.
+  function dismissUnlessComposing(event: KeyboardEvent) {
+    if (event.isComposing || event.keyCode === 229) {
+      event.preventDefault();
+      return;
+    }
+    onEscapeKeyDown?.(event);
+  }
 
   return (
     <DialogPortal>
@@ -161,20 +233,24 @@ function DialogContent({
         data-orientation="horizontal"
         data-size={size}
         className={cn(partClasses.content, sizeClasses[size], className)}
+        ref={panelRef}
+        onEscapeKeyDown={dismissUnlessComposing}
         {...props}
       >
-        <DialogCloseContext value={showCloseButton}>
-          {showGeneratedHeader && (
-            <DialogHeader>
-              {title != null && <DialogTitle>{title}</DialogTitle>}
-              {description != null && (
-                <DialogDescription>{description}</DialogDescription>
-              )}
-            </DialogHeader>
-          )}
-          {showGeneratedBody && <DialogBody>{body}</DialogBody>}
-          {children}
-        </DialogCloseContext>
+        <div data-slot="dialog-scroll" className={partClasses.scroll}>
+          <DialogCloseContext value={showCloseButton}>
+            {showGeneratedHeader && (
+              <DialogHeader>
+                {title != null && <DialogTitle>{title}</DialogTitle>}
+                {description != null && (
+                  <DialogDescription>{description}</DialogDescription>
+                )}
+              </DialogHeader>
+            )}
+            {showGeneratedBody && <DialogBody>{body}</DialogBody>}
+            {children}
+          </DialogCloseContext>
+        </div>
       </DialogPrimitive.Content>
     </DialogPortal>
   );
@@ -239,15 +315,60 @@ function DialogHeader({
 type DialogBodyProps = React.ComponentProps<'div'>;
 
 /**
- * Holds the dialog's main content. Scrolls when the content overflows.
+ * Makes the body a tab stop only while its content overflows, so keyboard
+ * users can scroll it and no one tabs through an empty stop. A resize of the
+ * body or a child, or content added, removed or edited, updates it. A body
+ * with focus keeps its stop until focus leaves, so focus never drops out of
+ * the dialog. Returns the cleanup.
  */
-function DialogBody({ className, ...props }: DialogBodyProps) {
+function tabStopWhileOverflowing(body: HTMLElement) {
+  function update() {
+    if (body.scrollHeight > body.clientHeight) body.tabIndex = 0;
+    else if (document.activeElement !== body) body.removeAttribute('tabindex');
+  }
+  const resizes = new ResizeObserver(update);
+  // Observing again is harmless, so every change re-observes every child.
+  function observeContent() {
+    resizes.observe(body);
+    for (const child of body.children) resizes.observe(child);
+    update();
+  }
+  observeContent();
+  const mutations = new MutationObserver(observeContent);
+  mutations.observe(body, {
+    childList: true,
+    characterData: true,
+    subtree: true,
+  });
+  body.addEventListener('blur', update);
+  return () => {
+    resizes.disconnect();
+    mutations.disconnect();
+    body.removeEventListener('blur', update);
+  };
+}
+
+/**
+ * Holds the dialog's main content. Scrolls when the content overflows, and is
+ * then a tab stop.
+ */
+function DialogBody({ className, ref, ...props }: DialogBodyProps) {
+  const bodyRef = React.useCallback(
+    (body: HTMLDivElement) => {
+      const stopTracking = tabStopWhileOverflowing(body);
+      const detach = attachRef(ref, body);
+      return () => {
+        stopTracking();
+        detach();
+      };
+    },
+    [ref]
+  );
   return (
     <div
+      ref={bodyRef}
       data-slot="dialog-body"
       className={cn(partClasses.body, className)}
-      // Overlay bodies own the scroll region, so pure-text overflow must be keyboard reachable.
-      tabIndex={0}
       {...props}
     />
   );

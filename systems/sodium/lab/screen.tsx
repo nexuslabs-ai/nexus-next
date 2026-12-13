@@ -71,7 +71,7 @@ const rowTextClasses = 'nx:flex nx:min-w-0 nx:flex-col nx:[gap:2px]';
 const listClasses =
   'nx:m-0 nx:flex nx:list-none nx:flex-col nx:[gap:8px] nx:p-0';
 const listItemClasses =
-  'nx:flex nx:justify-between nx:[gap:12px] nx:[font:var(--nx-typography-font-code-sm)]';
+  'nx:flex nx:flex-wrap nx:justify-between nx:[gap:2px_12px] nx:[font:var(--nx-typography-font-code-sm)]';
 const toolbarClasses =
   'nx:flex nx:flex-wrap nx:items-center nx:justify-between nx:[gap:8px] nx:[padding:8px_16px] nx:[border-block-end:var(--nx-borderwidth-default)_solid_var(--nx-color-border-hairline)]';
 
@@ -468,14 +468,8 @@ export function Screen() {
         </Button>
         <div role="group" aria-label="Screen options" className={rowClasses}>
           <ToolbarToggle
-            pressed={mode === 'light'}
-            onPress={() => setMode('light')}
-          >
-            Light
-          </ToolbarToggle>
-          <ToolbarToggle
             pressed={mode === 'dark'}
-            onPress={() => setMode('dark')}
+            onPress={() => setMode(mode === 'dark' ? 'light' : 'dark')}
           >
             Dark
           </ToolbarToggle>

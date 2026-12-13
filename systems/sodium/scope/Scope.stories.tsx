@@ -334,6 +334,138 @@ export const PortalContainerCopiesScope: Story = {
   },
 };
 
+// A busy link or role="button" target keeps the busy cursor under the pointer
+// cursor preference, as a busy Button does.
+export const PointerCursorSkipsBusyTargets: Story = {
+  render: () => (
+    <SystemScope mode="light" preferences={{ pointerCursors: true }}>
+      <Button asChild aria-busy="true">
+        <a href="#logs">Logs</a>
+      </Button>
+      <Button asChild aria-busy="true">
+        <span role="button" tabIndex={0}>
+          Retry
+        </span>
+      </Button>
+    </SystemScope>
+  ),
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const cursor = (element: HTMLElement) => getComputedStyle(element).cursor;
+    await expect(cursor(canvas.getByRole('link', { name: 'Logs' }))).toBe(
+      'progress'
+    );
+    await expect(cursor(canvas.getByRole('button', { name: 'Retry' }))).toBe(
+      'progress'
+    );
+  },
+};
+
+/** A scope whose mode the user switches, with Buttons in it and its portal. */
+function ModeSwitch() {
+  const [mode, setMode] = useState<'light' | 'dark'>('light');
+  const switchMode = () =>
+    setMode((current) => (current === 'dark' ? 'light' : 'dark'));
+  return (
+    <SystemScope mode={mode} className="nx:[padding:24px]">
+      <Button onClick={switchMode}>Switch mode</Button>
+      <Input aria-label="Pipeline" defaultValue="Orders daily" />
+      <Button loading>Deploying</Button>
+      <PortalProbe>
+        <Button variant="secondary">Portal action</Button>
+      </PortalProbe>
+    </SystemScope>
+  );
+}
+
+const nextFrame = () =>
+  new Promise((resolve) => requestAnimationFrame(resolve));
+
+/** The CSS transitions running anywhere in the document. */
+const runningTransitions = () =>
+  document
+    .getAnimations()
+    .filter((animation) => animation instanceof CSSTransition);
+
+/** A color token from the element's scope, as the browser computes it. */
+function scopeColor(element: Element, name: string) {
+  const scope = element.closest('[data-nx-scope]') as HTMLElement;
+  const probe = document.createElement('span');
+  probe.style.color = token(scope, name);
+  scope.append(probe);
+  const color = getComputedStyle(probe).color;
+  probe.remove();
+  return color;
+}
+
+// A mode switch recolors everything at once. For the frame of the switch the
+// scope and its portal zero transition and animation durations, so no Button
+// or field tweens between the modes while the surfaces around it have
+// already changed. Two frames later the lit Button's durations are back,
+// and the pending mark still steps.
+export const ModeSwitchRecolorsAtOnce: Story = {
+  render: () => <ModeSwitch />,
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const button = canvas.getByRole('button', { name: 'Switch mode' });
+    const scope = canvasElement.querySelector('[data-nx-scope]') as Element;
+    const portal = document.querySelector('[data-nx-portal]') as Element;
+    const spin = () =>
+      canvas
+        .getByRole('button', { name: 'Deploying' })
+        .querySelector('[data-slot="button-loading-indicator"]')
+        ?.getAnimations()
+        .find(
+          (motion) => (motion as CSSAnimation).animationName === 'nx-pending'
+        );
+    await within(document.body).findByRole('button', { name: 'Portal action' });
+
+    for (const mode of ['dark', 'light'] as const) {
+      await userEvent.click(button);
+      await nextFrame();
+      await expect(scope.classList.contains('dark'), mode).toBe(
+        mode === 'dark'
+      );
+      await expect(runningTransitions(), mode).toEqual([]);
+      await expect(getComputedStyle(button).backgroundColor, mode).toBe(
+        scopeColor(button, '--nx-color-primary-background')
+      );
+      await expect(token(portal, '--nx-preference-motion-duration'), mode).toBe(
+        '0ms'
+      );
+
+      await nextFrame();
+      await nextFrame();
+      await expect(getComputedStyle(button).transitionDuration, mode).toBe(
+        '0.24s, 0.24s, 0.24s, 0.24s, 0.32s'
+      );
+      await expect(spin()?.playState, mode).toBe('running');
+    }
+  },
+};
+
+// A phone's browser enlarges text when it turns to landscape. The scope and
+// its portal element keep text at the size the text-size preference sets.
+export const TextKeepsItsSizeOnRotation: Story = {
+  args: {
+    children: (
+      <PortalProbe>
+        <p>Portal text</p>
+      </PortalProbe>
+    ),
+  },
+  play: async ({ canvasElement }) => {
+    await within(document.body).findByText('Portal text');
+    const scope = canvasElement.querySelector('[data-nx-scope]') as Element;
+    const portal = document.querySelector('[data-nx-portal]') as Element;
+    for (const element of [scope, portal]) {
+      await expect(
+        getComputedStyle(element).getPropertyValue('-webkit-text-size-adjust')
+      ).toBe('100%');
+    }
+  },
+};
+
 export const DarkReducedMotion: Story = {
   args: { mode: 'dark', preferences: { reduceMotion: true } },
   play: async ({ canvasElement }) => {

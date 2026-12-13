@@ -26,6 +26,8 @@
   -webkit-user-select: none;
   user-select: none;
   -webkit-tap-highlight-color: transparent;
+  /* A tap acts at once, with no wait for a double-tap zoom. */
+  touch-action: manipulation;
   &:focus-visible {
     outline: var(--nx-borderwidth-focus) solid var(--nx-color-focus-default);
     outline-offset: var(--nx-focus-offset);
@@ -103,39 +105,54 @@
   --nx-lit-easing: var(--nx-motion-ease-soft);
 }
 
-/* Four cells, the lit one stepping start to end once a cycle. */
+/* Four cells, the lit one stepping start to end once a cycle. The cells are a
+   top border in the label color, and a mask cuts them apart: the lit cell
+   whole, the others at 32%. Forced colors repaint the border and keep the
+   mask, so the mark still reads as pending there. A background gradient would
+   be dropped.
+   Pending holds the label for the state duration before the mark replaces it,
+   so a fast answer never flashes the mark. The mark and `pending-label` each
+   take a 0ms step after that delay, filled both ways. The reduced-motion
+   preference pauses the cycle but not the step, because the hold is a flash
+   guard, not motion. `nx-fade-in` and `nx-fade-out` live in dialog.css. */
 @utility pending-mark {
   display: inline-block;
   flex: none;
+  box-sizing: border-box;
   width: calc(var(--nx-pending-cell-size) * 4 + 2px * 3);
   height: var(--nx-pending-cell-size);
-  background-image:
-    linear-gradient(currentColor, currentColor),
+  border-top: var(--nx-pending-cell-size) solid currentColor;
+  mask-image:
+    linear-gradient(#000, #000),
     repeating-linear-gradient(
       to right,
-      color-mix(in srgb, currentColor 32%, transparent) 0
-        var(--nx-pending-cell-size),
+      rgb(0 0 0 / 32%) 0 var(--nx-pending-cell-size),
       transparent var(--nx-pending-cell-size)
         calc(var(--nx-pending-cell-size) + 2px)
     );
-  background-size:
+  mask-size:
     var(--nx-pending-cell-size) var(--nx-pending-cell-size),
     100% 100%;
-  background-repeat: no-repeat;
-  animation: nx-pending var(--nx-motion-duration-pending) steps(4) infinite;
-  animation-play-state: var(--nx-preference-animation-play-state);
+  mask-repeat: no-repeat;
+  animation:
+    nx-pending var(--nx-motion-duration-pending) steps(4) infinite,
+    nx-fade-in 0ms var(--nx-motion-duration-fast) both;
+  animation-play-state: var(--nx-preference-animation-play-state), running;
   &:dir(rtl) {
     scale: -1 1;
   }
 }
+@utility pending-label {
+  animation: nx-fade-out 0ms var(--nx-motion-duration-fast) both;
+}
 @keyframes nx-pending {
   from {
-    background-position:
+    mask-position:
       0 0,
       0 0;
   }
   to {
-    background-position:
+    mask-position:
       calc((var(--nx-pending-cell-size) + 2px) * 4) 0,
       0 0;
   }

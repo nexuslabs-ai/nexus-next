@@ -303,8 +303,15 @@ Pairs live in `color/pairs.ts`. Light and dark use the same list.
   wants a different size passes it explicitly.
 - **Slot wrapper structure.** The source rendered the label, icons and pending
   mark through a recipe's parts. Lime keeps that anatomy and the centered
-  pending mark (the label stays in place at opacity 0, so the button keeps its
-  width and its name). The spec's spinner-plus-label layout is not used.
+  pending mark (the label stays in place, at opacity 0 once the pending hold
+  ends, so the button keeps its width and its name). The spec's
+  spinner-plus-label layout is not used.
+- **Long labels wrap.** The spec gives no rule for a label longer than its
+  button's room, and its controls grow with enlarged text instead of clipping.
+  Such a label wraps onto more lines, centered, and the button grows taller.
+  Before, a string label was cut with an ellipsis and other children ran past
+  the label box. A 320px viewport at 200% text cut the gallery's "View
+  connection" and "Open … dialog" labels. `LongLabelWraps` proves it.
 - **Unused anatomy attributes.** `data-icon-only` and `data-end-icon` stay on
   Button. They are part of its public anatomy, which the design keeps identical
   across systems, although Lime's CSS does not select on them.
@@ -347,6 +354,12 @@ Pairs live in `color/pairs.ts`. Light and dark use the same list.
   start and end), `InputGroupTextarea` and the button sizes `xs`, `sm`,
   `icon-xs` and `icon-sm` stay. They are 32px buttons inside the 40px field,
   so they fit the spec's control heights without adding a new height.
+- **Room for the control.** The spec gives no narrowest text control. The
+  control's flex basis is 96px, the lab check's field floor, so the group's
+  wrap moves an addon onto its own row before the control gets narrower. An
+  inline-end addon on its own row stays at the row's end. Before, a 320px
+  viewport at 200% text squeezed the gallery's `https://` and Copy group's
+  control to 48px. `NarrowLargerText` proves it.
 - **Disabled, read-only and invalid follow the control.** The spec has no
   group-level state. The field's `:has()` selectors look only at the group's
   `input` or `textarea`: a disabled control dims the group, a read-only one
@@ -395,13 +408,16 @@ Pairs live in `color/pairs.ts`. Light and dark use the same list.
   generated header. Lime keeps the source's `DialogBody`, the `meta` slot on
   `DialogHeader` and `DialogFooter`, `DialogOverlay`, `DialogPortal`, and the
   `title`, `description` and `body` props on `DialogContent`. The body is a
-  column with a 16px gap that scrolls. It takes `tabIndex={0}` so keyboard users
-  can scroll it, and shows a `focus-default` outline at `--nx-borderwidth-focus`.
+  column with a 16px gap that scrolls. It is a tab stop only while its content
+  overflows, so keyboard users can scroll it, and shows a `focus-default`
+  outline at `--nx-borderwidth-focus`.
   Metadata uses `muted-foreground-subtle`, the incidental pair the generator
   checks on `popover`.
 - **Height cap.** The spec caps the panel at `100dvh` minus 2rem and scrolls the
-  whole panel. Lime caps it at `calc(100svh - 64px)` and scrolls only the body,
-  so the header, close button and footer stay visible. `svh` keeps the cap
+  whole panel. Lime caps it at `calc(100svh - 64px)` and scrolls only the body
+  while the header and footer fit, so the header, close button and footer stay
+  visible. When they leave the body no room, the panel's scroll area scrolls
+  them all (see "Behavior ported from Ledger and Carbon"). `svh` keeps the cap
   steady while mobile browser chrome moves. `spec/LIME.md` approves this.
 - **Text colors.** The spec lists `--fg-2` for the description and no title
   color. The title inherits `foreground` from the panel, and the description
@@ -440,7 +456,7 @@ Pairs live in `color/pairs.ts`. Light and dark use the same list.
   source recipe declared `border: 0 solid transparent`, which has no width.
   Lime draws a 1px transparent border, so forced colors show the edge with no
   extra code path. Under border-box sizing the border moved content 1px inward,
-  so the padding is 23px and the close offsets are 11px. Content still sits
+  so the scroll area's padding is 23px and the close offsets are 11px. Content still sits
   24px and the close 12px from the outer edge, as in the spec. The width, the
   width caps and the height cap are outer sizes, so they are unchanged.
 - **Labels in stories.** Lime has no Label component, so the Dialog stories use
@@ -452,3 +468,107 @@ Pairs live in `color/pairs.ts`. Light and dark use the same list.
   `Preferences` keeps `codeFontSize` and the scope still writes
   `--nx-code-scale`, so one preferences object has the same type in every
   system and a caller can switch systems without changing it.
+
+## Behavior ported from Ledger and Carbon
+
+Every system adopts these behavior changes (Main session decision). Each row
+names the source commits, with any review fix commit, and the stories that
+fail without the change. Ledger's commits are on `claude/ledger-system-76131b`,
+Carbon's on `claude/carbon-system-a76314` and Current's on
+`claude/current-system-55cbe0`.
+
+| Change                                                                                                                                                | Source                                                          | Proof                                                                                                                                                         |
+| ----------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| A pending Button is busy (`aria-disabled`, `aria-busy`), not natively disabled, so a focused Save keeps focus and a modal Dialog keeps its focus trap | Ledger `04e1d265`, `925e4709`                                   | Button `Loading`, `PendingTransition`, `PendingBlocksImplicitSubmit`; InputGroup `DisabledButtonOnly`                                                         |
+| A closing Dialog panel takes no clicks                                                                                                                | Ledger `d1128b72`, `26e9b1b2`; mechanism from Carbon `f94d1a9e` | Dialog `ClosingPanelTakesNoClicks`                                                                                                                            |
+| The Dialog body is a tab stop only while it overflows                                                                                                 | Ledger `4d83bc48`, `cbbebded`                                   | Dialog `FocusTrapAndReturn`, `ScrollableContent`, `WithDataAttributes`, `ComposedSlotsAndNativeProps`, `BodyTabStopFollowsContent`, `FocusedBodyKeepsItsStop` |
+| A press on an InputGroup addon or inset focuses the control. A press on an addon's own control stays with it                                          | Ledger `64c56a7d`, `cd228378`, `ebd238cc`                       | InputGroup `AddonFocusesControl`, `AddonControlKeepsItsPress`, `AddonFocusesControlInDialog`                                                                  |
+| A press on an in-group button keeps the field's focus                                                                                                 | Ledger `64c56a7d`                                               | InputGroup `PressKeepsFieldFocus`                                                                                                                             |
+| Ctrl or Meta with Enter submits an InputGroup textarea's form, unless its Save is pending or disabled                                                 | Ledger `64c56a7d`, `96bdc180`                                   | InputGroup `TextareaSubmitsWithModEnter`                                                                                                                      |
+| Pending holds the label for the state duration before the ring shows, under reduced motion too                                                        | Ledger `9b655d91`, `3d20478b`, `2c164ca1`                       | Button `PendingHoldsLabelFirst`, `ReducedMotionStopsSpinner`                                                                                                  |
+| A held Ctrl or Meta with Enter submits once                                                                                                           | Ledger `745b8ce7`                                               | InputGroup `TextareaSubmitsWithModEnter`                                                                                                                      |
+| The pointer-cursor preference skips a disabled link Button                                                                                            | Ledger `8bd55628`                                               | Button `PointerPreferenceSkipsBlocked`                                                                                                                        |
+| A closing Dialog is inert, so Enter or Space on a control in it does nothing                                                                          | Carbon `f94d1a9e`                                               | Dialog `ClosingPanelIgnoresKeys`                                                                                                                              |
+| A held Enter presses a Button once and submits a field's form once                                                                                    | Ledger `dd486fe0`                                               | Dialog `HeldEnterOpensOnce`, Input `HeldEnterSubmitsOnce`                                                                                                     |
+| An Escape that ends IME composition neither closes the Dialog nor reaches the caller's `onEscapeKeyDown`                                              | Carbon `5100d69c` (`dismissUnlessComposing`)                    | Dialog `ComposingEscapeKeepsDialogOpen`                                                                                                                       |
+| The lab's Light/Dark and 100%/200% pairs are one toggle each, "Dark" and "200% text"                                                                  | Carbon `5100d69c` (`ToolbarToggle`, gallery)                    | `lab/check-layout.mjs` (`lab toggles`)                                                                                                                        |
+| The pointer-cursor preference skips every disabled, aria-disabled or busy target                                                                      | Carbon `8c8b0633`                                               | Scope `PointerCursorSkipsBusyTargets`, Button `PointerPreferenceSkipsBlocked`                                                                                 |
+| A mode switch tweens no Button or field                                                                                                               | Ledger `7edb9da1`                                               | Scope `ModeSwitchRecolorsAtOnce`                                                                                                                              |
+| A tap on a Button or field acts at once (`touch-action: manipulation`)                                                                                | Ledger `4161e883`                                               | Button and Input `TapActsAtOnce`                                                                                                                              |
+| The scope and its portal keep text at its set size on rotation (`-webkit-text-size-adjust: 100%`)                                                     | Ledger `bcdc71f5`                                               | Scope `TextKeepsItsSizeOnRotation`                                                                                                                            |
+| Mono fields turn off spellcheck, autocapitalize and autocorrect                                                                                       | Ledger `4f2bba0f`                                               | Not applicable: Lime has no mono field (see Input, "Dropped source props")                                                                                    |
+| An in-group button takes a press across the field's full height                                                                                       | Ledger `e0754f7d`                                               | InputGroup `InGroupButtonHitArea`                                                                                                                             |
+| A press on the scrim of a Dialog that refuses to close keeps focus where it was                                                                       | Current `86193b2c` (`DialogOverlay`)                            | Dialog `ScrimPressKeepsFocus`                                                                                                                                 |
+| A Dialog footer that swaps in place takes a distinct `key` per footer                                                                                 | Current `86193b2c` (lab `GoalDialog`)                           | Not applicable: no lab Dialog footer swaps in place                                                                                                           |
+| Under forced colors the pending ring keeps its gap: a conic mask cuts it, not a transparent border side                                               | Ledger `8a0e1043`, a forced-colors bug in Current's round 4     | Button `PendingRingUnderForcedColors`                                                                                                                         |
+| A Dialog whose header and footer outgrow the height cap scrolls them all, so the footer stays reachable                                               | Carbon `f4084ad3`, found by Current                             | Dialog `NarrowLargeTextReachesFooter`, `HeaderAndFooterFixedWhenTheyFit`; `lab/check-layout.mjs` vertical dialog rule                                         |
+
+- **Pending against the spec.** `spec/LIME.md` (Deliberate adaptations) keeps
+  the native-disabled pending policy and says focusable pending is not
+  implemented. This port overrides that line on Main's decision for every
+  system. Lime's upstream source keeps a pending Button focusable, so the change
+  moves Lime toward its source. The spec text is unchanged. Amending it needs a
+  separate decision.
+- **Pending hover.** A pending Button is no longer natively disabled, so the
+  `hover:enabled:` fills of the secondary, ghost, outline and link variants
+  also need `not-aria-disabled`. A pending Button keeps its resting fill on
+  hover. `PendingIgnoresHover` proves it.
+- **Hold duration.** The spec names no state duration. The hold uses
+  `--dur-instant` (80ms, `--nx-motion-duration-faster`), the duration Lime's
+  Button and field change state over. `pending-label` is a new utility.
+- **Inert, not pointer-events.** Carbon's `inert` replaces Ledger's
+  `pointer-events: none !important`, as Carbon's commit does. Inert blocks
+  pointer and key input, so one rule covers the click and the key rows.
+- **Text cursor.** A press anywhere on an InputGroup focuses its control, so
+  the group shows the text cursor and an in-group button keeps the arrow, as in
+  Ledger `64c56a7d`.
+- **Hit area geometry.** Lime's in-group button is a 32px capsule centered in a
+  taller field, so a fixed inset can't reach the field's edges. Its `::after`
+  computes its block inset from the field's inner height. The group sets two
+  new variables for that from the control's size: `--nx-field-height` and
+  `--nx-field-line`.
+- **Scrim press.** A Dialog that refuses to close, such as one waiting on a
+  pending Save, kept the dialog open on a scrim press, but the press moved
+  focus to the page body. `DialogOverlay` now cancels the mousedown default,
+  as Current's does. Radix dismisses on `pointerdown`, so a scrim press still
+  closes a dialog that allows it (`OverlayClick`). `ScrimPressKeepsFocus`
+  presses the scrim with the real pointer, with focus on the field and then on
+  the pending Save. Main's message named Current `d3d8e2bf`. The fix is in
+  `86193b2c`, the next round 3 commit.
+- **Footer keys.** Current gave its two swapping goal footers distinct keys,
+  so React never reuses Keep editing's button as Save. Every Dialog footer in
+  this system's lab is static: its actions change `disabled` or `loading`, and
+  none swaps for another. There is nothing to key.
+- **Header and footer reach.** The header and footer don't shrink, and only
+  the body scrolled, so when they outgrew the height cap the footer ended
+  below the panel, off screen and out of reach. A new `dialog-scroll` part
+  fills the panel and holds the header, body and footer, as Carbon's does. The
+  body scrolls while they fit. When they don't, the scroll area scrolls them
+  all. The panel never clips. Its 23px padding and 16px gap move to the scroll
+  area, which is positioned, so the close button scrolls with the header.
+  Before the fix, at 320px and 200% text, the lab's long-title Dialog ended its
+  footer 523px below the panel, and the screen's "Delete connection" footer
+  32px below.
+- **Vertical dialog rule.** The layout check scrolls the end of each
+  `[data-slot^=dialog-]` part of an open Dialog into view, and fails a part
+  whose bottom still ends below the panel. A raw comparison would fail a
+  footer that sits below the panel until its scroll area scrolls. The
+  gallery's "Open long-title dialog" gives the check a header and footer that
+  outgrow the cap at 320px and 200% text.
+- **Real IME open.** `ComposingEscapeKeepsDialogOpen` uses synthetic events. An
+  Escape from a real input method is untested.
+- **Lab proof.** The lab has no stories, so the layout check proves the toggles
+  and fails on the old pairs.
+- **Ring under forced colors.** Forced colors repaint every border side, so
+  the ring's gap, a transparent inline-end side, closed into a full ring that
+  looked still while it turned. The ring is now whole, and a conic mask cuts
+  the quarter gap, as Ledger's arc does. The gap moves from the inline end to
+  the right in right-to-left text. A turning ring has no reading direction.
+  `PendingRingUnderForcedColors` emulates forced colors through the test
+  browser's DevTools session, as Carbon's `PendingArcUnderForcedColors`
+  (`52308335`) does. It reads computed style: all four sides take one color,
+  and the mask clears 45deg to 135deg. It fails on the border gap, whose mask
+  is none. Without forced colors the ring looks as before.
+- **Not ported.** Ledger's presentation rows stay with Ledger: the link Button
+  capsule (`a0aa8d4c`) and the hovered in-group button (`7b7c8465`). The arc
+  mask (`8a0e1043`) is ported above, as a forced-colors fix.
