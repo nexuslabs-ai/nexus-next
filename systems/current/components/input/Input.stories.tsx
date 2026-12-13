@@ -53,8 +53,27 @@ const labelClasses =
   'nx:m-0 nx:[font:var(--nx-typography-font-label)] nx:[color:var(--nx-color-foreground)]';
 const captionClasses =
   'nx:m-0 nx:[font:var(--nx-typography-font-caption)] nx:[color:var(--nx-color-muted-foreground)]';
+// A field error is the alert glyph, centered on the first line, and the text.
 const errorMessageClasses =
-  'nx:m-0 nx:[font:var(--nx-typography-font-caption)] nx:[color:var(--nx-color-error-subtle-foreground)]';
+  'nx:m-0 nx:flex nx:items-start nx:[gap:var(--nx-spacing-2)] nx:[font:var(--nx-typography-font-caption)] nx:[color:var(--nx-color-error-subtle-foreground)]';
+const errorGlyphClasses =
+  'nx:shrink-0 nx:size-[var(--nx-icon-size-sm)] nx:[margin-block:calc((1lh-var(--nx-icon-size-sm))/2)]';
+
+function AlertIcon() {
+  return (
+    <svg
+      aria-hidden="true"
+      viewBox="0 0 16 16"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="1.5"
+      strokeLinecap="round"
+      className={errorGlyphClasses}
+    >
+      <path d="M8 1.5a6.5 6.5 0 1 0 0 13a6.5 6.5 0 1 0 0-13zM8 4.5v4M8 11v.5" />
+    </svg>
+  );
+}
 
 /** Reduce motion settles each state at once, so a play reads its final look. */
 const settledScope: Decorator = (Story) => (
@@ -477,6 +496,7 @@ export const LabelHintAndError: Story = {
           Enter a value from 0 to 100.
         </p>
         <p id={`${id}-error`} className={errorMessageClasses}>
+          <AlertIcon />
           Lower the budget to 100 or less.
         </p>
       </div>
@@ -489,7 +509,15 @@ export const LabelHintAndError: Story = {
     await expect(input).toHaveAccessibleDescription(
       'Enter a value from 0 to 100. Lower the budget to 100 or less.'
     );
-    await expect(canvas.getByText(/^Lower the budget/)).toBeVisible();
+    // The error is its alert glyph, hidden from assistive tech, and the text.
+    const error = document.getElementById(
+      (input.getAttribute('aria-describedby') ?? '').split(' ')[1] ?? ''
+    );
+    await expect(error).toHaveTextContent('Lower the budget to 100 or less.');
+    await expect(error).toBeVisible();
+    await expect(
+      error?.querySelectorAll('svg[aria-hidden="true"]')
+    ).toHaveLength(1);
   },
 };
 

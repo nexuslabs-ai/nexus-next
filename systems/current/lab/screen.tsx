@@ -209,14 +209,14 @@ function CourseMenu({ courses }: { courses: Course[] }) {
 function CourseMedia({ image }: { image: CourseImage | null }) {
   if (!image) {
     return (
-      <div className={placeholderClasses}>
+      <div data-lab-media="unavailable" className={placeholderClasses}>
         <MissingImageIcon />
         Course image unavailable
       </div>
     );
   }
   return (
-    <div className={mediaClasses}>
+    <div data-lab-media="art" className={mediaClasses}>
       <CourseArt image={image} />
     </div>
   );

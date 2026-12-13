@@ -3,10 +3,13 @@
 // scopes, then the screen in light and, after its Dark toggle, in dark, with
 // every dialog open in turn. A run fails on horizontal page scroll, text that
 // overflows its control, a squeezed field, a dialog taller than the viewport,
-// overlapping 44px hit areas, a rendered nx: class with no CSS rule, or screen
-// navigation in the wrong form for the width. Then it tabs through each page,
-// and each of its dialogs, in normal and in forced colors, and fails on a focus
-// stop without a 2px solid outline at a 2px offset.
+// overlapping 44px hit areas, a rendered nx: class with no CSS rule, a media
+// slot painted like its card, or screen navigation in the wrong form for the
+// width. Two more runs, at 320 and 390px with 200% text, block the DM Sans
+// files, so the same rules check the system-ui fallback layout. A glyph probe
+// checks that DM Sans draws every character of both pages' text. Then it tabs
+// through each page, and each of its dialogs, in normal and in forced colors,
+// and fails on a focus stop without a 2px solid outline at a 2px offset.
 // The lab's layout script builds the lab, then runs this check.
 import { createReadStream, existsSync, statSync } from 'node:fs';
 import { createServer } from 'node:http';
@@ -62,7 +65,14 @@ const pages = [
     modes: [{ name: 'light and dark', enter: null }],
     dialogTriggers: (page) =>
       page.getByRole('button', { name: DIALOG_TRIGGER }),
-    requires: ['elements', 'fields', 'dialogs', 'classes', 'hit-area pairs'],
+    requires: [
+      'elements',
+      'fields',
+      'dialogs',
+      'classes',
+      'hit-area pairs',
+      'media slots',
+    ],
     focusRequires: ['stops', 'dialogs', 'grouped fields'],
     navigation: false,
   },
@@ -74,7 +84,14 @@ const pages = [
       { name: 'dark', enter: (page) => enterScreenMode(page, 'dark') },
     ],
     dialogTriggers: (page) => page.locator('[data-screen-dialog]:visible'),
-    requires: ['elements', 'fields', 'dialogs', 'classes', 'navigation checks'],
+    requires: [
+      'elements',
+      'fields',
+      'dialogs',
+      'classes',
+      'navigation checks',
+      'media slots',
+    ],
     focusRequires: ['stops', 'dialogs'],
     navigation: true,
   },
@@ -88,7 +105,22 @@ const viewports = [
   { width: 1440, height: 900 },
 ];
 const textSizes = ['100', '200'];
+/** With the DM Sans files blocked, the narrowest widths at 200% text. */
+const fallbackRuns = [
+  { viewport: { width: 320, height: 640 }, text: '200' },
+  { viewport: { width: 390, height: 844 }, text: '200' },
+];
 const FOCUS_VIEWPORT = { width: 1280, height: 800 };
+const GLYPH_VIEWPORT = { width: 1280, height: 800 };
+const FONT_FAMILY = 'DM Sans';
+const FONT_WEIGHTS = [400, 600];
+/**
+ * Punctuation that copy uses outside the rendered text: in a state the probe
+ * does not reach ("Saving your goal…", "wasn’t"), or in dashes and quotes.
+ */
+const STATE_PUNCTUATION = '’…·–—“”';
+/** A letter outside DM Sans's Latin subset. The probe must find it missing. */
+const MISSING_CANARY = 'Ж';
 
 const MIN_FIELD_WIDTH = 96;
 const MIN_TARGET_SIZE = 44;
@@ -254,6 +286,33 @@ const pageOverflow = () => {
     : [];
 };
 
+/**
+ * Media rule: every rendered `[data-lab-media]` slot paints a background that
+ * differs from its card's, so the 16:9 slot shows in a frame and a panel Card.
+ * While a dialog is open, only the dialog is searched.
+ */
+function findMediaProblems() {
+  const failures = [];
+  let slots = 0;
+  const scope = document.querySelector('[role=dialog]') ?? document;
+  for (const slot of scope.querySelectorAll('[data-lab-media]')) {
+    if (slot.getClientRects().length === 0) continue;
+    slots += 1;
+    const name = `media slot "${slot.getAttribute('data-lab-media')}"`;
+    const card = slot.closest('[data-slot=card]');
+    if (!card) {
+      failures.push(`${name} is not inside a Card`);
+      continue;
+    }
+    const fill = getComputedStyle(slot).backgroundColor;
+    const cardFill = getComputedStyle(card).backgroundColor;
+    if (fill === cardFill || fill === 'rgba(0, 0, 0, 0)') {
+      failures.push(`${name} paints ${fill}, the same as its card`);
+    }
+  }
+  return { failures, slots };
+}
+
 /** Every nx: class on a rendered element, open dialogs included. */
 function renderedClasses() {
   const names = new Set();
@@ -363,17 +422,35 @@ const triggerMode = (trigger, fallback) =>
     fallback
   );
 
-/** Checks every page, in each of its modes, at one viewport and text size. */
-async function checkRun(browser, viewport, text) {
+/** The rendered DM Sans faces and how many loaded and failed to load. */
+const fontFaces = (family) => {
+  const faces = [...document.fonts].filter(
+    (face) => face.family.replaceAll('"', '') === family
+  );
+  return {
+    loaded: faces.filter((face) => face.status === 'loaded').length,
+    failed: faces.filter((face) => face.status === 'error').length,
+  };
+};
+
+/**
+ * Checks every page, in each of its modes, at one viewport and text size.
+ * With `blockFonts`, every .woff2 request is aborted, so text renders in the
+ * fallback stack. The run then fails unless every DM Sans face it used failed
+ * to load, and counts those faces.
+ */
+async function checkRun(browser, viewport, text, { blockFonts = false } = {}) {
   const page = await browser.newPage({ viewport });
   const failures = [];
   const counts = {};
   page.on('pageerror', (error) =>
     failures.push(`page error: ${error.message}`)
   );
-  page.on('requestfailed', (request) =>
-    failures.push(`request failed: ${request.url()}`)
-  );
+  page.on('requestfailed', (request) => {
+    if (blockFonts && request.url().endsWith('.woff2')) return;
+    failures.push(`request failed: ${request.url()}`);
+  });
+  if (blockFonts) await page.route('**/*.woff2', (route) => route.abort());
   page.on('response', (response) => {
     if (response.status() >= 400) {
       failures.push(`HTTP ${response.status()}: ${response.url()}`);
@@ -383,15 +460,18 @@ async function checkRun(browser, viewport, text) {
   async function inspect(prefix, pageCounts, classes) {
     const overflow = await page.evaluate(findOverflows, MIN_FIELD_WIDTH);
     const hitAreas = await page.evaluate(findHitAreaOverlaps, MIN_TARGET_SIZE);
+    const media = await page.evaluate(findMediaProblems);
     const found = [
       ...(await page.evaluate(pageOverflow)),
       ...overflow.failures,
       ...hitAreas.failures,
+      ...media.failures,
     ];
     failures.push(...found.map((message) => `${prefix}${message}`));
     pageCounts.elements += overflow.elements;
     pageCounts.fields += overflow.fields;
     pageCounts['hit-area pairs'] += hitAreas.pairs;
+    pageCounts['media slots'] += media.slots;
     for (const name of await page.evaluate(renderedClasses)) classes.add(name);
   }
 
@@ -403,12 +483,23 @@ async function checkRun(browser, viewport, text) {
         dialogs: 0,
         classes: 0,
         'hit-area pairs': 0,
+        'media slots': 0,
       };
       if (target.navigation) pageCounts['navigation checks'] = 0;
+      if (blockFonts) pageCounts['blocked font faces'] = 0;
       counts[target.name] = pageCounts;
       const classes = new Set();
       await page.goto(pageUrl(target.path, text));
       await page.evaluate(() => document.fonts.ready);
+      if (blockFonts) {
+        const faces = await page.evaluate(fontFaces, FONT_FAMILY);
+        pageCounts['blocked font faces'] = faces.failed;
+        if (faces.loaded > 0) {
+          failures.push(
+            `${target.name}: ${faces.loaded} ${FONT_FAMILY} faces loaded with the font files blocked`
+          );
+        }
+      }
 
       for (const mode of target.modes) {
         const prefix = `${target.name} ${mode.name}`;
@@ -455,7 +546,10 @@ async function checkRun(browser, viewport, text) {
           (name) => `${target.name}: class ${name} has no CSS rule`
         )
       );
-      for (const name of target.requires) {
+      const required = blockFonts
+        ? [...target.requires, 'blocked font faces']
+        : target.requires;
+      for (const name of required) {
         if (pageCounts[name] === 0) {
           failures.push(`${target.name}: checked 0 ${name}`);
         }
@@ -465,6 +559,136 @@ async function checkRun(browser, viewport, text) {
     await page.close();
   }
   return { failures, counts };
+}
+
+/** The page's text, every open dialog's included, as a string. */
+const pageText = () => document.body.textContent ?? '';
+
+/**
+ * Adds one span per character of `text` per weight to the page's first scope,
+ * in the scope's sans family, and returns how many it added. The browser
+ * records which fonts draw each span's text.
+ */
+function addGlyphSpans({ text, weights }) {
+  const probe = document.createElement('div');
+  probe.setAttribute('data-glyph-probe', '');
+  for (const weight of weights) {
+    for (const char of text) {
+      const span = document.createElement('span');
+      span.setAttribute('data-glyph', `${char} at ${weight}`);
+      span.style.fontFamily = 'var(--nx-typography-family-font-sans)';
+      span.style.fontWeight = String(weight);
+      // A line each, so no ligature (fl, fi) joins two spans' characters.
+      span.style.display = 'block';
+      span.textContent = char;
+      probe.append(span);
+    }
+  }
+  document.querySelector('[data-nx-scope]').append(probe);
+  return probe.children.length;
+}
+
+/**
+ * The characters of `text` that `family` does not draw at each weight. Each
+ * character's span is drawn, then Chromium names the fonts that drew it
+ * (CDP `CSS.getPlatformFontsForNode`). Any font but `family` is a fallback.
+ */
+async function missingGlyphs(page, { family, weights, text }) {
+  const added = await page.evaluate(addGlyphSpans, { text, weights });
+  await page.evaluate(() => document.fonts.ready);
+  const client = await page.context().newCDPSession(page);
+  try {
+    await client.send('DOM.enable');
+    await client.send('CSS.enable');
+    const { root } = await client.send('DOM.getDocument', { depth: -1 });
+    const { nodeIds } = await client.send('DOM.querySelectorAll', {
+      nodeId: root.nodeId,
+      selector: '[data-glyph-probe] > [data-glyph]',
+    });
+    if (nodeIds.length !== added) {
+      throw new Error(`found ${nodeIds.length} of ${added} glyph spans`);
+    }
+    const missing = [];
+    for (const nodeId of nodeIds) {
+      const { fonts } = await client.send('CSS.getPlatformFontsForNode', {
+        nodeId,
+      });
+      const others = fonts.filter(
+        (font) => !font.isCustomFont || !font.familyName.startsWith(family)
+      );
+      if (fonts.length > 0 && others.length === 0) continue;
+      const { attributes } = await client.send('DOM.getAttributes', { nodeId });
+      const glyph = attributes[attributes.indexOf('data-glyph') + 1];
+      missing.push(
+        `${glyph} (${others.map((font) => font.familyName).join(', ') || 'no font'})`
+      );
+    }
+    return missing;
+  } finally {
+    await client.detach();
+    await page.evaluate(() =>
+      document.querySelector('[data-glyph-probe]')?.remove()
+    );
+  }
+}
+
+/**
+ * Collects the text of each page and of each of its dialogs, adds the state
+ * punctuation, and fails on a character DM Sans does not draw at 400 or 600.
+ * The canary, a letter outside the Latin subset, must come back missing at
+ * both weights, so a probe that finds nothing missing has not silently passed.
+ */
+async function checkGlyphs(browser) {
+  const page = await browser.newPage({ viewport: GLYPH_VIEWPORT });
+  const sources = [];
+  const chars = new Set();
+  /** Adds the characters of `texts` that draw something, and counts the new ones. */
+  const collect = (name, texts) => {
+    const before = chars.size;
+    for (const char of texts.join('')) if (!/\s/.test(char)) chars.add(char);
+    sources.push(`${chars.size - before} from ${name}`);
+  };
+  try {
+    for (const target of pages) {
+      await page.goto(pageUrl(target.path, '100'));
+      await page.evaluate(() => document.fonts.ready);
+      const texts = [await page.evaluate(pageText)];
+      const triggers = target.dialogTriggers(page);
+      const triggerCount = await triggers.count();
+      for (let i = 0; i < triggerCount; i++) {
+        await triggers.nth(i).click();
+        const dialog = page.getByRole('dialog');
+        await dialog.and(page.locator('[data-state=open]')).waitFor();
+        texts.push(await dialog.evaluate((el) => el.textContent ?? ''));
+        await page.keyboard.press('Escape');
+        await dialog.waitFor({ state: 'detached' });
+      }
+      collect(`the ${target.name} and its ${triggerCount} dialogs`, texts);
+    }
+    collect('state punctuation', [STATE_PUNCTUATION]);
+    const text = [...chars].join('');
+    const failures = [];
+    if (text.length === 0) failures.push('checked 0 characters');
+    const missing = await missingGlyphs(page, {
+      family: FONT_FAMILY,
+      weights: FONT_WEIGHTS,
+      text,
+    });
+    failures.push(...missing.map((glyph) => `${FONT_FAMILY} lacks ${glyph}`));
+    const canary = await missingGlyphs(page, {
+      family: FONT_FAMILY,
+      weights: FONT_WEIGHTS,
+      text: MISSING_CANARY,
+    });
+    if (canary.length !== FONT_WEIGHTS.length) {
+      failures.push(
+        `the probe finds ${MISSING_CANARY} drawn by ${FONT_FAMILY}, so it cannot see a missing glyph`
+      );
+    }
+    return { failures, characters: text.length, sources };
+  } finally {
+    await page.close();
+  }
 }
 
 /**
@@ -700,6 +924,44 @@ try {
         console.log(`  ${failure}`);
       }
     }
+  }
+
+  for (const { viewport, text } of fallbackRuns) {
+    const label = `${viewport.width}x${viewport.height} at ${text}% text with ${FONT_FAMILY} blocked`;
+    let result;
+    try {
+      result = await checkRun(browser, viewport, text, { blockFonts: true });
+    } catch (error) {
+      result = { failures: [abortMessage(error)] };
+    }
+    if (result.failures.length === 0) {
+      const checked = pages.map(
+        (target) =>
+          `${target.name} (${pageModes(target)}): ${describeCounts(result.counts[target.name])}`
+      );
+      console.log(`PASS ${label}; checked ${checked.join('; ')}`);
+      continue;
+    }
+    failed = true;
+    console.log(`FAIL ${label}`);
+    for (const failure of [...new Set(result.failures)]) {
+      console.log(`  ${failure}`);
+    }
+  }
+
+  let glyphs;
+  try {
+    glyphs = await checkGlyphs(browser);
+  } catch (error) {
+    glyphs = { failures: [abortMessage(error)], characters: 0, sources: [] };
+  }
+  const glyphLine = `${FONT_FAMILY} draws all ${glyphs.characters} characters at ${FONT_WEIGHTS.join(' and ')} (${glyphs.sources.join(', ')}); the canary ${MISSING_CANARY} falls back`;
+  if (glyphs.failures.length === 0) {
+    console.log(`PASS glyph coverage: ${glyphLine}`);
+  } else {
+    failed = true;
+    console.log('FAIL glyph coverage');
+    for (const failure of glyphs.failures) console.log(`  ${failure}`);
   }
 
   const focusFailures = [];

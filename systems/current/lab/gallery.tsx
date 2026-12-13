@@ -62,8 +62,11 @@ const labelClasses =
   'nx:m-0 nx:[font:var(--nx-typography-font-label)] nx:[color:var(--nx-color-foreground)]';
 const captionClasses =
   'nx:m-0 nx:[font:var(--nx-typography-font-caption)] nx:[color:var(--nx-color-muted-foreground)]';
+// A field error is the alert glyph, centered on the first line, and the text.
 const errorMessageClasses =
-  'nx:m-0 nx:[font:var(--nx-typography-font-caption)] nx:[color:var(--nx-color-error-subtle-foreground)]';
+  'nx:m-0 nx:flex nx:items-start nx:[gap:var(--nx-spacing-2)] nx:[font:var(--nx-typography-font-caption)] nx:[color:var(--nx-color-error-subtle-foreground)]';
+const errorGlyphClasses =
+  'nx:shrink-0 nx:size-[var(--nx-icon-size-sm)] nx:[margin-block:calc((1lh-var(--nx-icon-size-sm))/2)]';
 const paragraphClasses = 'nx:m-0';
 const rowClasses =
   'nx:flex nx:flex-wrap nx:items-center nx:[gap:var(--nx-spacing-3)]';
@@ -73,8 +76,10 @@ const stackClasses = 'nx:flex nx:flex-col nx:[gap:var(--nx-spacing-3)]';
 const fieldStackClasses = 'nx:flex nx:flex-col nx:[gap:var(--nx-spacing-2)]';
 const panelClasses = 'nx:flex nx:flex-col nx:[gap:var(--nx-spacing-8)]';
 const scopePaddingClasses = 'nx:[padding:var(--nx-spacing-6)]';
+// The stand-in for course media. The pressed wash differs from both card
+// fills in both modes, so the 16:9 slot shows in a panel Card too.
 const mediaClasses =
-  'nx:[aspect-ratio:var(--nx-media-ratio)] nx:[background:var(--nx-color-secondary-background)]';
+  'nx:[aspect-ratio:var(--nx-media-ratio)] nx:[background:var(--nx-color-background-active)]';
 
 /** The `?text=200` query sets the starting text size so a script needs no clicks. */
 export function initialTextSize(): TextSize {
@@ -118,6 +123,20 @@ const MagnifyingGlassIcon = () => (
 const EnvelopeIcon = () => <Icon path="M2 3.5h12v9H2zM2.5 4l5.5 4.5L13.5 4" />;
 const XIcon = () => <Icon path="M3.5 3.5l9 9M12.5 3.5l-9 9" />;
 const PencilIcon = () => <Icon path="M2.5 13.5l.6-3L10.5 3l2.5 2.5-7.4 7.4z" />;
+/** The field error's glyph, as the proving screen's failed-save alert draws it. */
+const AlertIcon = () => (
+  <svg
+    aria-hidden="true"
+    viewBox="0 0 16 16"
+    fill="none"
+    stroke="currentColor"
+    strokeWidth="1.5"
+    strokeLinecap="round"
+    className={errorGlyphClasses}
+  >
+    <path d="M8 1.5a6.5 6.5 0 1 0 0 13a6.5 6.5 0 1 0 0-13zM8 4.5v4M8 11v.5" />
+  </svg>
+);
 
 function Section({
   title,
@@ -291,6 +310,7 @@ function LabelledField() {
         Say what you want to finish this week.
       </p>
       <p id={`${id}-error`} className={errorMessageClasses}>
+        <AlertIcon />
         Write at least 12 characters.
       </p>
     </div>
@@ -343,6 +363,7 @@ function InviteEntry() {
         </InputGroupAddon>
       </InputGroup>
       <p id={`${id}-error`} className={errorMessageClasses}>
+        <AlertIcon />
         Enter a full email address, such as sam@example.com.
       </p>
     </div>
@@ -509,7 +530,11 @@ function CardsSection() {
         <Section key={variant} title={`Card · ${variant} with media`}>
           <Card variant={variant}>
             <CardContent padding="none">
-              <div aria-hidden="true" className={mediaClasses} />
+              <div
+                aria-hidden="true"
+                data-lab-media={variant}
+                className={mediaClasses}
+              />
             </CardContent>
             <CardContent>
               <CardMeta>Music theory</CardMeta>

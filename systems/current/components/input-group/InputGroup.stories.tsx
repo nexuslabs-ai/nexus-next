@@ -46,6 +46,13 @@ const EyeIcon = (props: React.ComponentProps<'svg'>) => (
 const XIcon = (props: React.ComponentProps<'svg'>) => (
   <Icon path="M3.5 3.5l9 9M12.5 3.5l-9 9" {...props} />
 );
+const AlertIcon = (props: React.ComponentProps<'svg'>) => (
+  <Icon
+    path="M8 1.5a6.5 6.5 0 1 0 0 13a6.5 6.5 0 1 0 0-13zM8 4.5v4M8 11v.5"
+    strokeLinecap="round"
+    {...props}
+  />
+);
 
 type Variant = NonNullable<InputGroupProps['variant']>;
 
@@ -94,8 +101,11 @@ const restRoles: Record<Variant, { fill: string; edge: string }> = {
 
 const labelClasses =
   'nx:m-0 nx:[font:var(--nx-typography-font-label)] nx:[color:var(--nx-color-foreground)]';
+// A field error is the alert glyph, centered on the first line, and the text.
 const errorMessageClasses =
-  'nx:m-0 nx:[font:var(--nx-typography-font-caption)] nx:[color:var(--nx-color-error-subtle-foreground)]';
+  'nx:m-0 nx:flex nx:items-start nx:[gap:var(--nx-spacing-2)] nx:[font:var(--nx-typography-font-caption)] nx:[color:var(--nx-color-error-subtle-foreground)]';
+const errorGlyphClasses =
+  'nx:shrink-0 nx:size-[var(--nx-icon-size-sm)] nx:[margin-block:calc((1lh-var(--nx-icon-size-sm))/2)]';
 const invitedListClasses =
   'nx:m-0 nx:list-none nx:p-0 nx:[font:var(--nx-typography-font-body)]';
 
@@ -1468,6 +1478,7 @@ export const InviteEntry: Story = {
         </InputGroup>
         {error && (
           <p id={`${id}-error`} className={errorMessageClasses}>
+            <AlertIcon aria-hidden="true" className={errorGlyphClasses} />
             {error}
           </p>
         )}
@@ -1496,8 +1507,15 @@ export const InviteEntry: Story = {
       scopeColor(group, 'error-border')
     );
 
-    // The error sits below the group, outside the field box.
-    const error = canvas.getByText(correction);
+    // The error sits below the group, outside the field box: its alert
+    // glyph, hidden from assistive tech, and the correction.
+    const error = document.getElementById(
+      input.getAttribute('aria-describedby') ?? ''
+    ) as HTMLElement;
+    await expect(error).toHaveTextContent(correction);
+    await expect(
+      error.querySelectorAll('svg[aria-hidden="true"]')
+    ).toHaveLength(1);
     await expect(group.contains(error)).toBe(false);
     await expect(error.getBoundingClientRect().top).toBeGreaterThanOrEqual(
       group.getBoundingClientRect().bottom
