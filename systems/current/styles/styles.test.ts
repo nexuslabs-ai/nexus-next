@@ -104,6 +104,9 @@ const referencedVariables = (globs: string[]) =>
 const utilityNames = (globs: string[]) =>
   patternMatchesIn(filesIn(globs), /@utility\s+([\w-]+)/g);
 
+/** An nx: class in a class string or an `@apply`. A bracketed arbitrary value is taken whole. */
+const NX_CLASS = /nx:(?:\[[^\]\s]*\]|[^\s'"`{}[;])+/g;
+
 function filesMatching(pattern: RegExp, globs: string[]): string[] {
   return filesIn(globs).filter((file) =>
     pattern.test(readFileSync(join(root, file), 'utf8'))
@@ -174,20 +177,42 @@ describe('styles', () => {
   it('writes the focus outline once, in a style block', () => {
     const globs = [
       'styles/*.css',
+      'scope/**/*',
+      'lib/**/*',
       'components/**/*.tsx',
-      'lab/**/*.tsx',
-      '.storybook/*.{ts,tsx}',
+      'lab/**/*.{ts,tsx,css}',
+      '.storybook/*.{ts,tsx,css}',
     ];
     const files = sourceFilesIn(globs);
-    expect(files.length, 'files scanned').toBeGreaterThan(10);
-    const outline = /var\(--nx-borderwidth-focus\)[\s_]+solid/g;
-    const found = files.flatMap((file) =>
-      [...readFileSync(join(root, file), 'utf8').matchAll(outline)].map(
-        () => file
-      )
-    );
+    expect(files.length, 'files scanned').toBeGreaterThan(15);
+    // CSS declares an outline property. Any file can set one with an nx:
+    // class: Tailwind's outline utilities, except the two that hide the
+    // browser's outline, or an arbitrary property. Code can set one in a style
+    // object.
+    const declaration = /(?<![\w-])(outline(?:-width|-style|-offset)?)\s*:/g;
+    const utility =
+      /(?:^|:)(outline(?:-(?!(?:hidden|none)$).*)?|\[outline(?:-width|-style|-offset)?:.*\])$/;
+    const styleKey =
+      /\b(outline(?:Width|Style|Offset))\s*:|style=\{\{[^}]*\b(outline)\s*:/g;
+    const found = files.flatMap((file) => {
+      const text = readFileSync(join(root, file), 'utf8');
+      const classes = [...text.matchAll(NX_CLASS)].flatMap(
+        ([name]) => utility.exec(name)?.[1] ?? []
+      );
+      const written = file.endsWith('.css')
+        ? [...text.replace(/\/\*[\s\S]*?\*\//g, '').matchAll(declaration)].map(
+            ([, property]) => property as string
+          )
+        : [...text.matchAll(styleKey)].map(
+            ([, longhand, shorthand]) => (longhand ?? shorthand) as string
+          );
+      return [...classes, ...written].map((property) => `${file} ${property}`);
+    });
+    // The focus-outline utility, and focus-inset moving its offset inside.
     expect(found, `${files.length} files scanned`).toEqual([
-      'styles/button.css',
+      'styles/button.css outline',
+      'styles/button.css outline-offset',
+      'styles/dialog.css outline-offset',
     ]);
   });
 
