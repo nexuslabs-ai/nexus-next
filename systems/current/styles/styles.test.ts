@@ -189,11 +189,12 @@ describe('styles', () => {
     // class: Tailwind's outline utilities, except the two that hide the
     // browser's outline, or an arbitrary property. Code can set one in a style
     // object.
-    const declaration = /(?<![\w-])(outline(?:-width|-style|-offset)?)\s*:/g;
+    const declaration =
+      /(?<![\w-])(outline(?:-width|-style|-offset|-color)?)\s*:/g;
     const utility =
-      /(?:^|:)(outline(?:-(?!(?:hidden|none)$).*)?|\[outline(?:-width|-style|-offset)?:.*\])$/;
+      /(?:^|:)(outline(?:-(?!(?:hidden|none)$).*)?|\[outline(?:-width|-style|-offset|-color)?:.*\])$/;
     const styleKey =
-      /\b(outline(?:Width|Style|Offset))\s*:|style=\{\{[^}]*\b(outline)\s*:/g;
+      /\b(outline(?:Width|Style|Offset|Color))\s*:|style=\{\{[^}]*\b(outline)\s*:/g;
     const found = files.flatMap((file) => {
       const text = readFileSync(join(root, file), 'utf8');
       const classes = [...text.matchAll(NX_CLASS)].flatMap(

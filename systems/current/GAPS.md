@@ -509,8 +509,10 @@ names a place where a block departs from the recipe or from Sodium.
   moves the offset 2px inside the edge, for the Dialog body. The outline is a
   real outline, never a box shadow, so forced colors keep it. It is written
   once. `styles.test.ts` scans the style blocks, scope, components, lab code
-  and CSS, and Storybook files for the `outline` shorthand and its width, style
-  and offset, as a CSS declaration, an `nx:` class or a style key. It fails on
+  and CSS, and Storybook files for the `outline` shorthand and its width,
+  style, offset and color, as a CSS declaration, an `nx:` class or a style key.
+  A scratch `outline-color` declaration in a style block passed unseen before
+  the color joined the list, and fails it now. It fails on
   any but `focus-outline`'s two declarations and the offset `focus-inset`
   moves. `FocusOutline` (Button), `OneFocusOutline` (InputGroup),
   `FocusedTitleOutline` (Card), `ScrollableContent` (Dialog) and the lab's focus
