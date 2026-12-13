@@ -1138,7 +1138,9 @@ export const HeldEnterOnTriggers: Story = {
  * cancels the composition: no discard question. A plain Escape still asks.
  */
 export const ComposingEscapeKeepsGoal: Story = {
+  tags: testOnlyTags,
   play: async ({ canvasElement }) => {
+    const keyboard = await realKeyboard();
     const card = courseCard(canvasElement, 'Drawing light and shadow');
     await userEvent.click(
       within(card).getByRole('button', { name: 'Set learning goal' })
@@ -1164,7 +1166,7 @@ export const ComposingEscapeKeepsGoal: Story = {
     ).toBeNull();
     await expect(field).toHaveValue(GOAL);
 
-    await userEvent.keyboard('{Escape}');
+    await keyboard.keyboard('{Escape}');
     await within(dialog).findByRole('group', { name: 'Discard your goal?' });
   },
 };

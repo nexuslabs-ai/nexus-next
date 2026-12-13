@@ -1741,7 +1741,10 @@ function GrowingPlan() {
       <DialogTrigger asChild>
         <Button variant="secondary">Open practice plan</Button>
       </DialogTrigger>
-      <DialogContent title="Practice plan">
+      <DialogContent
+        title="Practice plan"
+        description="Steps for this week's lesson."
+      >
         <DialogBody className="nx:[height:120px]">
           {Array.from({ length: steps }, (_, step) => (
             <p key={step} className="nx:[margin:0]">
@@ -1837,7 +1840,11 @@ function LessonNoteDialog() {
       <DialogTrigger asChild>
         <Button variant="secondary">Edit lesson note</Button>
       </DialogTrigger>
-      <DialogContent title="Lesson note" onEscapeKeyDown={noteEscape}>
+      <DialogContent
+        title="Lesson note"
+        description="A note only you can see."
+        onEscapeKeyDown={noteEscape}
+      >
         <DialogBody>
           <Input aria-label="Note" defaultValue="Clap twice" />
         </DialogBody>
@@ -1895,7 +1902,10 @@ function SaveGoalDialog() {
       <DialogTrigger asChild>
         <Button variant="secondary">Edit goal</Button>
       </DialogTrigger>
-      <DialogContent title="Weekly goal">
+      <DialogContent
+        title="Weekly goal"
+        description="Lessons to finish this week."
+      >
         <DialogFooter>
           <DialogClose asChild>
             <Button variant="secondary">Cancel</Button>

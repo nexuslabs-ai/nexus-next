@@ -1337,7 +1337,8 @@ export const DisabledInvalid: Story = {
 };
 
 // A disabled or pending action leaves its group enabled. A pending action is
-// busy, not natively disabled, so it keeps focus.
+// busy, not natively disabled, so it keeps focus. An enabled action shows the
+// arrow over the field's text cursor, and a blocked one keeps its own.
 export const DisabledButtonOnly: Story = {
   render: () => (
     <div className="nx:flex nx:flex-col nx:gap-4">
@@ -1362,17 +1363,17 @@ export const DisabledButtonOnly: Story = {
     const enabled = canvas.getByRole('group', { name: 'Enabled' });
     const enabledStyle = getComputedStyle(enabled);
     const enabledText = getComputedStyle(within(enabled).getByRole('textbox'));
-    await expect(
-      within(canvas.getByRole('group', { name: 'Disabled action' })).getByRole(
-        'button'
-      )
-    ).toBeDisabled();
-    const pending = within(
-      canvas.getByRole('group', { name: 'Pending action' })
-    ).getByRole('button');
+    const actionIn = (name: string) =>
+      within(canvas.getByRole('group', { name })).getByRole('button');
+    await expect(actionIn('Disabled action')).toBeDisabled();
+    const pending = actionIn('Pending action');
     await expect(pending).not.toBeDisabled();
     await expect(pending).toHaveAttribute('aria-disabled', 'true');
     await expect(pending).toHaveAttribute('aria-busy', 'true');
+    const cursorOf = (element: Element) => getComputedStyle(element).cursor;
+    await expect(cursorOf(actionIn('Enabled'))).toBe('default');
+    await expect(cursorOf(actionIn('Disabled action'))).toBe('not-allowed');
+    await expect(cursorOf(pending)).toBe('progress');
     const names = ['Disabled action', 'Pending action'];
     for (const name of names) {
       const group = canvas.getByRole('group', { name });

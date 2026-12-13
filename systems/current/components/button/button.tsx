@@ -176,6 +176,8 @@ function ButtonContent({
  * Triggers an action. Renders a native `<button>`, or the child element with `asChild`.
  * `disabled` sets native `disabled`. `loading` sets `aria-disabled` and `aria-busy`, so focus stays.
  * A non-button child ignores `disabled`, so Button sets `aria-disabled` and removes it from the tab order.
+ * A held Enter activates once. Its repeated keydowns are default-prevented and still reach your
+ * key handlers, so check `event.repeat` or `event.defaultPrevented` before acting on Enter.
  */
 function Button({
   asChild = false,
@@ -215,10 +217,7 @@ function Button({
       return;
     }
     // A held Enter repeats its keydown. Only the first press activates.
-    if (event.repeat && event.key === 'Enter') {
-      event.preventDefault();
-      return;
-    }
+    if (event.repeat && event.key === 'Enter') event.preventDefault();
     onKeyDownCapture?.(event);
   }
 

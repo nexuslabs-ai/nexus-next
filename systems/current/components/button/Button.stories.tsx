@@ -1079,26 +1079,46 @@ export const KeyboardInteraction: Story = {
   },
 };
 
+/** Each keydown a key handler saw: whether it repeated, and was default-prevented. */
+const keydownsSeen = (handler: ReturnType<typeof fn>) =>
+  handler.mock.calls.map(([event]) => {
+    const { repeat, defaultPrevented } = (event as React.KeyboardEvent)
+      .nativeEvent;
+    return { repeat, defaultPrevented };
+  });
+
 // A held Enter repeats its keydown. Only the first press activates, so a
-// held key cannot open something and then act on whatever takes focus.
+// held key cannot open something and then act on whatever takes focus. Each
+// repeat is default-prevented and still reaches the caller's capture and
+// bubble key handlers, which can check `repeat` or `defaultPrevented`.
 export const HeldEnterActivatesOnce: Story = {
   tags: testOnlyTags,
-  args: { children: 'Open lesson' },
+  args: {
+    children: 'Open lesson',
+    onKeyDownCapture: fn(),
+    onKeyDown: fn(),
+  },
   play: async ({ canvasElement, args }) => {
     const keyboard = await realInput();
     const button = within(canvasElement).getByRole('button', {
       name: 'Open lesson',
     });
-    let repeats = 0;
-    function countRepeat(event: KeyboardEvent) {
-      if (event.repeat) repeats += 1;
-    }
-    button.addEventListener('keydown', countRepeat);
     button.focus();
     await keyboard.keyboard('{Enter>3/}');
-    button.removeEventListener('keydown', countRepeat);
-    await expect(repeats, 'repeated keydowns').toBe(2);
     await expect(args.onClick).toHaveBeenCalledTimes(1);
+    const held = [
+      { repeat: false, defaultPrevented: false },
+      { repeat: true, defaultPrevented: true },
+      { repeat: true, defaultPrevented: true },
+    ];
+    await expect(
+      keydownsSeen(args.onKeyDownCapture as ReturnType<typeof fn>),
+      'capture handler'
+    ).toEqual(held);
+    await expect(
+      keydownsSeen(args.onKeyDown as ReturnType<typeof fn>),
+      'bubble handler'
+    ).toEqual(held);
 
     // A new press activates again.
     await keyboard.keyboard('{Enter}');
@@ -1436,8 +1456,8 @@ export const PendingBlocksImplicitSubmit: Story = {
 };
 
 // The pointer cursor preference reaches every Button that can act. A pending
-// Button keeps the progress cursor, and a disabled or aria-disabled one,
-// link Buttons included, keeps not-allowed.
+// or aria-busy Button keeps the progress cursor, and a disabled or
+// aria-disabled one, link Buttons included, keeps not-allowed.
 export const PointerPreferenceSkipsBlocked: Story = {
   parameters: { systemScope: false },
   decorators: [
@@ -1453,11 +1473,15 @@ export const PointerPreferenceSkipsBlocked: Story = {
       <Button loading>Saving goal</Button>
       <Button disabled>Unavailable</Button>
       <Button aria-disabled="true">Locked lesson</Button>
+      <Button aria-busy="true">Checking goal</Button>
       <Button asChild variant="link">
         <a href="#notes">Lesson notes</a>
       </Button>
       <Button asChild variant="link" disabled>
         <a href="#archive">Archived notes</a>
+      </Button>
+      <Button asChild variant="link" aria-busy="true">
+        <a href="#sync">Syncing notes</a>
       </Button>
     </div>
   ),
@@ -1469,8 +1493,10 @@ export const PointerPreferenceSkipsBlocked: Story = {
     await expect(cursorOf('button', 'Saving goal')).toBe('progress');
     await expect(cursorOf('button', 'Unavailable')).toBe('not-allowed');
     await expect(cursorOf('button', 'Locked lesson')).toBe('not-allowed');
+    await expect(cursorOf('button', 'Checking goal')).toBe('progress');
     await expect(cursorOf('link', 'Lesson notes')).toBe('pointer');
     await expect(cursorOf('link', 'Archived notes')).toBe('not-allowed');
+    await expect(cursorOf('link', 'Syncing notes')).toBe('progress');
   },
 };
 

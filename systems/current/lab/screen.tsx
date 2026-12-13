@@ -686,7 +686,7 @@ export function Screen() {
           <ToolbarToggle
             pressed={mode === 'dark'}
             onPress={() =>
-              setMode((current) => (current === 'dark' ? 'light' : 'dark'))
+              setMode((previous) => (previous === 'dark' ? 'light' : 'dark'))
             }
           >
             Dark

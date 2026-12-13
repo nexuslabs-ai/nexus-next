@@ -74,7 +74,8 @@ const errorMessageClasses =
 const errorGlyphClasses =
   'nx:shrink-0 nx:size-[var(--nx-icon-size-sm)] nx:[margin-block:calc((1lh-var(--nx-icon-size-sm))/2)]';
 const paragraphClasses = 'nx:m-0';
-// An Input, with a 6rem basis, beside a Button of the same size.
+// An Input beside a Button of the same size. The Input's 6rem basis is a
+// literal on it, because the appearance lint reads only literal classes there.
 const pairRowClasses =
   'nx:flex nx:flex-wrap nx:items-center nx:[gap:var(--nx-control-gap)]';
 const rowClasses =
