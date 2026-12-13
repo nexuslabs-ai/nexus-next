@@ -855,13 +855,15 @@ ports Sodium's named exports, Radix primitives and props. `close-icon.tsx` and
 - **Placement.** The panel is centred across with `left: 50%` and a −50%
   `translate`. Its top edge sits at `--nx-overlay-top`, which is `16svh` and
   never less than the height cap's margin, half of the 64px the cap leaves. A
-  panel too tall to keep that margin below it moves up until it does. Both the
-  floor and the move derive from `--nx-overlay-max-height`, so the margin is
-  written once. The cap always allows the move, so a capped panel sits 32px
-  from each edge. `HeightCap` checks both edges. The panel used to be centred
-  down too. Content that grew, such as an error under a field, then moved the
-  field up by half its height (see "Design polish"). The motion animates
-  `transform`, a separate property, so it never undoes the placement.
+  panel tall enough that centring would put it higher is centred instead. The
+  `translate` is `min(0px, (100svh - 100%) / 2 - var(--nx-overlay-top))`, so a
+  panel never sits lower than centring would place it. A capped panel is
+  centred, 32px from each edge. `HeightCap` checks both edges. The panel used
+  to be centred down at every height. Content that grew, such as an error
+  under a field, then moved the field up by half its height. Now a short panel
+  keeps its field still, and a tall one moves it at most half the growth (see
+  "Design polish"). The motion animates `transform`, a separate property, so
+  it never undoes the placement.
 - **Panel.** The panel takes the `container` fill, a 1px `border-default`
   edge, the 8px `--nx-radius-overlay` and `--nx-shadow-overlay`. Nothing blurs.
   The recipe calls it a raised panel and names no fill. `container` is the
@@ -1486,8 +1488,9 @@ rulings sit in the plan workspace, outside the repository.
   names it, as it names the Dialog close.
 
 - **Round 4, cleaning up after the agent.** Skills: `emil-unslop-design` and
-  `emil-unslop-writing`. 43 findings: 33 fixed, 10 rejected. One is the Main
-  session's busy-cursor decision for every system, with a commit of its own.
+  `emil-unslop-writing`. 44 findings: 34 fixed, 10 rejected. Two are Main
+  session decisions for every system, each with a commit of its own: the busy
+  cursor and the tall Dialog's growth.
   Seven rejections follow a choice the recipe states. They are dark first,
   Inter, coral, the Dialog's edge and shadow, mono identifiers, section
   headings and status washes. One more is the saved status line, which the
@@ -1545,3 +1548,12 @@ rulings sit in the plan workspace, outside the repository.
 - **Prose in this file.** Colons that joined two clauses and sentences over 30
   words are split. Two passages that echoed a skill's wording now say the same
   thing in Carbon's terms. Skill: `emil-unslop-writing`.
+- **Tall Dialog growth.** A panel near the height cap had already moved up to
+  keep 32px below it. Content that grew under a field then moved it up by the
+  whole growth. Current's round 3 audit measured Carbon's error alert moving
+  the field 73px, against 37px for a centred panel. The panel's `translate` now
+  centres any panel that centring would place above `--nx-overlay-top`. It is
+  never larger than the old expression, so a capped panel keeps its 32px.
+  `TallPanelMovesNoMoreThanCentred` covers it: the field moved 52px before the
+  fix, against a centred 26px. Reason: Main session decision for every system,
+  from Current's measurement.

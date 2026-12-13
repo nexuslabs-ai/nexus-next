@@ -1239,6 +1239,88 @@ export const GrowingBodyKeepsFieldStill: Story = {
   },
 };
 
+/**
+ * An import form tall enough to sit near the height cap. Import shows a
+ * two-line error alert under the field.
+ */
+function TallImportDialog() {
+  const [failed, setFailed] = React.useState(false);
+  return (
+    <Dialog>
+      <DialogTrigger asChild>
+        <Button variant="secondary">Import a batch</Button>
+      </DialogTrigger>
+      <DialogContent
+        title="Import a batch"
+        description="Paste the IDs of the runs to import."
+      >
+        <DialogBody>
+          <Input aria-label="Batch run IDs" defaultValue="run-8f3a2c" />
+          {failed && (
+            <p role="alert" className="nx:[margin:0] nx:[max-width:40ch]">
+              Two runs weren’t found. Check their IDs, or remove them from the
+              batch, and import again.
+            </p>
+          )}
+          <div
+            aria-hidden="true"
+            className="nx:[height:calc(100svh-400px)] nx:[background:var(--nx-color-muted)]"
+          />
+        </DialogBody>
+        <DialogFooter>
+          <Button onClick={() => setFailed(true)}>Import</Button>
+        </DialogFooter>
+      </DialogContent>
+    </Dialog>
+  );
+}
+
+/**
+ * A tall panel near the height cap shows an error under its field. The field
+ * moves no further than it would if the panel were centred: half the panel's
+ * growth. Main session decision, from Current's round 3 measurement.
+ */
+export const TallPanelMovesNoMoreThanCentred: Story = {
+  render: () => <TallImportDialog />,
+  play: async ({ canvasElement }) => {
+    await userEvent.click(
+      within(canvasElement).getByRole('button', { name: 'Import a batch' })
+    );
+    const dialog = await within(document.body).findByRole('dialog', {
+      name: 'Import a batch',
+    });
+    await settled(dialog);
+    const field = within(dialog).getByRole('textbox', {
+      name: 'Batch run IDs',
+    });
+    const cap = window.innerHeight - 64;
+    const heightBefore = dialog.getBoundingClientRect().height;
+    const fieldBefore = field.getBoundingClientRect().top;
+
+    await userEvent.click(
+      within(dialog).getByRole('button', { name: 'Import' })
+    );
+    await expect(within(dialog).getByRole('alert')).toBeVisible();
+    const heightAfter = dialog.getBoundingClientRect().height;
+    const growth = heightAfter - heightBefore;
+    // Both heights stay under the cap, so a centred panel would move up by
+    // half the growth.
+    await expect(heightBefore).toBeGreaterThan(cap - 160);
+    await expect(heightAfter).toBeLessThan(cap);
+    await expect(growth).toBeGreaterThan(20);
+    const centredMove = growth / 2;
+    const fieldMove = fieldBefore - field.getBoundingClientRect().top;
+    await expect(fieldMove).toBeLessThanOrEqual(centredMove + 0.5);
+    // The panel keeps the cap's 32px margin below it.
+    await expect(
+      window.innerHeight - dialog.getBoundingClientRect().bottom
+    ).toBeGreaterThanOrEqual(32 - 0.5);
+
+    await userEvent.keyboard('{Escape}');
+    await waitFor(() => expect(dialog).not.toBeInTheDocument());
+  },
+};
+
 export const WithDataAttributes: Story = {
   render: () => (
     <Dialog>

@@ -17,10 +17,11 @@ const partClasses = {
   // The panel is the container its footer queries. It never clips, so the
   // dim layer that dialog-presence draws covers its border. Its top edge sits
   // at --nx-overlay-top, so content that grows moves only what is below it.
-  // A panel too tall to keep the height cap's margin below it moves up until
-  // it does, which the cap always allows.
+  // A panel tall enough that centring would put it higher is centred, so it
+  // never sits lower than centring would. A capped panel keeps the cap's
+  // margin at each edge.
   content:
-    'nx:@container nx:fixed nx:[top:var(--nx-overlay-top)] nx:left-1/2 nx:[translate:-50%_min(0px,calc((100svh+var(--nx-overlay-max-height))/2-var(--nx-overlay-top)-100%))] nx:flex nx:flex-col nx:box-border nx:[min-height:0] nx:[max-height:var(--nx-overlay-max-height)] nx:[border:var(--nx-borderwidth-default)_solid_var(--nx-color-border-default)] nx:[border-radius:var(--nx-radius-overlay)] nx:[background:var(--nx-color-container)] nx:[color:var(--nx-color-foreground)] nx:[box-shadow:var(--nx-shadow-overlay)] nx:[font:var(--nx-typography-font-body)] nx:[z-index:var(--nx-z-index-modal)] nx:outline-hidden nx:dialog-presence',
+    'nx:@container nx:fixed nx:[top:var(--nx-overlay-top)] nx:left-1/2 nx:[translate:-50%_min(0px,calc((100svh-100%)/2-var(--nx-overlay-top)))] nx:flex nx:flex-col nx:box-border nx:[min-height:0] nx:[max-height:var(--nx-overlay-max-height)] nx:[border:var(--nx-borderwidth-default)_solid_var(--nx-color-border-default)] nx:[border-radius:var(--nx-radius-overlay)] nx:[background:var(--nx-color-container)] nx:[color:var(--nx-color-foreground)] nx:[box-shadow:var(--nx-shadow-overlay)] nx:[font:var(--nx-typography-font-body)] nx:[z-index:var(--nx-z-index-modal)] nx:outline-hidden nx:dialog-presence',
   // Fills the panel. The body scrolls while the header and footer fit. When
   // they leave the body no room, this scrolls instead, so every control stays
   // reachable. Like the body, it stops a control 20px short of its edge, so
