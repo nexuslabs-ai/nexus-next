@@ -68,9 +68,9 @@ const pairList = distinct([
   ),
   ...on('foreground', SURFACES, 'body'),
   // The lab's lesson status text (Completed, Current) is body-weight caption
-  // text inside a lesson control: on its chosen (secondary) and pressed fills.
-  // Its rest and hover fills are already body pairs below.
-  ...on('foreground', ['secondary-background', 'background-active'], 'body'),
+  // text inside a lesson control: on its pressed fill. A chosen lesson is
+  // outlined on the card, and its rest and hover fills are already body pairs.
+  ...on('foreground', ['background-active'], 'body'),
   // Destructive Button label on its rest, hover and pressed fills.
   ...on(
     'error-foreground',
@@ -105,11 +105,10 @@ const pairList = distinct([
   ]),
   ...edges('error-border', [...SURFACES, 'error-subtle']),
   ...edges('disabled-foreground', ['disabled']),
-  // The lab's active lesson marker ring, on a frame Card and on the lesson
-  // control's chosen, hover and pressed fills.
+  // The lab's active lesson marker ring, on a frame Card, where a lesson
+  // rests whether chosen or not, and on the lesson's hover and pressed fills.
   ...edges('primary-subtle-foreground', [
     'container',
-    'secondary-background',
     'background-hover',
     'background-active',
   ]),

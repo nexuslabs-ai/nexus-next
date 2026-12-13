@@ -829,10 +829,10 @@ export const TitleToDescriptionGap: Story = {
       await expect(box(description).top - box(title).bottom, `${id}: gap`).toBe(
         8
       );
-      await expect(lines.at(-1)!.bottom, `${id}: last line`).toBeCloseTo(
-        box(title).bottom,
-        0
-      );
+      await expect(
+        lines[lines.length - 1]!.bottom,
+        `${id}: last line`
+      ).toBeCloseTo(box(title).bottom, 0);
     }
     const wrapped = within(canvasElement).getByTestId('wrapped-title');
     await expect(

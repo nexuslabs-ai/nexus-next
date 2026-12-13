@@ -45,6 +45,8 @@ const toolbarClasses =
   'nx:flex nx:flex-wrap nx:items-center nx:justify-between nx:[gap:var(--nx-spacing-2)] nx:[padding:var(--nx-spacing-2)_var(--nx-spacing-4)] nx:[border-block-end:var(--nx-borderwidth-default)_solid_var(--nx-color-border-default)]';
 const rowClasses =
   'nx:flex nx:flex-wrap nx:items-center nx:[gap:var(--nx-control-gap)]';
+// In a card under 30rem (480px) the next actions stack at full width.
+const actionRowClasses = `${rowClasses} nx:@max-[30rem]:flex-col nx:@max-[30rem]:items-stretch`;
 const shellClasses =
   'nx:mx-auto nx:box-border nx:grid nx:w-full nx:max-w-[1120px] nx:grid-cols-1 nx:items-start nx:[gap:var(--nx-spacing-6)] nx:[padding:var(--nx-spacing-4)] nx:md:grid-cols-[240px_minmax(0,1fr)] nx:md:[padding:var(--nx-spacing-6)]';
 const sidebarClasses = 'nx:hidden nx:min-w-0 nx:md:block';
@@ -58,7 +60,9 @@ const narrowOnlyClasses = 'nx:md:hidden';
 const linkListClasses =
   'nx:m-0 nx:flex nx:list-none nx:flex-col nx:p-0 nx:[gap:var(--nx-spacing-1)]';
 const linkTextClasses = 'nx:w-full nx:min-w-0 nx:text-start';
-const courseListClasses = 'nx:grid nx:grid-cols-1 nx:[gap:var(--nx-spacing-6)]';
+// As many 20rem columns as fit, so wide screens show courses side by side.
+const courseListClasses =
+  'nx:grid nx:[grid-template-columns:repeat(auto-fill,minmax(min(100%,20rem),1fr))] nx:[gap:var(--nx-spacing-6)]';
 const courseTextClasses = 'nx:grid nx:min-w-0 nx:[gap:var(--nx-spacing-1)]';
 const mediaClasses =
   'nx:block nx:[aspect-ratio:var(--nx-media-ratio)] nx:[overflow:clip] nx:[background:var(--nx-color-muted)]';
@@ -66,11 +70,13 @@ const placeholderClasses =
   'nx:flex nx:flex-col nx:items-center nx:justify-center nx:text-center nx:[gap:var(--nx-spacing-2)] nx:[aspect-ratio:var(--nx-media-ratio)] nx:[padding:var(--nx-spacing-4)] nx:[background:var(--nx-color-muted)] nx:[color:var(--nx-color-muted-foreground)] nx:[font:var(--nx-typography-font-caption)]';
 const iconClasses = 'nx:shrink-0 nx:size-[var(--nx-icon-size-md)]';
 const stripClasses =
-  'nx:m-0 nx:flex nx:list-none nx:flex-col nx:items-start nx:p-0 nx:[gap:var(--nx-spacing-2)] nx:@min-[30rem]:flex-row nx:@min-[30rem]:flex-wrap nx:@min-[30rem]:items-stretch';
+  'nx:m-0 nx:flex nx:list-none nx:flex-col nx:items-stretch nx:p-0 nx:[gap:var(--nx-spacing-2)] nx:@min-[30rem]:flex-row nx:@min-[30rem]:flex-wrap';
 const stepItemClasses = 'nx:flex nx:min-w-0 nx:max-w-full';
+// The text keeps at least 6em beside the marker. Narrower, it wraps under the
+// marker and takes the control's width, so words do not break.
 const stepClasses =
-  'nx:flex nx:min-w-0 nx:items-center nx:text-start nx:[gap:var(--nx-spacing-3)]';
-const stepTextClasses = 'nx:flex nx:min-w-0 nx:flex-col';
+  'nx:flex nx:min-w-0 nx:flex-wrap nx:items-center nx:text-start nx:[gap:var(--nx-spacing-3)]';
+const stepTextClasses = 'nx:flex nx:min-w-0 nx:flex-col nx:[flex:1_1_6em]';
 const stepLabelClasses =
   'nx:inline-flex nx:items-center nx:[gap:var(--nx-spacing-1)] nx:[font:var(--nx-typography-font-caption)]';
 const markerBaseClasses =
@@ -289,7 +295,8 @@ function LessonStrip({
                 role="radio"
                 aria-checked={chosen}
                 tabIndex={lesson.id === tabStopId ? 0 : -1}
-                variant={chosen ? 'secondary' : 'ghost'}
+                variant={chosen ? 'outline' : 'ghost'}
+                className="nx:w-full nx:justify-start"
                 aria-current={lesson.progress === 'active' ? 'step' : undefined}
                 onClick={() => onChoose(lesson.id)}
                 onKeyDown={moveChoice}
@@ -535,7 +542,7 @@ function CourseCard({
           />
           {nextLesson && target ? (
             <div className={actionStackClasses}>
-              <div className={rowClasses}>
+              <div className={actionRowClasses}>
                 <Button
                   endIcon={<ArrowRightIcon />}
                   onClick={() => setResumed(target)}
@@ -654,7 +661,7 @@ function ToolbarToggle({
   return (
     <Button
       size="sm"
-      variant={pressed ? 'default' : 'secondary'}
+      variant={pressed ? 'outline' : 'ghost'}
       aria-pressed={pressed}
       onClick={onPress}
     >

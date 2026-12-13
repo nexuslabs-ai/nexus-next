@@ -752,7 +752,7 @@ export function Gallery() {
               <Button
                 key={value}
                 size="sm"
-                variant={value === textSize ? 'default' : 'secondary'}
+                variant={value === textSize ? 'outline' : 'ghost'}
                 aria-pressed={value === textSize}
                 onClick={() => setTextSize(value)}
               >

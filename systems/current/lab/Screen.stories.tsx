@@ -1,6 +1,8 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import { expect, fn, userEvent, waitFor, within } from 'storybook/test';
 
+import { SystemScope } from '../scope/scope.tsx';
+
 import {
   completedCourse,
   enrolledCourses,
@@ -94,6 +96,34 @@ function lessonChoice(card: HTMLElement) {
   };
 }
 
+/**
+ * Checks that only `lesson` draws the control-border edge, so the choice has a
+ * 3:1 indicator on the card, and that every other lesson draws no edge.
+ */
+async function expectChosenEdge(card: HTMLElement, lesson: HTMLElement) {
+  const radios = within(card).getAllByRole('radio');
+  await expect(radios.length).toBeGreaterThan(1);
+  // The edge color moves over the state duration; read it once it settles.
+  await Promise.all(
+    radios.flatMap((radio) =>
+      radio.getAnimations().map(({ finished }) => finished)
+    )
+  );
+  const edge = scopeColor(lesson, 'control-border');
+  for (const radio of radios) {
+    const style = getComputedStyle(radio);
+    const name = radio.textContent ?? '';
+    if (radio === lesson) {
+      await expect(style.borderTopColor, name).toBe(edge);
+      await expect(style.borderTopStyle, name).toBe('solid');
+      await expect(parseFloat(style.borderTopWidth), name).toBeGreaterThan(0);
+      continue;
+    }
+    await expect(style.borderTopColor, name).not.toBe(edge);
+    await expect(style.borderTopColor, name).toBe('rgba(0, 0, 0, 0)');
+  }
+}
+
 /** Checks that `lesson` is the one checked lesson and the group's one Tab stop. */
 async function expectChosen(card: HTMLElement, lesson: HTMLElement) {
   const { checked, tabStops } = lessonChoice(card);
@@ -152,7 +182,8 @@ async function atViewportWidth(width: number, check: () => Promise<void>) {
 
 /**
  * Sizes the frame so the lesson strip's query container is `width` px wide.
- * Each pass widens the frame by what the container still lacks.
+ * The frame starts that wide, so the course list holds one column, then each
+ * pass widens it by what the container still lacks.
  */
 async function stripContainerAt(
   frame: HTMLElement,
@@ -160,6 +191,7 @@ async function stripContainerAt(
   width: number
 ) {
   const container = strip.parentElement as HTMLElement;
+  frame.style.width = `${width}px`;
   for (let pass = 0; pass < 3; pass++) {
     const missing = width - box(container).width;
     if (missing === 0) break;
@@ -602,7 +634,7 @@ export const LongLessonTitles: Story = {
       new RegExp(longLesson.title.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'))
     );
     const strip = control.closest('ol') as HTMLElement;
-    const widths = [400, 640];
+    const widths = [400, 560];
     await expect(widths).toHaveLength(2);
     for (const width of widths) {
       await stripContainerAt(canvas.getByTestId('frame'), strip, width);
@@ -639,7 +671,7 @@ export const LessonStripStacks: Story = {
     );
     const frame = canvas.getByTestId('frame');
 
-    await stripContainerAt(frame, strip, 640);
+    await stripContainerAt(frame, strip, 560);
     await expect(getComputedStyle(strip).flexDirection).toBe('row');
     const [first, second] = items.map(box);
     await expect(Math.abs(first!.top - second!.top)).toBeLessThan(1);
@@ -647,6 +679,10 @@ export const LessonStripStacks: Story = {
     for (const control of controls) {
       await expect(box(control).height).toBeGreaterThanOrEqual(44);
     }
+
+    // In rows each lesson takes its content's width.
+    const rowWidths = controls.map((control) => box(control).width);
+    await expect(Math.min(...rowWidths)).toBeLessThan(box(strip).width / 2);
 
     await stripContainerAt(frame, strip, 400);
     await expect(getComputedStyle(strip).flexDirection).toBe('column');
@@ -657,8 +693,18 @@ export const LessonStripStacks: Story = {
       );
       await expect(rows[i]!.left, `lesson ${i + 1}`).toBe(rows[0]!.left);
     }
+    // In a column every lesson takes the list's width, its content at the start.
     for (const control of controls) {
       await expect(box(control).height).toBeGreaterThanOrEqual(44);
+      await expect(box(control).width, control.textContent ?? '').toBeCloseTo(
+        box(strip).width,
+        0
+      );
+      const marker = within(control).getByText(/^\d$/);
+      await expect(
+        box(marker).left - box(control).left,
+        control.textContent ?? ''
+      ).toBe(21);
     }
 
     const current = controls.filter(
@@ -676,9 +722,12 @@ export const ChosenLessonDrivesActions: Story = {
   play: async ({ canvasElement, args }) => {
     const calls = holdSaves(args.saveGoal);
     const card = courseCard(canvasElement, 'Drawing light and shadow');
+    await expectChosenEdge(card, lessonControl(card, 3));
     const chosen = lessonControl(card, 4);
     await userEvent.click(chosen);
     await expectChosen(card, chosen);
+    // The edge moves with the choice, and the hover fill does not replace it.
+    await expectChosenEdge(card, chosen);
     await expect(lessonControl(card, 3)).toHaveAttribute(
       'aria-current',
       'step'
@@ -799,6 +848,140 @@ export const CourseNavigation: Story = {
           canvas.getByRole('heading', { level: 2, name: 'Reading rhythm' })
         ).toHaveFocus()
       );
+    });
+  },
+};
+
+/** The lab's screen: the enrolled courses, then the completed one. */
+const screenCourses = [...enrolledCourses, completedCourse];
+
+/** The proving screen in a bare scope at a text size, as the lab shows it. */
+function LabScope({
+  uiFontSize,
+  ...args
+}: CourseOverviewProps & { uiFontSize: number }) {
+  return (
+    <SystemScope
+      mode="light"
+      preferences={{ uiFontSize, codeFontSize: uiFontSize }}
+    >
+      <CourseOverview {...args} />
+    </SystemScope>
+  );
+}
+
+/** The client rects of each word in `root`'s text, word by word. */
+function wordRects(root: Element) {
+  const words: { word: string; rects: DOMRect[] }[] = [];
+  const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
+  for (let node = walker.nextNode(); node; node = walker.nextNode()) {
+    for (const match of (node.textContent ?? '').matchAll(/\S+/g)) {
+      const range = document.createRange();
+      range.setStart(node, match.index);
+      range.setEnd(node, match.index + match[0].length);
+      words.push({
+        word: match[0],
+        rects: [...range.getClientRects()].filter((rect) => rect.width > 0),
+      });
+    }
+  }
+  return words;
+}
+
+/**
+ * At 320px with 200% text, no lesson word breaks across lines: when the text
+ * beside the marker would be too narrow, it wraps under the marker and takes
+ * the control's full width.
+ */
+export const LessonWordsStayWhole: Story = {
+  tags: testOnlyTags,
+  parameters: { systemScope: false },
+  args: { courses: screenCourses },
+  render: (args) => <LabScope {...args} uiFontSize={32} />,
+  play: async ({ canvasElement }) => {
+    await document.fonts.ready;
+    await atViewportWidth(320, async () => {
+      const strips = within(canvasElement).getAllByRole('radiogroup', {
+        name: 'Lessons',
+      });
+      await expect(strips).toHaveLength(screenCourses.length);
+      const words = strips.flatMap(wordRects);
+      await expect(words.length, 'words checked').toBeGreaterThan(40);
+      const split = words
+        .filter(({ rects }) => new Set(rects.map((r) => r.top)).size > 1)
+        .map(({ word }) => word);
+      await expect(split, `${words.length} words checked`).toEqual([]);
+    });
+  },
+};
+
+/**
+ * At 1440 by 900 the courses sit two to a row, so each enrolled course's next
+ * step shows in the first screen.
+ */
+export const NextStepsInFirstScreen: Story = {
+  tags: testOnlyTags,
+  parameters: { systemScope: false },
+  args: { courses: screenCourses },
+  render: (args) => <LabScope {...args} uiFontSize={16} />,
+  play: async ({ canvasElement }) => {
+    await document.fonts.ready;
+    const { page: browser } = await import('vitest/browser');
+    const { innerWidth, innerHeight } = window;
+    try {
+      await browser.viewport(1440, 900);
+      await waitFor(() => expect(window.innerWidth).toBe(1440));
+      const actions = within(canvasElement).getAllByRole('button', {
+        name: 'Continue lesson',
+      });
+      await expect(actions).toHaveLength(enrolledCourses.length);
+      for (const action of actions) {
+        await expect(box(action).bottom).toBeLessThanOrEqual(900);
+      }
+    } finally {
+      await browser.viewport(innerWidth, innerHeight);
+    }
+  },
+};
+
+/**
+ * In a card under 480px the next actions stack at full width, Continue lesson
+ * first, as the Dialog footer does. In a wider card they share one row.
+ */
+export const CardActionsStack: Story = {
+  tags: testOnlyTags,
+  parameters: { systemScope: false },
+  args: { courses: [enrolledCourses[0]!] },
+  render: (args) => <LabScope {...args} uiFontSize={16} />,
+  play: async ({ canvasElement }) => {
+    const card = courseCard(canvasElement, 'Drawing light and shadow');
+    const actions = () => {
+      const next = within(card).getByRole('button', {
+        name: 'Continue lesson',
+      });
+      const goal = within(card).getByRole('button', {
+        name: 'Set learning goal',
+      });
+      return { next, goal, row: next.parentElement as HTMLElement };
+    };
+
+    await atViewportWidth(390, async () => {
+      const { next, goal, row } = actions();
+      await expect(box(card).width).toBeLessThan(480);
+      await expect(box(next).bottom).toBeLessThanOrEqual(box(goal).top);
+      for (const button of [next, goal]) {
+        await expect(box(button).width, button.textContent ?? '').toBeCloseTo(
+          box(row).width,
+          0
+        );
+      }
+    });
+
+    await atViewportWidth(640, async () => {
+      const { next, goal } = actions();
+      await expect(box(card).width).toBeGreaterThanOrEqual(480);
+      await expect(Math.abs(box(next).top - box(goal).top)).toBeLessThan(1);
+      await expect(box(goal).left).toBeGreaterThan(box(next).right);
     });
   },
 };

@@ -968,7 +968,7 @@ export const TitleToDescriptionGap: Story = {
       if (trigger === 'Open wrapped title') {
         await expect(lines.length, trigger).toBeGreaterThan(1);
       }
-      await expect(lines.at(-1)!.bottom, trigger).toBeCloseTo(
+      await expect(lines[lines.length - 1]!.bottom, trigger).toBeCloseTo(
         box(title).bottom,
         0
       );
