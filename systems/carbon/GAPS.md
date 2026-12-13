@@ -1033,6 +1033,13 @@ ports Sodium's named exports, Radix primitives and props. `close-icon.tsx` and
   scope, Dialog renders nothing while the element is null, so an initially open
   dialog never mounts in `document.body` first. Outside a scope, Dialog renders
   in `document.body`, where no tokens apply.
+- **Scrim press.** A press on the scrim never moves focus, so a Dialog that
+  refuses to close keeps focus where it was. Without it, the press lands outside
+  the focus trap and focus drops to the page. The recipe says nothing about it.
+  `ScrimPressKeepsFocus` covers it with a real pointer. Reason: Main session
+  decision, matching Current's `DialogOverlay` (`d3d8e2bf` as Main named it,
+  and `86193b2c` where `git log -S` finds the code, on
+  `claude/current-system-55cbe0`).
 - **Labels in stories.** There is no Label component, so the stories use native
   `<label>` elements.
 - **Stories.** Every Sodium story is ported. `PanelGeometry` now checks

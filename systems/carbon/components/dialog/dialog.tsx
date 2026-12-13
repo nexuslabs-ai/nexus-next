@@ -116,9 +116,15 @@ function enter(element: HTMLElement) {
 }
 
 /**
- * Semi-transparent backdrop behind the dialog.
+ * Semi-transparent backdrop behind the dialog. A press on it never moves
+ * focus, so a dialog that refuses to close keeps focus where it was.
  */
-function DialogOverlay({ className, ref, ...props }: DialogOverlayProps) {
+function DialogOverlay({
+  className,
+  ref,
+  onMouseDown,
+  ...props
+}: DialogOverlayProps) {
   const overlayRef = React.useCallback(
     (overlay: HTMLDivElement) => {
       enter(overlay);
@@ -126,6 +132,12 @@ function DialogOverlay({ className, ref, ...props }: DialogOverlayProps) {
     },
     [ref]
   );
+
+  function keepFocus(event: React.MouseEvent<HTMLDivElement>) {
+    event.preventDefault();
+    onMouseDown?.(event);
+  }
+
   return (
     <DialogPrimitive.Overlay
       data-slot="dialog-overlay"
@@ -133,6 +145,7 @@ function DialogOverlay({ className, ref, ...props }: DialogOverlayProps) {
       className={cn(partClasses.overlay, className)}
       ref={overlayRef}
       {...props}
+      onMouseDown={keepFocus}
     />
   );
 }

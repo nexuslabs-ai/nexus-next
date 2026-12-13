@@ -5,7 +5,7 @@ import type { Meta, StoryObj } from '@storybook/react-vite';
 import { expect, fn, userEvent, waitFor, within } from 'storybook/test';
 
 import { pressKeys } from '../../.storybook/keyboard.ts';
-import { clickAtCentre } from '../../.storybook/pointer.ts';
+import { clickAtCentre, pointerClick } from '../../.storybook/pointer.ts';
 import { resolvedColor } from '../../.storybook/scope-colors.tsx';
 import { chWidth, lineWidths } from '../../.storybook/text-metrics.ts';
 import { SystemScope } from '../../scope/scope.tsx';
@@ -3243,5 +3243,37 @@ export const DarkOpenAccessibility: Story = {
     await expect(dim.backgroundColor).toBe(
       getComputedStyle(overlay).backgroundColor
     );
+  },
+};
+
+// A Dialog that refuses to close must keep focus when its scrim is pressed.
+// The press lands on the scrim, outside the focus trap, so it needs a real one.
+export const ScrimPressKeepsFocus: Story = {
+  render: () => (
+    <Dialog defaultOpen>
+      <DialogContent
+        title="Unsaved changes"
+        onInteractOutside={(event) => event.preventDefault()}
+      >
+        <DialogBody>
+          <Input aria-label="Run label" defaultValue="Nightly export" />
+        </DialogBody>
+      </DialogContent>
+    </Dialog>
+  ),
+  play: async () => {
+    const dialog = await within(document.body).findByRole('dialog', {
+      name: 'Unsaved changes',
+    });
+    const field = within(dialog).getByRole('textbox', { name: 'Run label' });
+    field.focus();
+    await expect(field).toHaveFocus();
+
+    const scrim = document.querySelector(
+      '[data-slot="dialog-overlay"]'
+    ) as HTMLElement;
+    await pointerClick(scrim, { x: 4, y: 4 });
+    await expect(dialog).toHaveAttribute('data-state', 'open');
+    await expect(field).toHaveFocus();
   },
 };
