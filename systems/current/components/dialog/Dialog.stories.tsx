@@ -139,35 +139,9 @@ async function expectInside(inner: Edges, outer: Edges, label: string) {
   );
 }
 
-/**
- * Expects `rect` where the panel's scroll area shows it: inside its visible
- * box, with each corner inside the area's rounded corners, which clip too.
- */
-async function expectInScrollArea(
-  rect: Edges,
-  scroll: HTMLElement,
-  label: string
-) {
-  const area = visibleBox(scroll);
-  await expectInside(rect, area, label);
-  const radius = parseFloat(getComputedStyle(scroll).borderTopLeftRadius);
-  for (const x of [rect.left, rect.right]) {
-    for (const y of [rect.top, rect.bottom]) {
-      const centerX = Math.min(
-        Math.max(x, area.left + radius),
-        area.right - radius
-      );
-      const centerY = Math.min(
-        Math.max(y, area.top + radius),
-        area.bottom - radius
-      );
-      await expect(
-        Math.hypot(x - centerX, y - centerY),
-        `${label} corner at ${x.toFixed(1)}, ${y.toFixed(1)}`
-      ).toBeLessThanOrEqual(radius + 0.01);
-    }
-  }
-}
+/** Expects `rect` inside the part of the panel's scroll area that shows. */
+const expectInScrollArea = (rect: Edges, scroll: HTMLElement, label: string) =>
+  expectInside(rect, visibleBox(scroll), label);
 
 /** A control's hit area, the `hit-area` layer centered on the control. */
 function hitArea(control: HTMLElement): Edges {
@@ -739,8 +713,8 @@ export const CloseButtonFocus: Story = {
       dialog.querySelector('[data-slot="dialog-header"]')
     ).toContainElement(closeButton);
 
-    // Its outline and hit area stay inside the panel's scroll area, whose
-    // edges and rounded corners clip what it holds.
+    // Its outline and hit area stay inside the panel's scroll area, which
+    // clips what it holds.
     const scroll = part(dialog, 'dialog-scroll');
     await expectInScrollArea(
       grown(box(closeButton), outlineReach(closeButton)),

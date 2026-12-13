@@ -1280,9 +1280,11 @@ panel's top anchor and a scroll area for a full panel.
   header and footer leave the body no room, it scrolls all three, so every
   action stays reachable. The body then keeps only its 48px of padding and
   scrolls inside it (see Open items). This matches Carbon `f4084ad3`, element
-  name included. Current adds rounded corners: the scroll area takes the panel's
-  inner radius, 17px, so a scrollbar stays inside the panel's curve. The close
-  action's outline and hit area stay inside that curve at 100% and 200% text.
+  name included. The scroll area clips at its edges, and the close action's
+  outline and hit area stay inside them at 100% and 200% text. On a system
+  with classic scrollbars, the area's scrollbar runs square into the panel's
+  rounded corners while it scrolls, as Carbon's does. A radius on the area
+  clips its content but not its scrollbar in Chromium, so none is set.
   `NarrowLargeTextReachesFooter` scrolls and tabs to each footer action at
   320×640 with 200% text. `CloseButtonFocus` and `HeaderFitsNarrowLargeText`
   hold the close action inside the area, and the lab check's reach run presses
