@@ -383,6 +383,31 @@ function DialogsSection() {
             </DialogFooter>
           </DialogContent>
         </Dialog>
+        <Dialog>
+          <DialogTrigger asChild>
+            <Button variant="secondary">Open long-title dialog</Button>
+          </DialogTrigger>
+          <DialogContent>
+            <DialogHeader>
+              <DialogTitle>
+                Rename the orders-daily pipeline that syncs Postgres to the
+                warehouse
+              </DialogTitle>
+              <DialogDescription>
+                The new name shows in the pipeline list, in every run of this
+                pipeline and in each alert about its runs. Dashboards and saved
+                queries that use the old name keep working until the next
+                deploy.
+              </DialogDescription>
+            </DialogHeader>
+            <DialogFooter>
+              <DialogClose asChild>
+                <Button variant="secondary">Cancel</Button>
+              </DialogClose>
+              <Button>Rename pipeline</Button>
+            </DialogFooter>
+          </DialogContent>
+        </Dialog>
       </div>
     </Section>
   );

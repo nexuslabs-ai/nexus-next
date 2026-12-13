@@ -16,6 +16,10 @@ const partClasses = {
     'nx:fixed nx:[inset:0] nx:[z-index:var(--nx-z-index-modal)] nx:scrim-presence',
   content:
     'nx:fixed nx:top-1/2 nx:left-1/2 nx:-translate-x-1/2 nx:-translate-y-1/2 nx:flex nx:flex-col nx:box-border nx:[min-height:0] nx:[width:calc(100%-32px)] nx:[max-height:calc(100svh-64px)] nx:[border:var(--nx-borderwidth-default)_solid_var(--nx-color-border-default)] nx:[border-radius:var(--nx-radius-default)] nx:[background:var(--nx-color-popover)] nx:[color:var(--nx-color-foreground)] nx:[box-shadow:none] nx:[font:var(--nx-typography-font-body-sm)] nx:[z-index:var(--nx-z-index-modal)] nx:outline-hidden nx:dialog-presence',
+  // Fills the panel, which never clips. The body scrolls while the header and
+  // footer fit. When they leave the body no room, this scrolls instead, so
+  // every control stays reachable.
+  scroll: 'nx:flex nx:flex-col nx:[min-height:0] nx:overflow-y-auto',
   // Row 1 holds the title, meta and close action. A description takes row 2.
   header:
     'nx:grid nx:shrink-0 nx:[grid-template-columns:minmax(0,1fr)] nx:items-center nx:box-border nx:[min-width:0] nx:[min-height:var(--nx-layout-header-height)] nx:[column-gap:12px] nx:[padding:5px_12px] nx:[border-block-end:var(--nx-borderwidth-default)_solid_var(--nx-color-border-default)]',
@@ -231,18 +235,20 @@ function DialogContent({
         onEscapeKeyDown={dismissUnlessComposing}
         {...props}
       >
-        <DialogCloseContext value={showCloseButton}>
-          {showGeneratedHeader && (
-            <DialogHeader>
-              {title != null && <DialogTitle>{title}</DialogTitle>}
-              {description != null && (
-                <DialogDescription>{description}</DialogDescription>
-              )}
-            </DialogHeader>
-          )}
-          {showGeneratedBody && <DialogBody>{body}</DialogBody>}
-          {children}
-        </DialogCloseContext>
+        <div data-slot="dialog-scroll" className={partClasses.scroll}>
+          <DialogCloseContext value={showCloseButton}>
+            {showGeneratedHeader && (
+              <DialogHeader>
+                {title != null && <DialogTitle>{title}</DialogTitle>}
+                {description != null && (
+                  <DialogDescription>{description}</DialogDescription>
+                )}
+              </DialogHeader>
+            )}
+            {showGeneratedBody && <DialogBody>{body}</DialogBody>}
+            {children}
+          </DialogCloseContext>
+        </div>
       </DialogPrimitive.Content>
     </DialogPortal>
   );

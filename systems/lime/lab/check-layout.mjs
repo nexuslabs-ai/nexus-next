@@ -1,6 +1,7 @@
 // Opens the built lab's gallery and screen at 320px, phone and desktop widths,
 // at 100% and 200% text, and fails on horizontal page scroll or text that
-// overflows its control. It also checks that each lab option is one toggle.
+// overflows its control, or a Dialog part that ends below its panel. It also
+// checks that each lab option is one toggle.
 // The lab's layout script builds the lab, then runs this check.
 import { createReadStream, existsSync, statSync } from 'node:fs';
 import { createServer } from 'node:http';
@@ -142,6 +143,32 @@ const pageOverflow = () => {
     : [];
 };
 
+/**
+ * Vertical dialog rule: the bottom of every `[data-slot^=dialog-]` part of an
+ * open dialog can be brought inside its panel. Each part's end is scrolled
+ * into view, which moves any scroll area between it and the panel, and the
+ * part fails if its bottom still ends past the panel's bottom. A footer pushed
+ * below a panel that cannot scroll fails, so it can never be off screen and
+ * out of reach.
+ */
+const dialogPartsInside = () => {
+  const panel = document.querySelector('[role=dialog]');
+  if (!panel) return [];
+  const failures = [];
+  for (const part of panel.querySelectorAll('[data-slot^="dialog-"]')) {
+    if (part.getClientRects().length === 0) continue;
+    part.scrollIntoView({ block: 'end', inline: 'nearest' });
+    const below =
+      part.getBoundingClientRect().bottom -
+      panel.getBoundingClientRect().bottom;
+    if (below > 1) {
+      const slot = part.getAttribute('data-slot');
+      failures.push(`${slot} ends ${Math.round(below)}px below the panel`);
+    }
+  }
+  return failures;
+};
+
 async function checkRun(browser, viewport, text) {
   const page = await browser.newPage({ viewport });
   const failures = [];
@@ -181,6 +208,7 @@ async function checkRun(browser, viewport, text) {
         const found = [
           ...(await page.evaluate(pageOverflow)),
           ...(await page.evaluate(findOverflows, MIN_FIELD_WIDTH)),
+          ...(await page.evaluate(dialogPartsInside)),
         ];
         failures.push(...found.map((message) => `${mode} ${name}: ${message}`));
         await page.keyboard.press('Escape');
@@ -210,6 +238,7 @@ async function checkRun(browser, viewport, text) {
       const found = [
         ...(await page.evaluate(pageOverflow)),
         ...(await page.evaluate(findOverflows, MIN_FIELD_WIDTH)),
+        ...(await page.evaluate(dialogPartsInside)),
       ];
       failures.push(...found.map((message) => `screen ${name}: ${message}`));
       await page.keyboard.press('Escape');

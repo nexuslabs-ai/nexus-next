@@ -14,11 +14,17 @@ import { containsComposedSlot } from './overlay-layout.ts';
 const partClasses = {
   overlay:
     'nx:fixed nx:[inset:0] nx:[z-index:var(--nx-z-index-modal)] nx:[background:var(--nx-color-overlay)] nx:scrim-presence',
-  // The transparent border draws the panel edge in forced colors. Padding and
-  // the close offsets are 1px smaller, so content sits 24px and the close 12px
-  // from the outer edge.
+  // The transparent border draws the panel edge in forced colors. The panel
+  // never clips: its scroll area does.
   content:
-    'nx:fixed nx:top-1/2 nx:left-1/2 nx:-translate-x-1/2 nx:-translate-y-1/2 nx:flex nx:[min-height:0] nx:flex-col nx:[gap:16px] nx:[width:calc(100vw-32px)] nx:[max-height:calc(100svh-64px)] nx:[padding:23px] nx:[border:1px_solid_transparent] nx:[border-radius:var(--nx-radius-sheet)] nx:[background:var(--nx-color-popover)] nx:[color:var(--nx-color-foreground)] nx:[box-shadow:var(--nx-shadow-overlay)] nx:[font:var(--nx-typography-font-body)] nx:[z-index:var(--nx-z-index-modal)] nx:outline-hidden nx:dialog-presence',
+    'nx:fixed nx:top-1/2 nx:left-1/2 nx:-translate-x-1/2 nx:-translate-y-1/2 nx:flex nx:[min-height:0] nx:flex-col nx:[width:calc(100vw-32px)] nx:[max-height:calc(100svh-64px)] nx:[border:1px_solid_transparent] nx:[border-radius:var(--nx-radius-sheet)] nx:[background:var(--nx-color-popover)] nx:[color:var(--nx-color-foreground)] nx:[box-shadow:var(--nx-shadow-overlay)] nx:[font:var(--nx-typography-font-body)] nx:[z-index:var(--nx-z-index-modal)] nx:outline-hidden nx:dialog-presence',
+  // Fills the panel. The body scrolls while the header and footer fit. When
+  // they leave the body no room, this scrolls instead, so every control stays
+  // reachable. Its padding and the close offsets are 1px smaller than the
+  // spec's, so content sits 24px and the close 12px from the panel's outer
+  // edge. The close is placed in it, so it scrolls with the header.
+  scroll:
+    'nx:relative nx:flex nx:flex-col nx:[gap:16px] nx:[min-height:0] nx:[padding:23px] nx:overflow-y-auto',
   header:
     'nx:flex nx:shrink-0 nx:flex-col nx:[gap:6px] nx:[padding-inline-end:32px]',
   headerMeta: 'nx:[color:var(--nx-color-muted-foreground-subtle)]',
@@ -231,18 +237,20 @@ function DialogContent({
         onEscapeKeyDown={dismissUnlessComposing}
         {...props}
       >
-        <DialogCloseContext value={showCloseButton}>
-          {showGeneratedHeader && (
-            <DialogHeader>
-              {title != null && <DialogTitle>{title}</DialogTitle>}
-              {description != null && (
-                <DialogDescription>{description}</DialogDescription>
-              )}
-            </DialogHeader>
-          )}
-          {showGeneratedBody && <DialogBody>{body}</DialogBody>}
-          {children}
-        </DialogCloseContext>
+        <div data-slot="dialog-scroll" className={partClasses.scroll}>
+          <DialogCloseContext value={showCloseButton}>
+            {showGeneratedHeader && (
+              <DialogHeader>
+                {title != null && <DialogTitle>{title}</DialogTitle>}
+                {description != null && (
+                  <DialogDescription>{description}</DialogDescription>
+                )}
+              </DialogHeader>
+            )}
+            {showGeneratedBody && <DialogBody>{body}</DialogBody>}
+            {children}
+          </DialogCloseContext>
+        </div>
       </DialogPrimitive.Content>
     </DialogPortal>
   );

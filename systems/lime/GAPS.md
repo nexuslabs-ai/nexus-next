@@ -414,8 +414,10 @@ Pairs live in `color/pairs.ts`. Light and dark use the same list.
   Metadata uses `muted-foreground-subtle`, the incidental pair the generator
   checks on `popover`.
 - **Height cap.** The spec caps the panel at `100dvh` minus 2rem and scrolls the
-  whole panel. Lime caps it at `calc(100svh - 64px)` and scrolls only the body,
-  so the header, close button and footer stay visible. `svh` keeps the cap
+  whole panel. Lime caps it at `calc(100svh - 64px)` and scrolls only the body
+  while the header and footer fit, so the header, close button and footer stay
+  visible. When they leave the body no room, the panel's scroll area scrolls
+  them all (see "Behavior ported from Ledger and Carbon"). `svh` keeps the cap
   steady while mobile browser chrome moves. `spec/LIME.md` approves this.
 - **Text colors.** The spec lists `--fg-2` for the description and no title
   color. The title inherits `foreground` from the panel, and the description
@@ -454,7 +456,7 @@ Pairs live in `color/pairs.ts`. Light and dark use the same list.
   source recipe declared `border: 0 solid transparent`, which has no width.
   Lime draws a 1px transparent border, so forced colors show the edge with no
   extra code path. Under border-box sizing the border moved content 1px inward,
-  so the padding is 23px and the close offsets are 11px. Content still sits
+  so the scroll area's padding is 23px and the close offsets are 11px. Content still sits
   24px and the close 12px from the outer edge, as in the spec. The width, the
   width caps and the height cap are outer sizes, so they are unchanged.
 - **Labels in stories.** Lime has no Label component, so the Dialog stories use
@@ -499,6 +501,7 @@ Carbon's on `claude/carbon-system-a76314` and Current's on
 | A press on the scrim of a Dialog that refuses to close keeps focus where it was                                                                       | Current `86193b2c` (`DialogOverlay`)                            | Dialog `ScrimPressKeepsFocus`                                                                                                                                 |
 | A Dialog footer that swaps in place takes a distinct `key` per footer                                                                                 | Current `86193b2c` (lab `GoalDialog`)                           | Not applicable: no lab Dialog footer swaps in place                                                                                                           |
 | Under forced colors the pending ring keeps its gap: a conic mask cuts it, not a transparent border side                                               | Ledger `8a0e1043`, a forced-colors bug in Current's round 4     | Button `PendingRingUnderForcedColors`                                                                                                                         |
+| A Dialog whose header and footer outgrow the height cap scrolls them all, so the footer stays reachable                                               | Carbon `f4084ad3`, found by Current                             | Dialog `NarrowLargeTextReachesFooter`, `HeaderAndFooterFixedWhenTheyFit`; `lab/check-layout.mjs` vertical dialog rule                                         |
 
 - **Pending against the spec.** `spec/LIME.md` (Deliberate adaptations) keeps
   the native-disabled pending policy and says focusable pending is not
@@ -536,6 +539,22 @@ Carbon's on `claude/carbon-system-a76314` and Current's on
   so React never reuses Keep editing's button as Save. Every Dialog footer in
   this system's lab is static: its actions change `disabled` or `loading`, and
   none swaps for another. There is nothing to key.
+- **Header and footer reach.** The header and footer don't shrink, and only
+  the body scrolled, so when they outgrew the height cap the footer ended
+  below the panel, off screen and out of reach. A new `dialog-scroll` part
+  fills the panel and holds the header, body and footer, as Carbon's does. The
+  body scrolls while they fit. When they don't, the scroll area scrolls them
+  all. The panel never clips. Its 23px padding and 16px gap move to the scroll
+  area, which is positioned, so the close button scrolls with the header.
+  Before the fix, at 320px and 200% text, the lab's long-title Dialog ended its
+  footer 523px below the panel, and the screen's "Delete connection" footer
+  32px below.
+- **Vertical dialog rule.** The layout check scrolls the end of each
+  `[data-slot^=dialog-]` part of an open Dialog into view, and fails a part
+  whose bottom still ends below the panel. A raw comparison would fail a
+  footer that sits below the panel until its scroll area scrolls. The
+  gallery's "Open long-title dialog" gives the check a header and footer that
+  outgrow the cap at 320px and 200% text.
 - **Real IME open.** `ComposingEscapeKeepsDialogOpen` uses synthetic events. An
   Escape from a real input method is untested.
 - **Lab proof.** The lab has no stories, so the layout check proves the toggles

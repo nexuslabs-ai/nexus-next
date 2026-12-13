@@ -4,6 +4,7 @@ import * as React from 'react';
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import { expect, fn, userEvent, waitFor, within } from 'storybook/test';
 
+import { SystemScope } from '../../scope/scope.tsx';
 import tokensCss from '../../styles/tokens.css?raw';
 import { Button } from '../button/button.tsx';
 import { Input } from '../input/input.tsx';
@@ -1643,5 +1644,192 @@ export const ScrimPressKeepsFocus: Story = {
       within(dialog).getByRole('button', { name: 'Discard' })
     );
     await waitFor(() => expect(dialog).not.toBeInTheDocument());
+  },
+};
+
+// ============================================
+// HEADER AND FOOTER REACH
+// ============================================
+
+type Box = { left: number; top: number; right: number; bottom: number };
+
+/** The named slot inside `root`. */
+const part = (root: ParentNode, slot: string) =>
+  root.querySelector<HTMLElement>(`[data-slot="${slot}"]`) as HTMLElement;
+
+/** The part of a box that it shows, inside its border and scrollbars. */
+function visibleBox(element: HTMLElement): Box {
+  const rect = element.getBoundingClientRect();
+  const left = rect.left + element.clientLeft;
+  const top = rect.top + element.clientTop;
+  return {
+    left,
+    top,
+    right: left + element.clientWidth,
+    bottom: top + element.clientHeight,
+  };
+}
+
+/** `box` grown by `by` on every side. */
+const grown = (box: Box, by: number): Box => ({
+  left: box.left - by,
+  top: box.top - by,
+  right: box.right + by,
+  bottom: box.bottom + by,
+});
+
+/** How far a focus ring reaches past its control: outline width plus offset. */
+const ringReach = (element: Element) =>
+  parseFloat(token(element, '--nx-borderwidth-focus')) +
+  parseFloat(token(element, '--nx-focus-offset'));
+
+async function expectInside(inner: Box, outer: Box, label: string) {
+  await expect(inner.left, `${label} left`).toBeGreaterThanOrEqual(
+    outer.left - 0.01
+  );
+  await expect(inner.top, `${label} top`).toBeGreaterThanOrEqual(
+    outer.top - 0.01
+  );
+  await expect(inner.right, `${label} right`).toBeLessThanOrEqual(
+    outer.right + 0.01
+  );
+  await expect(inner.bottom, `${label} bottom`).toBeLessThanOrEqual(
+    outer.bottom + 0.01
+  );
+}
+
+/**
+ * When the header and footer fit, only the body scrolls. The panel's scroll
+ * area has nothing to scroll, so the header and footer stay put.
+ */
+export const HeaderAndFooterFixedWhenTheyFit: Story = {
+  render: () => (
+    <Dialog>
+      <DialogTrigger asChild>
+        <Button variant="outline">Open run history</Button>
+      </DialogTrigger>
+      <DialogContent title="Run history" description="Every run of the sync.">
+        <DialogBody>
+          {Array.from({ length: 60 }).map((_, i) => (
+            <p key={i} className="nx:[margin:0]">
+              {`Table {i + 1}: orders_daily, replicated every 15 minutes.`}
+            </p>
+          ))}
+        </DialogBody>
+        <DialogFooter>
+          <DialogClose asChild>
+            <Button variant="outline">Close history</Button>
+          </DialogClose>
+        </DialogFooter>
+      </DialogContent>
+    </Dialog>
+  ),
+  play: async ({ canvasElement }) => {
+    const dialog = await openFrom(canvasElement, 'Open run history');
+    const scroll = part(dialog, 'dialog-scroll');
+    const body = part(dialog, 'dialog-body');
+    await expect(scroll.scrollHeight).toBe(scroll.clientHeight);
+    await expect(scroll.scrollWidth).toBe(scroll.clientWidth);
+    await expect(body.scrollHeight).toBeGreaterThan(body.clientHeight);
+
+    const header = part(dialog, 'dialog-header');
+    const footer = part(dialog, 'dialog-footer');
+    const headerTop = header.getBoundingClientRect().top;
+    const footerBottom = footer.getBoundingClientRect().bottom;
+    body.scrollTop = body.scrollHeight;
+    await expect(body.scrollTop).toBeGreaterThan(0);
+    await expect(scroll.scrollTop).toBe(0);
+    await expect(header.getBoundingClientRect().top).toBe(headerTop);
+    await expect(footer.getBoundingClientRect().bottom).toBe(footerBottom);
+
+    await userEvent.keyboard('{Escape}');
+    await waitFor(() => expect(dialog).not.toBeInTheDocument());
+  },
+};
+
+const narrowTitle =
+  'Rename the warehouse connection that every nightly export pipeline uses';
+
+/**
+ * At a 320px viewport with 200% text, the header and footer leave the body no
+ * room. The panel's scroll area then scrolls, so every footer action stays
+ * reachable, by scrolling and by Tab, with its focus ring in view.
+ */
+export const NarrowLargeTextReachesFooter: Story = {
+  parameters: { systemScope: false },
+  render: () => (
+    <SystemScope mode="light" preferences={{ uiFontSize: 28 }}>
+      <Dialog>
+        <DialogTrigger asChild>
+          <Button variant="outline">Open narrow rename</Button>
+        </DialogTrigger>
+        <DialogContent
+          title={narrowTitle}
+          description="The new name shows in the connection list, in every pipeline that uses this warehouse and in each alert about its runs."
+        >
+          <DialogFooter>
+            <DialogClose asChild>
+              <Button variant="outline">Cancel</Button>
+            </DialogClose>
+            <Button>Rename connection</Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
+    </SystemScope>
+  ),
+  play: async ({ canvasElement }) => {
+    const { page: browserPage } = await import('vitest/browser');
+    const restore = { width: window.innerWidth, height: window.innerHeight };
+    await browserPage.viewport(320, 640);
+    try {
+      await expect(document.documentElement.clientWidth).toBe(320);
+      const dialog = await openFrom(canvasElement, 'Open narrow rename');
+
+      // The panel fits the viewport.
+      await expectInside(
+        dialog.getBoundingClientRect(),
+        { left: 0, top: 0, right: 320, bottom: 640 },
+        'panel'
+      );
+
+      // The header and footer overflow the panel, so its scroll area scrolls.
+      const scroll = part(dialog, 'dialog-scroll');
+      await expect(scroll.scrollHeight).toBeGreaterThan(scroll.clientHeight);
+
+      // Each footer action scrolls into view inside the panel.
+      const actions = [
+        within(dialog).getByRole('button', { name: 'Cancel' }),
+        within(dialog).getByRole('button', { name: 'Rename connection' }),
+      ];
+      for (const action of actions) {
+        scroll.scrollTop = 0;
+        action.scrollIntoView({ block: 'nearest' });
+        await expectInside(
+          action.getBoundingClientRect(),
+          visibleBox(scroll),
+          `${action.textContent} in view`
+        );
+      }
+
+      // Tab reaches each one from the close, its whole ring in view.
+      scroll.scrollTop = 0;
+      const close = within(dialog).getByRole('button', { name: 'Close' });
+      close.focus();
+      for (const action of actions) {
+        await userEvent.tab();
+        await expect(action).toHaveFocus();
+        await expect(getComputedStyle(action).outlineStyle).toBe('solid');
+        await expectInside(
+          grown(action.getBoundingClientRect(), ringReach(action)),
+          visibleBox(scroll),
+          `${action.textContent} ring`
+        );
+      }
+
+      await userEvent.keyboard('{Escape}');
+      await waitFor(() => expect(dialog).not.toBeInTheDocument());
+    } finally {
+      await browserPage.viewport(restore.width, restore.height);
+    }
   },
 };

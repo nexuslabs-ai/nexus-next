@@ -346,6 +346,29 @@ function DialogsSection() {
             </DialogFooter>
           </DialogContent>
         </Dialog>
+        <Dialog>
+          <DialogTrigger asChild>
+            <Button variant="outline">Open long-title dialog</Button>
+          </DialogTrigger>
+          <DialogContent>
+            <DialogHeader>
+              <DialogTitle>
+                Rename the warehouse connection that every nightly export
+                pipeline uses
+              </DialogTitle>
+              <DialogDescription>
+                The new name shows in the connection list, in every pipeline
+                that uses this warehouse and in each alert about its runs.
+              </DialogDescription>
+            </DialogHeader>
+            <DialogFooter>
+              <DialogClose asChild>
+                <Button variant="outline">Cancel</Button>
+              </DialogClose>
+              <Button>Rename connection</Button>
+            </DialogFooter>
+          </DialogContent>
+        </Dialog>
       </div>
     </Section>
   );
