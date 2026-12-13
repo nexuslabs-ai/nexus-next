@@ -194,11 +194,11 @@ function InputGroupText({ className, ...props }: InputGroupTextProps) {
 const controlClasses =
   'nx:field-input nx:[min-width:0] nx:[margin:0] nx:[border:0] nx:[background:transparent] nx:[color:inherit] nx:[font:inherit] nx:[cursor:inherit]';
 
-// The input fills the field's height inside its edge. It keeps a 6rem (96px)
-// basis, so a prefix and an action that would leave it less wrap the action to
-// a second row inside the field.
+// The input fills the field's height inside its edge. It keeps a basis of six
+// of its own characters' width (6em, 96px at 16px), so a prefix and an action
+// that would leave it less wrap the action to a second row inside the field.
 const inputClasses =
-  'nx:[flex:1_1_6rem] nx:[padding:0] nx:[min-height:calc(max(var(--nx-field-height),calc(1lh_+_2*var(--nx-spacing-2)))_-_2*var(--nx-borderwidth-default))]';
+  'nx:[flex:1_1_6em] nx:[padding:0] nx:[min-height:calc(max(var(--nx-field-height),calc(1lh_+_2*var(--nx-spacing-2)))_-_2*var(--nx-borderwidth-default))]';
 
 const textareaClasses =
   'nx:basis-full nx:[padding:var(--nx-spacing-3)_0] nx:resize-y';

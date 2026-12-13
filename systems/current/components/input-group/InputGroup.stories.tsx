@@ -1841,6 +1841,88 @@ export const ActionWrapsBeforeInputSqueezes: Story = {
   },
 };
 
+/**
+ * Grouped field text never drops under 16px, whatever the text-size
+ * preference, in an input or a textarea, mono included. The addon text
+ * follows the preference.
+ */
+export const FieldTextFloor: Story = {
+  parameters: { systemScope: false },
+  render: () => (
+    <SystemScope
+      mode="light"
+      preferences={{ uiFontSize: 14, codeFontSize: 14 }}
+      className="nx:flex nx:flex-col nx:[gap:12px] nx:[padding:24px]"
+    >
+      <InputGroup>
+        <InputGroupAddon>
+          <InputGroupText>https://</InputGroupText>
+        </InputGroupAddon>
+        <InputGroupInput aria-label="Course site" />
+      </InputGroup>
+      <InputGroup variant="mono">
+        <InputGroupInput aria-label="Lesson ID" defaultValue="lesson_3" />
+      </InputGroup>
+      <InputGroup>
+        <InputGroupTextarea aria-label="Lesson note" />
+      </InputGroup>
+    </SystemScope>
+  ),
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const controls = canvas.getAllByRole('textbox');
+    await expect(controls).toHaveLength(3);
+    for (const control of controls) {
+      const name = control.getAttribute('aria-label') ?? '';
+      await expect(getComputedStyle(control).fontSize, name).toBe('16px');
+    }
+    await expect(getComputedStyle(canvas.getByText('https://')).fontSize).toBe(
+      '14px'
+    );
+  },
+};
+
+/**
+ * The input's basis follows its text: 6em, 96px at 100% text. At 200% text in
+ * a phone-width field a prefix and an action still leave it six of its own
+ * characters wide, and the action wraps to a second row instead.
+ */
+export const InputBasisFollowsText: Story = {
+  parameters: { systemScope: false },
+  render: () => (
+    <SystemScope
+      mode="light"
+      preferences={{ uiFontSize: 32 }}
+      className="nx:[width:288px]"
+    >
+      <InputGroup>
+        <InputGroupAddon>
+          <InputGroupText>https://</InputGroupText>
+        </InputGroupAddon>
+        <InputGroupInput aria-label="Host" defaultValue="course.example" />
+        <InputGroupAddon align="inline-end">
+          <InputGroupButton>Copy</InputGroupButton>
+        </InputGroupAddon>
+      </InputGroup>
+    </SystemScope>
+  ),
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await document.fonts.ready;
+    const input = canvas.getByRole('textbox', { name: 'Host' });
+    const size = parseFloat(getComputedStyle(input).fontSize);
+    await expect(size).toBe(32);
+    await expect(
+      input.getBoundingClientRect().width,
+      'input width'
+    ).toBeGreaterThanOrEqual(6 * size);
+    const action = canvas.getByRole('button', { name: 'Copy' });
+    await expect(action.getBoundingClientRect().top).toBeGreaterThanOrEqual(
+      input.getBoundingClientRect().bottom
+    );
+  },
+};
+
 // The recipe's invite entry: an email field and an Add action. A rejected
 // address stays in the field, the error below the group says how to fix it,
 // and focus returns to the field. A valid address is added and the field

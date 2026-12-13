@@ -168,6 +168,8 @@ const STATE_PUNCTUATION = '’…·–—“”';
 /** A letter outside DM Sans's Latin subset. The probe must find it missing. */
 const MISSING_CANARY = 'Ж';
 
+/** A field's floor, in its own font size: six characters, 96px at 16px text. */
+const FIELD_WIDTH_EMS = 6;
 const MIN_FIELD_WIDTH = 96;
 const MIN_TARGET_SIZE = 44;
 /** From this width the screen's course links are a sidebar. */
@@ -200,14 +202,16 @@ function pageUrl(path, text) {
  * searched.
  *
  * Squeezed-field rule: every rendered input and textarea must be at least
- * MIN_FIELD_WIDTH (96px) wide, so a field never shrinks to an unusable sliver.
+ * FIELD_WIDTH_EMS (6) times its own font size wide, and never under
+ * MIN_FIELD_WIDTH (96px), so a field never shrinks to an unusable sliver at
+ * any text size.
  *
  * Dialog placement rule: an open dialog's top sits at max(32px, 16% of the
  * viewport height), or where centering puts it when that is higher, and its
  * bottom stays at least 32px above the viewport's bottom. A long body scrolls
  * inside it.
  */
-function findOverflows(minFieldWidth) {
+function findOverflows({ fieldEms, minFieldWidth }) {
   const failures = [];
   let elements = 0;
   let fields = 0;
@@ -219,9 +223,13 @@ function findOverflows(minFieldWidth) {
     if (el.getClientRects().length === 0) continue;
     if (el.matches('input, textarea')) {
       fields += 1;
-      if (el.clientWidth < minFieldWidth) {
+      const floor = Math.max(
+        minFieldWidth,
+        fieldEms * parseFloat(getComputedStyle(el).fontSize)
+      );
+      if (el.clientWidth < floor) {
         failures.push(
-          `${el.getAttribute('data-slot')} "${el.getAttribute('aria-label')}" is ${el.clientWidth}px wide, under the ${minFieldWidth}px floor`
+          `${el.getAttribute('data-slot')} "${el.getAttribute('aria-label')}" is ${el.clientWidth}px wide, under the ${floor}px floor`
         );
       }
       continue;
@@ -627,7 +635,10 @@ async function checkRun(browser, viewport, text, { blockFonts = false } = {}) {
   });
 
   async function inspect(prefix, pageCounts, classes) {
-    const overflow = await page.evaluate(findOverflows, MIN_FIELD_WIDTH);
+    const overflow = await page.evaluate(findOverflows, {
+      fieldEms: FIELD_WIDTH_EMS,
+      minFieldWidth: MIN_FIELD_WIDTH,
+    });
     const hitAreas = await page.evaluate(findHitAreaOverlaps, MIN_TARGET_SIZE);
     const media = await page.evaluate(findMediaProblems);
     const pairs = await page.evaluate(findSizePairProblems);

@@ -445,6 +445,7 @@ function GoalDialog({
                 ref={fieldRef}
                 id={fieldId}
                 autoComplete="off"
+                enterKeyHint="done"
                 value={draft}
                 readOnly={saving}
                 aria-describedby={failed ? `${hintId} ${errorId}` : hintId}

@@ -28,6 +28,27 @@ const font = (
   return `${weight} ${scaled(size, scale)}/${line} ${family}`;
 };
 
+/**
+ * The recipe's `px` at the default text size, in rem times a preference
+ * `scale`, and never under `px` itself, whatever the browser's font size.
+ */
+const floored = (px: number, scale: string) =>
+  `max(${px}px, ${scaled(px / 16, scale)})`;
+
+/**
+ * A field's `font` shorthand: its size and line height follow the reader's
+ * browser font size and the preference `scale` up, and never drop under the
+ * recipe's px.
+ */
+const fieldFont = (
+  weight: number,
+  size: number,
+  lineHeight: number,
+  family: string,
+  scale: string
+) =>
+  `${weight} ${floored(size, scale)}/${floored(lineHeight, scale)} ${family}`;
+
 /** Values the recipe does not give. Each has a GAPS.md entry. */
 export const GAP_VALUES = {
   '--nx-z-index-modal': '50',
@@ -43,6 +64,8 @@ const shared = {
   '--nx-typography-family-font-mono': 'ui-monospace, monospace',
   '--nx-typography-font-body': font(400, 1, 1.5, SANS, UI_SCALE),
   '--nx-typography-font-code': font(400, 1, 1.5, MONO, CODE_SCALE),
+  '--nx-typography-font-field': fieldFont(400, 16, 24, SANS, UI_SCALE),
+  '--nx-typography-font-field-code': fieldFont(400, 16, 24, MONO, CODE_SCALE),
   '--nx-typography-font-label': font(600, 1, 1.5, SANS, UI_SCALE),
   '--nx-typography-font-caption': font(400, 0.875, 1.25, SANS, UI_SCALE),
   // Card and Dialog headers size their first row from the title's line.

@@ -74,7 +74,7 @@ const errorMessageClasses =
 const errorGlyphClasses =
   'nx:shrink-0 nx:size-[var(--nx-icon-size-sm)] nx:[margin-block:calc((1lh-var(--nx-icon-size-sm))/2)]';
 const paragraphClasses = 'nx:m-0';
-// An Input beside a Button of the same size. The Input's 6rem basis is a
+// An Input beside a Button of the same size. The Input's 6em basis is a
 // literal on it, because the appearance lint reads only literal classes there.
 const pairRowClasses =
   'nx:flex nx:flex-wrap nx:items-center nx:[gap:var(--nx-control-gap)]';
@@ -385,7 +385,7 @@ function InputsSection({ scopeId }: { scopeId: string }) {
                 size={size}
                 aria-label={`${scopeId} ${size} goal beside Save`}
                 defaultValue="Three lessons"
-                className="nx:grow-1 nx:[flex-basis:6rem]"
+                className="nx:grow-1 nx:[flex-basis:6em]"
               />
               <Button size={size}>Save</Button>
             </div>

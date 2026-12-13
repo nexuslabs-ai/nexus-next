@@ -423,6 +423,8 @@ export const ProvingFlow: Story = {
       name: 'Learning goal',
     });
     await waitFor(() => expect(field).toHaveFocus());
+    // Enter saves, so a phone keyboard labels its key "done", not "return".
+    await expect(field).toHaveAttribute('enterkeyhint', 'done');
     reached.push('dialog open');
 
     await userEvent.type(field, GOAL);

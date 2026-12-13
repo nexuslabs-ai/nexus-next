@@ -6,16 +6,18 @@ import { cva } from 'class-variance-authority';
 
 import { cn } from '../../lib/cn.ts';
 
+// Field text keeps 16/24px under a smaller text-size preference, so a phone
+// does not zoom in on focus. Larger, it follows the preference.
 const inputVariants = cva('nx:field nx:field-input', {
   variants: {
     variant: {
       bordered:
-        'nx:[font:var(--nx-typography-font-body)] nx:[--nx-field-fill:var(--nx-color-control-background)] nx:[--nx-field-edge:var(--nx-color-control-border)]',
+        'nx:[font:var(--nx-typography-font-field)] nx:[--nx-field-fill:var(--nx-color-control-background)] nx:[--nx-field-edge:var(--nx-color-control-border)]',
       borderless:
-        'nx:[font:var(--nx-typography-font-body)] nx:[--nx-field-fill:var(--nx-color-control-background)] nx:[--nx-field-edge:transparent]',
+        'nx:[font:var(--nx-typography-font-field)] nx:[--nx-field-fill:var(--nx-color-control-background)] nx:[--nx-field-edge:transparent]',
       ghost:
-        'nx:[font:var(--nx-typography-font-body)] nx:[--nx-field-fill:transparent] nx:[--nx-field-edge:transparent]',
-      mono: 'nx:[font:var(--nx-typography-font-code)] nx:[--nx-field-fill:var(--nx-color-control-background)] nx:[--nx-field-edge:var(--nx-color-control-border)]',
+        'nx:[font:var(--nx-typography-font-field)] nx:[--nx-field-fill:transparent] nx:[--nx-field-edge:transparent]',
+      mono: 'nx:[font:var(--nx-typography-font-field-code)] nx:[--nx-field-fill:var(--nx-color-control-background)] nx:[--nx-field-edge:var(--nx-color-control-border)]',
     },
     size: {
       sm: 'nx:[--nx-field-height:var(--nx-control-height-sm)] nx:[--nx-field-inset:var(--nx-control-inset-sm)]',

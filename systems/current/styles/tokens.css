@@ -41,6 +41,8 @@
   --nx-typography-family-font-mono: ui-monospace, monospace;
   --nx-typography-font-body: 400 calc(1rem * var(--nx-ui-scale))/calc(1.5rem * var(--nx-ui-scale)) var(--nx-typography-family-font-sans);
   --nx-typography-font-code: 400 calc(1rem * var(--nx-code-scale))/calc(1.5rem * var(--nx-code-scale)) var(--nx-typography-family-font-mono);
+  --nx-typography-font-field: 400 max(16px, calc(1rem * var(--nx-ui-scale)))/max(24px, calc(1.5rem * var(--nx-ui-scale))) var(--nx-typography-family-font-sans);
+  --nx-typography-font-field-code: 400 max(16px, calc(1rem * var(--nx-code-scale)))/max(24px, calc(1.5rem * var(--nx-code-scale))) var(--nx-typography-family-font-mono);
   --nx-typography-font-label: 600 calc(1rem * var(--nx-ui-scale))/calc(1.5rem * var(--nx-ui-scale)) var(--nx-typography-family-font-sans);
   --nx-typography-font-caption: 400 calc(0.875rem * var(--nx-ui-scale))/calc(1.25rem * var(--nx-ui-scale)) var(--nx-typography-family-font-sans);
   --nx-typography-line-height-title: calc(1.625rem * var(--nx-ui-scale));

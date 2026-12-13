@@ -108,6 +108,15 @@ const ledger: [string, Values][] = [
     },
   ],
   [
+    'All field text is at least 16px in every size',
+    {
+      '--nx-typography-font-field':
+        '400 max(16px, calc(1rem * var(--nx-ui-scale)))/max(24px, calc(1.5rem * var(--nx-ui-scale))) var(--nx-typography-family-font-sans)',
+      '--nx-typography-font-field-code':
+        '400 max(16px, calc(1rem * var(--nx-code-scale)))/max(24px, calc(1.5rem * var(--nx-code-scale))) var(--nx-typography-family-font-mono)',
+    },
+  ],
+  [
     'labels/buttons 16/24px at 600',
     { '--nx-typography-font-label': font(600, 16, 24) },
   ],
@@ -195,9 +204,15 @@ describe('values', () => {
       /^--nx-typography-(?:font|line-height)-/.test(name)
     );
     expect(type.length, 'type values').toBeGreaterThanOrEqual(7);
+    // A field role keeps the recipe's px as a floor under its rem size, for
+    // "All field text is at least 16px".
+    const floor = /max\((?:16|24)px, /g;
     for (const [name, value] of type) {
-      expect(value, name).toMatch(/rem/);
-      expect(value, name).not.toMatch(/\dpx/);
+      const sizes = name.startsWith('--nx-typography-font-field')
+        ? value.replace(floor, 'max(')
+        : value;
+      expect(sizes, name).toMatch(/rem/);
+      expect(sizes, name).not.toMatch(/\dpx/);
     }
   });
 

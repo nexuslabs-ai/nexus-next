@@ -1,7 +1,7 @@
 import * as React from 'react';
 
 import type { Decorator, Meta, StoryObj } from '@storybook/react-vite';
-import { expect, fn, userEvent, within } from 'storybook/test';
+import { expect, fn, userEvent, waitFor, within } from 'storybook/test';
 
 import { SystemScope } from '../../scope/scope.tsx';
 
@@ -636,6 +636,106 @@ export const SixteenPixelText: Story = {
       const name = input.getAttribute('aria-label') ?? undefined;
       await expect(getComputedStyle(input).fontSize, name).toBe('16px');
     }
+  },
+};
+
+const floorSizes = [8, 14, 32];
+
+/**
+ * Field text never drops under 16/24px, whatever the text-size preference,
+ * so a phone never zooms in on focus. Above 16px it follows the preference,
+ * and so does the text around the field at every size.
+ */
+export const FieldTextFloor: Story = {
+  parameters: { systemScope: false },
+  render: () => (
+    <>
+      {floorSizes.map((size) => (
+        <SystemScope
+          key={size}
+          mode="light"
+          preferences={{ uiFontSize: size, codeFontSize: size }}
+        >
+          {variants.map((variant) => (
+            <Input
+              key={variant}
+              variant={variant}
+              aria-label={`${variant} at ${size}px`}
+              defaultValue="Three lessons"
+            />
+          ))}
+          <p data-floor-hint={size}>Say what you want from this lesson.</p>
+        </SystemScope>
+      ))}
+    </>
+  ),
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await expect(floorSizes).toHaveLength(3);
+    for (const size of floorSizes) {
+      const text = Math.max(16, size);
+      for (const variant of variants) {
+        const name = `${variant} at ${size}px`;
+        const style = getComputedStyle(canvas.getByRole('textbox', { name }));
+        await expect(style.fontSize, name).toBe(`${text}px`);
+        await expect(style.lineHeight, name).toBe(`${text * 1.5}px`);
+      }
+      const hint = canvasElement.querySelector(
+        `[data-floor-hint="${size}"]`
+      ) as Element;
+      await expect(getComputedStyle(hint).fontSize, `hint at ${size}px`).toBe(
+        `${size}px`
+      );
+    }
+  },
+};
+
+/** Sets the browser's default font size over CDP, as a reader can. */
+async function browserFontSize(px: number) {
+  const { cdp } = await import('vitest/browser');
+  await cdp().send('Page.setFontSizes', { fontSizes: { standard: px } });
+  await waitFor(() =>
+    expect(getComputedStyle(document.documentElement).fontSize).toBe(`${px}px`)
+  );
+}
+
+/**
+ * The floor is 16px, not 1rem. A larger browser font size still lifts field
+ * text above it, and a smaller one cannot take it under 16px. Text around the
+ * field follows both.
+ */
+export const FieldFloorAndBrowserFontSize: Story = {
+  tags: testOnlyTags,
+  parameters: { systemScope: false },
+  render: () => (
+    <SystemScope mode="light" preferences={{ uiFontSize: 14 }}>
+      <Input aria-label="Learning goal" defaultValue="Three lessons" />
+      <p data-floor-hint="">Say what you want from this lesson.</p>
+    </SystemScope>
+  ),
+  play: async ({ canvasElement }) => {
+    const field = within(canvasElement).getByRole('textbox', {
+      name: 'Learning goal',
+    });
+    const hint = canvasElement.querySelector('[data-floor-hint]') as Element;
+    const size = (element: Element) =>
+      parseFloat(getComputedStyle(element).fontSize);
+    // The browser default, then field and hint text at a 14px preference.
+    const cases = [
+      [24, 21, 21],
+      [12, 16, 10.5],
+    ] as const;
+    await expect(cases).toHaveLength(2);
+    try {
+      for (const [browser, text, around] of cases) {
+        await browserFontSize(browser);
+        await expect(size(field), `field at ${browser}px`).toBe(text);
+        await expect(size(hint), `hint at ${browser}px`).toBe(around);
+      }
+    } finally {
+      await browserFontSize(16);
+    }
+    await expect(size(field)).toBe(16);
   },
 };
 
