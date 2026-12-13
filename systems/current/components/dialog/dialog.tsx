@@ -16,17 +16,18 @@ const partClasses = {
     'nx:fixed nx:[inset:0] nx:[z-index:var(--nx-z-index-modal)] nx:scrim-presence',
   content:
     'nx:@container nx:fixed nx:top-1/2 nx:left-1/2 nx:-translate-x-1/2 nx:-translate-y-1/2 nx:flex nx:flex-col nx:box-border nx:[min-height:0] nx:[max-height:var(--nx-overlay-max-height)] nx:[border:var(--nx-borderwidth-default)_solid_var(--nx-color-border-default)] nx:[border-radius:var(--nx-radius-sheet)] nx:[background:var(--nx-color-popover)] nx:[color:var(--nx-color-foreground)] nx:[box-shadow:var(--nx-shadow-overlay)] nx:[font:var(--nx-typography-font-body)] nx:[z-index:var(--nx-z-index-modal)] nx:outline-hidden nx:dialog-presence',
-  // Row 1 holds the title, meta and close action. A description takes row 2.
-  // Below a 30rem (480px) panel the meta drops to row 3, so the title keeps
-  // the width.
+  // Row 1 is one title line and holds the meta and close action, centered on
+  // the title's first line. The title runs on through row 2, and a
+  // description takes row 3, 8px under the title. Below a 30rem (480px) panel
+  // the meta drops to row 4, so the title keeps the width.
   header:
-    'nx:grid nx:shrink-0 nx:[grid-template-columns:minmax(0,1fr)] nx:items-center nx:box-border nx:[min-width:0] nx:[column-gap:var(--nx-spacing-3)] nx:[padding:var(--nx-overlay-padding)]',
+    'nx:grid nx:shrink-0 nx:[grid-template-columns:minmax(0,1fr)] nx:[grid-template-rows:var(--nx-typography-line-height-title)] nx:items-start nx:box-border nx:[min-width:0] nx:[column-gap:var(--nx-spacing-3)] nx:[padding:var(--nx-overlay-padding)]',
   headerMeta:
-    'nx:[grid-row:1] nx:@max-[30rem]:[grid-row:3] nx:[min-width:0] nx:[font:var(--nx-typography-font-caption)] nx:[color:var(--nx-color-muted-foreground)] nx:[overflow-wrap:anywhere]',
+    'nx:[grid-row:1] nx:@max-[30rem]:[grid-row:4] nx:[min-width:0] nx:[padding-block:calc((var(--nx-typography-line-height-title)-1lh)/2)] nx:[font:var(--nx-typography-font-caption)] nx:[color:var(--nx-color-muted-foreground)] nx:[overflow-wrap:anywhere]',
   title:
-    'nx:[grid-row:1] nx:[margin:0] nx:[min-width:0] nx:[font:var(--nx-typography-font-title)] nx:[color:var(--nx-color-foreground)] nx:[overflow-wrap:anywhere] nx:text-balance',
+    'nx:[grid-row:1/span_2] nx:[margin:0] nx:[min-width:0] nx:[font:var(--nx-typography-font-title)] nx:[color:var(--nx-color-foreground)] nx:[overflow-wrap:anywhere] nx:text-balance',
   description:
-    'nx:[margin:0] nx:[min-width:0] nx:[font:var(--nx-typography-font-body)] nx:[color:var(--nx-color-muted-foreground)] nx:[overflow-wrap:anywhere] nx:[[data-slot=dialog-header]>&]:[grid-row:2]',
+    'nx:[margin:0] nx:[min-width:0] nx:[font:var(--nx-typography-font-body)] nx:[color:var(--nx-color-muted-foreground)] nx:[overflow-wrap:anywhere] nx:[[data-slot=dialog-header]>&]:[grid-row:3] nx:[[data-slot=dialog-header]>&]:[margin-block-start:var(--nx-spacing-2)]',
   body: 'nx:flex nx:flex-col nx:[gap:var(--nx-spacing-4)] nx:[min-height:0] nx:overflow-y-auto nx:overscroll-contain nx:[padding:var(--nx-overlay-padding)] nx:[scroll-padding:var(--nx-overlay-padding)] nx:focus-visible:[outline:var(--nx-borderwidth-focus)_solid_var(--nx-color-focus-default)] nx:focus-visible:[outline-offset:calc(var(--nx-borderwidth-focus)*-1)]',
   // The panel is the container: below 30rem (480px) the actions stack at full
   // width, in reading order.
@@ -34,9 +35,11 @@ const partClasses = {
     'nx:flex nx:shrink-0 nx:flex-wrap nx:items-center nx:justify-end nx:box-border nx:[min-width:0] nx:[gap:var(--nx-control-gap)] nx:[padding:var(--nx-overlay-padding)] nx:[border-block-start:var(--nx-borderwidth-default)_solid_var(--nx-color-border-default)] nx:@max-[30rem]:flex-col nx:@max-[30rem]:items-stretch',
   footerMeta:
     'nx:[min-width:0] nx:[margin-inline-end:auto] nx:[font:var(--nx-typography-font-caption)] nx:[color:var(--nx-color-muted-foreground)] nx:[overflow-wrap:anywhere]',
-  // Shifted past the inset so the glyph, not the button, ends on it.
+  // Centered on row 1, so a taller button reaches past it without pushing the
+  // description down. Shifted past the inset so the glyph, not the button,
+  // ends on it.
   close:
-    'nx:relative nx:[grid-row:1] nx:[margin-inline-start:auto] nx:[inset-inline-end:calc((var(--nx-control-height-sm)-var(--nx-icon-size-sm))/-2)]',
+    'nx:relative nx:[grid-row:1] nx:self-center nx:[margin-inline-start:auto] nx:[inset-inline-end:calc((var(--nx-control-height-sm)-var(--nx-icon-size-sm))/-2)]',
 };
 
 const sizeClasses = {

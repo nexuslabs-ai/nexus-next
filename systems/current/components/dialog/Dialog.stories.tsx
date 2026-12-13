@@ -838,38 +838,147 @@ export const PanelGeometry: Story = {
   },
 };
 
-/** A long title wraps, and the close action stays at the end of its first line. */
-export const LongTitleWraps: Story = {
-  render: () => (
+/** Checks `control` is centered on the first line of `title`, within 1px. */
+async function expectOnFirstLine(control: Element, title: Element) {
+  const [first] = textLines(title);
+  if (!first) throw new Error('The title has no text');
+  const line = first.top + first.height / 2;
+  const middle = box(control).top + box(control).height / 2;
+  await expect(
+    Math.abs(middle - line),
+    `control center ${middle.toFixed(1)}px, first line ${line.toFixed(1)}px`
+  ).toBeLessThanOrEqual(1);
+}
+
+function LongTitleDialog({ trigger }: { trigger: string }) {
+  return (
     <Dialog>
       <DialogTrigger asChild>
-        <Button variant="secondary">Open long title</Button>
+        <Button variant="secondary">{trigger}</Button>
       </DialogTrigger>
       <DialogContent
         title="Finish the typography fundamentals course before the end of May"
         description="The title wraps rather than clipping."
       />
     </Dialog>
+  );
+}
+
+/**
+ * A long title wraps and balances its lines. The close action stays at the
+ * end of its first line, centered on it, at 100% and at 200% text.
+ */
+export const LongTitleWraps: Story = {
+  render: () => (
+    <div className="nx:flex nx:gap-4">
+      <LongTitleDialog trigger="Open long title" />
+      <SystemScope mode="light" preferences={{ uiFontSize: 32 }}>
+        <LongTitleDialog trigger="Open long title at 200%" />
+      </SystemScope>
+    </div>
   ),
   play: async ({ canvasElement }) => {
     await document.fonts.ready;
-    await userEvent.click(
-      within(canvasElement).getByRole('button', { name: 'Open long title' })
-    );
-    const dialog = await within(document.body).findByRole('dialog', {
-      name: /^Finish the typography/,
-    });
-    const title = within(dialog).getByRole('heading');
-    const style = getComputedStyle(title);
-    await expect(style.whiteSpace).toBe('normal');
-    await expect(style.textOverflow).toBe('clip');
-    await expect(box(title).height).toBeGreaterThanOrEqual(2 * 26);
-    await expectBalanced(title);
-    const close = within(dialog).getByRole('button', { name: 'Close' });
-    await expect(box(close).left).toBeGreaterThan(box(title).right);
-    await expect(closeGlyphInset(dialog)).toBeCloseTo(24, 1);
-    await userEvent.keyboard('{Escape}');
-    await waitFor(() => expect(dialog).not.toBeInTheDocument());
+    const triggers = ['Open long title', 'Open long title at 200%'];
+    await expect(triggers).toHaveLength(2);
+    for (const [index, trigger] of triggers.entries()) {
+      await userEvent.click(
+        within(canvasElement).getByRole('button', { name: trigger })
+      );
+      const dialog = await settled(
+        await within(document.body).findByRole('dialog', {
+          name: /^Finish the typography/,
+        })
+      );
+      const title = within(dialog).getByRole('heading');
+      const style = getComputedStyle(title);
+      const line = parseFloat(style.lineHeight);
+      await expect(line, trigger).toBe(26 * (index + 1));
+      await expect(style.whiteSpace).toBe('normal');
+      await expect(style.textOverflow).toBe('clip');
+      await expect(box(title).height, trigger).toBeGreaterThanOrEqual(2 * line);
+      if (index === 0) await expectBalanced(title);
+      const close = within(dialog).getByRole('button', { name: 'Close' });
+      await expect(box(close).left).toBeGreaterThan(box(title).right);
+      // The pull is sized for the 40px close at 100% text.
+      if (index === 0) await expect(closeGlyphInset(dialog)).toBeCloseTo(24, 1);
+      await expectOnFirstLine(close, title);
+      await userEvent.keyboard('{Escape}');
+      await waitFor(() => expect(dialog).not.toBeInTheDocument());
+    }
+  },
+};
+
+/**
+ * The description starts 8px under the title's last line, with or without
+ * the close action and after a wrapped title.
+ */
+export const TitleToDescriptionGap: Story = {
+  render: () => (
+    <div className="nx:flex nx:gap-4">
+      {[
+        { trigger: 'Open with close', title: 'Set a goal', close: true },
+        { trigger: 'Open without close', title: 'Set a goal', close: false },
+        {
+          trigger: 'Open wrapped title',
+          title:
+            'Set a weekly goal for the typography fundamentals course and its rhythm unit',
+          close: true,
+        },
+      ].map(({ trigger, title, close }) => (
+        <Dialog key={trigger}>
+          <DialogTrigger asChild>
+            <Button variant="secondary">{trigger}</Button>
+          </DialogTrigger>
+          <DialogContent
+            size="sm"
+            showCloseButton={close}
+            title={title}
+            description="Lessons to finish this week."
+          >
+            <DialogFooter>
+              <DialogClose asChild>
+                <Button>Done</Button>
+              </DialogClose>
+            </DialogFooter>
+          </DialogContent>
+        </Dialog>
+      ))}
+    </div>
+  ),
+  play: async ({ canvasElement }) => {
+    await document.fonts.ready;
+    const triggers = [
+      'Open with close',
+      'Open without close',
+      'Open wrapped title',
+    ];
+    await expect(triggers).toHaveLength(3);
+    for (const trigger of triggers) {
+      await userEvent.click(
+        within(canvasElement).getByRole('button', { name: trigger })
+      );
+      const dialog = await settled(
+        await within(document.body).findByRole('dialog')
+      );
+      const title = part(dialog, 'dialog-title');
+      const description = part(dialog, 'dialog-description');
+      const lines = textLines(title);
+      await expect(lines.length, trigger).toBeGreaterThan(0);
+      if (trigger === 'Open wrapped title') {
+        await expect(lines.length, trigger).toBeGreaterThan(1);
+      }
+      await expect(lines.at(-1)!.bottom, trigger).toBeCloseTo(
+        box(title).bottom,
+        0
+      );
+      await expect(
+        box(description).top - box(title).bottom,
+        `${trigger}: gap`
+      ).toBe(8);
+      await userEvent.keyboard('{Escape}');
+      await waitFor(() => expect(dialog).not.toBeInTheDocument());
+    }
   },
 };
 

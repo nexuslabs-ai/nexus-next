@@ -44,22 +44,27 @@ function Card({
 
 // The header has no block padding, so its height is its text. Its block margins
 // and inline padding give the card's padding, so an action pulled past the text
-// inset stays inside the header. Below a 30rem (480px) card the title takes a
-// full row and the action wraps under it.
+// inset stays inside the header. Its first row is one title line: the meta and
+// action center on that line, and the next row starts 8px under the title.
+// Below a 30rem (480px) card the title takes a full row and the action wraps
+// under it, centered with the meta.
 const headerClasses =
-  'nx:flex nx:flex-wrap nx:items-center nx:box-border nx:[min-width:0] nx:[column-gap:var(--nx-spacing-3)] nx:[padding-inline:var(--nx-card-padding)] nx:[margin-block-start:var(--nx-card-padding)] nx:last:[margin-block-end:var(--nx-card-padding)]';
+  'nx:flex nx:flex-wrap nx:items-start nx:@max-[30rem]:items-center nx:box-border nx:[min-width:0] nx:[column-gap:var(--nx-spacing-3)] nx:[row-gap:var(--nx-spacing-2)] nx:[padding-inline:var(--nx-card-padding)] nx:[margin-block-start:var(--nx-card-padding)] nx:last:[margin-block-end:var(--nx-card-padding)]';
 // The title shares the header's row through its flex basis. In any other
 // parent, such as a content column, it is as tall as its text.
 const titleClasses =
   'nx:[margin:0] nx:[min-width:0] nx:[[data-slot=card-header]>&]:[flex:1_1_12ch] nx:@max-[30rem]:[[data-slot=card-header]>&]:[flex-basis:100%] nx:[font:var(--nx-typography-font-title)] nx:[color:var(--nx-color-foreground)] nx:[overflow-wrap:anywhere] nx:text-balance';
 const descriptionClasses =
   'nx:[margin:0] nx:[min-width:0] nx:[flex-basis:100%] nx:[font:var(--nx-typography-font-body)] nx:[color:var(--nx-color-muted-foreground)] nx:[overflow-wrap:anywhere]';
+// One title line tall, so a taller control centers on the title's first line
+// and reaches past the box without pushing the next row down. The end pull
+// puts a small icon action's glyph, not its button, on the text inset.
 const actionClasses =
-  'nx:flex nx:flex-wrap nx:items-center nx:[gap:var(--nx-control-gap)] nx:[min-width:0] nx:[max-width:100%] nx:[margin-inline-start:auto] nx:@max-[30rem]:[margin-inline-start:0] nx:[margin-inline-end:calc((var(--nx-control-height-sm)-var(--nx-icon-size-md))/-2)]';
+  'nx:flex nx:flex-wrap nx:items-center nx:content-center nx:[gap:var(--nx-control-gap)] nx:[min-width:0] nx:[max-width:100%] nx:[height:var(--nx-typography-line-height-title)] nx:@max-[30rem]:[height:auto] nx:[margin-inline-start:auto] nx:@max-[30rem]:[margin-inline-start:0] nx:[margin-inline-end:calc((var(--nx-control-height-sm)-var(--nx-icon-size-sm))/-2)]';
 const footerClasses =
   'nx:flex nx:flex-wrap nx:items-center nx:justify-end nx:box-border nx:[min-width:0] nx:[gap:var(--nx-control-gap)] nx:[padding:var(--nx-card-padding)] nx:[border-block-start:var(--nx-borderwidth-default)_solid_var(--nx-color-border-default)]';
 const metaClasses =
-  'nx:[min-width:0] nx:[font:var(--nx-typography-font-caption)] nx:[color:var(--nx-color-muted-foreground)] nx:[overflow-wrap:anywhere] nx:[[data-slot=card-footer]>&]:[margin-inline-end:auto]';
+  'nx:[min-width:0] nx:[font:var(--nx-typography-font-caption)] nx:[color:var(--nx-color-muted-foreground)] nx:[overflow-wrap:anywhere] nx:[[data-slot=card-header]>&]:[padding-block:calc((var(--nx-typography-line-height-title)-1lh)/2)] nx:[[data-slot=card-footer]>&]:[margin-inline-end:auto]';
 const rowClasses =
   'nx:flex nx:flex-wrap nx:items-center nx:justify-between nx:[gap:var(--nx-spacing-3)] nx:[padding-block:var(--nx-spacing-3)] nx:[padding-inline:var(--nx-card-padding)] nx:[min-width:0] nx:[overflow-wrap:anywhere] nx:[border-block-end:var(--nx-borderwidth-default)_solid_var(--nx-color-border-default)] nx:last:[border-block-end-width:0]';
 

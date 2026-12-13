@@ -89,6 +89,18 @@ async function expectBalanced(title: Element) {
   ).toBeGreaterThanOrEqual(0.6);
 }
 
+/** Checks `control` is centered on the first line of `title`, within 1px. */
+async function expectOnFirstLine(control: Element, title: Element) {
+  const [first] = textLines(title);
+  if (!first) throw new Error('The title has no text');
+  const line = first.top + first.height / 2;
+  const middle = box(control).top + box(control).height / 2;
+  await expect(
+    Math.abs(middle - line),
+    `control center ${middle.toFixed(1)}px, first line ${line.toFixed(1)}px`
+  ).toBeLessThanOrEqual(1);
+}
+
 const PencilIcon = (props: React.ComponentProps<'svg'>) => (
   <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" {...props}>
     <path d="M2.5 13.5l.6-3L10.5 3l2.5 2.5-7.4 7.4z" />
@@ -169,7 +181,7 @@ export const TitleAsHeading: Story = {
 export const WithAction: Story = {
   tags: ['docs'],
   render: () => (
-    <Card className="nx:w-[350px]">
+    <Card className="nx:w-[560px]">
       <CardHeader>
         <CardTitle>Card with Action</CardTitle>
         <CardAction>
@@ -182,11 +194,16 @@ export const WithAction: Story = {
     </Card>
   ),
   play: async ({ canvasElement }) => {
+    const card = canvasElement.querySelector('[data-slot="card"]') as Element;
     const action = canvasElement.querySelector('[data-slot="card-action"]');
     await expect(action).toBeInTheDocument();
-    await expect(
-      within(action as HTMLElement).getByRole('button', { name: 'Edit' })
-    ).toBeInTheDocument();
+    const edit = within(action as HTMLElement).getByRole('button', {
+      name: 'Edit',
+    });
+    // The pull puts the glyph, not the button, on the card's 20px text inset.
+    const glyph = box(edit.querySelector('svg') as SVGElement);
+    const innerEnd = box(card).right - card.clientLeft;
+    await expect(innerEnd - glyph.right).toBe(20);
   },
 };
 
@@ -438,8 +455,8 @@ export const StatsCard: Story = {
   },
 };
 
-export const LongTitleWithAction: Story = {
-  render: () => (
+function LongTitleCard() {
+  return (
     <Card className="nx:w-[560px]">
       <CardHeader>
         <CardTitle>
@@ -454,21 +471,50 @@ export const LongTitleWithAction: Story = {
         <p className="nx:m-0">Long names wrap; actions remain available.</p>
       </CardContent>
     </Card>
+  );
+}
+
+/**
+ * A long title wraps and balances its lines. The action stays beside it,
+ * centered on its first line, at 100% and at 200% text.
+ */
+export const LongTitleWithAction: Story = {
+  render: () => (
+    <div className="nx:grid nx:gap-4">
+      <LongTitleCard />
+      <SystemScope mode="light" preferences={{ uiFontSize: 32 }}>
+        <LongTitleCard />
+      </SystemScope>
+    </div>
   ),
   play: async ({ canvasElement }) => {
     await document.fonts.ready;
-    const title = canvasElement.querySelector<HTMLElement>(
-      '[data-slot="card-title"]'
-    ) as HTMLElement;
-    const action = canvasElement.querySelector<HTMLElement>(
-      '[data-slot="card-action"]'
-    ) as HTMLElement;
+    const titles = [
+      ...canvasElement.querySelectorAll<HTMLElement>(
+        '[data-slot="card-title"]'
+      ),
+    ];
+    const actions = [
+      ...canvasElement.querySelectorAll<HTMLElement>(
+        '[data-slot="card-action"]'
+      ),
+    ];
+    await expect(titles).toHaveLength(2);
+    await expect(actions).toHaveLength(2);
+    const [title, action] = [titles[0]!, actions[0]!];
     await expect(box(title).right).toBeLessThanOrEqual(box(action).left + 0.5);
     await expect(title.scrollWidth).toBeLessThanOrEqual(title.clientWidth);
     await expect(box(title).height).toBeGreaterThan(26);
     await expect(getComputedStyle(title).textOverflow).toBe('clip');
     await expect(title).toHaveAccessibleName(/^Quarterly revenue operations/);
     await expectBalanced(title);
+    for (const [index, text] of ['100%', '200%'].entries()) {
+      const edit = within(actions[index]!).getByRole('button', {
+        name: 'Edit',
+      });
+      await expect(textLines(titles[index]!).length, text).toBeGreaterThan(1);
+      await expectOnFirstLine(edit, titles[index]!);
+    }
   },
 };
 
@@ -686,8 +732,8 @@ export const NoClickState: Story = {
   },
 };
 
-// A header holding a title is the title's 26px line. A description adds its
-// 24px line. Both follow the text size.
+// A header holding a title is the title's 26px line. A description adds the
+// 8px gap and its 24px line. The lines follow the text size; the gap does not.
 const headerCards = (
   <div className="nx:grid nx:gap-4">
     <Card className="nx:w-[350px]">
@@ -710,7 +756,7 @@ export const HeaderHeight: Story = {
     await document.fonts.ready;
     const canvas = within(canvasElement);
     await expect(box(canvas.getByTestId('title-only')).height).toBe(26);
-    await expect(box(canvas.getByTestId('with-description')).height).toBe(50);
+    await expect(box(canvas.getByTestId('with-description')).height).toBe(58);
   },
 };
 
@@ -728,7 +774,71 @@ export const HeaderHeightLargeText: Story = {
     await document.fonts.ready;
     const canvas = within(canvasElement);
     await expect(box(canvas.getByTestId('title-only')).height).toBe(52);
-    await expect(box(canvas.getByTestId('with-description')).height).toBe(100);
+    await expect(box(canvas.getByTestId('with-description')).height).toBe(108);
+  },
+};
+
+/**
+ * The description starts 8px under the title's last line, with or without an
+ * action beside the title and after a wrapped title.
+ */
+export const TitleToDescriptionGap: Story = {
+  render: () => (
+    <div className="nx:grid nx:gap-4">
+      <Card className="nx:w-[560px]" data-testid="with-action">
+        <CardHeader>
+          <CardTitle>Practice the second exercise</CardTitle>
+          <CardAction>
+            <EditButton />
+          </CardAction>
+          <CardDescription>Clap the pattern twice.</CardDescription>
+        </CardHeader>
+      </Card>
+      <Card className="nx:w-[560px]" data-testid="without-action">
+        <CardHeader>
+          <CardTitle>Practice the second exercise</CardTitle>
+          <CardDescription>Clap the pattern twice.</CardDescription>
+        </CardHeader>
+      </Card>
+      <Card className="nx:w-[560px]" data-testid="wrapped-title">
+        <CardHeader>
+          <CardTitle>
+            Practice the second exercise of the rhythm unit twice before the
+            ensemble rehearsal
+          </CardTitle>
+          <CardAction>
+            <EditButton />
+          </CardAction>
+          <CardDescription>Clap the pattern twice.</CardDescription>
+        </CardHeader>
+      </Card>
+    </div>
+  ),
+  play: async ({ canvasElement }) => {
+    await document.fonts.ready;
+    const cases = ['with-action', 'without-action', 'wrapped-title'];
+    await expect(cases).toHaveLength(3);
+    for (const id of cases) {
+      const card = within(canvasElement).getByTestId(id);
+      const title = card.querySelector('[data-slot="card-title"]') as Element;
+      const description = card.querySelector(
+        '[data-slot="card-description"]'
+      ) as Element;
+      const lines = textLines(title);
+      await expect(lines.length, id).toBeGreaterThan(0);
+      await expect(box(description).top - box(title).bottom, `${id}: gap`).toBe(
+        8
+      );
+      await expect(lines.at(-1)!.bottom, `${id}: last line`).toBeCloseTo(
+        box(title).bottom,
+        0
+      );
+    }
+    const wrapped = within(canvasElement).getByTestId('wrapped-title');
+    await expect(
+      textLines(wrapped.querySelector('[data-slot="card-title"]') as Element)
+        .length
+    ).toBeGreaterThan(1);
   },
 };
 
