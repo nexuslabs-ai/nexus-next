@@ -18,10 +18,12 @@ What changes the look, on one screen. Each row links to its details.
 | A full Dialog scrolls whole, its body at 48px       | [Dialog, Panel scroll](#dialog)            |
 | A 1px Dialog panel line, a 16px Dialog body gap     | [Dialog](#dialog)                          |
 | Balanced titles, an 8px gap, first-line actions     | [Card](#card), [Dialog](#dialog)           |
+| 20px from a Card header to a footer or edge content | [Card, After a header](#card)              |
 | Labels wrap, and pending shows a ring after 160ms   | [Button](#button), [Styles](#styles)       |
 | Muted placeholders, an error glyph, a 6em basis     | [Input](#input), [InputGroup](#inputgroup) |
 | Course art, a 240px sidebar, an outlined choice     | [Proving flow](#proving-flow)              |
 | Not met: borderless and ghost edges, a doubled ring | [Open items](#open-items)                  |
+| Not met: field error text off the danger wash       | [Input](#input), [Open items](#open-items) |
 | Open: reference lock, real phone, four questions    | [Open items](#open-items)                  |
 
 Polish rounds ([details](#polish-rounds)):
@@ -925,6 +927,15 @@ attributes. Its classes change, and `mono` becomes a variant.
   danger text to carry an icon. `lab/field-error.tsx` holds the glyph and the
   error classes once, for the gallery, the screen and the stories.
   `LabelHintAndError` and `InviteEntry` assert the glyph and the text.
+- **Error text off its wash (not met).** The recipe asks to place danger text
+  on its matching wash. A field error, under an Input or an InputGroup, sits on
+  the surface around the field: the page, a Card or a Dialog. The screen's
+  failed-save alert does take the danger wash (`error-subtle`), as a banner in
+  the goal Dialog. Inline field errors sit below the field as one caption
+  line, and a wash behind each would make it a box of its own. The look stays
+  as built. The contrast pairs check error text on every surface and on the
+  invalid fill, and every brand passes. Whether inline errors take the wash is
+  the user's decision (see Open items).
 
 ## InputGroup
 
@@ -2303,6 +2314,11 @@ Each item needs a person, and none blocks.
   dark mode. A ghost field matches its surface. Each draws an edge only when
   focused or invalid, so a visible label must name it. Round 1 kept the
   recipe's values. Should these variants show a boundary at rest?
+- **Not met: field error text off its wash.** The recipe says to place
+  success, warning and danger text on its matching wash. Inline field errors
+  sit below their field, on the surface, in `error-subtle-foreground` with the
+  alert glyph. The screen's failed-save alert uses the danger wash. The look
+  stays as built. Should inline field errors take the danger wash too?
 - **Question: a body floor in a full Dialog?** When the header and footer
   fill the panel, the body keeps only its 48px of padding and scrolls inside
   it. At 320×640 with 200% text that leaves a 48px window onto the 64px goal
