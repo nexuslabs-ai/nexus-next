@@ -1804,7 +1804,7 @@ export const LargerText: Story = {
   },
 };
 
-// A prefix and an action that would leave the input under 6rem (96px) wrap the
+// A prefix and an action that would leave the input under 6em (96px) wrap the
 // action to a second row inside the field. The input keeps the first row. The
 // action sits the 8px row gap and its 4px inset below it, at the end, 4px
 // inside the edge.
