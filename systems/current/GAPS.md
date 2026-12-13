@@ -8,25 +8,30 @@ chosen, and why. Entries are grouped by topic, one section per component.
 
 What changes the look, on one screen. Each row links to its details.
 
-| Group                    | What                                                                                                                                                                                                                                       | Where                                             |
-| ------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ------------------------------------------------- |
-| Colors the fixer moved   | Every generated color at least 0.02 (OKLab) from where it started, per brand and mode, is in the generated block below.                                                                                                                    | [Colors the fixer moves](#colors-the-fixer-moves) |
-| Dropped brand colors     | None, because cyan, navy, blue and violet pass every text pair, edge and state ladder in both modes.                                                                                                                                       | [Brand list](#brand-list)                         |
-| Invented colors          | Navy, blue and violet join the recipe's cyan, with the `control-border` name, hover and pressed steps for the link and error fills, and dark action fills at fixed ramp lightness.                                                         | [Color rules](#color-rules)                       |
-| Invented values          | A modal layer of 50, a 900ms arc turn, a 2px arc stroke, a Dialog top of `max(32px, 16svh)` and a title line-height variable are new.                                                                                                      | [Token names](#token-names)                       |
-| Type                     | DM Sans ships as its Latin subset at 400 and 600, titles balance their lines, and field text never drops under 16/24px.                                                                                                                    | [Styles](#styles), [Input](#input)                |
-| Button                   | Labels wrap, the link keeps its size's geometry, the pending arc is a three-quarter ring with a masked gap after a 160ms hold, blocked Buttons show a blocked cursor, and only `icon-sm` grows a 44px hit area.                            | [Styles](#styles), [Button](#button)              |
-| Fields                   | Placeholders are muted, a 16px alert glyph starts each field error, an InputGroup action sits 4px inside the field with a hit area across its height, and the input keeps a 6em basis.                                                     | [Input](#input), [InputGroup](#inputgroup)        |
-| Card and Dialog          | Headers put 8px between title and description and center actions on the title's first line, Card actions pull 12px to the end, and the Dialog has a 1px panel line, a 16px body gap and a three-column header.                             | [Card](#card), [Dialog](#dialog)                  |
-| Proving screen           | The screen has original courses and art, a 240px sidebar with a Course menu Dialog below 768px, 20rem course columns, a radio-group lesson strip with outlined choice and progress markers, and the discard choice inside the goal Dialog. | [Proving flow](#proving-flow)                     |
-| Recipe colors            | The recipe's own colors miss APCA on 17 pairs (5 light, 12 dark) and pass WCAG AA, and the fixer repairs them.                                                                                                                             | [Contrast pairs](#contrast-pairs)                 |
-| Open: visual check       | Nobody has compared the system with the reference lock.                                                                                                                                                                                    | [Open items](#open-items)                         |
-| Open: real phone         | Nobody has checked phone zoom and focused fields on a real phone.                                                                                                                                                                          | [Open items](#open-items)                         |
-| Open: real IME           | A composing Escape and Ctrl or Meta with Enter are checked with synthetic events only.                                                                                                                                                     | [Open items](#open-items)                         |
-| Open: forced colors      | A focused grouped field draws two outlines, the group's and the control's.                                                                                                                                                                 | [Open items](#open-items)                         |
-| Question: mono           | The recipe's mono stack draws Courier in Chromium.                                                                                                                                                                                         | [Open items](#open-items)                         |
-| Question: optical sizes  | The approved 9pt DM Sans cut serves every size up to the 32px heading.                                                                                                                                                                     | [Open items](#open-items)                         |
-| Question: action corners | The InputGroup action's corners are not concentric with the field's.                                                                                                                                                                       | [Open items](#open-items)                         |
+| Change                                              | Details                                    |
+| --------------------------------------------------- | ------------------------------------------ |
+| The fixer moves the colors listed below             | [Fixer moves](#colors-the-fixer-moves)     |
+| Navy, blue and violet join cyan, none dropped       | [Brand list](#brand-list)                  |
+| New link and error steps, dark fills on ramp steps  | [Color rules](#color-rules)                |
+| Modal layer 50, 900ms arc turn, 2px arc stroke      | [Token names](#token-names)                |
+| Dialog top `--nx-overlay-top`, `max(32px, 16svh)`   | [Dialog, Placement](#dialog)               |
+| A 1px Dialog panel line, a 16px Dialog body gap     | [Dialog](#dialog)                          |
+| Balanced titles, an 8px gap, first-line actions     | [Card](#card), [Dialog](#dialog)           |
+| Labels wrap, and pending shows a ring after 160ms   | [Button](#button), [Styles](#styles)       |
+| Muted placeholders, an error glyph, a 6em basis     | [Input](#input), [InputGroup](#inputgroup) |
+| Course art, a 240px sidebar, an outlined choice     | [Proving flow](#proving-flow)              |
+| Not met: borderless and ghost edges, a doubled ring | [Open items](#open-items)                  |
+| Open: reference lock, real phone, three questions   | [Open items](#open-items)                  |
+
+Polish rounds ([details](#polish-rounds)):
+
+- Round 1, foundation: 40 found, 13 fixed, 27 rejected.
+- Round 2, building: 40 found, 20 fixed, 19 rejected, 1 moved to round 3.
+- Round 3, refining: 31 found, 18 fixed, 13 rejected, 4 more fixed.
+- Round 4, cleaning up: 29 found, 17 fixed, 12 rejected.
+
+The generator writes every color the fixer moved at least 0.02 (OKLab), per
+brand and mode, into the block below.
 
 <!-- fixer-moves:start -->
 
@@ -224,6 +229,7 @@ below. Names marked **new** are not existing nxds names.
 | (none; Dialog layer)                           | `--nx-z-index-modal`                                                    |         |
 | (none; pending arc turn)                       | `--nx-motion-duration-spin`                                             | **new** |
 | (none; pending arc stroke)                     | `--nx-pending-stroke`                                                   | **new** |
+| (none; Dialog top anchor)                      | `--nx-overlay-top`                                                      | **new** |
 
 `values.ts` holds these values and `values.test.ts` pins each one to its recipe
 text. The values the recipe lacks are `GAP_VALUES`.
@@ -265,6 +271,9 @@ text. The values the recipe lacks are `GAP_VALUES`.
   same mark.
 - **`--nx-pending-stroke` is `2px`.** The recipe gives the arc's 16px size but
   no stroke. 2px matches the focus outline width and Lime's 16px arc.
+- **`--nx-overlay-top` is `max(32px, 16svh)`.** The recipe gives the Dialog no
+  vertical position. The value anchors every panel's top (see Dialog,
+  "Placement").
 
 ## Contrast pairs
 
@@ -484,8 +493,11 @@ names a place where a block departs from the recipe or from Sodium.
   `:focus-visible`. `focus-inset` in `dialog.css` applies `focus-outline` and
   moves the offset 2px inside the edge, for the Dialog body. The outline is a
   real outline, never a box shadow, so forced colors keep it. It is written
-  once: `styles.test.ts` fails if a style block, component, lab or Storybook
-  file writes it again. `FocusOutline` (Button), `OneFocusOutline` (InputGroup),
+  once. `styles.test.ts` scans the style blocks, scope, components, lab code
+  and CSS, and Storybook files for the `outline` shorthand and its width, style
+  and offset, as a CSS declaration, an `nx:` class or a style key. It fails on
+  any but `focus-outline`'s two declarations and the offset `focus-inset`
+  moves. `FocusOutline` (Button), `OneFocusOutline` (InputGroup),
   `FocusedTitleOutline` (Card), `ScrollableContent` (Dialog) and the lab's focus
   sweep read the result. Skill: emil-design-eng. Parity: Ledger `2bf913c5` and
   `70aee677`, which name the two utilities. Ledger's `focus-outline` holds its
@@ -658,7 +670,8 @@ names a place where a block departs from the recipe or from Sodium.
   `--nx-button-*` slots, the four `--nx-field-*` slots, `--nx-field-text` and
   `--nx-field-text-subtle`, and `--nx-hold`, the one value `nx-hold` animates.
   The `data-entering` attribute gives a mounting panel and scrim their closed
-  look.
+  look. The Dialog's top anchor, `--nx-overlay-top`, is new too. It is a value
+  in `values.ts`, not a style-block name (see Dialog, "Placement").
 
 ## Scope
 
@@ -957,20 +970,23 @@ optional named action with a 4px inset) and the behavior, and no component.
   width and glyph size. The `icon-sm` hit area is not used: the recipe asks for
   44px on standalone compact icon actions, and an action inside a field is not
   standalone. In a 40px field that area would reach past the edge.
-- **Action hit area.** The recipe gives the action no hit target. The action
-  sits 4px inside the field, so a press in the band above or below it (the inset
-  and the field's 1px edge) would land on the addon, which hands focus to the
-  text control instead of pressing the action. A transparent `::after` on the
-  action reaches past its own 1px edge, the 4px inset and the field's 1px edge,
-  above and below, so a press anywhere across the field's height lands on the
-  action. Its sides stay on the action's box, so it never reaches the text
-  control or the next action. It is not `hit-area`, which grows around the
-  center. Every variant keeps the Button's 1px edge, the link's transparent, so
-  one reach fits them all. `InGroupButtonHitArea` presses at each action's
-  center, 1px inside the field's top and bottom edges, for a text, a link and an
-  icon action at every size, and finds the action. A press 1px outside the field
-  or 1px beside the action finds something else. `LargerText` checks the reach
-  at 200% text, and that the Add label's own box fits inside its action. Skill:
+- **Action hit area.** The recipe gives the action no hit target. In a one-row
+  field the action sits 4px inside the field, so a press in the band above or
+  below it (the inset and the field's 1px edge) would land on the addon, which
+  hands focus to the text control instead of pressing the action. A transparent
+  `::after` on the action reaches 5px past its box above and below, the 4px
+  inset and the field's 1px edge. So in a one-row field a press anywhere across
+  the field's height lands on the action. Where the action sits further in, in
+  an action row that wrapped below the input or in a block-end addon, the reach
+  still stops 5px past the action, and a press beyond it lands on the addon. Its
+  sides stay on the action's box, so it never reaches the text control or the
+  next action. It is not `hit-area`, which grows around the center. Every
+  variant keeps the Button's 1px edge, the link's transparent, so one reach fits
+  them all. `InGroupButtonHitArea` presses at each action's center, 1px inside
+  the field's top and bottom edges, for a text, a link and an icon action at
+  every size, and finds the action. A press 1px outside the field or 1px beside
+  the action finds something else. `LargerText` checks the reach at 200% text,
+  and that the Add label's own box fits inside its action. Skill:
   emil-touch-and-accessibility. Parity: Ledger `e0754f7d`.
 - **Action variant.** `InputGroupButton` takes Button's default, `default`
   (cyan). Sodium's defaults to `ghost`. A ghost action suits quiet icon actions,
@@ -1307,9 +1323,10 @@ the panel's top anchor.
 - **Body.** 24px padding and 24px scroll padding, so a field scrolled into view
   keeps clear of the edges. The recipe gives no gap between body parts, so the
   body uses 16px (`--nx-spacing-4`), the Card's row gap. It draws its focus
-  outline 2px inside its edge, because it scrolls and clips: its classes apply
-  `focus-inset` on `:focus-visible`, as Sodium keeps the body's outline in its
-  classes (see Styles, "Focus outline").
+  outline 2px inside its edge, because it scrolls and clips. The `focus-inset`
+  utility in `dialog.css` holds that offset, and the body's classes apply it on
+  `:focus-visible`, as CardTitle's classes apply `focus-outline` (see Styles,
+  "Focus outline").
 - **Body tab stop.** Sodium's body takes `tabIndex={0}` always, so Tab stops on
   an unnamed region and draws a ring around the whole body even when nothing
   scrolls, as in the goal Dialog. Current's body is a tab stop only while its
@@ -1471,7 +1488,8 @@ gallery header links to the screen, as Sodium's does.
   labels and titles and truncates nothing. Sodium skips every element 0px wide
   as if it were inline, which hides a Dialog title squeezed to 0px. The check
   skips only inline elements and elements with no box, so a squeezed part or
-  field fails.
+  field fails. A page error, a failed request or an HTTP status of 400 or more
+  also fails the run, as in Sodium.
 - **Dialog placement.** Every open dialog's top must sit within 1px of the
   higher of two places: the anchor, 32px or 16% of the viewport height,
   whichever is more, and the top that centering gives it. Its bottom must sit at
@@ -1490,10 +1508,16 @@ gallery header links to the screen, as Sodium's does.
   included. `nx:group/…` and `nx:peer/…` markers emit nothing and are skipped.
 - **Media slots.** Every rendered `[data-lab-media]` slot, the gallery's two
   stand-ins and the screen's art and unavailable-image slots, must paint a
-  background unlike its Card's. It must also hold visible text or an image named
-  by its alt text, so no slot is a blank box. A stand-in in the secondary fill
+  background unlike its Card's. It must also hold visible text or a rendered,
+  named image: an `<img>` with alt text, or a `role=img` element with an
+  `aria-label`. So no slot is a blank box. A stand-in in the secondary fill
   fails in a panel Card in both modes, and a stand-in with no note fails at
-  every width.
+  every width. The lab's art is named SVG, and real course art would be an
+  `<img>`, so the rule takes both. Before the runs, four probe slots, copies of
+  the gallery's first slot with no text, prove it: an `<img>` with alt text and
+  a named `role=img` pass, and an `<img>` with an empty alt and an empty slot
+  fail. With the rule reading only `role=img`, the probe fails on the `<img>`
+  with alt text.
 - **Fallback layout.** The recipe asks to inspect the fallback layout. Two runs
   abort every `.woff2` request, at 320×640 and 390×844 with 200% text, the
   narrowest layouts, so both pages render in the `system-ui` fallback. They
@@ -1560,8 +1584,8 @@ gallery header links to the screen, as Sodium's does.
   slots, size cells or pending twins. The screen fails on 0 elements, fields,
   dialogs, classes, hit-area targets, navigation checks or media slots. The
   toggle step fails on 0 presses. A fallback run also fails on 0 blocked font
-  faces, and the glyph probe on 0 characters, field texts or save states, or a
-  canary that does not fall back. The screen has no standalone compact icon
+  faces, the media probe on 0 probe slots, and the glyph probe on 0
+  characters, field texts or save states, or a canary that does not fall back. The screen has no standalone compact icon
   action outside a dialog, and a dialog's close action has no control beside it,
   so a pair count there would read "0 hit-area pairs", like a silent pass. The
   screen counts and requires its hit-area targets instead, each open dialog's
@@ -1689,7 +1713,9 @@ completed course at every width.
   "Completed" would break mid-word. The minimum is in em, so the threshold
   follows the text size. `LessonWordsStayWhole` finds no word on two lines at
   320px with 200% text, and `LessonTextBesideMarker` finds every lesson's text
-  beside its marker at 1280px. Skills: emil-unslop-design, emil-design-eng.
+  beside its marker at 1280px. It finds the two through the lab's own
+  `data-lab-lesson-marker` and `data-lab-lesson-text` attributes, not through
+  Button's inner parts. Skills: emil-unslop-design, emil-design-eng.
 - **Progress.** Each `<li>` carries `data-progress="completed|active|upcoming"`.
   Completed: the marker's number in `success-subtle-foreground` on
   `success-subtle`, and a check with "Completed" under the title. Active: a 2px
@@ -2070,7 +2096,115 @@ systems lack.
   columns, the present tense, decisions named in words in place of internal ids,
   and no clause joined by a semicolon.
 
+## Acceptance
+
+Each row of the acceptance floor and each check the recipe adds, with what
+proves it. Four commands run the proofs:
+
+| Proof        | Command                                          |
+| ------------ | ------------------------------------------------ |
+| check        | `pnpm -F ./systems/current check`                |
+| unit tests   | `pnpm vitest run --project=unit systems/current` |
+| stories      | `pnpm -F ./systems/current test`                 |
+| layout check | `pnpm -F ./systems/current layout`               |
+
+The check is `generate.mjs --check`. The stories run each play function and
+the axe scan. The layout check builds the lab and runs `lab/check-layout.mjs`.
+The root gate,
+`pnpm lint && pnpm typecheck && pnpm test && pnpm build && pnpm format:check`,
+runs all four: `pnpm test` runs the check, the unit tests, the stories and the
+layout check, and `pnpm build` runs the check again.
+
+### Floor
+
+- **Colors.** The check generates cyan, navy, blue and violet in light and
+  dark, and prints "light ok, dark ok" for each. After the fixer, 47 text pairs
+  meet their APCA tier (body 75, ui 60, incidental 45) and 19 edges reach 3:1,
+  or generation fails. The unit tests repeat it: `color/palette.test.ts`
+  "passes every pair for every listed brand color" and "keeps the picked brand
+  exact in light mode", and `color/rules.test.ts` "locks only the light brand
+  fill".
+- **States.** After the fixer, `ladderProblems` fails generation when two
+  neighbouring steps of any of the 14 ladders sit under 0.02 apart in OKLab, or
+  step against the recipe's order. In the unit tests, `color/palette.test.ts`
+  "keeps every state ladder apart and in the recipe order for every brand",
+  "declares each ladder order as the recipe values give it" and "gives every
+  Button and Input variant a ladder", and `color/states.test.ts` tests the
+  measure. In the stories, Button `VariantStates` and `VariantStatesDark` read
+  the painted rest, hover and pressed fills.
+- **Behavior.** In the stories. Click: Button and InputGroup
+  `ClickInteraction`, Dialog `OpenCloseInteraction`, Input `TypeInteraction`.
+  Keyboard: `KeyboardInteraction` in Button, InputGroup and Dialog, Input
+  `FocusBlurInteraction`. Disabled: `Disabled` in Button, Input and InputGroup.
+  Loading: Button `Loading` and `PendingTransition`, InputGroup
+  `DisabledButtonOnly`. Escape: Dialog `KeyboardInteraction` and
+  `EscapeDoesNotSubmit`. Focus return: Dialog `FocusTrapAndReturn`. Card is
+  static, and `NoClickState` checks it stays so.
+- **Accessibility.** `.storybook/preview.tsx` sets the axe test to `error`,
+  with `color-contrast` and `color-contrast-enhanced` off, so a violation fails
+  its story. The check measures contrast instead.
+- **Layout.** The layout check opens the gallery and the screen at 390×844 and
+  1280×800, at 100% and 200% text, with each dialog open in turn. A run fails
+  on horizontal page scroll, and on a `[data-slot]` element whose content is
+  wider than its box, which catches clipped control text.
+- **Fixed values.** In the unit tests, `values.test.ts` pins every value to the
+  recipe text that states it, one test per phrase. It fails on a value outside
+  that ledger and `GAP_VALUES`, and on type outside rem. The stories measure
+  the rendered sizes: Button `SizeGeometry` and `IconOnlySizes`, Input
+  `SizeGeometry` and `FixedGeometry`, InputGroup `Sizes` and `ActionInset`, Card
+  `FrameGeometry` and `HeaderHeight`, Dialog `PanelGeometry`,
+  `WidthsAndGutters` and `RiseAndFade`.
+- **Separation.** `pnpm lint` rejects an import from `@nxds/*`, `packages/`,
+  `apps/` or another system. This scan finds no import:
+
+  ```sh
+  rg -n "from ['\"](@nxds|[./]*(packages|apps)/|[./]*(lime|sodium|carbon|ledger)/)" systems/current
+  ```
+
+  `node scripts/check-systems.mjs`, in `pnpm test`, finds the engine identical
+  in every system. In the unit tests, `styles/styles.test.ts` "no defined name
+  carries a system name", and `styles/compiled-css.test.ts` "selects only nx:
+  classes, scope hooks and Tailwind internals", "sets only --nx-\* variables
+  outside nx: classes" and "prefixes every keyframe with nx-".
+
+- **Gaps.** This file. In the unit tests, `values.test.ts` "records every gap
+  value in GAPS.md", and the check fails when the fixer-moves block is stale.
+  The other entries are reviewed, not checked.
+- **Repo.** `pnpm lint && pnpm typecheck && pnpm test && pnpm build` exits 0,
+  and `pnpm format:check` passes.
+
+### Recipe additions
+
+- **Proving flow.** In the stories, Lab/Screen `ProvingFlow` walks the flow
+  with the pointer and `KeyboardFlow` with the keyboard. Each records the steps
+  it reaches and must reach all eight: overview, lesson chosen, dialog open,
+  busy, error, busy again, success and resumed. `NoEnrolledCourses`,
+  `UnavailableCourseImage`, `CompletedCourse`, `LongLessonTitles` and
+  `DiscardUnsavedGoal` cover the recipe's other states. The layout check runs
+  the screen at every width and text size.
+- **Widths.** The layout check runs both pages at 320×640, 390×844, 768×1024,
+  1280×800 and 1440×900, at 100% and 200% text, under every layout rule. Two
+  more runs, at 320 and 390px with 200% text, block the DM Sans files.
+- **WCAG AA, path B.** In the check, after the fixer, `textRatioProblems`
+  (`color/states.ts`) fails generation when any of the 47 text pairs is under
+  4.5:1, for every brand in both modes, incidental text included. The engine
+  stays APCA-only, so WCAG moves no color, and a brand that misses it leaves
+  the list. None did. For non-text contrast, the same run holds all 19 edges
+  at 3:1: the resting field edge, the focus outline, the invalid edge, the
+  pending arc and the lesson marker ring. In the unit tests,
+  `color/palette.test.ts` "passes WCAG AA for every text pair and brand".
+  Borderless and ghost fields draw no edge at rest (see Open items).
+- **Forced-colors focus.** The layout check's focus sweep tabs through both
+  pages and every dialog in emulated forced colors, and fails on a stop
+  without a drawn 2px solid outline at a 2px offset. In the stories, Button
+  `PendingArcGapIsMasked` checks the arc in emulated forced colors. A real
+  Windows machine and the doubled ring on grouped fields stay open.
+- **Visual comparison and real phone.** Not checked, as the floor allows. Both
+  are open items.
+
 ## Open items
+
+Each item needs a person, and none blocks.
 
 - **Visual comparison against the reference lock.** Not done. The recipe's
   status is "not implemented or visually accepted", and no screenshot has been
@@ -2091,6 +2225,13 @@ systems lack.
   the second needs an authored forced-colors query, which the pilot forbids, or
   dropping `outline-hidden` from the control, which the pilot rules ask for.
   Windows High Contrast on a real machine is not checked.
+- **Borderless and ghost field boundaries.** The recipe gives a borderless
+  field no edge and a ghost field no fill, and asks for WCAG AA non-text
+  contrast. At rest, a borderless field's fill stands 1.00 to 1.14:1 against
+  the page, a Card, a Dialog and the well in light mode, and 1.06 to 1.32:1 in
+  dark mode. A ghost field matches its surface. Each draws an edge only when
+  focused or invalid, so a visible label must name it. Round 1 kept the
+  recipe's values. Should these variants show a boundary at rest?
 - **Question: bundle a mono?** In Chromium the recipe's
   `ui-monospace, monospace` resolves to Courier, the browser's default
   monospace, a light slab serif beside DM Sans. `ui-monospace` names a face only
