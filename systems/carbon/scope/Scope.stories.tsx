@@ -318,6 +318,25 @@ export const Cleanup: Story = {
   },
 };
 
+/**
+ * The system ships upright faces only, so no italic or bold is faked inside a
+ * scope or its portal. A missing face shows as itself.
+ */
+export const NoSynthesizedFaces: Story = {
+  render: () => (
+    <SystemScope mode="dark" className="nx:[padding:24px]">
+      <ScopeSamples />
+    </SystemScope>
+  ),
+  play: async ({ canvasElement }) => {
+    const text = canvasElement.querySelector('[data-probe="text"]') as Element;
+    const portalText = await within(document.body).findByText('Portal text');
+    for (const element of [text, portalText]) {
+      await expect(getComputedStyle(element).fontSynthesis).toBe('none');
+    }
+  },
+};
+
 export const PortalContainerCopiesScope: Story = {
   args: { mode: 'dark', preferences: { reduceMotion: true, uiFontSize: 28 } },
   play: async () => {

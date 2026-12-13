@@ -57,6 +57,13 @@ const mutedClass = 'nx:[color:var(--nx-color-muted-foreground)]';
 const errorTextClass = 'nx:[color:var(--nx-color-error-subtle-foreground)]';
 const rowClass = 'nx:flex nx:flex-wrap nx:items-center nx:[gap:12px]';
 const stackClass = 'nx:flex nx:flex-col nx:[gap:12px]';
+// The headings take the system's type roles, not the browser's sizes.
+const pageTitleClass =
+  'nx:[margin:0] nx:[font:var(--nx-typography-font-heading)] nx:[letter-spacing:var(--nx-typography-letterspacing-heading)]';
+const modeTitleClass =
+  'nx:[margin:0] nx:[font:var(--nx-typography-font-title)]';
+const sectionTitleClass =
+  'nx:[margin:0] nx:[font:var(--nx-typography-font-label)]';
 
 /** The `?text=200` query sets the starting text size so a script needs no clicks. */
 function initialTextSize(): TextSize {
@@ -73,7 +80,7 @@ function Section({
 }) {
   return (
     <section className={stackClass}>
-      <h3 className={`nx:[margin:0] ${mutedClass}`}>{title}</h3>
+      <h3 className={`${sectionTitleClass} ${mutedClass}`}>{title}</h3>
       {children}
     </section>
   );
@@ -417,7 +424,9 @@ function ModePanel({
       className="nx:[padding:24px]"
     >
       <div data-lab-mode={mode} className="nx:flex nx:flex-col nx:[gap:32px]">
-        <h2 className="nx:[margin:0]">{mode === 'light' ? 'Light' : 'Dark'}</h2>
+        <h2 className={modeTitleClass}>
+          {mode === 'light' ? 'Light' : 'Dark'}
+        </h2>
         <ButtonsSection />
         <InputsSection scopeId={mode} />
         <CardsSection />
@@ -439,7 +448,7 @@ export function Gallery({ mode }: { mode: 'light' | 'dark' }) {
         className="nx:[padding:24px]"
       >
         <header className={rowClass}>
-          <h1 className="nx:[margin:0]">Lab ({chosenBrand})</h1>
+          <h1 className={pageTitleClass}>Lab ({chosenBrand})</h1>
           <Button asChild variant="ghost" size="sm">
             <a href="?view=screen">Screen</a>
           </Button>
@@ -448,7 +457,7 @@ export function Gallery({ mode }: { mode: 'light' | 'dark' }) {
               <Button
                 key={value}
                 size="sm"
-                variant={value === textSize ? 'default' : 'secondary'}
+                variant={value === textSize ? 'secondary' : 'ghost'}
                 aria-pressed={value === textSize}
                 onClick={() => setTextSize(value)}
               >

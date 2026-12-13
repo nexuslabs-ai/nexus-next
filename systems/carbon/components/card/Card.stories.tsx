@@ -35,7 +35,7 @@ export default meta;
 type Story = StoryObj<typeof meta>;
 
 const captionClasses =
-  'nx:m-0 nx:[font:var(--nx-typography-font-caption)] nx:[color:var(--nx-color-muted-foreground)]';
+  'nx:m-0 nx:[font:var(--nx-typography-font-caption)] nx:[letter-spacing:var(--nx-typography-letterspacing-caption)] nx:[color:var(--nx-color-muted-foreground)]';
 const figureClasses =
   'nx:m-0 nx:[font:var(--nx-typography-font-title)] nx:[color:var(--nx-color-foreground)]';
 
@@ -57,6 +57,33 @@ const slot = (root: ParentNode, name: string) =>
   root.querySelector<HTMLElement>(`[data-slot="${name}"]`) as HTMLElement;
 
 const headerOf = (card: HTMLElement) => slot(card, 'card-header');
+
+/** The width of each rendered line of an element's text, top to bottom. */
+function lineWidths(element: HTMLElement) {
+  const range = document.createRange();
+  range.selectNodeContents(element);
+  const lines = new Map<number, { left: number; right: number }>();
+  for (const rect of range.getClientRects()) {
+    if (rect.width === 0) continue;
+    const top = Math.round(rect.top);
+    const line = lines.get(top) ?? { left: rect.left, right: rect.right };
+    lines.set(top, {
+      left: Math.min(line.left, rect.left),
+      right: Math.max(line.right, rect.right),
+    });
+  }
+  return [...lines.entries()]
+    .sort(([a], [b]) => a - b)
+    .map(([, line]) => line.right - line.left);
+}
+
+/** The width of `count` zeros in the element's font: `count` ch. */
+function chWidth(element: HTMLElement, count: number) {
+  const context = document.createElement('canvas').getContext('2d');
+  if (!context) throw new Error('No 2D canvas context');
+  context.font = getComputedStyle(element).font;
+  return context.measureText('0'.repeat(count)).width;
+}
 
 export const Default: Story = {
   tags: ['docs'],
@@ -362,6 +389,9 @@ export const FooterWithMeta: Story = {
     await expect(meta.getBoundingClientRect().right).toBeLessThanOrEqual(
       (buttons[0] as HTMLElement).getBoundingClientRect().left
     );
+    // Metadata is 12px with the recipe's 0.01em tracking.
+    await expect(getComputedStyle(meta).fontSize).toBe('12px');
+    await expect(getComputedStyle(meta).letterSpacing).toBe('0.12px');
   },
 };
 
@@ -425,6 +455,57 @@ export const LongTitleWraps: Story = {
       action.getBoundingClientRect().left + 0.5
     );
     await expect(title).toHaveAccessibleName(longTitle);
+  },
+};
+
+const unevenTitle = 'Quarterly revenue review for the operations team';
+
+/** A title that wraps splits into even lines, so no short last line strands. */
+export const TitleLinesBalance: Story = {
+  render: () => (
+    <Card className="nx:w-[400px]">
+      <CardHeader>
+        <CardTitle>{unevenTitle}</CardTitle>
+      </CardHeader>
+    </Card>
+  ),
+  play: async ({ canvasElement }) => {
+    await document.fonts.ready;
+    const widths = lineWidths(slot(canvasElement, 'card-title'));
+    await expect(widths).toHaveLength(2);
+    await expect(Math.min(...widths) / Math.max(...widths)).toBeGreaterThan(
+      0.6
+    );
+  },
+};
+
+const longDescription =
+  'Revenue, expansion and churn for every region, refreshed each night from the warehouse. Open a row to see the accounts behind it and the notes the team left on them.';
+
+/** A description in a wide Card keeps a reading measure of 65 characters. */
+export const DescriptionKeepsMeasure: Story = {
+  render: () => (
+    <Card className="nx:w-[900px]">
+      <CardHeader>
+        <CardTitle>Revenue review</CardTitle>
+      </CardHeader>
+      <CardContent>
+        <CardDescription>{longDescription}</CardDescription>
+      </CardContent>
+    </Card>
+  ),
+  play: async ({ canvasElement }) => {
+    await document.fonts.ready;
+    const description = slot(canvasElement, 'card-description');
+    const content = slot(canvasElement, 'card-content');
+    // The text is long enough to fill the content box without a cap.
+    await expect(lineWidths(description).length).toBeGreaterThan(1);
+    await expect(content.clientWidth).toBeGreaterThan(
+      chWidth(description, 65) + 32
+    );
+    await expect(description.getBoundingClientRect().width).toBeLessThanOrEqual(
+      chWidth(description, 65) + 0.5
+    );
   },
 };
 

@@ -77,6 +77,9 @@ Compared 256 colors (32 tokens × 2 modes × 4 brands); 25 differ by 0.02 or mor
 | Navigation rail                             | `192px` wide at 768px and up, with four links                                           | The recipe asks for a rail and gives no width or content.                   |
 | Saved status                                | A `role="status"` line in the run list's Card footer                                    | The recipe shows the saved result in the row and gives no announcement.     |
 | Status wash                                 | `0 8px` padding and the 4px control radius                                              | The recipe asks for a status wash and gives no padding or corner.           |
+| Title wrapping                              | Card and Dialog titles balance their lines. The page title also hyphenates              | The recipe gives no wrap style. Round 1, `emil-typography`.                 |
+| Description measure                         | Card and Dialog descriptions stop at `65ch`                                             | The recipe gives no line length. Round 1, `emil-typography`.                |
+| Faked faces                                 | `font-synthesis: none` on the scope                                                     | The recipe bundles upright faces only. Round 1, `emil-typography`.          |
 
 ### Brands dropped for contrast
 
@@ -749,14 +752,16 @@ exports, with `variant` as `frame` or `panel` and `padding` as `default` or
   a row, the actions move under the title and sit at the end. The recipe says to
   stack them if they cannot fit. No container query is needed.
 - **Long titles.** A title wraps and the header grows. Sodium's `truncate` is
-  gone. Long words break at any point so nothing overflows.
+  gone. Long words break at any point so nothing overflows. A wrapped title
+  balances its lines (see "Design polish").
 - **Row padding.** A row is 12px block and `--nx-card-padding` (16px) inline,
   with a `border-default` divider. The last row has no divider. Sodium used the
   hairline color for dividers. Carbon has no hairline token.
 - **Footer padding.** The footer pads `--nx-card-padding` on every side and
   gaps 8px. Actions sit at the end. Meta text pushes them there from the start.
-- **Meta and description type.** Meta uses the caption font in
-  `muted-foreground`. The description uses the body font in `muted-foreground`.
+- **Meta and description type.** Meta uses the caption font and its 0.01em
+  tracking in `muted-foreground`. The description uses the body font in
+  `muted-foreground` and stops at `65ch` (see "Design polish").
 - **Static.** A Card has no role, no tab stop and no pointer cursor. A story
   checks the first Tab lands on the field inside it.
 - **Dropped.** Sodium's `LongTitleWithAction` story checked an ellipsis. It is
@@ -809,8 +814,8 @@ ports Sodium's named exports, Radix primitives and props. `close-icon.tsx` and
   description against the footer rule.
 - **Title type.** The recipe gives no Dialog title size. The title uses the
   title role, `--nx-typography-font-title`: Inter 600 at 16/24px, as Card's
-  title does. Titles wrap and long words break anywhere. Nothing truncates.
-  Sodium's `truncate` is gone.
+  title does. Titles wrap, balance their lines and break long words anywhere.
+  Nothing truncates. Sodium's `truncate` is gone.
 - **Header row.** The header is a grid. Row 1 holds the title, the meta and the
   close action. The title takes the free width, and the meta and close action
   take columns of their own. The title and meta share their first baseline.
@@ -847,7 +852,8 @@ ports Sodium's named exports, Radix primitives and props. `close-icon.tsx` and
   Phosphor's X at regular weight (MIT), copied from Sodium into
   `close-icon.tsx`.
 - **Meta.** `DialogHeader` and `DialogFooter` keep Sodium's `meta` prop. The
-  meta uses the caption font in `muted-foreground`, as Card's meta does.
+  meta uses the caption font, its tracking and `muted-foreground`, as Card's
+  meta does.
 - **Text colors.** The title inherits `foreground`. The description and meta
   use `muted-foreground`. Both have body pairs on `container`, so no pair was
   added.
@@ -981,16 +987,18 @@ ports Sodium's named exports, Radix primitives and props. `close-icon.tsx` and
   where the two-column gallery first shows.
 - **What a run checks.** Horizontal page scroll, any `[data-slot]` element
   whose text is wider than its box, any box that leaves the viewport or ends
-  past its parent control, a text field under 96px wide, and a Dialog taller
-  than the viewport. Each Dialog is opened, in both modes.
+  past its parent control, a text field under 96px wide, a Dialog taller
+  than the viewport, and text set in no type role. Each Dialog is opened, in
+  both modes.
 - **No clipping.** Carbon truncates nothing, so the check has no ellipsis
   exemption. Cut text fails like any other overflow.
 - **Two measuring choices.** An element with no text is not tested for text
   overflow. Its 44px hit area is an invisible pseudo-element that widens
   `scrollWidth`. The Dialog close button is held to the Dialog panel, not to
   its own cell, because it hangs into the header padding on purpose.
-- **Counts.** Each run prints the `[data-slot]` elements it measured and the
-  Dialogs it opened, and fails when either is zero.
+- **Counts.** Each run prints the `[data-slot]` elements it measured, the text
+  elements it checked for a type role and the Dialogs it opened. It fails when
+  any is zero.
 - **No zero-width pass.** The check skips only elements that are not rendered
   and inline elements. An element squeezed to 0px is measured, so a squeezed
   title or field fails. The check used to skip every element 0px wide.
@@ -1057,9 +1065,10 @@ ports Sodium's named exports, Radix primitives and props. `close-icon.tsx` and
 - **Open.** The Open Button's accessible name is "Open" and the identifier, so
   each row's action has its own name.
 - **Filter.** One labelled field matches the identifier or the label, in any
-  case. With no runs the list reads "No runs yet." With no match it reads
-  `No runs match "<text>".` and shows a Clear filter Button. Clear filter empties
-  the field and moves focus to it, because the Button goes away.
+  case. With no runs the list reads "No runs yet. Runs appear here when a
+  pipeline starts one." With no match it reads `No runs match “<text>”.` and
+  shows a Clear filter Button. Clear filter empties the field and moves focus
+  to it, because the Button goes away.
 - **Dialog.** The Dialog opens with the label selected, so typing replaces it.
   Its description names the identifier, and the hint sits below the field.
   Submitting the form saves, by the Save Button or by Enter in the field.
@@ -1078,12 +1087,12 @@ ports Sodium's named exports, Radix primitives and props. `close-icon.tsx` and
   field, changes text that is already mounted, so it is announced.
 - **Focus after success.** The Dialog closes and the row shows the new label.
   Focus returns to the row's Open Button. A `role="status"` line in the Card
-  footer reads `Saved "<label>" for <id>.`. It starts as "No labels changed
+  footer reads `Saved “<label>” for <id>.`. It starts as "No labels changed
   yet." It sits below the rows, so a long message moves no row. If the new label
   no longer matches the filter, the row leaves the list and focus goes to the
   filter.
 - **Focus after an error.** The Dialog stays open and keeps the typed label. A
-  `role="alert"` line with an icon reads "The label wasn't saved. Try again."
+  `role="alert"` line with an icon reads "The label wasn’t saved. Try again."
   Focus moves to the field, so the user can retry or correct it. Save works
   again.
 - **Discard prompt.** With a changed label, Escape, Close and Cancel ask first.
@@ -1098,7 +1107,68 @@ ports Sodium's named exports, Radix primitives and props. `close-icon.tsx` and
   above the runs. The title, rail and trigger follow the viewport, because they
   are the page shell. The run strip wraps with its own width.
 - **Page title.** The title uses the heading type. At 320px with 200% text the
-  word "diagnostics" is wider than the page, so it breaks inside the word.
+  word "diagnostics" is wider than the page. It breaks at a dictionary point
+  with a hyphen (see "Design polish").
 - **Lab classes in Storybook.** `.storybook/preview.css` adds
   `@source '../lab'`, so the screen's classes compile in Storybook as they do
   in the lab.
+
+## Design polish
+
+Four rounds audit Carbon against Emil Kowalski's design-engineering skills,
+with `emil-design-eng` as the lens. Project rules, the recipe's stated values,
+the color floors and the exact brand win over a skill. Each audit and its
+rulings sit in the plan workspace, outside the repository.
+
+- **Round 1, foundation: layout, type, color and depth.** Skills:
+  `emil-design-foundations`, `emil-typography`, `emil-color` and
+  `emil-surfaces`. 25 findings: 10 fixed, 15 rejected. Four rejections follow
+  the project rules: no environment queries and only Baseline widely available
+  features. Nine follow a value the recipe states. One follows the color
+  floors and the recipe. One repeats a call Tasks 10 and 13 settled.
+
+### Round 1 fixes
+
+- **Metadata tracking.** The recipe sets metadata at 12/18px with 0.01em
+  tracking. Card's meta and Dialog's header and footer meta set the caption
+  font but dropped the tracking. They now read
+  `--nx-typography-letterspacing-caption`, as the lab's hints and errors do.
+  Skill: `emil-typography`.
+- **Balanced titles.** The recipe gives no wrap style. Card and Dialog titles
+  use `text-wrap: balance`, so a wrapped title never strands one short word on
+  its last line. `text-wrap: balance` is Baseline widely available. Skill:
+  `emil-typography`.
+- **Description measure.** The recipe gives no line length. A description in
+  a large Dialog ran to about 90 characters a line, and more in a wide Card.
+  Card and Dialog descriptions stop at `65ch`. Skill: `emil-typography`.
+- **No faked faces.** Carbon bundles upright Inter and regular IBM Plex Mono
+  only. The scope sets `font-synthesis: none`, so an italic or a bold mono
+  shows as the bundled face, never as a slanted or thickened copy. A part's
+  `font` shorthand does not reset it. Skill: `emil-typography`.
+- **Dialog corners.** The body draws its focus ring inside its edge. When the
+  body is the panel's first or last part, a square ring poked past the
+  panel's rounded corner. The scroll area's first and last parts now take the
+  panel's inner radius, `--nx-overlay-inner-radius`: 8px less the 1px edge, as
+  Card's slots do. Skill: `emil-surfaces`.
+- **Page title.** At 320px with 200% text "diagnostics" is wider than the
+  page. It broke as "diagnostic" and a lone "s". The title now sets
+  `hyphens: auto` and balances its lines, so it reads "Project", "diag-" and
+  "nostics". The lab page declares `lang="en"`. `hyphens` is Baseline widely
+  available. The emergency break stays for a word with no dictionary point.
+  Skill: `emil-typography`.
+- **Lab headings.** The gallery's page, mode and section headings kept the
+  browser's sizes and bold weight on the scope's 20px line. At 200% text the
+  page title was 56px on a 40px line. They now use the heading, title and
+  label roles. The layout check fails on any text set in no type role. Skill:
+  `emil-typography`.
+- **Coral marks the action.** The recipe reserves coral for the principal
+  action. The lab's pressed options used the coral `default` Button, so the
+  "Dark" option was the loudest thing on the run list. A pressed option is now
+  `secondary` and the others `ghost`, as the rail marks its current link.
+  Coral shows only on the Dialog's Save. Skill: `emil-design-foundations`.
+- **Empty run list.** "No runs yet." now says when runs appear. The screen has
+  no action that starts a run, so it explains instead. Skill:
+  `emil-design-foundations`.
+- **Quotes.** The screen's messages use typographic quotes and apostrophes:
+  `No runs match “<text>”.`, `Saved “<label>” for <id>.` and "wasn’t". Skill:
+  `emil-typography`.

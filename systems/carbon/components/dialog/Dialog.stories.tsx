@@ -108,6 +108,33 @@ function closeGlyphInset(dialog: HTMLElement) {
 /** The vertical centre of a box. */
 const middle = (rect: DOMRect) => rect.top + rect.height / 2;
 
+/** The width of each rendered line of an element's text, top to bottom. */
+function lineWidths(element: HTMLElement) {
+  const range = document.createRange();
+  range.selectNodeContents(element);
+  const lines = new Map<number, { left: number; right: number }>();
+  for (const rect of range.getClientRects()) {
+    if (rect.width === 0) continue;
+    const top = Math.round(rect.top);
+    const line = lines.get(top) ?? { left: rect.left, right: rect.right };
+    lines.set(top, {
+      left: Math.min(line.left, rect.left),
+      right: Math.max(line.right, rect.right),
+    });
+  }
+  return [...lines.entries()]
+    .sort(([a], [b]) => a - b)
+    .map(([, line]) => line.right - line.left);
+}
+
+/** The width of `count` zeros in the element's font: `count` ch. */
+function chWidth(element: HTMLElement, count: number) {
+  const context = document.createElement('canvas').getContext('2d');
+  if (!context) throw new Error('No 2D canvas context');
+  context.font = getComputedStyle(element).font;
+  return context.measureText('0'.repeat(count)).width;
+}
+
 type Box = { left: number; top: number; right: number; bottom: number };
 
 /** A box grown by `by` on every side, as a focus ring grows a control. */
@@ -906,6 +933,8 @@ export const PanelGeometry: Story = {
     await expect(headerMeta.color).toBe(muted);
     await expect(headerMeta.fontSize).toBe('12px');
     await expect(headerMeta.lineHeight).toBe('18px');
+    // Metadata takes the recipe's 0.01em tracking.
+    await expect(headerMeta.letterSpacing).toBe('0.12px');
 
     // The actions end on the footer's 20px inset, and its meta starts on it.
     const save = within(footer).getByRole('button', { name: 'Save label' });
@@ -915,6 +944,7 @@ export const PanelGeometry: Story = {
     const footerMeta = within(footer).getByText('1 run');
     await expect(footerMeta.offsetLeft).toBe(footer.offsetLeft + 20);
     await expect(getComputedStyle(footerMeta).color).toBe(muted);
+    await expect(getComputedStyle(footerMeta).letterSpacing).toBe('0.12px');
 
     await userEvent.keyboard('{Escape}');
     await waitFor(() => expect(dialog).not.toBeInTheDocument());
@@ -1041,6 +1071,80 @@ export const LongTitleWraps: Story = {
       1
     );
     await expect(getComputedStyle(dialog).width).toBe('384px');
+
+    await userEvent.keyboard('{Escape}');
+    await waitFor(() => expect(dialog).not.toBeInTheDocument());
+  },
+};
+
+const unevenTitle = 'Move the nightly export to the analytics bucket';
+
+/** A title that wraps splits into even lines, so no short last line strands. */
+export const TitleLinesBalance: Story = {
+  render: () => (
+    <Dialog>
+      <DialogTrigger asChild>
+        <Button variant="secondary">Open uneven title</Button>
+      </DialogTrigger>
+      <DialogContent size="sm" title={unevenTitle} />
+    </Dialog>
+  ),
+  play: async ({ canvasElement }) => {
+    await document.fonts.ready;
+    await userEvent.click(
+      within(canvasElement).getByRole('button', { name: 'Open uneven title' })
+    );
+    const dialog = await within(document.body).findByRole('dialog', {
+      name: unevenTitle,
+    });
+    const widths = lineWidths(within(dialog).getByRole('heading'));
+    await expect(widths).toHaveLength(2);
+    await expect(Math.min(...widths) / Math.max(...widths)).toBeGreaterThan(
+      0.6
+    );
+
+    await userEvent.keyboard('{Escape}');
+    await waitFor(() => expect(dialog).not.toBeInTheDocument());
+  },
+};
+
+const longDescription =
+  'Every run that copies the nightly export moves to the new bucket at the next schedule. Runs already in progress finish in the old bucket, and their links keep working.';
+
+/** A description in a large Dialog keeps a reading measure of 65 characters. */
+export const DescriptionKeepsMeasure: Story = {
+  render: () => (
+    <Dialog>
+      <DialogTrigger asChild>
+        <Button variant="secondary">Open long description</Button>
+      </DialogTrigger>
+      <DialogContent
+        size="lg"
+        title="Move the export"
+        description={longDescription}
+      />
+    </Dialog>
+  ),
+  play: async ({ canvasElement }) => {
+    await document.fonts.ready;
+    await userEvent.click(
+      within(canvasElement).getByRole('button', {
+        name: 'Open long description',
+      })
+    );
+    const dialog = await within(document.body).findByRole('dialog', {
+      name: 'Move the export',
+    });
+    const description = part(dialog, 'dialog-description');
+    const title = part(dialog, 'dialog-title');
+    // The title's column is wider than 65 characters of description text.
+    await expect(title.getBoundingClientRect().width).toBeGreaterThan(
+      chWidth(description, 65) + 32
+    );
+    await expect(lineWidths(description).length).toBeGreaterThan(1);
+    await expect(description.getBoundingClientRect().width).toBeLessThanOrEqual(
+      chWidth(description, 65) + 0.5
+    );
 
     await userEvent.keyboard('{Escape}');
     await waitFor(() => expect(dialog).not.toBeInTheDocument());
@@ -1487,6 +1591,57 @@ export const BodyKeepsFocusRings: Story = {
     await expect(box.bottom + reach).toBeLessThanOrEqual(
       bodyRect.top + body.clientHeight
     );
+
+    await userEvent.keyboard('{Escape}');
+    await waitFor(() => expect(dialog).not.toBeInTheDocument());
+  },
+};
+
+/**
+ * With no footer the body ends the panel. Its inset focus ring rounds with the
+ * panel's inner corner, so no corner of the ring pokes past the panel's edge.
+ */
+export const BodyRingFollowsPanelCorner: Story = {
+  render: () => (
+    <Dialog>
+      <DialogTrigger asChild>
+        <Button variant="secondary">Open change log</Button>
+      </DialogTrigger>
+      <DialogContent title="Change log">
+        <DialogBody>
+          {Array.from({ length: 30 }, (_, i) => (
+            <p key={i} className="nx:[margin:0]">
+              {`Line ${i + 1}: the export moved to the analytics bucket.`}
+            </p>
+          ))}
+        </DialogBody>
+      </DialogContent>
+    </Dialog>
+  ),
+  play: async ({ canvasElement }) => {
+    await userEvent.click(
+      within(canvasElement).getByRole('button', { name: 'Open change log' })
+    );
+    const dialog = await within(document.body).findByRole('dialog', {
+      name: 'Change log',
+    });
+    const close = within(dialog).getByRole('button', { name: 'Close' });
+    await waitFor(() => expect(close).toHaveFocus());
+    await userEvent.tab();
+    const body = part(dialog, 'dialog-body');
+    await expect(body).toHaveFocus();
+    await settled(dialog);
+
+    const panel = getComputedStyle(dialog);
+    const inner = `${parseFloat(panel.borderBottomLeftRadius) - parseFloat(panel.borderBottomWidth)}px`;
+    const ring = getComputedStyle(body);
+    await expect(ring.outlineStyle).toBe('solid');
+    await expect(body.nextElementSibling).toBeNull();
+    // The bottom corners meet the panel's; the top corners meet the header.
+    await expect(ring.borderBottomLeftRadius).toBe(inner);
+    await expect(ring.borderBottomRightRadius).toBe(inner);
+    await expect(ring.borderTopLeftRadius).toBe('0px');
+    await expect(ring.borderTopRightRadius).toBe('0px');
 
     await userEvent.keyboard('{Escape}');
     await waitFor(() => expect(dialog).not.toBeInTheDocument());

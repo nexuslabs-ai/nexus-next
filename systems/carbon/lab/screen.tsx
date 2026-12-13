@@ -32,8 +32,9 @@ const screenClasses =
   'nx:mx-auto nx:box-border nx:flex nx:w-full nx:max-w-[1120px] nx:flex-col nx:[gap:24px] nx:[padding:16px] nx:md:[padding:24px]';
 const headerClasses =
   'nx:flex nx:flex-wrap nx:items-center nx:justify-between nx:[gap:12px]';
+// A word too wide for the page breaks at a dictionary point with a hyphen.
 const titleClasses =
-  'nx:m-0 nx:[min-width:0] nx:[overflow-wrap:anywhere] nx:[font:var(--nx-typography-font-heading)] nx:[letter-spacing:var(--nx-typography-letterspacing-heading)]';
+  'nx:m-0 nx:[min-width:0] nx:[overflow-wrap:anywhere] nx:hyphens-auto nx:text-balance nx:[font:var(--nx-typography-font-heading)] nx:[letter-spacing:var(--nx-typography-letterspacing-heading)]';
 const narrowOnlyClasses = 'nx:md:hidden';
 const layoutClasses =
   'nx:grid nx:grid-cols-1 nx:items-start nx:[gap:24px] nx:md:grid-cols-[192px_minmax(0,1fr)]';
@@ -218,14 +219,16 @@ function RunResults({
   if (total === 0) {
     return (
       <CardContent>
-        <p className={emptyTextClasses}>No runs yet.</p>
+        <p className={emptyTextClasses}>
+          No runs yet. Runs appear here when a pipeline starts one.
+        </p>
       </CardContent>
     );
   }
   if (visible.length === 0) {
     return (
       <CardContent>
-        <p className={emptyTextClasses}>{`No runs match "${query}".`}</p>
+        <p className={emptyTextClasses}>{`No runs match “${query}”.`}</p>
         <Button
           variant="secondary"
           size="sm"
@@ -390,7 +393,7 @@ function EditRunDialog({
             {saving === 'failed' && (
               <p role="alert" className={alertClasses}>
                 <FailedIcon />
-                {"The label wasn't saved. Try again."}
+                The label wasn’t saved. Try again.
               </p>
             )}
           </form>
@@ -486,7 +489,7 @@ export function RunsScreen({
     setRows((current) =>
       current.map((run) => (run.id === runId ? { ...run, label } : run))
     );
-    setSavedMessage(`Saved "${label}" for ${runId}.`);
+    setSavedMessage(`Saved “${label}” for ${runId}.`);
   }
 
   /** Back to the row's Open, or to the filter if the row is filtered out. */
@@ -619,7 +622,7 @@ function ToolbarToggle({
   return (
     <Button
       size="sm"
-      variant={pressed ? 'default' : 'secondary'}
+      variant={pressed ? 'secondary' : 'ghost'}
       aria-pressed={pressed}
       onClick={onPress}
     >

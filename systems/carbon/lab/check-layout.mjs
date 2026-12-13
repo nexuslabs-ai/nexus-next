@@ -1,10 +1,11 @@
 // Opens the built lab gallery at five widths (320, 390, 768, 1280 and 1440px),
 // each at 100% and 200% text. Each run fails on horizontal page scroll, text
 // that overflows or is clipped by its control, a field under 96px wide, a dialog
-// taller than the viewport, or an `nx:` class on a rendered element that no
-// stylesheet rule selects. Nothing truncates, so there is no ellipsis exemption.
-// Each run also prints how many elements it measured and how many dialogs it
-// opened, and fails when either is zero.
+// taller than the viewport, text set in no type role of the system, or an `nx:`
+// class on a rendered element that no stylesheet rule selects. Nothing
+// truncates, so there is no ellipsis exemption. Each run also prints how many
+// elements and text elements it checked and how many dialogs it opened, and
+// fails when any is zero.
 // At each width and text size the proving screen (`?view=screen`) runs too, once
 // per mode. It opens the first run's dialog and presses Escape. At 768px and up
 // the navigation rail must show and its trigger must not. Below 768px the rail
@@ -189,6 +190,78 @@ function findOverflows(minFieldWidth) {
   return { failures, measured };
 }
 
+/**
+ * Type-role rule: every rendered element that holds text of its own, and every
+ * text field, sets one of the system's type roles at its scope's scale. A role
+ * is the family, size, line height, weight and tracking that a probe taking
+ * `--nx-typography-font-<role>` (and the role's tracking) computes in the same
+ * scope. While a dialog is open, only the dialog is searched.
+ *
+ * Returns the failures and the number of text elements it checked.
+ */
+function findOffRoleText() {
+  const roles = [
+    ['body', null],
+    ['label', null],
+    ['title', null],
+    ['heading', 'heading'],
+    ['field', null],
+    ['field-mono', null],
+    ['caption', 'caption'],
+    ['code', null],
+  ];
+  const signature = (style) =>
+    [
+      style.fontFamily,
+      style.fontSize,
+      style.lineHeight,
+      style.fontWeight,
+      style.letterSpacing,
+    ].join(' ');
+  const rolesByScope = new Map();
+  const rolesIn = (scope) => {
+    if (!rolesByScope.has(scope)) {
+      const found = new Set();
+      for (const [role, tracking] of roles) {
+        const probe = document.createElement('span');
+        probe.style.font = `var(--nx-typography-font-${role})`;
+        if (tracking) {
+          probe.style.letterSpacing = `var(--nx-typography-letterspacing-${tracking})`;
+        }
+        scope.append(probe);
+        found.add(signature(getComputedStyle(probe)));
+        probe.remove();
+      }
+      rolesByScope.set(scope, found);
+    }
+    return rolesByScope.get(scope);
+  };
+  const ownText = (el) =>
+    [...el.childNodes]
+      .filter((node) => node.nodeType === Node.TEXT_NODE)
+      .map((node) => node.textContent.trim())
+      .join(' ')
+      .trim();
+
+  const failures = [];
+  let checked = 0;
+  const root = document.querySelector('[role=dialog]') ?? document;
+  for (const el of root.querySelectorAll('*')) {
+    const scope = el.closest('[data-nx-scope]');
+    if (!scope || el.getClientRects().length === 0) continue;
+    const isField = el.matches('input, textarea');
+    const text = isField ? el.value : ownText(el);
+    if (!isField && text === '') continue;
+    checked++;
+    const style = getComputedStyle(el);
+    if (rolesIn(scope).has(signature(style))) continue;
+    failures.push(
+      `<${el.tagName.toLowerCase()}> "${text.slice(0, 30)}" sets ${signature(style)}, which is no type role`
+    );
+  }
+  return { failures, checked };
+}
+
 const pageOverflow = () => {
   const { scrollWidth, clientWidth } = document.documentElement;
   return scrollWidth > clientWidth
@@ -275,16 +348,23 @@ const newRun = () => ({
   failures: [],
   classes: new Set(),
   elements: 0,
+  textElements: 0,
   dialogs: 0,
 });
 
-/** Measures the page, or its open dialog, and collects its rendered classes. */
+/**
+ * Measures the page, or its open dialog, checks its type roles and collects its
+ * rendered classes.
+ */
 async function measure(page, run, label) {
   const { failures, measured } = await page.evaluate(
     findOverflows,
     MIN_FIELD_WIDTH
   );
   run.elements += measured;
+  const type = await page.evaluate(findOffRoleText);
+  run.textElements += type.checked;
+  failures.push(...type.failures);
   for (const name of await page.evaluate(renderedClasses)) {
     run.classes.add(name);
   }
@@ -304,6 +384,7 @@ async function finish(page, run) {
   run.failures.push(...missing.map((name) => `class "${name}" has no rule`));
   if (run.classes.size === 0) run.failures.push('no nx: classes rendered');
   if (run.elements === 0) run.failures.push('no elements measured');
+  if (run.textElements === 0) run.failures.push('no text elements checked');
   if (run.dialogs === 0) run.failures.push('no dialogs opened');
   return { ...run, classes: run.classes.size };
 }
@@ -537,7 +618,7 @@ try {
       }
       if (run.failures.length === 0) {
         console.log(
-          `PASS ${label} (${run.elements} elements, ${run.dialogs} dialogs)`
+          `PASS ${label} (${run.elements} elements, ${run.textElements} text elements on type roles, ${run.dialogs} dialogs)`
         );
         console.log(`  rendered classes: ${run.classes}, all have rules`);
       } else {
@@ -560,7 +641,7 @@ try {
         }
         if (screen.failures.length === 0) {
           console.log(
-            `PASS ${screenLabel} (${screen.rows} rows, ${screen.elements} elements, ${screen.dialogs} dialogs)`
+            `PASS ${screenLabel} (${screen.rows} rows, ${screen.elements} elements, ${screen.textElements} text elements on type roles, ${screen.dialogs} dialogs)`
           );
           console.log(`  rendered classes: ${screen.classes}, all have rules`);
           continue;

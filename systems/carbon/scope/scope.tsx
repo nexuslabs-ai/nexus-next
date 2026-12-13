@@ -39,7 +39,7 @@ export function SystemScope({
   );
   const [container, setContainer] = useState<HTMLDivElement | null>(null);
   const preferenceAttributes = scopePreferences(preferences);
-  const scopeClassName = `nx:[color:var(--nx-color-foreground)] nx:[font:var(--nx-typography-font-body)] ${modeClasses[mode]}`;
+  const scopeClassName = `nx:[color:var(--nx-color-foreground)] nx:[font:var(--nx-typography-font-body)] nx:[font-synthesis:none] ${modeClasses[mode]}`;
 
   return (
     <PortalContext value={container}>

@@ -42,15 +42,15 @@ function Card({
 const headerClasses =
   'nx:flex nx:flex-wrap nx:items-center nx:box-border nx:[min-width:0] nx:[min-height:var(--nx-layout-header-height)] nx:[gap:8px_12px] nx:[padding:8px_var(--nx-card-padding)] nx:[background:var(--nx-color-container)] nx:[border-block-end:var(--nx-borderwidth-default)_solid_var(--nx-color-border-default)]';
 const titleClasses =
-  'nx:[margin:0] nx:[min-width:0] nx:[flex:1_1_12ch] nx:[overflow-wrap:anywhere] nx:[font:var(--nx-typography-font-title)] nx:[color:var(--nx-color-foreground)]';
+  'nx:[margin:0] nx:[min-width:0] nx:[flex:1_1_12ch] nx:[overflow-wrap:anywhere] nx:text-balance nx:[font:var(--nx-typography-font-title)] nx:[color:var(--nx-color-foreground)]';
 const descriptionClasses =
-  'nx:[margin:0] nx:[min-width:0] nx:[color:var(--nx-color-muted-foreground)] nx:[overflow-wrap:anywhere]';
+  'nx:[margin:0] nx:[min-width:0] nx:[max-width:65ch] nx:[color:var(--nx-color-muted-foreground)] nx:[overflow-wrap:anywhere]';
 const actionClasses =
   'nx:flex nx:flex-wrap nx:items-center nx:[gap:8px] nx:[min-width:0] nx:[max-width:100%] nx:[margin-inline-start:auto]';
 const footerClasses =
   'nx:flex nx:flex-wrap nx:items-center nx:justify-end nx:box-border nx:[min-width:0] nx:[gap:8px] nx:[padding:var(--nx-card-padding)] nx:[background:var(--nx-color-container)] nx:[border-block-start:var(--nx-borderwidth-default)_solid_var(--nx-color-border-default)]';
 const metaClasses =
-  'nx:[min-width:0] nx:[font:var(--nx-typography-font-caption)] nx:[color:var(--nx-color-muted-foreground)] nx:[overflow-wrap:anywhere] nx:[[data-slot=card-footer]>&]:[margin-inline-end:auto]';
+  'nx:[min-width:0] nx:[font:var(--nx-typography-font-caption)] nx:[letter-spacing:var(--nx-typography-letterspacing-caption)] nx:[color:var(--nx-color-muted-foreground)] nx:[overflow-wrap:anywhere] nx:[[data-slot=card-footer]>&]:[margin-inline-end:auto]';
 const rowClasses =
   'nx:flex nx:flex-wrap nx:items-center nx:justify-between nx:[gap:12px] nx:[padding:12px_var(--nx-card-padding)] nx:[min-width:0] nx:[overflow-wrap:anywhere] nx:[border-block-end:var(--nx-borderwidth-default)_solid_var(--nx-color-border-default)] nx:last:[border-block-end-width:0]';
 

@@ -54,6 +54,19 @@ const phoneViewport = {
   },
 };
 
+/** A 320px phone, the recipe's narrowest width. */
+const narrowViewport = {
+  viewport: {
+    options: {
+      narrow: {
+        name: 'Narrow',
+        styles: { width: '320px', height: '640px' },
+        type: 'mobile',
+      },
+    },
+  },
+};
+
 /** The rows of the run list. No list means no rows. */
 function runRows(canvasElement: HTMLElement) {
   const list = within(canvasElement).queryByRole('list', { name: 'Runs' });
@@ -100,7 +113,11 @@ export const NoRuns: Story = {
     await expect(
       canvas.getByRole('heading', { level: 1, name: 'Project diagnostics' })
     ).toBeVisible();
-    await expect(canvas.getByText('No runs yet.')).toBeVisible();
+    await expect(
+      canvas.getByText(
+        'No runs yet. Runs appear here when a pipeline starts one.'
+      )
+    ).toBeVisible();
     await expect(
       canvas.queryByRole('button', { name: 'Clear filter' })
     ).toBeNull();
@@ -115,7 +132,7 @@ export const NoFilterMatches: Story = {
 
     await userEvent.type(filter, 'zzz');
     await expect(runRows(canvasElement)).toHaveLength(0);
-    await expect(canvas.getByText('No runs match "zzz".')).toBeVisible();
+    await expect(canvas.getByText('No runs match “zzz”.')).toBeVisible();
 
     await userEvent.click(canvas.getByRole('button', { name: 'Clear filter' }));
     await expect(runRows(canvasElement)).toHaveLength(6);
@@ -175,7 +192,7 @@ export const EditWithPointer: Story = {
     const [row] = runRows(canvasElement);
     await expect(row).toHaveTextContent('Nightly export v2');
     await expect(canvas.getByRole('status')).toHaveTextContent(
-      'Saved "Nightly export v2" for run-8f3a2c.'
+      'Saved “Nightly export v2” for run-8f3a2c.'
     );
     await waitFor(() => expect(open).toHaveFocus());
   },
@@ -221,7 +238,7 @@ export const EditWithKeyboard: Story = {
       'Warehouse sync retry'
     );
     await expect(canvas.getByRole('status')).toHaveTextContent(
-      'Saved "Warehouse sync retry" for run-c27b10.'
+      'Saved “Warehouse sync retry” for run-c27b10.'
     );
     await waitFor(() => expect(open).toHaveFocus());
   },
@@ -246,9 +263,9 @@ export const SavedRowLeavesFilter: Story = {
     await waitFor(() => expect(dialog).not.toBeInTheDocument());
 
     await expect(runRows(canvasElement)).toHaveLength(0);
-    await expect(canvas.getByText('No runs match "warehouse".')).toBeVisible();
+    await expect(canvas.getByText('No runs match “warehouse”.')).toBeVisible();
     await expect(canvas.getByRole('status')).toHaveTextContent(
-      'Saved "Nightly sync" for run-c27b10.'
+      'Saved “Nightly sync” for run-c27b10.'
     );
     await waitFor(() => expect(filter).toHaveFocus());
   },
@@ -303,7 +320,7 @@ export const ServerErrorKeepsInput: Story = {
 
     save.reject(new Error('The server is unavailable.'));
     await expect(await within(dialog).findByRole('alert')).toHaveTextContent(
-      "The label wasn't saved. Try again."
+      'The label wasn’t saved. Try again.'
     );
     await expect(dialog).toBeInTheDocument();
     await expect(field).toHaveValue('Schema migration check v2');
@@ -331,7 +348,7 @@ export const ServerErrorKeepsInput: Story = {
       1
     );
     await expect(canvas.getByRole('status')).toHaveTextContent(
-      'Saved "Schema migration check v2" for run-41d9e7.'
+      'Saved “Schema migration check v2” for run-41d9e7.'
     );
     await waitFor(() => expect(open).toHaveFocus());
   },
@@ -527,7 +544,7 @@ export const LightMode: Story = {
       'Backfill after the outage'
     );
     await expect(canvas.getByRole('status')).toHaveTextContent(
-      'Saved "Backfill after the outage" for run-9e04fd.'
+      'Saved “Backfill after the outage” for run-9e04fd.'
     );
     await waitFor(() => expect(open).toHaveFocus());
   },
@@ -559,7 +576,7 @@ export const SavedMessageKeepsRows: Story = {
     save.resolve();
     await waitFor(() => expect(dialog).not.toBeInTheDocument());
     await expect(canvas.getByRole('status')).toHaveTextContent(
-      `Saved "${longLabel}" for run-9e04fd.`
+      `Saved “${longLabel}” for run-9e04fd.`
     );
     await expect(firstRowTop()).toBe(topBefore);
     await waitFor(() => expect(open).toHaveFocus());
@@ -583,5 +600,86 @@ export const ScreenTextSize: Story = {
     await expect(option).toHaveAttribute('aria-pressed', 'true');
     await expect(getComputedStyle(identifier).fontSize).toBe('28px');
     await expect(getComputedStyle(label).fontSize).toBe('28px');
+  },
+};
+
+/**
+ * How many pieces a word of the title renders in, and on how many lines. A
+ * hyphen drawn at a break is a piece of its own.
+ */
+function wordPieces(title: HTMLElement, word: string) {
+  const text = title.firstChild as Text;
+  const start = text.data.indexOf(word);
+  if (start === -1) throw new Error(`"${word}" is not in the title`);
+  const range = document.createRange();
+  range.setStart(text, start);
+  range.setEnd(text, start + word.length);
+  const rects = [...range.getClientRects()].filter((rect) => rect.width > 0);
+  const lines = new Set(rects.map((rect) => Math.round(rect.top))).size;
+  return { pieces: rects.length, lines };
+}
+
+/**
+ * At 320px with 200% text "diagnostics" is wider than the page. It breaks at a
+ * dictionary point with a drawn hyphen, never at an arbitrary letter.
+ */
+export const TitleHyphenatesWhenNarrow: Story = {
+  parameters: { ...narrowViewport, systemScope: false },
+  globals: { viewport: { value: 'narrow', isRotated: false } },
+  render: () => <Screen />,
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await expect(document.documentElement.clientWidth).toBe(320);
+    await userEvent.click(canvas.getByRole('button', { name: '200% text' }));
+    await document.fonts.ready;
+    const title = canvas.getByRole('heading', {
+      level: 1,
+      name: 'Project diagnostics',
+    });
+    await expect(title.closest('[lang]')).toHaveAttribute('lang', 'en');
+    const { pieces, lines } = wordPieces(title, 'diagnostics');
+    await expect(lines).toBeGreaterThan(1);
+    // Each line but the last ends with a hyphen piece.
+    await expect(pieces).toBe(2 * lines - 1);
+  },
+};
+
+/**
+ * Coral marks the principal action, so the run list shows none at rest. A
+ * pressed option reads as pressed through its fill. In the Dialog, Save is the
+ * only coral Button.
+ */
+export const CoralMarksOnlySave: Story = {
+  parameters: { systemScope: false },
+  render: () => <Screen />,
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const coral = () =>
+      [
+        ...document.querySelectorAll(
+          '[data-slot="button"][data-variant="default"]'
+        ),
+      ].map((button) => button.textContent);
+    await expect(runRows(canvasElement)).toHaveLength(6);
+    await expect(coral()).toEqual([]);
+
+    const options = within(
+      canvas.getByRole('group', { name: 'Screen options' })
+    );
+    const dark = options.getByRole('button', { name: 'Dark' });
+    const light = options.getByRole('button', { name: 'Light' });
+    await expect(dark).toHaveAttribute('aria-pressed', 'true');
+    await expect(light).toHaveAttribute('aria-pressed', 'false');
+    await expect(getComputedStyle(dark).backgroundColor).not.toBe(
+      getComputedStyle(light).backgroundColor
+    );
+
+    await userEvent.click(
+      canvas.getByRole('button', { name: 'Open run-8f3a2c' })
+    );
+    const dialog = await findDialog();
+    await expect(coral()).toEqual(['Save']);
+    await userEvent.keyboard('{Escape}');
+    await waitFor(() => expect(dialog).not.toBeInTheDocument());
   },
 };

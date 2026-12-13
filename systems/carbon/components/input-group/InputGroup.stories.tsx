@@ -82,7 +82,7 @@ export default meta;
 type Story = StoryObj<typeof meta>;
 
 const captionClasses =
-  'nx:m-0 nx:[font:var(--nx-typography-font-caption)] nx:[color:var(--nx-color-muted-foreground)]';
+  'nx:m-0 nx:[font:var(--nx-typography-font-caption)] nx:[letter-spacing:var(--nx-typography-letterspacing-caption)] nx:[color:var(--nx-color-muted-foreground)]';
 
 /** Reduce motion settles each state at once, so a play reads its final look. */
 const settledScope: Decorator = (Story) => (
