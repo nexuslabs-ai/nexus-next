@@ -152,6 +152,22 @@ interface DialogContentProps extends Omit<
 }
 
 /**
+ * Makes the panel inert while it closes. Radix keeps a closing panel mounted,
+ * with focus still inside it, until its exit ends. Inert, it takes no pointer
+ * or key input, so Enter or Space can't press a control in it. Radix still
+ * returns focus to the trigger once the panel unmounts. Returns the cleanup.
+ */
+function inertWhileClosing(panel: HTMLElement) {
+  const update = () => {
+    panel.inert = panel.getAttribute('data-state') === 'closed';
+  };
+  const observer = new MutationObserver(update);
+  observer.observe(panel, { attributeFilter: ['data-state'] });
+  update();
+  return () => observer.disconnect();
+}
+
+/**
  * The dialog panel. Renders in a portal above an overlay.
  */
 function DialogContent({
@@ -162,6 +178,7 @@ function DialogContent({
   body,
   showCloseButton = true,
   size = 'default',
+  ref,
   ...props
 }: DialogContentProps) {
   const showGeneratedHeader =
@@ -169,6 +186,17 @@ function DialogContent({
     (title != null || description != null || showCloseButton);
   const showGeneratedBody =
     !containsComposedSlot(children, DialogBody) && body != null;
+  const panelRef = React.useCallback(
+    (panel: HTMLDivElement) => {
+      const stopWatching = inertWhileClosing(panel);
+      const detach = attachRef(ref, panel);
+      return () => {
+        stopWatching();
+        detach();
+      };
+    },
+    [ref]
+  );
 
   return (
     <DialogPortal>
@@ -179,6 +207,7 @@ function DialogContent({
         data-orientation="horizontal"
         data-size={size}
         className={cn(partClasses.content, sizeClasses[size], className)}
+        ref={panelRef}
         {...props}
       >
         <div data-slot="dialog-scroll" className={partClasses.scroll}>

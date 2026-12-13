@@ -3,9 +3,7 @@
    scrim-colored layer, border included, in place of a second page scrim, while
    it is open or while a dialog after it is closing with it. A closing panel
    hidden by a dialog that is opening (a handoff) does not dim. The panel moves
-   with `transform`, so it keeps any `translate` that centres it. A closing
-   panel takes no pointer input: Radix keeps an inline `pointer-events: auto` on
-   it until the exit ends, and only `!important` beats an inline style. */
+   with `transform`, so it keeps any `translate` that centres it. */
 @utility dialog-presence {
   &[data-state='open'] {
     animation: nx-dialog-in var(--nx-motion-duration-overlay)
@@ -14,7 +12,6 @@
   &[data-state='closed'] {
     animation: nx-dialog-out var(--nx-motion-duration-overlay)
       var(--nx-motion-ease-standard) forwards;
-    pointer-events: none !important;
   }
   &::after {
     content: '';

@@ -928,13 +928,78 @@ export const ClosingPanelIgnoresPointer: Story = {
     try {
       await expect(exit.length).toBeGreaterThan(0);
       await expect(dialog).toHaveAttribute('data-state', 'closed');
-      await expect(getComputedStyle(dialog).pointerEvents).toBe('none');
+      await expect(dialog.inert).toBe(true);
       await clickAtCentre(save);
       await expect(saveDuringExit).not.toHaveBeenCalled();
     } finally {
       for (const animation of exit) animation.finish();
     }
     await waitFor(() => expect(dialog).not.toBeInTheDocument());
+  },
+};
+
+/** Holds a dialog's exit from the moment it starts. Returns the release. */
+function holdExit(dialog: HTMLElement) {
+  const observer = new MutationObserver(() => {
+    if (dialog.getAttribute('data-state') !== 'closed') return;
+    observer.disconnect();
+    for (const animation of dialog.getAnimations()) animation.pause();
+  });
+  observer.observe(dialog, { attributeFilter: ['data-state'] });
+  return () => {
+    observer.disconnect();
+    for (const animation of dialog.getAnimations()) animation.finish();
+  };
+}
+
+/** Presses keys with real keyboard input, which the browser routes as a person's. */
+async function pressKeys(keys: string) {
+  const { userEvent: realInput } = await import('vitest/browser');
+  await realInput.keyboard(keys);
+}
+
+/**
+ * A closing panel takes no keys. Focus stays in it while it fades out, so
+ * Enter in the field would submit the form, and Enter or Space on Save would
+ * press it. Once the panel is gone, focus returns to the trigger.
+ */
+export const ClosingPanelIgnoresKeys: Story = {
+  beforeEach: () => {
+    submitLabel.mockClear();
+  },
+  render: () => <LabelFormDialog />,
+  play: async ({ canvasElement }) => {
+    const trigger = within(canvasElement).getByRole('button', {
+      name: 'Edit label',
+    });
+    for (const focused of ['Label', 'Save label']) {
+      await userEvent.click(trigger);
+      const dialog = await within(document.body).findByRole('dialog', {
+        name: 'Edit run label',
+      });
+      await settled(dialog);
+      const target =
+        within(dialog).queryByRole('textbox', { name: focused }) ??
+        within(dialog).getByRole('button', { name: focused });
+      target.focus();
+      const release = holdExit(dialog);
+      try {
+        await pressKeys('{Escape}');
+        await expect(dialog).toHaveAttribute('data-state', 'closed');
+        await pressKeys('{Enter}');
+        await pressKeys(' ');
+        await expect(
+          submitLabel,
+          `${focused} during the exit`
+        ).not.toHaveBeenCalled();
+        await expect(dialog.inert).toBe(true);
+        await expect(dialog.contains(document.activeElement)).toBe(false);
+      } finally {
+        release();
+      }
+      await waitFor(() => expect(dialog).not.toBeInTheDocument());
+      await waitFor(() => expect(trigger).toHaveFocus());
+    }
   },
 };
 

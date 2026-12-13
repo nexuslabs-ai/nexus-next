@@ -966,6 +966,17 @@ ports Sodium's named exports, Radix primitives and props. `close-icon.tsx` and
   `EscapeDoesNotSubmit` checks that Escape submits nothing and that the footer
   action still submits. The recipe's explicit discard decision for unsaved
   edits is the caller's composition. `NestedStackClosesTogether` shows one.
+- **Closing panel.** Radix keeps a closing panel mounted until its 160ms exit
+  ends, and focus stays on the control inside it. Enter or Space then pressed
+  that control, and Enter in a field submitted its form. The Main session
+  decided, for every system, that keys do nothing during the exit.
+  `DialogContent` sets `inert` on the panel while its `data-state` is
+  `closed`. An inert panel takes no pointer or key input, so `inert` also
+  replaces round 2's `pointer-events: none !important` rule. The browser moves
+  focus off the inert control, and Radix returns focus to the trigger once the
+  panel unmounts. `inert` is Baseline widely available.
+  `ClosingPanelIgnoresKeys` and `ClosingPanelIgnoresPointer` cover it. Reason:
+  Main session decision.
 - **Forced colors.** The panel draws a real 1px border, so forced colors keep
   its edge with no extra code path.
 - **Outside a scope.** `usePortalContainer()` returns undefined outside a
@@ -1270,7 +1281,9 @@ rulings sit in the plan workspace, outside the repository.
   `data-state` is `closed`. Radix keeps an inline `pointer-events: auto` on the
   panel until its exit ends, so a click on Save just after Cancel still saved.
   Only `!important` beats an inline style, and this is its one use. It is
-  written once, in `dialog-presence`. Reason: behavior parity.
+  written once, in `dialog-presence`. Reason: behavior parity. Round 3
+  replaced the rule with `inert`, which blocks keys too (see Dialog, "Closing
+  panel").
 - **Dialog body.** The body is a Tab stop only while its content overflows. A
   `ResizeObserver` in a ref callback adds `tabindex="0"` or removes it. It
   watches the body and each child. A `MutationObserver` adds the children that
