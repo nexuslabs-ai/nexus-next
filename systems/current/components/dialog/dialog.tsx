@@ -16,18 +16,21 @@ const partClasses = {
     'nx:fixed nx:[inset:0] nx:[z-index:var(--nx-z-index-modal)] nx:scrim-presence',
   content:
     'nx:@container nx:fixed nx:top-1/2 nx:left-1/2 nx:-translate-x-1/2 nx:-translate-y-1/2 nx:flex nx:flex-col nx:box-border nx:[min-height:0] nx:[max-height:var(--nx-overlay-max-height)] nx:[border:var(--nx-borderwidth-default)_solid_var(--nx-color-border-default)] nx:[border-radius:var(--nx-radius-sheet)] nx:[background:var(--nx-color-popover)] nx:[color:var(--nx-color-foreground)] nx:[box-shadow:var(--nx-shadow-overlay)] nx:[font:var(--nx-typography-font-body)] nx:[z-index:var(--nx-z-index-modal)] nx:outline-hidden nx:dialog-presence',
-  // Row 1 is one title line and holds the meta and close action, centered on
-  // the title's first line. The title runs on through row 2, and a
-  // description takes row 3, 8px under the title. Below a 30rem (480px) panel
-  // the meta drops to row 4, so the title keeps the width.
+  // Three columns: the title, which keeps at least 12ch, then the meta and the
+  // close action. An empty column takes no width, as the 12px gaps are their
+  // start margins. Row 1 is at least one title line and holds the meta and
+  // the close action, both on the title's first line. The title runs on
+  // through row 2, and a description takes row 3 across the header, 8px
+  // under the title or a taller meta. Below a 30rem (480px) panel the meta
+  // drops to row 4, so the title keeps the width.
   header:
-    'nx:grid nx:shrink-0 nx:[grid-template-columns:minmax(0,1fr)] nx:[grid-template-rows:var(--nx-typography-line-height-title)] nx:items-start nx:box-border nx:[min-width:0] nx:[column-gap:var(--nx-spacing-3)] nx:[padding:var(--nx-overlay-padding)]',
+    'nx:grid nx:shrink-0 nx:[grid-template-columns:minmax(min(12ch,100%),1fr)_auto_auto] nx:[grid-template-rows:minmax(var(--nx-typography-line-height-title),auto)] nx:items-start nx:box-border nx:[min-width:0] nx:[padding:var(--nx-overlay-padding)]',
   headerMeta:
-    'nx:[grid-row:1] nx:@max-[30rem]:[grid-row:4] nx:[min-width:0] nx:[padding-block:calc((var(--nx-typography-line-height-title)-1lh)/2)] nx:[font:var(--nx-typography-font-caption)] nx:[color:var(--nx-color-muted-foreground)] nx:[overflow-wrap:anywhere]',
+    'nx:[grid-row:1] nx:[grid-column:2] nx:[margin-inline-start:var(--nx-spacing-3)] nx:@max-[30rem]:[grid-row:4] nx:@max-[30rem]:[grid-column:1/-1] nx:@max-[30rem]:[margin-inline-start:0] nx:[min-width:0] nx:[padding-block:calc((var(--nx-typography-line-height-title)-1lh)/2)] nx:[font:var(--nx-typography-font-caption)] nx:[color:var(--nx-color-muted-foreground)] nx:[overflow-wrap:anywhere]',
   title:
-    'nx:[grid-row:1/span_2] nx:[margin:0] nx:[min-width:0] nx:[font:var(--nx-typography-font-title)] nx:[color:var(--nx-color-foreground)] nx:[overflow-wrap:anywhere] nx:text-balance',
+    'nx:[grid-row:1/span_2] nx:[grid-column:1] nx:[margin:0] nx:[min-width:0] nx:[font:var(--nx-typography-font-title)] nx:[color:var(--nx-color-foreground)] nx:[overflow-wrap:anywhere] nx:text-balance',
   description:
-    'nx:[margin:0] nx:[min-width:0] nx:[font:var(--nx-typography-font-body)] nx:[color:var(--nx-color-muted-foreground)] nx:[overflow-wrap:anywhere] nx:[[data-slot=dialog-header]>&]:[grid-row:3] nx:[[data-slot=dialog-header]>&]:[margin-block-start:var(--nx-spacing-2)]',
+    'nx:[margin:0] nx:[min-width:0] nx:[font:var(--nx-typography-font-body)] nx:[color:var(--nx-color-muted-foreground)] nx:[overflow-wrap:anywhere] nx:[[data-slot=dialog-header]>&]:[grid-row:3] nx:[[data-slot=dialog-header]>&]:[grid-column:1/-1] nx:[[data-slot=dialog-header]>&]:[margin-block-start:var(--nx-spacing-2)]',
   body: 'nx:flex nx:flex-col nx:[gap:var(--nx-spacing-4)] nx:[min-height:0] nx:overflow-y-auto nx:overscroll-contain nx:[padding:var(--nx-overlay-padding)] nx:[scroll-padding:var(--nx-overlay-padding)] nx:focus-visible:[outline:var(--nx-borderwidth-focus)_solid_var(--nx-color-focus-default)] nx:focus-visible:[outline-offset:calc(var(--nx-borderwidth-focus)*-1)]',
   // The panel is the container: below 30rem (480px) the actions stack at full
   // width, in reading order.
@@ -35,11 +38,12 @@ const partClasses = {
     'nx:flex nx:shrink-0 nx:flex-wrap nx:items-center nx:justify-end nx:box-border nx:[min-width:0] nx:[gap:var(--nx-control-gap)] nx:[padding:var(--nx-overlay-padding)] nx:[border-block-start:var(--nx-borderwidth-default)_solid_var(--nx-color-border-default)] nx:@max-[30rem]:flex-col nx:@max-[30rem]:items-stretch',
   footerMeta:
     'nx:[min-width:0] nx:[margin-inline-end:auto] nx:[font:var(--nx-typography-font-caption)] nx:[color:var(--nx-color-muted-foreground)] nx:[overflow-wrap:anywhere]',
-  // Centered on row 1, so a taller button reaches past it without pushing the
-  // description down. Shifted past the inset so the glyph, not the button,
-  // ends on it.
+  // Centered on the title's first line by negative block margins that leave
+  // it one title line tall, so it reaches past the line without pushing the
+  // description down, and a taller meta cannot move it. Shifted past the inset
+  // so the glyph, not the button, ends on it.
   close:
-    'nx:relative nx:[grid-row:1] nx:self-center nx:[margin-inline-start:auto] nx:[inset-inline-end:calc((var(--nx-control-height-sm)-var(--nx-icon-size-sm))/-2)]',
+    'nx:relative nx:[grid-row:1] nx:[grid-column:3] nx:self-start nx:[margin-block:calc((var(--nx-typography-line-height-title)-max(var(--nx-control-height-sm),calc(1lh+2*var(--nx-spacing-2))))/2)] nx:[margin-inline-start:var(--nx-spacing-3)] nx:[inset-inline-end:calc((var(--nx-control-height-sm)-var(--nx-icon-size-sm))/-2)]',
 };
 
 const sizeClasses = {
@@ -142,7 +146,9 @@ interface DialogContentProps extends Omit<
 }
 
 /**
- * The dialog panel. Renders in a portal above an overlay.
+ * The dialog panel. Renders in a portal above an overlay. An Escape that ends
+ * an input method's composition neither closes it nor reaches
+ * `onEscapeKeyDown`.
  */
 function DialogContent({
   className,
@@ -152,8 +158,18 @@ function DialogContent({
   body,
   showCloseButton = true,
   size = 'default',
+  onEscapeKeyDown,
   ...props
 }: DialogContentProps) {
+  // Radix dismisses on any Escape keydown that is not default-prevented.
+  function ignoreComposingEscape(event: KeyboardEvent) {
+    if (event.isComposing || event.keyCode === 229) {
+      event.preventDefault();
+      return;
+    }
+    onEscapeKeyDown?.(event);
+  }
+
   const showGeneratedHeader =
     !containsComposedSlot(children, DialogHeader) &&
     (title != null || description != null || showCloseButton);
@@ -170,6 +186,7 @@ function DialogContent({
         data-size={size}
         className={cn(partClasses.content, sizeClasses[size], className)}
         {...props}
+        onEscapeKeyDown={ignoreComposingEscape}
       >
         <DialogCloseContext value={showCloseButton}>
           {showGeneratedHeader && (
@@ -247,15 +264,74 @@ function DialogHeader({
 type DialogBodyProps = React.ComponentProps<'div'>;
 
 /**
- * Holds the dialog's main content. Scrolls when the content overflows.
+ * Makes the body a tab stop only while its content overflows, so keyboard
+ * users can scroll it and no one tabs through an empty stop. A resize of the
+ * body or a child, or content added, removed or edited, updates it. A body
+ * with focus keeps its stop until focus leaves, so focus never drops out of
+ * the dialog. Returns the cleanup.
  */
-function DialogBody({ className, ...props }: DialogBodyProps) {
+function tabStopWhileOverflowing(body: HTMLElement) {
+  function update() {
+    if (body.scrollHeight > body.clientHeight) body.tabIndex = 0;
+    else if (body.ownerDocument.activeElement !== body) {
+      body.removeAttribute('tabindex');
+    }
+  }
+  const resizes = new ResizeObserver(update);
+  // Observing again is harmless, so every change re-observes every child.
+  function observeContent() {
+    resizes.observe(body);
+    for (const child of body.children) resizes.observe(child);
+    update();
+  }
+  observeContent();
+  const mutations = new MutationObserver(observeContent);
+  mutations.observe(body, {
+    childList: true,
+    characterData: true,
+    subtree: true,
+  });
+  body.addEventListener('blur', update);
+  return () => {
+    resizes.disconnect();
+    mutations.disconnect();
+    body.removeEventListener('blur', update);
+  };
+}
+
+/** Hands `node` to a caller's ref and returns what takes it back. */
+function attachRef<T>(ref: React.Ref<T> | undefined, node: T) {
+  if (typeof ref === 'function') {
+    const cleanup = ref(node);
+    return () => (typeof cleanup === 'function' ? cleanup() : ref(null));
+  }
+  if (ref) ref.current = node;
+  return () => {
+    if (ref) ref.current = null;
+  };
+}
+
+/**
+ * Holds the dialog's main content. Scrolls when the content overflows, and is
+ * then a tab stop.
+ */
+function DialogBody({ className, ref, ...props }: DialogBodyProps) {
+  const bodyRef = React.useCallback(
+    (body: HTMLDivElement) => {
+      const stopTracking = tabStopWhileOverflowing(body);
+      const detach = attachRef(ref, body);
+      return () => {
+        stopTracking();
+        detach();
+      };
+    },
+    [ref]
+  );
   return (
     <div
+      ref={bodyRef}
       data-slot="dialog-body"
       className={cn(partClasses.body, className)}
-      // Overlay bodies own the scroll region, so pure-text overflow must be keyboard reachable.
-      tabIndex={0}
       {...props}
     />
   );

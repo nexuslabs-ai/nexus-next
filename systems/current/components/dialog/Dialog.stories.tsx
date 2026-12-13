@@ -325,6 +325,20 @@ export const ScrollableContent: Story = {
     const body = part(dialog, 'dialog-body');
     const footer = part(dialog, 'dialog-footer');
 
+    // A body that scrolls is a tab stop, so keyboard users can scroll it. Its
+    // focus outline is drawn inside its edge.
+    const close = within(dialog).getByRole('button', { name: 'Close' });
+    await waitFor(() => expect(close).toHaveFocus());
+    await userEvent.tab();
+    await expect(body).toHaveFocus();
+    await expect(body).toHaveAttribute('tabindex', '0');
+    await expect(getComputedStyle(body).outlineStyle).toBe('solid');
+    await expect(getComputedStyle(body).outlineWidth).toBe('2px');
+    await expect(getComputedStyle(body).outlineOffset).toBe('-2px');
+    await expect(getComputedStyle(body).outlineColor).toBe(
+      scopeColor(body, 'focus-default')
+    );
+
     // Only the body scrolls. The header and footer keep their place in the panel.
     await expect(box(dialog).height).toBeLessThanOrEqual(300);
     await expect(getComputedStyle(body).overflowY).toBe('auto');
@@ -649,9 +663,10 @@ export const WithDataAttributes: Story = {
     ).toContainElement(
       document.querySelector('[data-slot="dialog-close-button"]')
     );
+    // One short paragraph does not scroll, so the body is no tab stop.
     await expect(
       document.querySelector('[data-slot="dialog-body"]')
-    ).toHaveAttribute('tabindex', '0');
+    ).not.toHaveAttribute('tabindex');
 
     await userEvent.keyboard('{Escape}');
     await waitFor(() => {
@@ -1631,23 +1646,19 @@ export const FocusTrapAndReturn: Story = {
     await expect(done).toHaveFocus();
     await userEvent.tab();
     await expect(close).toHaveFocus();
-    await userEvent.tab();
-    const body = dialog.querySelector('[data-slot="dialog-body"]') as Element;
-    await expect(body).toHaveFocus();
-    // The body's focus outline is drawn inside its edge.
-    await expect(getComputedStyle(body).outlineStyle).toBe('solid');
-    await expect(getComputedStyle(body).outlineWidth).toBe('2px');
-    await expect(getComputedStyle(body).outlineOffset).toBe('-2px');
-    await expect(getComputedStyle(body).outlineColor).toBe(
-      scopeColor(body, 'focus-default')
-    );
+    // The body does not scroll, so it is no tab stop.
+    await expect(part(dialog, 'dialog-body')).not.toHaveAttribute('tabindex');
     await userEvent.tab();
     await expect(within(dialog).getByRole('textbox')).toHaveFocus();
+    await userEvent.tab();
+    await expect(done).toHaveFocus();
     await userEvent.keyboard('{Escape}');
     await waitFor(() => expect(dialog).not.toBeInTheDocument());
     await waitFor(() => expect(trigger).toHaveFocus());
   },
 };
+
+const composedBodyRef = React.createRef<HTMLDivElement>();
 
 export const ComposedSlotsAndNativeProps: Story = {
   render: function ComposedSlots() {
@@ -1673,7 +1684,7 @@ export const ComposedSlotsAndNativeProps: Story = {
                 <DialogTitle>Composed title</DialogTitle>
                 <DialogDescription>Composed description</DialogDescription>
               </DialogHeader>
-              <DialogBody>Composed body</DialogBody>
+              <DialogBody ref={composedBodyRef}>Composed body</DialogBody>
             </>
           </DialogContent>
         </Dialog>
@@ -1699,7 +1710,240 @@ export const ComposedSlotsAndNativeProps: Story = {
     await expect(
       within(canvasElement).getByText('Ref forwarded')
     ).toBeInTheDocument();
+    // A ref on DialogBody reaches its element beside the body's own ref.
+    await expect(composedBodyRef.current).toBe(part(dialog, 'dialog-body'));
     await userEvent.keyboard('{Escape}');
+    await waitFor(() => expect(dialog).not.toBeInTheDocument());
+    await expect(composedBodyRef.current).toBeNull();
+  },
+};
+
+/**
+ * Waits two frames. The browser moves focus off an element that stopped being
+ * focusable when it next updates the rendering, so a focus check after this
+ * sees it.
+ */
+async function afterFocusFixup() {
+  for (let frame = 0; frame < 2; frame += 1) {
+    await new Promise((resolve) => requestAnimationFrame(resolve));
+  }
+}
+
+/**
+ * A practice plan whose footer adds and removes steps. Its body holds a fixed
+ * height, as a body at the panel's height cap does, so the steps change what
+ * overflows without resizing the body.
+ */
+function GrowingPlan() {
+  const [steps, setSteps] = React.useState(1);
+  return (
+    <Dialog>
+      <DialogTrigger asChild>
+        <Button variant="secondary">Open practice plan</Button>
+      </DialogTrigger>
+      <DialogContent title="Practice plan">
+        <DialogBody className="nx:[height:120px]">
+          {Array.from({ length: steps }, (_, step) => (
+            <p key={step} className="nx:[margin:0]">
+              {`Step ${step + 1}: clap the pattern, then play it slowly.`}
+            </p>
+          ))}
+        </DialogBody>
+        <DialogFooter>
+          <Button variant="secondary" onClick={() => setSteps(1)}>
+            Fewer steps
+          </Button>
+          <Button onClick={() => setSteps(12)}>More steps</Button>
+        </DialogFooter>
+      </DialogContent>
+    </Dialog>
+  );
+}
+
+/**
+ * The body's tab stop follows its content. Steps added while the body keeps
+ * its size make it a stop, and steps removed take the stop away.
+ */
+export const BodyTabStopFollowsContent: Story = {
+  render: () => <GrowingPlan />,
+  play: async ({ canvasElement }) => {
+    await userEvent.click(
+      within(canvasElement).getByRole('button', { name: 'Open practice plan' })
+    );
+    const dialog = await page.findByRole('dialog', { name: 'Practice plan' });
+    const body = part(dialog, 'dialog-body');
+    const height = box(body).height;
+    await expect(body).not.toHaveAttribute('tabindex');
+
+    await userEvent.click(
+      within(dialog).getByRole('button', { name: 'More steps' })
+    );
+    await expect(body.scrollHeight).toBeGreaterThan(body.clientHeight);
+    await expect(box(body).height).toBe(height);
+    await waitFor(() => expect(body).toHaveAttribute('tabindex', '0'));
+
+    await userEvent.click(
+      within(dialog).getByRole('button', { name: 'Fewer steps' })
+    );
+    await expect(body.scrollHeight).toBeLessThanOrEqual(body.clientHeight);
+    await waitFor(() => expect(body).not.toHaveAttribute('tabindex'));
+    await userEvent.keyboard('{Escape}');
+    await waitFor(() => expect(dialog).not.toBeInTheDocument());
+  },
+};
+
+/**
+ * A focused body keeps its tab stop when its content stops overflowing, so
+ * focus stays in the dialog. The stop goes once focus leaves.
+ */
+export const FocusedBodyKeepsItsStop: Story = {
+  render: () => <GrowingPlan />,
+  play: async ({ canvasElement }) => {
+    await userEvent.click(
+      within(canvasElement).getByRole('button', { name: 'Open practice plan' })
+    );
+    const dialog = await page.findByRole('dialog', { name: 'Practice plan' });
+    const body = part(dialog, 'dialog-body');
+    const fewer = within(dialog).getByRole('button', { name: 'Fewer steps' });
+    await userEvent.click(
+      within(dialog).getByRole('button', { name: 'More steps' })
+    );
+    await waitFor(() => expect(body).toHaveAttribute('tabindex', '0'));
+    body.focus();
+    await expect(body).toHaveFocus();
+
+    // `click()` changes the steps without moving focus.
+    fewer.click();
+    await waitFor(() =>
+      expect(body.scrollHeight).toBeLessThanOrEqual(body.clientHeight)
+    );
+    await afterFocusFixup();
+    await expect(body).toHaveFocus();
+    await expect(body).toHaveAttribute('tabindex', '0');
+
+    await userEvent.tab();
+    await expect(fewer).toHaveFocus();
+    await expect(body).not.toHaveAttribute('tabindex');
+    await userEvent.keyboard('{Escape}');
+    await waitFor(() => expect(dialog).not.toBeInTheDocument());
+  },
+};
+
+const noteEscape = fn();
+
+function LessonNoteDialog() {
+  return (
+    <Dialog>
+      <DialogTrigger asChild>
+        <Button variant="secondary">Edit lesson note</Button>
+      </DialogTrigger>
+      <DialogContent title="Lesson note" onEscapeKeyDown={noteEscape}>
+        <DialogBody>
+          <Input aria-label="Note" defaultValue="Clap twice" />
+        </DialogBody>
+      </DialogContent>
+    </Dialog>
+  );
+}
+
+/**
+ * An Escape that ends an input method's composition only cancels the
+ * composition. The dialog stays open and the caller's handler does not run.
+ * A plain Escape still closes it.
+ */
+export const ComposingEscapeKeepsDialog: Story = {
+  beforeEach: () => {
+    noteEscape.mockClear();
+  },
+  render: () => <LessonNoteDialog />,
+  play: async ({ canvasElement }) => {
+    await userEvent.click(
+      within(canvasElement).getByRole('button', { name: 'Edit lesson note' })
+    );
+    const dialog = await page.findByRole('dialog', { name: 'Lesson note' });
+    const note = within(dialog).getByRole('textbox', { name: 'Note' });
+    note.focus();
+    const composing: [string, KeyboardEventInit][] = [
+      ['isComposing', { isComposing: true }],
+      ['keyCode 229', { keyCode: 229 }],
+    ];
+    await expect(composing).toHaveLength(2);
+    for (const [name, init] of composing) {
+      note.dispatchEvent(
+        new KeyboardEvent('keydown', {
+          key: 'Escape',
+          bubbles: true,
+          cancelable: true,
+          ...init,
+        })
+      );
+      await expect(dialog, name).toHaveAttribute('data-state', 'open');
+      await expect(noteEscape, name).not.toHaveBeenCalled();
+    }
+
+    await userEvent.keyboard('{Escape}');
+    await waitFor(() => expect(dialog).not.toBeInTheDocument());
+    await expect(noteEscape).toHaveBeenCalledTimes(1);
+  },
+};
+
+const saveAfterCancel = fn();
+
+function SaveGoalDialog() {
+  return (
+    <Dialog>
+      <DialogTrigger asChild>
+        <Button variant="secondary">Edit goal</Button>
+      </DialogTrigger>
+      <DialogContent title="Weekly goal">
+        <DialogFooter>
+          <DialogClose asChild>
+            <Button variant="secondary">Cancel</Button>
+          </DialogClose>
+          <Button onClick={saveAfterCancel}>Save</Button>
+        </DialogFooter>
+      </DialogContent>
+    </Dialog>
+  );
+}
+
+/**
+ * A closing panel takes no clicks. While it sinks out after Cancel, a real
+ * pointer click at Save's center does not reach Save, so it can't save. The
+ * click skips Playwright's checks, which wait for an element that takes
+ * pointer events.
+ */
+export const ClosingPanelTakesNoClicks: Story = {
+  tags: testOnlyTags,
+  beforeEach: () => {
+    saveAfterCancel.mockClear();
+  },
+  render: () => <SaveGoalDialog />,
+  play: async ({ canvasElement }) => {
+    const { userEvent: pointer } = await import('vitest/browser');
+    await userEvent.click(
+      within(canvasElement).getByRole('button', { name: 'Edit goal' })
+    );
+    const dialog = await page.findByRole('dialog', { name: 'Weekly goal' });
+    const save = within(dialog).getByRole('button', { name: 'Save' });
+    const exits = holdExits(dialog.parentElement as Element);
+    await userEvent.click(
+      within(dialog).getByRole('button', { name: 'Cancel' })
+    );
+    await waitFor(() => expect(exits.layers).toContain(dialog));
+    await expect(dialog).toHaveAttribute('data-state', 'closed');
+
+    await pointer.click(save, { force: true });
+    await expect(saveAfterCancel).not.toHaveBeenCalled();
+    await expect(getComputedStyle(dialog).pointerEvents).toBe('none');
+    const target = box(save);
+    const hit = document.elementFromPoint(
+      target.left + target.width / 2,
+      target.top + target.height / 2
+    );
+    await expect(save.contains(hit)).toBe(false);
+
+    exits.release();
     await waitFor(() => expect(dialog).not.toBeInTheDocument());
   },
 };
@@ -2137,6 +2381,83 @@ export const HeaderMetaBelow480: Story = {
       await expect(box(wide.meta).top).toBeLessThan(box(wide.description).top);
       await userEvent.keyboard('{Escape}');
       await waitFor(() => expect(wide.dialog).not.toBeInTheDocument());
+    });
+  },
+};
+
+const longMeta =
+  'Lesson 3 of 8 in Reading rhythm, saved 2 minutes ago on mobile';
+
+/** Whether two boxes share any area. */
+const overlaps = (a: DOMRect, b: DOMRect) =>
+  a.left < b.right && b.left < a.right && a.top < b.bottom && b.top < a.bottom;
+
+/**
+ * A long header meta wraps in its own column. The title keeps at least 12ch,
+ * the close action stays on the title's first line, and the description takes
+ * the header's full width under both.
+ */
+export const LongHeaderMeta: Story = {
+  tags: testOnlyTags,
+  render: () => (
+    <Dialog>
+      <DialogTrigger asChild>
+        <Button variant="secondary">Open long meta</Button>
+      </DialogTrigger>
+      <DialogContent>
+        <DialogHeader meta={longMeta}>
+          <DialogTitle>Resume lesson</DialogTitle>
+          <DialogDescription>
+            Pick up where you stopped last time.
+          </DialogDescription>
+        </DialogHeader>
+      </DialogContent>
+    </Dialog>
+  ),
+  play: async ({ canvasElement }) => {
+    await document.fonts.ready;
+    await expect(longMeta).toHaveLength(62);
+    await atViewportWidth(1440, async () => {
+      await userEvent.click(
+        within(canvasElement).getByRole('button', { name: 'Open long meta' })
+      );
+      const dialog = await settled(await page.findByRole('dialog'));
+      await expect(box(dialog).width).toBe(560);
+      const header = part(dialog, 'dialog-header');
+      const title = part(dialog, 'dialog-title');
+      const description = part(dialog, 'dialog-description');
+      const meta = part(dialog, 'dialog-header-meta');
+      const close = within(dialog).getByRole('button', { name: 'Close' });
+
+      const probe = document.createElement('span');
+      probe.style.cssText = 'position:absolute;width:12ch;visibility:hidden';
+      header.append(probe);
+      const twelveCh = box(probe).width;
+      probe.remove();
+      await expect(twelveCh).toBeGreaterThan(0);
+      await expect(
+        box(title).width,
+        `title ${box(title).width}px, 12ch ${twelveCh}px`
+      ).toBeGreaterThanOrEqual(twelveCh - 0.5);
+
+      const content = box(header).width - 48;
+      await expect(box(meta).left).toBeGreaterThanOrEqual(box(header).left);
+      await expect(box(meta).right).toBeLessThanOrEqual(box(header).right);
+      await expect(overlaps(box(meta), box(title)), 'meta on title').toBe(
+        false
+      );
+      await expect(
+        overlaps(box(meta), box(description)),
+        'meta on description'
+      ).toBe(false);
+      await expect(
+        overlaps(box(close), box(description)),
+        'close on description'
+      ).toBe(false);
+      await expectOnFirstLine(close, title);
+      await expect(box(description).width).toBeCloseTo(content, 0);
+      await userEvent.keyboard('{Escape}');
+      await waitFor(() => expect(dialog).not.toBeInTheDocument());
     });
   },
 };

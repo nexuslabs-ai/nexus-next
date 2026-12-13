@@ -842,6 +842,100 @@ export const TitleToDescriptionGap: Story = {
   },
 };
 
+/** Whether two boxes share any area. */
+const overlaps = (a: DOMRect, b: DOMRect) =>
+  a.left < b.right && b.left < a.right && a.top < b.bottom && b.top < a.bottom;
+
+/** A header whose action is taller than one title line. */
+function TallActionCards() {
+  return (
+    <div className="nx:grid nx:gap-4">
+      <Card className="nx:w-[560px]" data-testid="default-size">
+        <CardHeader>
+          <CardTitle>Practice the second exercise</CardTitle>
+          <CardAction>
+            <Button variant="secondary">Open step</Button>
+          </CardAction>
+          <CardDescription>Clap the pattern twice.</CardDescription>
+        </CardHeader>
+      </Card>
+      <Card className="nx:w-[560px]" data-testid="two-rows">
+        <CardHeader>
+          <CardTitle>Rhythm unit</CardTitle>
+          <CardAction>
+            {['Review', 'Practice', 'Record', 'Share', 'Archive', 'Print'].map(
+              (label) => (
+                <Button key={label} variant="secondary" size="sm">
+                  {label}
+                </Button>
+              )
+            )}
+          </CardAction>
+          <CardDescription>Six lessons with exercises.</CardDescription>
+        </CardHeader>
+      </Card>
+    </div>
+  );
+}
+
+/**
+ * An action taller than one title line grows the header instead of reaching
+ * into the description: a default-size Button, and an action that wraps to
+ * two rows. A small action keeps the title-line height (HeaderHeight).
+ */
+export const TallHeaderActionGrows: Story = {
+  render: () => (
+    <div className="nx:grid nx:gap-4">
+      <TallActionCards />
+      <SystemScope mode="light" preferences={{ uiFontSize: 32 }}>
+        <TallActionCards />
+      </SystemScope>
+    </div>
+  ),
+  play: async ({ canvasElement }) => {
+    await document.fonts.ready;
+    const cards = [
+      ...canvasElement.querySelectorAll<HTMLElement>('[data-slot="card"]'),
+    ];
+    await expect(cards).toHaveLength(4);
+    for (const card of cards) {
+      const name = `${card.dataset.testid} at ${getComputedStyle(card).fontSize}`;
+      const title = card.querySelector('[data-slot="card-title"]') as Element;
+      const description = card.querySelector(
+        '[data-slot="card-description"]'
+      ) as Element;
+      const controls = within(card).getAllByRole('button');
+      await expect(controls.length, name).toBeGreaterThan(0);
+      const edge = box(card);
+      for (const control of controls) {
+        const rect = box(control);
+        const label = `${name}: ${control.textContent}`;
+        await expect(overlaps(rect, box(title)), `${label} on title`).toBe(
+          false
+        );
+        await expect(
+          overlaps(rect, box(description)),
+          `${label} on description`
+        ).toBe(false);
+        await expect(rect.top, `${label} top`).toBeGreaterThanOrEqual(
+          edge.top + card.clientTop
+        );
+        await expect(rect.left, `${label} start`).toBeGreaterThanOrEqual(
+          edge.left
+        );
+        await expect(rect.right, `${label} end`).toBeLessThanOrEqual(
+          edge.right
+        );
+      }
+    }
+    const twoRows = within(cards[1]!).getAllByRole('button');
+    await expect(
+      new Set(twoRows.map((control) => box(control).top)).size,
+      'action rows'
+    ).toBeGreaterThan(1);
+  },
+};
+
 // Below a 480px card, the action wraps under the title.
 export const HeaderActionsStack: Story = {
   render: () => (

@@ -62,6 +62,18 @@ function isIconButtonSize(size: ButtonSize) {
 }
 
 interface ButtonProps extends React.ComponentProps<'button'> {
+  /**
+   * The action's job. Pick by what the action does, not by its look.
+   *
+   * - `default`: the one main action in a view, such as Save goal. Not for a second action beside it.
+   * - `secondary`: an action beside the main one, such as Cancel or Set learning goal. Not for the main action.
+   * - `outline`: a standalone action that needs an edge, or the chosen option in a set. Not in a row of secondary actions.
+   * - `ghost`: a quiet action in a header, toolbar or list, such as Close. Not alone where it must read as a button.
+   * - `destructive`: deletes or discards, and its label names what goes, such as Discard. Not for an error.
+   * - `error`: fixes or retries something already in error, such as Retry upload. Not to delete or discard.
+   * - `dashed`: adds an item to a list or fills an empty slot, such as Add lesson. Not for any other action.
+   * - `link`: goes to another page or view, such as Read lesson notes. Not to submit a form or change data.
+   */
   variant?: ButtonVariant;
   size?: ButtonSize;
 

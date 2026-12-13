@@ -147,6 +147,27 @@ describe('styles', () => {
     }
   });
 
+  it('gives every Button and Card variant a line in its prop description', () => {
+    const files = ['components/button/button.tsx', 'components/card/card.tsx'];
+    for (const file of files) {
+      const text = readFileSync(join(root, file), 'utf8');
+      const map = /^ {6}variant: \{\n([\s\S]*?)\n {6}\},/m.exec(text)?.[1];
+      const variants = [...(map ?? '').matchAll(/^ {8}'?([\w-]+)'?:/gm)].map(
+        ([, name]) => name as string
+      );
+      // The JSDoc block right before `variant?:`, with no `*/` inside it.
+      const doc =
+        /\/\*\*((?:(?!\*\/)[\s\S])*)\*\/\s*variant\?:/.exec(text)?.[1] ?? '';
+      expect(variants.length, `variants in ${file}`).toBeGreaterThan(1);
+      expect(
+        variants.filter(
+          (name) => !new RegExp(`^\\s*\\* - \`${name}\`: \\S`, 'm').test(doc)
+        ),
+        `${file}: of ${variants.length} variants, these have no line`
+      ).toEqual([]);
+    }
+  });
+
   it('keeps state guards in the style blocks', () => {
     const globs = ['lib/**/*', 'components/**/*.tsx'];
     expect(filesIn(globs).length, 'files scanned').toBeGreaterThan(0);

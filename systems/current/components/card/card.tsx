@@ -22,6 +22,12 @@ const cardVariants = cva(
 
 type CardProps = React.ComponentProps<'div'> & {
   asChild?: boolean;
+  /**
+   * The card's surface.
+   *
+   * - `frame`: a main group on the page, such as a course. Not for supporting detail that should recede.
+   * - `panel`: a quiet group on the well, such as details beside a course. Not for the page's main content.
+   */
   variant?: 'frame' | 'panel';
 };
 /** A div by default; opt into a named section with asChild and aria-labelledby. */
@@ -56,11 +62,14 @@ const titleClasses =
   'nx:[margin:0] nx:[min-width:0] nx:[[data-slot=card-header]>&]:[flex:1_1_12ch] nx:@max-[30rem]:[[data-slot=card-header]>&]:[flex-basis:100%] nx:[font:var(--nx-typography-font-title)] nx:[color:var(--nx-color-foreground)] nx:[overflow-wrap:anywhere] nx:text-balance';
 const descriptionClasses =
   'nx:[margin:0] nx:[min-width:0] nx:[flex-basis:100%] nx:[font:var(--nx-typography-font-body)] nx:[color:var(--nx-color-muted-foreground)] nx:[overflow-wrap:anywhere]';
-// One title line tall, so a taller control centers on the title's first line
-// and reaches past the box without pushing the next row down. The end pull
+// Negative block margins take one small control's height back to one title
+// line, so a row of small controls centers on the title's first line and
+// reaches past the box without pushing the next row down. A taller action,
+// such as a default-size Button or two rows of controls, grows the header by
+// what it adds. Below 30rem it takes its own row, with no pull. The end pull
 // puts a small icon action's glyph, not its button, on the text inset.
 const actionClasses =
-  'nx:flex nx:flex-wrap nx:items-center nx:content-center nx:[gap:var(--nx-control-gap)] nx:[min-width:0] nx:[max-width:100%] nx:[height:var(--nx-typography-line-height-title)] nx:@max-[30rem]:[height:auto] nx:[margin-inline-start:auto] nx:@max-[30rem]:[margin-inline-start:0] nx:[margin-inline-end:calc((var(--nx-control-height-sm)-var(--nx-icon-size-sm))/-2)]';
+  'nx:flex nx:flex-wrap nx:items-center nx:content-center nx:[gap:var(--nx-control-gap)] nx:[min-width:0] nx:[max-width:100%] nx:[margin-block:calc((var(--nx-typography-line-height-title)-max(var(--nx-control-height-sm),calc(1lh+2*var(--nx-spacing-2))))/2)] nx:@max-[30rem]:[margin-block:0] nx:[margin-inline-start:auto] nx:@max-[30rem]:[margin-inline-start:0] nx:[margin-inline-end:calc((var(--nx-control-height-sm)-var(--nx-icon-size-sm))/-2)]';
 const footerClasses =
   'nx:flex nx:flex-wrap nx:items-center nx:justify-end nx:box-border nx:[min-width:0] nx:[gap:var(--nx-control-gap)] nx:[padding:var(--nx-card-padding)] nx:[border-block-start:var(--nx-borderwidth-default)_solid_var(--nx-color-border-default)]';
 const metaClasses =

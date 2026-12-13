@@ -2,7 +2,9 @@
    the portal with aria-hidden, this panel included. A hidden panel dims under a
    scrim-colored layer, border included, in place of a second page scrim, while
    it is open or while a dialog after it is closing with it. A closing panel
-   hidden by a dialog that is opening (a handoff) does not dim. */
+   hidden by a dialog that is opening (a handoff) does not dim. A closing panel
+   takes no clicks: Radix sets an inline `pointer-events: auto` on it, so the
+   rule is important. */
 @utility dialog-presence {
   &[data-state='open'] {
     animation: nx-dialog-in var(--nx-motion-duration-default)
@@ -11,6 +13,7 @@
   &[data-state='closed'] {
     animation: nx-dialog-out var(--nx-motion-duration-default)
       var(--nx-motion-ease-default) forwards;
+    pointer-events: none !important;
   }
   &::after {
     content: '';
