@@ -6,39 +6,83 @@ import { cva, type VariantProps } from 'class-variance-authority';
 
 import { cn } from '../../lib/cn.ts';
 import { Button, type ButtonProps } from '../button/button.tsx';
-import { type InputProps, inputVariants } from '../input/input.tsx';
+import {
+  inputMonoProps,
+  type InputProps,
+  inputVariants,
+  preventRepeatedEnter,
+} from '../input/input.tsx';
+
+type InputVariant = NonNullable<InputProps['variant']>;
+
+/** The group's variant, so its bare text control takes mono's attributes. */
+const InputGroupVariantContext = React.createContext<InputVariant>('bordered');
+
+// Elements that take a press, and focus, of their own: the control, buttons
+// and any interactive element an addon holds.
+const interactiveSelector =
+  'a[href], button, input, select, textarea, [tabindex]';
+
+/** Whether a press on `target` belongs to an interactive element inside `group`. */
+function takesOwnPress(target: Element, group: Element) {
+  const control = target.closest(interactiveSelector);
+  return control !== null && group.contains(control);
+}
 
 // The group is the field box and takes Input's variant classes. It reads the
 // size from its text control and sets the field height, text inset and glyph
-// size from it.
+// size from it. A press anywhere on it focuses the control, so it shows the
+// text cursor.
 const inputGroupVariants = cva(
-  'nx:flex nx:flex-wrap nx:items-center nx:[gap:var(--nx-control-gap)] nx:[--nx-field-glyph:var(--nx-icon-size-md)] nx:has-[>[data-slot=input-group-control][data-size=sm]]:[--nx-field-height:var(--nx-control-height-sm)] nx:has-[>[data-slot=input-group-control][data-size=sm]]:[--nx-field-inset:var(--nx-control-inset-sm)] nx:has-[>[data-slot=input-group-control][data-size=sm]]:[--nx-field-glyph:var(--nx-icon-size-sm)] nx:has-[>[data-slot=input-group-control][data-size=lg]]:[--nx-field-height:var(--nx-control-height-lg)] nx:has-[>[data-slot=input-group-control][data-size=lg]]:[--nx-field-inset:var(--nx-control-inset-lg)] nx:has-[>[data-slot=input-group-control][data-size=lg]]:[--nx-field-glyph:var(--nx-icon-size-lg)]'
+  'nx:cursor-text nx:flex nx:flex-wrap nx:items-center nx:[gap:var(--nx-control-gap)] nx:[--nx-field-glyph:var(--nx-icon-size-md)] nx:has-[>[data-slot=input-group-control][data-size=sm]]:[--nx-field-height:var(--nx-control-height-sm)] nx:has-[>[data-slot=input-group-control][data-size=sm]]:[--nx-field-inset:var(--nx-control-inset-sm)] nx:has-[>[data-slot=input-group-control][data-size=sm]]:[--nx-field-glyph:var(--nx-icon-size-sm)] nx:has-[>[data-slot=input-group-control][data-size=lg]]:[--nx-field-height:var(--nx-control-height-lg)] nx:has-[>[data-slot=input-group-control][data-size=lg]]:[--nx-field-inset:var(--nx-control-inset-lg)] nx:has-[>[data-slot=input-group-control][data-size=lg]]:[--nx-field-glyph:var(--nx-icon-size-lg)]'
 );
 type InputGroupProps = React.ComponentProps<'div'> & {
   /**
    * The field's look, as on Input. `mono` sets the typed value in the code
-   * font. Addon text keeps the body font.
+   * font and turns off the control's spellcheck, autocapitalize and
+   * autocorrect. Addon text keeps the body font.
    */
-  variant?: InputProps['variant'];
+  variant?: InputVariant;
 };
-/** One field box. Its text control owns disabled, read-only and invalid semantics, and the box shows them. */
+/**
+ * One field box. Its text control owns disabled, read-only and invalid
+ * semantics, and the box shows them. A press on an addon or the inset focuses
+ * the text control.
+ */
 function InputGroup({
   className,
   variant = 'bordered',
+  onMouseDown,
   ...props
 }: InputGroupProps) {
+  // Cancelling the press keeps focus off the page body.
+  function focusControl(event: React.MouseEvent<HTMLDivElement>) {
+    const group = event.currentTarget;
+    if (!takesOwnPress(event.target as Element, group)) {
+      event.preventDefault();
+      group
+        .querySelector<HTMLElement>('[data-slot=input-group-control]')
+        ?.focus();
+    }
+    onMouseDown?.(event);
+  }
+
   return (
-    <div
-      data-slot="input-group"
-      data-variant={variant}
-      role="group"
-      className={cn(
-        inputVariants({ variant }),
-        inputGroupVariants(),
-        className
-      )}
-      {...props}
-    />
+    <InputGroupVariantContext value={variant}>
+      {/* eslint-disable-next-line jsx-a11y/no-noninteractive-element-interactions -- the press only hands focus to the control, which keyboard users reach with Tab */}
+      <div
+        data-slot="input-group"
+        data-variant={variant}
+        role="group"
+        className={cn(
+          inputVariants({ variant }),
+          inputGroupVariants(),
+          className
+        )}
+        onMouseDown={focusControl}
+        {...props}
+      />
+    </InputGroupVariantContext>
   );
 }
 
@@ -82,9 +126,10 @@ function InputGroupAddon({
 }
 
 // The action fills the field inside its edge, less the action inset above and
-// below. The label is centered, so it needs no block padding.
+// below. The label is centered, so it needs no block padding. It keeps the
+// arrow over the field's text cursor.
 const inputGroupButtonVariants = cva(
-  'nx:self-stretch nx:[margin-block:var(--nx-field-action-inset)] nx:[padding-block:0px] nx:[min-height:calc(var(--nx-field-height)_-_2*var(--nx-borderwidth-default)_-_2*var(--nx-field-action-inset))] nx:[&_svg]:size-[var(--nx-field-glyph)]',
+  'nx:[cursor:default] nx:self-stretch nx:[margin-block:var(--nx-field-action-inset)] nx:[padding-block:0px] nx:[min-height:calc(var(--nx-field-height)_-_2*var(--nx-borderwidth-default)_-_2*var(--nx-field-action-inset))] nx:[&_svg]:size-[var(--nx-field-glyph)]',
   {
     variants: {
       size: {
@@ -102,12 +147,22 @@ const inputGroupButtonVariants = cva(
 type InputGroupButtonProps = Omit<ButtonProps, 'size'> & {
   size?: NonNullable<VariantProps<typeof inputGroupButtonVariants>['size']>;
 };
-/** A named action inside the field. It is a Button, with Button's variants and focus outline. */
+/**
+ * A named action inside the field. It is a Button, with Button's variants and
+ * focus outline. A pointer press leaves focus in the field, and Tab still
+ * reaches the action.
+ */
 function InputGroupButton({
   className,
   size = 'xs',
+  onMouseDown,
   ...props
 }: InputGroupButtonProps) {
+  function keepFieldFocus(event: React.MouseEvent<HTMLButtonElement>) {
+    event.preventDefault();
+    onMouseDown?.(event);
+  }
+
   return (
     <Button
       data-slot="input-group-button"
@@ -115,6 +170,7 @@ function InputGroupButton({
       size={size.startsWith('icon') ? 'icon' : 'sm'}
       className={cn(inputGroupButtonVariants({ size }), className)}
       {...props}
+      onMouseDown={keepFieldFocus}
     />
   );
 }
@@ -148,31 +204,95 @@ const textareaClasses =
   'nx:basis-full nx:[padding:var(--nx-spacing-3)_0] nx:resize-y';
 
 type InputGroupInputProps = Omit<InputProps, 'variant'>;
-/** The group's text control. Its `size` sizes the group, and the group sets the variant. */
+/**
+ * The group's text control. Its `size` sizes the group, and the group sets the
+ * variant. A held Enter submits its form once.
+ */
 function InputGroupInput({
   className,
   size = 'default',
+  onKeyDown,
   ...props
 }: InputGroupInputProps) {
+  const variant = React.useContext(InputGroupVariantContext);
+
+  function handleKeyDown(event: React.KeyboardEvent<HTMLInputElement>) {
+    preventRepeatedEnter(event);
+    onKeyDown?.(event);
+  }
+
   return (
     <input
       data-slot="input-group-control"
       data-size={size}
       className={cn(controlClasses, inputClasses, className)}
+      {...(variant === 'mono' ? inputMonoProps : undefined)}
       {...props}
+      onKeyDown={handleKeyDown}
     />
   );
 }
 
+function isSubmitButton(
+  element: Element
+): element is HTMLButtonElement | HTMLInputElement {
+  const control =
+    element instanceof HTMLButtonElement || element instanceof HTMLInputElement;
+  return control && (element.type === 'submit' || element.type === 'image');
+}
+
+/**
+ * Submits `form` as Enter in a one-line field does: it clicks the form's first
+ * submit button, which ignores the click while disabled and cancels it while
+ * pending. A form without a submit button submits directly.
+ */
+function submitLikeEnter(form: HTMLFormElement) {
+  const submitter = Array.from(form.elements).find(isSubmitButton);
+  if (submitter) {
+    submitter.click();
+    return;
+  }
+  form.requestSubmit();
+}
+
+/** Ctrl or Meta with Enter submits the textarea's form, once per press. */
+function submitOnModEnter(event: React.KeyboardEvent<HTMLTextAreaElement>) {
+  if (event.key !== 'Enter' || !(event.ctrlKey || event.metaKey)) return;
+  // An Enter that ends an input method's composition is not a submit.
+  if (event.nativeEvent.isComposing || event.keyCode === 229) return;
+  event.preventDefault();
+  // A held key repeats its keydown. Only the first press submits.
+  const form = event.currentTarget.form;
+  if (event.repeat || !form) return;
+  submitLikeEnter(form);
+}
+
 type InputGroupTextareaProps = React.ComponentProps<'textarea'>;
-/** The group's multiline text control, at the default size. */
-function InputGroupTextarea({ className, ...props }: InputGroupTextareaProps) {
+/**
+ * The group's multiline text control, at the default size. Enter adds a line,
+ * and Ctrl or Meta with Enter submits its form once, however long it is held,
+ * unless its submit button is disabled or pending.
+ */
+function InputGroupTextarea({
+  className,
+  onKeyDown,
+  ...props
+}: InputGroupTextareaProps) {
+  const variant = React.useContext(InputGroupVariantContext);
+
+  function handleKeyDown(event: React.KeyboardEvent<HTMLTextAreaElement>) {
+    submitOnModEnter(event);
+    onKeyDown?.(event);
+  }
+
   return (
     <textarea
       data-slot="input-group-control"
       data-size="default"
       className={cn(controlClasses, textareaClasses, className)}
+      {...(variant === 'mono' ? inputMonoProps : undefined)}
       {...props}
+      onKeyDown={handleKeyDown}
     />
   );
 }

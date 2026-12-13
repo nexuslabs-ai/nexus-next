@@ -304,21 +304,53 @@ export const Mono: Story = {
     );
     await expect(groupOf(input)).toHaveAttribute('data-variant', 'mono');
     await expect(groupOf(input).getBoundingClientRect().height).toBe(48);
+    // An ID is not prose, so the browser leaves its spelling alone.
+    await expect(input).toHaveAttribute('spellcheck', 'false');
+    await expect(input).toHaveAttribute('autocapitalize', 'none');
+    await expect(input).toHaveAttribute('autocorrect', 'off');
   },
 };
 
-// A mono group's textarea takes the code font too.
+// A mono group's textarea takes the code font and the mono editing
+// attributes too. A value the caller passes wins, and a bordered group's
+// textarea keeps the browser's defaults.
 export const MonoTextarea: Story = {
   render: () => (
-    <InputGroup variant="mono">
-      <InputGroupTextarea aria-label="Query" defaultValue="select 1;" />
-    </InputGroup>
+    <div className="nx:grid nx:gap-3">
+      <InputGroup variant="mono">
+        <InputGroupTextarea aria-label="Query" defaultValue="select 1;" />
+      </InputGroup>
+      <InputGroup variant="mono">
+        <InputGroupTextarea
+          aria-label="Checked query"
+          defaultValue="select 1;"
+          spellCheck
+        />
+      </InputGroup>
+      <InputGroup>
+        <InputGroupTextarea aria-label="Notes" defaultValue="Practice twice" />
+      </InputGroup>
+    </div>
   ),
   play: async ({ canvasElement }) => {
-    const style = getComputedStyle(within(canvasElement).getByRole('textbox'));
+    const canvas = within(canvasElement);
+    const query = canvas.getByRole('textbox', { name: 'Query' });
+    const style = getComputedStyle(query);
     await expect(style.fontFamily).toBe('ui-monospace, monospace');
     await expect(style.fontSize).toBe('16px');
     await expect(style.lineHeight).toBe('24px');
+    await expect(query).toHaveAttribute('spellcheck', 'false');
+    await expect(query).toHaveAttribute('autocapitalize', 'none');
+    await expect(query).toHaveAttribute('autocorrect', 'off');
+
+    const checked = canvas.getByRole('textbox', { name: 'Checked query' });
+    await expect(checked).toHaveAttribute('spellcheck', 'true');
+    await expect(checked).toHaveAttribute('autocapitalize', 'none');
+
+    const notes = canvas.getByRole('textbox', { name: 'Notes' });
+    for (const name of ['spellcheck', 'autocapitalize', 'autocorrect']) {
+      await expect(notes, name).not.toHaveAttribute(name);
+    }
   },
 };
 
@@ -848,6 +880,353 @@ export const ActionOwnFocus: Story = {
   },
 };
 
+/** Fails unless the control has focus and the group draws the focus edge and outline. */
+async function expectFocusedField(control: Element, label: string) {
+  const group = groupOf(control);
+  const focus = scopeColor(group, 'focus-default');
+  await expect(control, label).toHaveFocus();
+  await expect(fieldLook(group).edge, label).toBe(focus);
+  await expect(fieldLook(group).outline, label).toBe(`solid 2px ${focus}`);
+  await expect(getComputedStyle(group).outlineOffset, label).toBe('2px');
+}
+
+// The whole field takes a click. A press on a text addon or on the inset
+// around the control hands focus to the control. The field shows the text
+// cursor, and an action keeps the arrow. The group sits in a `tabindex="-1"`
+// element, as it does in a Dialog panel, and still hands the press on.
+export const AddonFocusesControl: Story = {
+  tags: testOnlyTags,
+  parameters: { systemScope: false },
+  decorators: [
+    settledScope,
+    (Story) => (
+      <div tabIndex={-1}>
+        <Story />
+      </div>
+    ),
+  ],
+  render: () => (
+    <InputGroup>
+      <InputGroupAddon>
+        <InputGroupText>https://</InputGroupText>
+      </InputGroupAddon>
+      <InputGroupInput aria-label="Course site" defaultValue="course.example" />
+      <InputGroupAddon align="inline-end">
+        <InputGroupButton>Copy</InputGroupButton>
+      </InputGroupAddon>
+    </InputGroup>
+  ),
+  play: async ({ canvasElement }) => {
+    const pointer = await realInput();
+    const canvas = within(canvasElement);
+    const control = canvas.getByRole('textbox', { name: 'Course site' });
+    const group = groupOf(control);
+    const copy = canvas.getByRole('button', { name: 'Copy' });
+    await expect(getComputedStyle(group).cursor).toBe('text');
+    await expect(getComputedStyle(copy).cursor).toBe('default');
+
+    await pointer.click(canvas.getByText('https://'));
+    await expectFocusedField(control, 'https://');
+
+    control.blur();
+    await expect(control).not.toHaveFocus();
+    const box = group.getBoundingClientRect();
+    await pointer.click(group, { position: { x: 4, y: box.height / 2 } });
+    await expectFocusedField(control, 'start inset');
+    await movePointerAway();
+  },
+};
+
+// A press on an interactive element in an addon, such as a native select,
+// stays with that element. Only a press on decoration hands focus to the
+// control.
+export const AddonControlKeepsItsPress: Story = {
+  tags: testOnlyTags,
+  render: () => (
+    <InputGroup>
+      <InputGroupInput aria-label="Lesson length" defaultValue="20" />
+      <InputGroupAddon align="inline-end">
+        <select aria-label="Unit" defaultValue="minutes">
+          <option>minutes</option>
+          <option>hours</option>
+        </select>
+      </InputGroupAddon>
+    </InputGroup>
+  ),
+  play: async ({ canvasElement }) => {
+    const pointer = await realInput();
+    const canvas = within(canvasElement);
+    const unit = canvas.getByRole('combobox', { name: 'Unit' });
+    await pointer.click(unit);
+    await expect(unit).toHaveFocus();
+    await expect(
+      canvas.getByRole('textbox', { name: 'Lesson length' })
+    ).not.toHaveFocus();
+    await pointer.keyboard('{Escape}');
+    await movePointerAway();
+  },
+};
+
+const pressCopy = fn();
+
+// A pointer press on an action leaves focus in the field, so the caret stays
+// and the field keeps its focus edge and outline. Tab still reaches the
+// action (KeyboardActionOrder).
+export const PressKeepsFieldFocus: Story = {
+  tags: testOnlyTags,
+  parameters: { systemScope: false },
+  decorators: [settledScope],
+  beforeEach: () => {
+    pressCopy.mockClear();
+  },
+  render: () => (
+    <InputGroup>
+      <InputGroupInput aria-label="Course site" defaultValue="course.example" />
+      <InputGroupAddon align="inline-end">
+        <InputGroupButton onClick={pressCopy}>Copy</InputGroupButton>
+      </InputGroupAddon>
+    </InputGroup>
+  ),
+  play: async ({ canvasElement }) => {
+    const pointer = await realInput();
+    const canvas = within(canvasElement);
+    const control = canvas.getByRole('textbox', { name: 'Course site' });
+    await pointer.click(control);
+    await expectFocusedField(control, 'before Copy');
+
+    await pointer.click(canvas.getByRole('button', { name: 'Copy' }));
+    await expect(pressCopy).toHaveBeenCalledTimes(1);
+    await expectFocusedField(control, 'after Copy');
+    await movePointerAway();
+  },
+};
+
+const submitNote = fn();
+
+function handleNoteSubmit(event: React.FormEvent<HTMLFormElement>) {
+  event.preventDefault();
+  submitNote(event.currentTarget.getAttribute('aria-label'));
+}
+
+/** A form named `name` around a notes textarea. Children are its addons. */
+function NoteForm({
+  name,
+  children,
+}: {
+  name: string;
+  children?: React.ReactNode;
+}) {
+  return (
+    <form aria-label={name} onSubmit={handleNoteSubmit}>
+      <InputGroup>
+        <InputGroupTextarea aria-label={`${name} notes`} />
+        {children}
+      </InputGroup>
+    </form>
+  );
+}
+
+// Ctrl or Meta with Enter submits a textarea's form as Enter does in a
+// one-line field: it clicks the form's submit button. A pending or disabled
+// button blocks it, and a form without one still submits. Plain Enter adds a
+// line. A held key, or an Enter that ends an input method's composition,
+// submits nothing more.
+export const TextareaSubmitsWithModEnter: Story = {
+  tags: testOnlyTags,
+  beforeEach: () => {
+    submitNote.mockClear();
+  },
+  render: () => (
+    <div className="nx:grid nx:gap-3">
+      <NoteForm name="Lesson">
+        <InputGroupAddon align="block-end">
+          <InputGroupButton type="submit">Save notes</InputGroupButton>
+        </InputGroupAddon>
+      </NoteForm>
+      <NoteForm name="Saving">
+        <InputGroupAddon align="block-end">
+          <InputGroupButton type="submit" loading>
+            Save notes
+          </InputGroupButton>
+        </InputGroupAddon>
+      </NoteForm>
+      <NoteForm name="Locked">
+        <InputGroupAddon align="block-end">
+          <InputGroupButton type="submit" disabled>
+            Save notes
+          </InputGroupButton>
+        </InputGroupAddon>
+      </NoteForm>
+      <NoteForm name="Draft" />
+    </div>
+  ),
+  play: async ({ canvasElement }) => {
+    const keys = await realInput();
+    const canvas = within(canvasElement);
+    const notesIn = (name: string) =>
+      canvas.getByRole('textbox', { name: `${name} notes` });
+    const notes = notesIn('Lesson');
+    notes.focus();
+    await keys.keyboard('Clap{Enter}Play');
+    await expect(notes).toHaveValue('Clap\nPlay');
+    await expect(submitNote).not.toHaveBeenCalled();
+
+    await keys.keyboard('{Control>}{Enter}{/Control}');
+    await expect(submitNote).toHaveBeenCalledTimes(1);
+    await keys.keyboard('{Meta>}{Enter}{/Meta}');
+    await expect(submitNote).toHaveBeenCalledTimes(2);
+    await expect(notes).toHaveValue('Clap\nPlay');
+
+    let repeats = 0;
+    function countRepeat(event: KeyboardEvent) {
+      if (event.repeat) repeats += 1;
+    }
+    notes.addEventListener('keydown', countRepeat);
+    await keys.keyboard('{Control>}{Enter>3/}{/Control}');
+    notes.removeEventListener('keydown', countRepeat);
+    await expect(repeats, 'repeated keydowns').toBe(2);
+    await expect(submitNote).toHaveBeenCalledTimes(3);
+    await expect(notes).toHaveValue('Clap\nPlay');
+
+    // An Enter that confirms an input method's composition is not a submit.
+    notes.dispatchEvent(
+      new KeyboardEvent('keydown', {
+        key: 'Enter',
+        ctrlKey: true,
+        isComposing: true,
+        bubbles: true,
+        cancelable: true,
+      })
+    );
+    await expect(submitNote).toHaveBeenCalledTimes(3);
+
+    for (const name of ['Saving', 'Locked', 'Draft']) {
+      notesIn(name).focus();
+      await keys.keyboard('{Control>}{Enter}{/Control}');
+    }
+    await expect(submitNote.mock.calls).toEqual([
+      ['Lesson'],
+      ['Lesson'],
+      ['Lesson'],
+      ['Draft'],
+    ]);
+  },
+};
+
+const submitSite = fn();
+
+function handleSiteSubmit(event: React.FormEvent<HTMLFormElement>) {
+  event.preventDefault();
+  submitSite();
+}
+
+// A held Enter in the group's input submits its form once.
+export const HeldEnterSubmitsOnce: Story = {
+  tags: testOnlyTags,
+  beforeEach: () => {
+    submitSite.mockClear();
+  },
+  render: () => (
+    <form onSubmit={handleSiteSubmit}>
+      <InputGroup>
+        <InputGroupInput
+          aria-label="Course site"
+          defaultValue="course.example"
+        />
+      </InputGroup>
+    </form>
+  ),
+  play: async ({ canvasElement }) => {
+    const keys = await realInput();
+    const input = within(canvasElement).getByRole('textbox', {
+      name: 'Course site',
+    });
+    let repeats = 0;
+    function countRepeat(event: KeyboardEvent) {
+      if (event.repeat) repeats += 1;
+    }
+    input.addEventListener('keydown', countRepeat);
+    input.focus();
+    await keys.keyboard('{Enter>3/}');
+    input.removeEventListener('keydown', countRepeat);
+    await expect(repeats, 'repeated keydowns').toBe(2);
+    await expect(submitSite).toHaveBeenCalledTimes(1);
+  },
+};
+
+/** A site field with a quiet ghost Clear action and a secondary Copy action. */
+function ActionsField({ name }: { name: string }) {
+  return (
+    <InputGroup>
+      <InputGroupInput aria-label={name} defaultValue="course.example" />
+      <InputGroupAddon align="inline-end">
+        <InputGroupButton
+          variant="ghost"
+          size="icon-xs"
+          aria-label={`Clear ${name}`}
+        >
+          <XIcon aria-hidden />
+        </InputGroupButton>
+        <InputGroupButton variant="secondary">{`Copy ${name}`}</InputGroupButton>
+      </InputGroupAddon>
+    </InputGroup>
+  );
+}
+
+// Hovering an action leaves its field at rest, so the action's own hover fill
+// reads against the field's resting fill, in both modes. Hovering the input
+// still paints the field's hover.
+export const InGroupActionHover: Story = {
+  tags: testOnlyTags,
+  parameters: { systemScope: false },
+  decorators: [settledScope],
+  render: () => (
+    <div className="nx:grid nx:gap-3">
+      <ActionsField name="light site" />
+      <SystemScope
+        mode="dark"
+        preferences={{ reduceMotion: true }}
+        className="nx:p-6"
+      >
+        <ActionsField name="dark site" />
+      </SystemScope>
+    </div>
+  ),
+  play: async ({ canvasElement }) => {
+    const pointer = await realInput();
+    const canvas = within(canvasElement);
+    for (const mode of ['light', 'dark']) {
+      const name = `${mode} site`;
+      const control = canvas.getByRole('textbox', { name });
+      const group = groupOf(control);
+      const rest = fieldLook(group).fill;
+      await expect(rest, mode).toBe(scopeColor(group, 'control-background'));
+      for (const action of [
+        canvas.getByRole('button', { name: `Clear ${name}` }),
+        canvas.getByRole('button', { name: `Copy ${name}` }),
+      ]) {
+        const label = `${mode}, ${action.getAttribute('aria-label') ?? action.textContent}`;
+        const actionRest = getComputedStyle(action).backgroundColor;
+        await pointer.hover(action);
+        await expect(action.matches(':hover'), label).toBe(true);
+        await expect(group.matches(':hover'), label).toBe(true);
+        await expect(fieldLook(group).fill, label).toBe(rest);
+        const actionHover = getComputedStyle(action).backgroundColor;
+        await expect(actionHover, label).toBe(
+          scopeColor(action, 'background-hover')
+        );
+        await expect(actionHover, label).not.toBe(actionRest);
+        await expect(actionHover, label).not.toBe(rest);
+      }
+      await pointer.hover(control);
+      await expect(fieldLook(group).fill, `${mode}, input`).toBe(
+        scopeColor(group, 'background-hover')
+      );
+    }
+    await movePointerAway();
+  },
+};
+
 // A disabled control dims the group through :has() on its input.
 export const Disabled: Story = {
   tags: ['docs'],
@@ -957,7 +1336,8 @@ export const DisabledInvalid: Story = {
   },
 };
 
-// A disabled or pending action leaves its group enabled.
+// A disabled or pending action leaves its group enabled. A pending action is
+// busy, not natively disabled, so it keeps focus.
 export const DisabledButtonOnly: Story = {
   render: () => (
     <div className="nx:flex nx:flex-col nx:gap-4">
@@ -982,11 +1362,21 @@ export const DisabledButtonOnly: Story = {
     const enabled = canvas.getByRole('group', { name: 'Enabled' });
     const enabledStyle = getComputedStyle(enabled);
     const enabledText = getComputedStyle(within(enabled).getByRole('textbox'));
+    await expect(
+      within(canvas.getByRole('group', { name: 'Disabled action' })).getByRole(
+        'button'
+      )
+    ).toBeDisabled();
+    const pending = within(
+      canvas.getByRole('group', { name: 'Pending action' })
+    ).getByRole('button');
+    await expect(pending).not.toBeDisabled();
+    await expect(pending).toHaveAttribute('aria-disabled', 'true');
+    await expect(pending).toHaveAttribute('aria-busy', 'true');
     const names = ['Disabled action', 'Pending action'];
     for (const name of names) {
       const group = canvas.getByRole('group', { name });
       const style = getComputedStyle(group);
-      await expect(within(group).getByRole('button'), name).toBeDisabled();
       await expect(style.backgroundColor, name).toBe(
         enabledStyle.backgroundColor
       );

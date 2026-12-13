@@ -5,6 +5,7 @@ const utilityNames = [
   'button-base',
   'button-state',
   'pending-arc',
+  'pending-label',
   'hit-area',
   'field',
   'field-input',

@@ -12,7 +12,7 @@ const partClasses = {
   icon: 'nx:inline-flex nx:shrink-0',
   loadingContent: 'nx:relative nx:grid nx:[min-width:0] nx:place-items-center',
   loadingLabel:
-    'nx:col-start-1 nx:row-start-1 nx:inline-flex nx:max-w-full nx:[min-width:0] nx:items-center nx:justify-center nx:[gap:var(--nx-control-gap)] nx:group-data-[loading]/button:opacity-0',
+    'nx:col-start-1 nx:row-start-1 nx:inline-flex nx:max-w-full nx:[min-width:0] nx:items-center nx:justify-center nx:[gap:var(--nx-control-gap)] nx:group-data-[loading]/button:pending-label',
   loadingIndicator: 'nx:pending-arc nx:absolute',
 };
 
@@ -72,8 +72,10 @@ interface ButtonProps extends React.ComponentProps<'button'> {
   asChild?: boolean;
 
   /**
-   * Disables the button and shows a pending arc in place of its content.
-   * Announce the result outside the button.
+   * Marks the button busy and blocks activation. After the state duration a
+   * pending arc replaces its content. It is not natively disabled, so a
+   * focused button keeps focus and its place in the tab order. Announce the
+   * result outside the button.
    */
   loading?: boolean;
 
@@ -111,7 +113,10 @@ function ButtonIcon({
   );
 }
 
-/** While loading, the label stays in place at opacity 0, so it still names the button. */
+/**
+ * While loading, the label stays in place and still names the button. After
+ * the state duration it turns to opacity 0 as the arc shows over it.
+ */
 function ButtonContent({
   loading,
   startIcon,
@@ -157,6 +162,7 @@ function ButtonContent({
 
 /**
  * Triggers an action. Renders a native `<button>`, or the child element with `asChild`.
+ * `disabled` sets native `disabled`. `loading` sets `aria-disabled` and `aria-busy`, so focus stays.
  * A non-button child ignores `disabled`, so Button sets `aria-disabled` and removes it from the tab order.
  */
 function Button({
@@ -177,10 +183,9 @@ function Button({
   'aria-disabled': ariaDisabled,
   ...props
 }: ButtonProps) {
-  const isDisabled = disabled || loading;
   const iconOnly = isIconButtonSize(size);
   const blocked =
-    isDisabled || ariaDisabled === true || ariaDisabled === 'true';
+    disabled || loading || ariaDisabled === true || ariaDisabled === 'true';
 
   // Capture guards also protect slotted anchors and child handlers without CSS.
   function handleClickCapture(event: React.MouseEvent<HTMLButtonElement>) {
@@ -197,6 +202,11 @@ function Button({
       event.stopPropagation();
       return;
     }
+    // A held Enter repeats its keydown. Only the first press activates.
+    if (event.repeat && event.key === 'Enter') {
+      event.preventDefault();
+      return;
+    }
     onKeyDownCapture?.(event);
   }
 
@@ -209,7 +219,7 @@ function Button({
     'data-end-icon': hasIconSlot(endIcon) || undefined,
     className: cn(buttonVariants({ variant, size }), className),
     'aria-busy': loading || ariaBusy || undefined,
-    'aria-disabled': isDisabled || ariaDisabled || undefined,
+    'aria-disabled': disabled || loading || ariaDisabled || undefined,
   };
 
   if (asChild && React.isValidElement(children)) {
@@ -243,7 +253,7 @@ function Button({
       onClickCapture={handleClickCapture}
       onKeyDownCapture={handleKeyDownCapture}
       type={type}
-      disabled={isDisabled}
+      disabled={disabled}
       tabIndex={tabIndex}
     >
       <ButtonContent loading={loading} startIcon={startIcon} endIcon={endIcon}>

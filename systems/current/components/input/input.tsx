@@ -27,22 +27,45 @@ const inputVariants = cva('nx:field nx:field-input', {
   defaultVariants: { variant: 'bordered', size: 'default' },
 });
 
+// A mono value is an ID or a reference, not prose, so the browser must not
+// mark, capitalize or correct it. Spread before the caller's props, so theirs
+// win.
+const inputMonoProps = {
+  spellCheck: false,
+  autoCapitalize: 'none',
+  autoCorrect: 'off',
+} as const;
+
+/** A held Enter repeats its keydown. Only the first press submits the form. */
+function preventRepeatedEnter(event: React.KeyboardEvent<HTMLInputElement>) {
+  if (event.key === 'Enter' && event.repeat) event.preventDefault();
+}
+
 type InputProps = Omit<React.ComponentProps<'input'>, 'size'> & {
   /**
    * `borderless` drops the edge, `ghost` also drops the fill. `mono` sets the
-   * value and placeholder in the code font, for technical text such as IDs.
+   * value and placeholder in the code font, for technical text such as IDs,
+   * and turns off spellcheck, autocapitalize and autocorrect unless you set
+   * them.
    */
   variant?: 'bordered' | 'borderless' | 'ghost' | 'mono';
   size?: 'sm' | 'default' | 'lg';
 };
 
+/** A one-line field. A held Enter submits its form once. */
 function Input({
   className,
   type,
   variant = 'bordered',
   size = 'default',
+  onKeyDown,
   ...props
 }: InputProps) {
+  function handleKeyDown(event: React.KeyboardEvent<HTMLInputElement>) {
+    preventRepeatedEnter(event);
+    onKeyDown?.(event);
+  }
+
   return (
     <input
       type={type}
@@ -50,9 +73,17 @@ function Input({
       data-variant={variant}
       data-size={size}
       className={cn(inputVariants({ variant, size }), className)}
+      {...(variant === 'mono' ? inputMonoProps : undefined)}
       {...props}
+      onKeyDown={handleKeyDown}
     />
   );
 }
 
-export { Input, type InputProps, inputVariants };
+export {
+  Input,
+  inputMonoProps,
+  type InputProps,
+  inputVariants,
+  preventRepeatedEnter,
+};

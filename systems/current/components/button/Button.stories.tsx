@@ -207,6 +207,50 @@ async function movePointerAway() {
 
 const testOnlyTags = ['!dev', '!autodocs'];
 
+/**
+ * Waits two frames. The browser blurs a focused control that turned disabled
+ * when it next updates the rendering, so a focus check after this sees it.
+ */
+async function afterFocusFixup() {
+  for (let frame = 0; frame < 2; frame += 1) {
+    await new Promise((resolve) => requestAnimationFrame(resolve));
+  }
+}
+
+/** A pending Button's label and arc, and their running motions. */
+function pendingParts(button: Element) {
+  const label = button.querySelector(
+    '[data-slot="button-loading-label"]'
+  ) as HTMLElement;
+  const arc = button.querySelector(
+    '[data-slot="button-loading-indicator"]'
+  ) as HTMLElement;
+  const motions = [...label.getAnimations(), ...arc.getAnimations()].map(
+    (motion) => motion as CSSAnimation
+  );
+  return { label, arc, motions };
+}
+
+/** The 0ms steps that end the pending hold. */
+const holdSteps = new Set(['nx-fade-in', 'nx-fade-out']);
+
+/** Pauses the pending motions at `time` ms. Returns the label's and the arc's opacity. */
+function pendingOpacitiesAt(button: Element, time: number) {
+  const { label, arc, motions } = pendingParts(button);
+  for (const motion of motions) {
+    motion.pause();
+    motion.currentTime = time;
+  }
+  return [getComputedStyle(label).opacity, getComputedStyle(arc).opacity];
+}
+
+/** Ends the pending hold at once, so the arc shows in place of the label. */
+function skipPendingHold(button: Element) {
+  for (const motion of pendingParts(button).motions) {
+    if (holdSteps.has(motion.animationName)) motion.finish();
+  }
+}
+
 const meta: Meta<typeof Button> = {
   title: 'Components/Button',
   component: Button,
@@ -812,8 +856,8 @@ export const Loading: Story = {
       '[data-slot="button-loading-label"]'
     );
 
-    // Loading button should be disabled
-    await expect(button).toBeDisabled();
+    // A pending button is busy and blocked, not natively disabled.
+    await expect(button).not.toBeDisabled();
     await expect(button).toHaveAttribute('aria-busy', 'true');
     await expect(button).toHaveAttribute('aria-disabled', 'true');
     await expect(button).toHaveAttribute('data-loading', 'true');
@@ -851,6 +895,7 @@ export const PendingKeepsWidth: Story = {
     const [rest, pending] = within(canvasElement).getAllByRole('button', {
       name: 'Save goal',
     }) as [HTMLElement, HTMLElement];
+    skipPendingHold(pending);
     const arc = pending.querySelector(
       '[data-slot="button-loading-indicator"]'
     ) as HTMLElement;
@@ -876,8 +921,41 @@ export const PendingKeepsWidth: Story = {
         arcBox.top + arcBox.height / 2 - (buttonBox.top + buttonBox.height / 2)
       )
     ).toBeLessThanOrEqual(0.5);
-    await expect(getComputedStyle(arc).animationName).toBe('nx-arc-spin');
-    await expect(getComputedStyle(arc).animationPlayState).toBe('running');
+    await expect(getComputedStyle(arc).opacity).toBe('1');
+    const spin = pendingParts(pending).motions.find(
+      (motion) => motion.animationName === 'nx-arc-spin'
+    );
+    await expect(spin?.playState).toBe('running');
+  },
+};
+
+// Pending holds the label for the first 160ms, the state duration, and only
+// then shows the arc, so a fast answer never flashes it. The disabled look
+// applies at once. The motions are paused and stepped, never waited for.
+export const PendingHoldsLabelFirst: Story = {
+  args: { loading: true, children: 'Save goal' },
+  play: async ({ canvasElement }) => {
+    const button = within(canvasElement).getByRole('button', {
+      name: 'Save goal',
+    });
+    const { motions } = pendingParts(button);
+    await expect(motions.map((motion) => motion.animationName).sort()).toEqual([
+      'nx-arc-spin',
+      'nx-fade-in',
+      'nx-fade-out',
+    ]);
+    await expect(
+      pendingOpacitiesAt(button, 100),
+      'label, arc at 100ms'
+    ).toEqual(['1', '0']);
+    await expect(button).toHaveAttribute('aria-disabled', 'true');
+    await expect(getComputedStyle(button).backgroundColor).toBe(
+      scopeColor(button, 'disabled')
+    );
+    await expect(
+      pendingOpacitiesAt(button, 200),
+      'label, arc at 200ms'
+    ).toEqual(['0', '1']);
   },
 };
 
@@ -919,15 +997,35 @@ export const ReducedMotionStopsArc: Story = {
       </SystemScope>
     ),
   ],
+  // The turn stops. The hold is a flash guard, not motion, so it stays: the
+  // arc is hidden at 100ms and shows, still, at 200ms.
   play: async ({ canvasElement }) => {
     const button = within(canvasElement).getByRole('button', {
       name: 'Save goal',
     });
     await expect(button).toHaveAttribute('aria-busy', 'true');
-    const arc = button.querySelector(
-      '[data-slot="button-loading-indicator"]'
-    ) as Element;
-    await expect(getComputedStyle(arc).animationPlayState).toBe('paused');
+    const { arc, motions } = pendingParts(button);
+    const style = getComputedStyle(arc);
+    await expect(style.animationName).toBe('nx-arc-spin, nx-fade-in');
+    await expect(style.animationPlayState).toBe('paused, running');
+    // The turn lasts 0ms here and fills nothing, so it is not listed. The
+    // hold's two steps fill both ways, so they are listed even once finished.
+    await expect(motions.map((motion) => motion.animationName)).toEqual([
+      'nx-fade-out',
+      'nx-fade-in',
+    ]);
+    // Left to run, the step ends on its own and the static arc shows.
+    await Promise.all(motions.map(({ finished }) => finished));
+    await expect(style.opacity).toBe('1');
+    await expect(
+      pendingOpacitiesAt(button, 100),
+      'label, arc at 100ms'
+    ).toEqual(['1', '0']);
+    await expect(
+      pendingOpacitiesAt(button, 200),
+      'label, arc at 200ms'
+    ).toEqual(['0', '1']);
+    await expect(style.rotate).toBe('none');
   },
 };
 
@@ -978,6 +1076,33 @@ export const KeyboardInteraction: Story = {
     // Shift+Tab should blur
     await userEvent.tab({ shift: true });
     await expect(button).not.toHaveFocus();
+  },
+};
+
+// A held Enter repeats its keydown. Only the first press activates, so a
+// held key cannot open something and then act on whatever takes focus.
+export const HeldEnterActivatesOnce: Story = {
+  tags: testOnlyTags,
+  args: { children: 'Open lesson' },
+  play: async ({ canvasElement, args }) => {
+    const keyboard = await realInput();
+    const button = within(canvasElement).getByRole('button', {
+      name: 'Open lesson',
+    });
+    let repeats = 0;
+    function countRepeat(event: KeyboardEvent) {
+      if (event.repeat) repeats += 1;
+    }
+    button.addEventListener('keydown', countRepeat);
+    button.focus();
+    await keyboard.keyboard('{Enter>3/}');
+    button.removeEventListener('keydown', countRepeat);
+    await expect(repeats, 'repeated keydowns').toBe(2);
+    await expect(args.onClick).toHaveBeenCalledTimes(1);
+
+    // A new press activates again.
+    await keyboard.keyboard('{Enter}');
+    await expect(args.onClick).toHaveBeenCalledTimes(2);
   },
 };
 
@@ -1249,17 +1374,103 @@ export const PendingTransition: Story = {
       </>
     );
   },
+  // A pending Button is busy, not natively disabled, so it keeps focus and its
+  // place in the tab order. The capture guards block every further press.
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
     const button = canvas.getByRole('button', { name: 'Save changes' });
     await userEvent.tab();
     await userEvent.keyboard('{Enter}');
-    await expect(button).toBeDisabled();
-    await expect(button).toHaveAccessibleName('Save changes');
+    await afterFocusFixup();
+    await expect(button).toHaveFocus();
     await expect(button).toHaveAttribute('aria-busy', 'true');
+    await expect(button).toHaveAttribute('aria-disabled', 'true');
+    await expect(button).not.toBeDisabled();
+    await expect(button).toHaveAccessibleName('Save changes');
+    await userEvent.keyboard('{Enter}');
+    await userEvent.keyboard(' ');
     await userEvent.click(button);
-    await userEvent.keyboard('{Enter} ');
+    await expect(button).toHaveFocus();
     await expect(canvas.getByLabelText('Request count')).toHaveTextContent('1');
+  },
+};
+
+const submitGoal = fn();
+
+function handleGoalSubmit(event: React.FormEvent<HTMLFormElement>) {
+  event.preventDefault();
+  submitGoal(event.currentTarget.getAttribute('aria-label'));
+}
+
+// Enter in a field clicks its form's submit button. A pending Button is not
+// natively disabled, so it gets that click, and its capture guard cancels it.
+// The idle form shows that Enter submits here.
+export const PendingBlocksImplicitSubmit: Story = {
+  tags: testOnlyTags,
+  beforeEach: () => {
+    submitGoal.mockClear();
+  },
+  render: () => (
+    <div className="nx:flex nx:flex-col nx:gap-2">
+      <form aria-label="Idle goal" onSubmit={handleGoalSubmit}>
+        <input aria-label="Idle minutes" defaultValue="20" />
+        <Button type="submit">Save goal</Button>
+      </form>
+      <form aria-label="Pending goal" onSubmit={handleGoalSubmit}>
+        <input aria-label="Pending minutes" defaultValue="20" />
+        <Button type="submit" loading>
+          Save goal
+        </Button>
+      </form>
+    </div>
+  ),
+  play: async ({ canvasElement }) => {
+    const keyboard = await realInput();
+    const canvas = within(canvasElement);
+    canvas.getByRole('textbox', { name: 'Idle minutes' }).focus();
+    await keyboard.keyboard('{Enter}');
+    canvas.getByRole('textbox', { name: 'Pending minutes' }).focus();
+    await keyboard.keyboard('{Enter}');
+    await expect(submitGoal.mock.calls).toEqual([['Idle goal']]);
+  },
+};
+
+// The pointer cursor preference reaches every Button that can act. A pending
+// Button keeps the progress cursor, and a disabled or aria-disabled one,
+// link Buttons included, keeps not-allowed.
+export const PointerPreferenceSkipsBlocked: Story = {
+  parameters: { systemScope: false },
+  decorators: [
+    (Story) => (
+      <SystemScope mode="light" preferences={{ pointerCursors: true }}>
+        <Story />
+      </SystemScope>
+    ),
+  ],
+  render: () => (
+    <div className="nx:flex nx:flex-wrap nx:gap-2">
+      <Button>Save goal</Button>
+      <Button loading>Saving goal</Button>
+      <Button disabled>Unavailable</Button>
+      <Button aria-disabled="true">Locked lesson</Button>
+      <Button asChild variant="link">
+        <a href="#notes">Lesson notes</a>
+      </Button>
+      <Button asChild variant="link" disabled>
+        <a href="#archive">Archived notes</a>
+      </Button>
+    </div>
+  ),
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const cursorOf = (role: 'button' | 'link', name: string) =>
+      getComputedStyle(canvas.getByRole(role, { name })).cursor;
+    await expect(cursorOf('button', 'Save goal')).toBe('pointer');
+    await expect(cursorOf('button', 'Saving goal')).toBe('progress');
+    await expect(cursorOf('button', 'Unavailable')).toBe('not-allowed');
+    await expect(cursorOf('button', 'Locked lesson')).toBe('not-allowed');
+    await expect(cursorOf('link', 'Lesson notes')).toBe('pointer');
+    await expect(cursorOf('link', 'Archived notes')).toBe('not-allowed');
   },
 };
 

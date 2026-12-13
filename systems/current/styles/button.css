@@ -71,7 +71,14 @@
   }
 }
 
-/* A three-quarter ring in the text color, one turn per spin duration. */
+/* A three-quarter ring in the text color, one turn per spin duration. The
+   reduced-motion preference pauses its turn, so it shows a static arc.
+   Pending holds the label for the state duration before the arc replaces it,
+   so a fast answer never flashes the arc. The arc and `pending-label` each
+   take a 0ms step after that delay, filled both ways. The preference zeroes
+   durations, not delays, and the step keeps its own running play state, so
+   the static arc still appears. `nx-fade-in` and `nx-fade-out` live in
+   dialog.css. */
 @utility pending-arc {
   display: block;
   flex: none;
@@ -81,8 +88,13 @@
   border: var(--nx-pending-stroke) solid currentColor;
   border-inline-end-color: transparent;
   border-radius: 50%;
-  animation: nx-arc-spin var(--nx-motion-duration-spin) linear infinite;
-  animation-play-state: var(--nx-preference-animation-play-state);
+  animation:
+    nx-arc-spin var(--nx-motion-duration-spin) linear infinite,
+    nx-fade-in 0ms var(--nx-motion-duration-fast) both;
+  animation-play-state: var(--nx-preference-animation-play-state), running;
+}
+@utility pending-label {
+  animation: nx-fade-out 0ms var(--nx-motion-duration-fast) both;
 }
 @keyframes nx-arc-spin {
   to {

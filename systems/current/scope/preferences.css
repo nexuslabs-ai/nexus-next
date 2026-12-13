@@ -18,13 +18,14 @@
     ) !important;
     scroll-behavior: var(--nx-preference-scroll, revert-layer) !important;
   }
+  /* A pending or aria-disabled button or link keeps its own cursor. */
   :where([data-nx-scope])
     :where(
-      button:not(:disabled),
+      button:not(:disabled, [aria-disabled='true']),
       [role='button']:not([aria-disabled='true']),
       [role='tab'],
       [role='radio'],
-      a[href],
+      a[href]:not([aria-disabled='true']),
       summary
     ) {
     cursor: var(--nx-preference-cursor, revert-layer);

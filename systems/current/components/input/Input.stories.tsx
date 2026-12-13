@@ -161,15 +161,44 @@ export const WithLabel: Story = {
   },
 };
 
+// An ID is not prose, so the browser does not mark it as misspelled,
+// capitalize it or correct it. A value the caller passes wins, and the other
+// variants keep the browser's defaults.
 export const Mono: Story = {
   tags: ['docs'],
-  args: { variant: 'mono', 'aria-label': 'Commit', defaultValue: 'a1b2c3d' },
+  render: () => (
+    <div className="nx:grid nx:gap-3">
+      <Input variant="mono" aria-label="Commit" defaultValue="a1b2c3d" />
+      <Input
+        variant="mono"
+        aria-label="Course note"
+        defaultValue="Practice twice"
+        spellCheck
+        autoCapitalize="sentences"
+      />
+      <Input aria-label="Goal" defaultValue="Practice twice" />
+    </div>
+  ),
   play: async ({ canvasElement }) => {
-    const input = within(canvasElement).getByRole('textbox');
+    const canvas = within(canvasElement);
+    const input = canvas.getByRole('textbox', { name: 'Commit' });
     const style = getComputedStyle(input);
     await expect(style.fontFamily).toBe('ui-monospace, monospace');
     await expect(style.textTransform).toBe('none');
     await expect(input).toHaveValue('a1b2c3d');
+    await expect(input).toHaveAttribute('spellcheck', 'false');
+    await expect(input).toHaveAttribute('autocapitalize', 'none');
+    await expect(input).toHaveAttribute('autocorrect', 'off');
+
+    const note = canvas.getByRole('textbox', { name: 'Course note' });
+    await expect(note).toHaveAttribute('spellcheck', 'true');
+    await expect(note).toHaveAttribute('autocapitalize', 'sentences');
+    await expect(note).toHaveAttribute('autocorrect', 'off');
+
+    const goal = canvas.getByRole('textbox', { name: 'Goal' });
+    for (const name of ['spellcheck', 'autocapitalize', 'autocorrect']) {
+      await expect(goal, name).not.toHaveAttribute(name);
+    }
   },
 };
 
@@ -750,6 +779,47 @@ export const KeepsValueAfterFailedSubmit: Story = {
     await userEvent.click(canvas.getByRole('button', { name: 'Send invite' }));
     await expect(input).toHaveValue('ada@example.com');
     await expect(input).not.toHaveAttribute('aria-invalid');
+  },
+};
+
+const submitGoal = fn();
+
+function handleGoalSubmit(event: React.FormEvent<HTMLFormElement>) {
+  event.preventDefault();
+  submitGoal();
+}
+
+// A held Enter repeats its keydown. Only the first press submits the form,
+// so a held key cannot submit again, or submit a field it just landed in.
+export const HeldEnterSubmitsOnce: Story = {
+  tags: testOnlyTags,
+  beforeEach: () => {
+    submitGoal.mockClear();
+  },
+  render: () => (
+    <form onSubmit={handleGoalSubmit}>
+      <Input aria-label="Weekly goal" defaultValue="Three lessons" />
+    </form>
+  ),
+  play: async ({ canvasElement }) => {
+    const keyboard = await realPointer();
+    const input = within(canvasElement).getByRole('textbox', {
+      name: 'Weekly goal',
+    });
+    let repeats = 0;
+    function countRepeat(event: KeyboardEvent) {
+      if (event.repeat) repeats += 1;
+    }
+    input.addEventListener('keydown', countRepeat);
+    input.focus();
+    await keyboard.keyboard('{Enter>3/}');
+    input.removeEventListener('keydown', countRepeat);
+    await expect(repeats, 'repeated keydowns').toBe(2);
+    await expect(submitGoal).toHaveBeenCalledTimes(1);
+
+    // A new press submits again.
+    await keyboard.keyboard('{Enter}');
+    await expect(submitGoal).toHaveBeenCalledTimes(2);
   },
 };
 

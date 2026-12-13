@@ -20,9 +20,12 @@
   transition-duration: var(--nx-motion-duration-fast);
   transition-timing-function: var(--nx-motion-ease-default);
   -webkit-tap-highlight-color: transparent;
+  /* A hovered action in the field takes the hover itself, so the field stays
+     at rest behind it. */
   @variant hover {
     &:not(
       :focus-visible,
+      :has(button:hover),
       :disabled,
       [readonly],
       [aria-invalid='true'],
