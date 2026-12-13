@@ -35,7 +35,7 @@ const partClasses = {
     'nx:[grid-row:1/span_2] nx:[grid-column:1] nx:[margin:0] nx:[min-width:0] nx:[font:var(--nx-typography-font-title)] nx:[color:var(--nx-color-foreground)] nx:[overflow-wrap:anywhere] nx:text-balance',
   description:
     'nx:[margin:0] nx:[min-width:0] nx:[font:var(--nx-typography-font-body)] nx:[color:var(--nx-color-muted-foreground)] nx:[overflow-wrap:anywhere] nx:[[data-slot=dialog-header]>&]:[grid-row:3] nx:[[data-slot=dialog-header]>&]:[grid-column:1/-1] nx:[[data-slot=dialog-header]>&]:[margin-block-start:var(--nx-spacing-2)]',
-  body: 'nx:flex nx:flex-col nx:[gap:var(--nx-spacing-4)] nx:[min-height:0] nx:overflow-y-auto nx:overscroll-contain nx:[padding:var(--nx-overlay-padding)] nx:[scroll-padding:var(--nx-overlay-padding)] nx:focus-visible:[outline:var(--nx-borderwidth-focus)_solid_var(--nx-color-focus-default)] nx:focus-visible:[outline-offset:calc(var(--nx-borderwidth-focus)*-1)]',
+  body: 'nx:flex nx:flex-col nx:[gap:var(--nx-spacing-4)] nx:[min-height:0] nx:overflow-y-auto nx:overscroll-contain nx:[padding:var(--nx-overlay-padding)] nx:[scroll-padding:var(--nx-overlay-padding)] nx:focus-visible:focus-inset',
   // The panel is the container: below 30rem (480px) the actions stack at full
   // width, in reading order. The meta keeps one caption line even while empty,
   // so a status that fills it moves no stacked action.
@@ -94,11 +94,6 @@ function DialogPortal({
  */
 const DialogClose = DialogPrimitive.Close;
 
-/**
- * DialogOverlayProps
- *
- * Props for the DialogOverlay component.
- */
 type DialogOverlayProps = React.ComponentProps<typeof DialogPrimitive.Overlay>;
 
 /**
@@ -148,11 +143,6 @@ function DialogOverlay({
   );
 }
 
-/**
- * DialogContentProps
- *
- * Props for the DialogContent component.
- */
 interface DialogContentProps extends Omit<
   React.ComponentProps<typeof DialogPrimitive.Content>,
   'title'
@@ -276,11 +266,6 @@ function DialogContent({
   );
 }
 
-/**
- * DialogHeaderProps
- *
- * Props for the DialogHeader component.
- */
 type DialogHeaderProps = React.ComponentProps<'div'> & {
   /** Supporting value before the header close action. */
   meta?: React.ReactNode;
@@ -327,11 +312,6 @@ function DialogHeader({
   );
 }
 
-/**
- * DialogBodyProps
- *
- * Props for the DialogBody component.
- */
 type DialogBodyProps = React.ComponentProps<'div'>;
 
 /**
@@ -411,11 +391,6 @@ function DialogBody({ className, ref, ...props }: DialogBodyProps) {
   );
 }
 
-/**
- * DialogFooterProps
- *
- * Props for the DialogFooter component.
- */
 type DialogFooterProps = React.ComponentProps<'div'> & {
   /** Supporting value before the footer actions. */
   meta?: React.ReactNode;
@@ -445,11 +420,6 @@ function DialogFooter({
   );
 }
 
-/**
- * DialogTitleProps
- *
- * Props for the DialogTitle component.
- */
 type DialogTitleProps = React.ComponentProps<typeof DialogPrimitive.Title>;
 
 /**
@@ -465,11 +435,6 @@ function DialogTitle({ className, ...props }: DialogTitleProps) {
   );
 }
 
-/**
- * DialogDescriptionProps
- *
- * Props for the DialogDescription component.
- */
 type DialogDescriptionProps = React.ComponentProps<
   typeof DialogPrimitive.Description
 >;

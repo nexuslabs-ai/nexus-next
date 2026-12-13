@@ -25,12 +25,12 @@ import { SystemScope } from '../scope/scope.tsx';
 
 import { CourseArt } from './course-art.tsx';
 import {
-  completedCourse,
   type Course,
   type CourseImage,
-  enrolledCourses,
   type Lesson,
+  screenCourses,
 } from './course-fixture.ts';
+import { alertGlyphPath } from './field-error.tsx';
 import {
   initialTextSize,
   textPreferences,
@@ -44,7 +44,6 @@ export type CourseOverviewProps = {
   saveGoal: (lessonId: string, goal: string) => Promise<void>;
 };
 
-const screenCourses = [...enrolledCourses, completedCourse];
 const SAVE_DELAY_MS = 900;
 
 const toolbarClasses =
@@ -78,11 +77,14 @@ const iconClasses = 'nx:shrink-0 nx:size-[var(--nx-icon-size-md)]';
 const stripClasses =
   'nx:m-0 nx:flex nx:list-none nx:flex-col nx:items-stretch nx:p-0 nx:[gap:var(--nx-spacing-2)] nx:@min-[30rem]:flex-row nx:@min-[30rem]:flex-wrap';
 const stepItemClasses = 'nx:flex nx:min-w-0 nx:max-w-full';
-// The text keeps at least 6em beside the marker. Narrower, it wraps under the
-// marker and takes the control's width, so words do not break.
+// The text keeps at least 6em beside the marker. Its 6em is a minimum width,
+// not a basis, so it counts in the control's own width and a short title
+// stays beside the marker. With less room, the text wraps under the marker and
+// takes the control's width, so words do not break.
 const stepClasses =
   'nx:flex nx:min-w-0 nx:flex-wrap nx:items-center nx:text-start nx:[gap:var(--nx-spacing-3)]';
-const stepTextClasses = 'nx:flex nx:min-w-0 nx:flex-col nx:[flex:1_1_6em]';
+const stepTextClasses =
+  'nx:flex nx:flex-col nx:[flex:1_1_0] nx:[min-width:6em]';
 const stepLabelClasses =
   'nx:inline-flex nx:items-center nx:[gap:var(--nx-spacing-1)] nx:[font:var(--nx-typography-font-caption)]';
 const markerBaseClasses =
@@ -134,9 +136,7 @@ function Icon({ path }: { path: string }) {
 const ArrowRightIcon = () => <Icon path="M2.5 8h11M9 3.5L13.5 8 9 12.5" />;
 const CheckIcon = () => <Icon path="M3 8.5l3 3 7-7" />;
 const MenuIcon = () => <Icon path="M2.5 4h11M2.5 8h11M2.5 12h11" />;
-const AlertIcon = () => (
-  <Icon path="M8 1.5a6.5 6.5 0 1 0 0 13a6.5 6.5 0 1 0 0-13zM8 4.5v4M8 11v.5" />
-);
+const AlertIcon = () => <Icon path={alertGlyphPath} />;
 const MissingImageIcon = () => (
   <Icon path="M2 3h12v10H2zM2 11l4-4 3 3 2-2 3 3M2 2l12 12" />
 );

@@ -3,6 +3,16 @@ import * as React from 'react';
 import type { Decorator, Meta, StoryObj } from '@storybook/react-vite';
 import { expect, fn, userEvent, within } from 'storybook/test';
 
+import {
+  fieldLook,
+  movePointerAway,
+  realInput,
+  scopeColor,
+} from '../../.storybook/story-support.ts';
+import {
+  errorMessageClasses,
+  FieldErrorGlyph,
+} from '../../lab/field-error.tsx';
 import { SystemScope } from '../../scope/scope.tsx';
 
 import {
@@ -46,13 +56,6 @@ const EyeIcon = (props: React.ComponentProps<'svg'>) => (
 const XIcon = (props: React.ComponentProps<'svg'>) => (
   <Icon path="M3.5 3.5l9 9M12.5 3.5l-9 9" {...props} />
 );
-const AlertIcon = (props: React.ComponentProps<'svg'>) => (
-  <Icon
-    path="M8 1.5a6.5 6.5 0 1 0 0 13a6.5 6.5 0 1 0 0-13zM8 4.5v4M8 11v.5"
-    strokeLinecap="round"
-    {...props}
-  />
-);
 
 type Variant = NonNullable<InputGroupProps['variant']>;
 
@@ -81,6 +84,10 @@ const meta = {
 export default meta;
 type Story = StoryObj<typeof meta>;
 
+// Storybook reads tags from the story file itself, so this list stays local.
+// Stories with it run only in the test runner, which drives the real browser.
+const testOnlyTags = ['!dev', '!autodocs'];
+
 /** The recipe's sizes: field height, text inset and glyph size. */
 const sizes = [
   { size: 'sm', height: 40, inset: 14, glyph: 16 },
@@ -101,11 +108,6 @@ const restRoles: Record<Variant, { fill: string; edge: string }> = {
 
 const labelClasses =
   'nx:m-0 nx:[font:var(--nx-typography-font-label)] nx:[color:var(--nx-color-foreground)]';
-// A field error is the alert glyph, centered on the first line, and the text.
-const errorMessageClasses =
-  'nx:m-0 nx:flex nx:items-start nx:[gap:var(--nx-spacing-2)] nx:[font:var(--nx-typography-font-caption)] nx:[color:var(--nx-color-error-subtle-foreground)]';
-const errorGlyphClasses =
-  'nx:shrink-0 nx:size-[var(--nx-icon-size-sm)] nx:[margin-block:calc((1lh-var(--nx-icon-size-sm))/2)]';
 const invitedListClasses =
   'nx:m-0 nx:list-none nx:p-0 nx:[font:var(--nx-typography-font-body)]';
 
@@ -119,33 +121,6 @@ const settledScope: Decorator = (Story) => (
     <Story />
   </SystemScope>
 );
-
-/** A color role from the element's scope, as the browser computes it. */
-function scopeColor(element: Element, role: string) {
-  const scope = element.closest('[data-nx-scope]') as HTMLElement;
-  const value =
-    role === 'transparent'
-      ? 'transparent'
-      : getComputedStyle(scope).getPropertyValue(`--nx-color-${role}`).trim();
-  if (!value) throw new Error(`--nx-color-${role} is not set`);
-  const probe = document.createElement('span');
-  probe.style.color = value;
-  scope.append(probe);
-  const color = getComputedStyle(probe).color;
-  probe.remove();
-  return color;
-}
-
-/** The painted field: what a state changes. */
-function fieldLook(element: Element) {
-  const style = getComputedStyle(element);
-  return {
-    fill: style.backgroundColor,
-    edge: style.borderTopColor,
-    text: style.color,
-    outline: `${style.outlineStyle} ${style.outlineWidth} ${style.outlineColor}`,
-  };
-}
 
 function groupOf(element: Element) {
   const group = element.closest('[data-slot="input-group"]');
@@ -190,23 +165,6 @@ function interactiveAncestors(element: Element, root: Element) {
   }
   return found;
 }
-
-// Storybook's `userEvent` dispatches synthetic events, which never set `:hover`,
-// and a synthetic Tab after a real click does not set `:focus-visible`.
-// Vitest's drives the real pointer and keyboard, so stories that use it run
-// only in the test runner.
-async function realInput() {
-  const { userEvent: input } = await import('vitest/browser');
-  return input;
-}
-
-/** Moves the real pointer off every control, so later stories start at rest. */
-async function movePointerAway() {
-  const pointer = await realInput();
-  await pointer.hover(document.body, { position: { x: 1, y: 1 } });
-}
-
-const testOnlyTags = ['!dev', '!autodocs'];
 
 // A search field: a leading icon addon and the input.
 export const Default: Story = {
@@ -567,6 +525,70 @@ export const ActionInset: Story = {
         if (!icon) throw new Error('Missing glyph');
         await expect(icon.getBoundingClientRect().width, size).toBe(glyph);
       }
+    }
+  },
+};
+
+// An action takes a press across the field's full height. Its hit area runs
+// from its own box to the field's outer edge above and below, and no further.
+// Its sides stay on its own box, so it never reaches the text control.
+export const InGroupButtonHitArea: Story = {
+  render: () => (
+    <div className="nx:flex nx:flex-col nx:gap-3">
+      {sizes.map(({ size }) => (
+        <InputGroup key={size}>
+          <InputGroupAddon>
+            <InputGroupButton
+              variant="ghost"
+              size="icon-xs"
+              aria-label="Show password"
+            >
+              <EyeIcon aria-hidden />
+            </InputGroupButton>
+          </InputGroupAddon>
+          <InputGroupInput
+            size={size}
+            type="password"
+            aria-label={`Password, ${size}`}
+          />
+          <InputGroupAddon align="inline-end">
+            <InputGroupButton>Add</InputGroupButton>
+            <InputGroupButton variant="link">Reset</InputGroupButton>
+          </InputGroupAddon>
+        </InputGroup>
+      ))}
+    </div>
+  ),
+  play: async ({ canvasElement }) => {
+    const buttons = within(canvasElement).getAllByRole('button');
+    await expect(buttons).toHaveLength(sizes.length * 3);
+    await document.fonts.ready;
+    for (const button of buttons) {
+      const group = groupOf(button);
+      const field = group.getBoundingClientRect();
+      const { size, height } = sizes.find(
+        (entry) =>
+          group.querySelector(
+            `[data-slot="input-group-control"][data-size="${entry.size}"]`
+          ) !== null
+      )!;
+      const name = `${button.textContent || button.getAttribute('aria-label')} at ${size}`;
+      // One row, so the field's edges are the action's row edges.
+      await expect(field.height, `${name} field`).toBe(height);
+      const cell = button.getBoundingClientRect();
+      const x = cell.left + cell.width / 2;
+      const y = cell.top + cell.height / 2;
+      const hit = (atX: number, atY: number) =>
+        document.elementFromPoint(atX, atY);
+      await expect(cell.top - innerEdge(group).top, `${name} inset`).toBe(
+        actionInset
+      );
+      await expect(hit(x, field.top + 1), `${name} top`).toBe(button);
+      await expect(hit(x, field.bottom - 1), `${name} bottom`).toBe(button);
+      await expect(hit(x, field.top - 1), `${name} above`).not.toBe(button);
+      await expect(hit(x, field.bottom + 1), `${name} below`).not.toBe(button);
+      await expect(hit(cell.left - 1, y), `${name} start`).not.toBe(button);
+      await expect(hit(cell.right + 1, y), `${name} end`).not.toBe(button);
     }
   },
 };
@@ -1569,11 +1591,11 @@ export const StateMatrix: Story = {
           <InputGroupInput
             aria-label="Warning email"
             aria-describedby="state-warning-message"
-            defaultValue="ada@contractor.example"
+            defaultValue="ada@another-school.example"
           />
           <InputGroupAddon align="block-end">
             <InputGroupText id="state-warning-message">
-              External domain. You can continue after review.
+              This learner is outside your school. They join after review.
             </InputGroupText>
           </InputGroupAddon>
         </InputGroup>
@@ -1624,7 +1646,7 @@ export const StateMatrix: Story = {
     await expect(disabled).toBeDisabled();
     await expect(warning).not.toHaveAttribute('aria-invalid');
     await expect(warning).toHaveAccessibleDescription(
-      'External domain. You can continue after review.'
+      'This learner is outside your school. They join after review.'
     );
     await expect(error).toHaveAttribute('aria-invalid', 'true');
     await expect(error).toHaveAccessibleDescription(
@@ -1798,7 +1820,27 @@ export const LargerText: Story = {
       await expect(box.top - inner.top, name).toBe(actionInset);
       await expect(inner.right - box.right, name).toBe(actionInset);
       if (width !== undefined) await expect(box.width, name).toBe(width);
+      // The hit area still reaches the grown field's edges.
+      const field = group.getBoundingClientRect();
+      const x = box.left + box.width / 2;
+      await expect(document.elementFromPoint(x, field.top + 1), name).toBe(
+        button
+      );
+      await expect(document.elementFromPoint(x, field.bottom - 1), name).toBe(
+        button
+      );
     }
+    // The hit area reaches past the action's box, so the label's own box,
+    // not the action's scroll size, shows the label fits.
+    const add = canvas.getByRole('button', { name: 'Add' });
+    const label = add.querySelector('[data-slot="button-label"]') as Element;
+    await expect(label.getBoundingClientRect().top).toBeGreaterThanOrEqual(
+      add.getBoundingClientRect().top
+    );
+    await expect(label.getBoundingClientRect().bottom).toBeLessThanOrEqual(
+      add.getBoundingClientRect().bottom
+    );
+    await expect(add.scrollWidth).toBeLessThanOrEqual(add.clientWidth);
     const mono = groupOf(canvas.getByRole('textbox', { name: 'Run ID' }));
     await expect(mono.getBoundingClientRect().height).toBe(48);
   },
@@ -1975,7 +2017,7 @@ export const InviteEntry: Story = {
         </InputGroup>
         {error && (
           <p id={`${id}-error`} className={errorMessageClasses}>
-            <AlertIcon aria-hidden="true" className={errorGlyphClasses} />
+            <FieldErrorGlyph />
             {error}
           </p>
         )}
@@ -2028,10 +2070,6 @@ export const InviteEntry: Story = {
     await expect(within(list).getByText('ada@example.com')).toBeVisible();
   },
 };
-
-// ============================================
-// ALL VARIANTS GRID
-// ============================================
 
 // Each variant with an icon prefix, a text prefix and an action, an icon
 // action, and a textarea with a footer addon.

@@ -2,6 +2,8 @@ import { type ClassValue, clsx } from 'clsx';
 import { extendTailwindMerge } from 'tailwind-merge';
 
 const utilityNames = [
+  'focus-outline',
+  'focus-inset',
   'button-base',
   'button-state',
   'pending-arc',

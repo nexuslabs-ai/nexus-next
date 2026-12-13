@@ -127,9 +127,11 @@ function InputGroupAddon({
 
 // The action fills the field inside its edge, less the action inset above and
 // below. The label is centered, so it needs no block padding. It keeps the
-// arrow over the field's text cursor.
+// arrow over the field's text cursor. Its transparent ::after reaches past its
+// own edge, the action inset and the field's edge, so a press anywhere across
+// the field's height lands on it. Its sides stay on the action's box.
 const inputGroupButtonVariants = cva(
-  'nx:[cursor:default] nx:self-stretch nx:[margin-block:var(--nx-field-action-inset)] nx:[padding-block:0px] nx:[min-height:calc(var(--nx-field-height)_-_2*var(--nx-borderwidth-default)_-_2*var(--nx-field-action-inset))] nx:[&_svg]:size-[var(--nx-field-glyph)]',
+  'nx:[cursor:default] nx:self-stretch nx:after:absolute nx:after:[inset-inline:0] nx:after:[inset-block:calc(-1*var(--nx-field-action-inset)_-_2*var(--nx-borderwidth-default))] nx:[margin-block:var(--nx-field-action-inset)] nx:[padding-block:0px] nx:[min-height:calc(var(--nx-field-height)_-_2*var(--nx-borderwidth-default)_-_2*var(--nx-field-action-inset))] nx:[&_svg]:size-[var(--nx-field-glyph)]',
   {
     variants: {
       size: {

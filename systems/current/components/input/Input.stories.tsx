@@ -1,8 +1,18 @@
 import * as React from 'react';
 
 import type { Decorator, Meta, StoryObj } from '@storybook/react-vite';
-import { expect, fn, userEvent, waitFor, within } from 'storybook/test';
+import { expect, fn, userEvent, within } from 'storybook/test';
 
+import {
+  browserFontSize,
+  fieldLook,
+  realInput,
+  scopeColor,
+} from '../../.storybook/story-support.ts';
+import {
+  errorMessageClasses,
+  FieldErrorGlyph,
+} from '../../lab/field-error.tsx';
 import { SystemScope } from '../../scope/scope.tsx';
 
 import { Input, type InputProps } from './input.tsx';
@@ -49,31 +59,14 @@ const meta = {
 export default meta;
 type Story = StoryObj<typeof meta>;
 
+// Storybook reads tags from the story file itself, so this list stays local.
+// Stories with it run only in the test runner, which drives the real browser.
+const testOnlyTags = ['!dev', '!autodocs'];
+
 const labelClasses =
   'nx:m-0 nx:[font:var(--nx-typography-font-label)] nx:[color:var(--nx-color-foreground)]';
 const captionClasses =
   'nx:m-0 nx:[font:var(--nx-typography-font-caption)] nx:[color:var(--nx-color-muted-foreground)]';
-// A field error is the alert glyph, centered on the first line, and the text.
-const errorMessageClasses =
-  'nx:m-0 nx:flex nx:items-start nx:[gap:var(--nx-spacing-2)] nx:[font:var(--nx-typography-font-caption)] nx:[color:var(--nx-color-error-subtle-foreground)]';
-const errorGlyphClasses =
-  'nx:shrink-0 nx:size-[var(--nx-icon-size-sm)] nx:[margin-block:calc((1lh-var(--nx-icon-size-sm))/2)]';
-
-function AlertIcon() {
-  return (
-    <svg
-      aria-hidden="true"
-      viewBox="0 0 16 16"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth="1.5"
-      strokeLinecap="round"
-      className={errorGlyphClasses}
-    >
-      <path d="M8 1.5a6.5 6.5 0 1 0 0 13a6.5 6.5 0 1 0 0-13zM8 4.5v4M8 11v.5" />
-    </svg>
-  );
-}
 
 /** Reduce motion settles each state at once, so a play reads its final look. */
 const settledScope: Decorator = (Story) => (
@@ -81,33 +74,6 @@ const settledScope: Decorator = (Story) => (
     <Story />
   </SystemScope>
 );
-
-/** A color role from the element's scope, as the browser computes it. */
-function scopeColor(element: Element, role: string) {
-  const scope = element.closest('[data-nx-scope]') as HTMLElement;
-  const value =
-    role === 'transparent'
-      ? 'transparent'
-      : getComputedStyle(scope).getPropertyValue(`--nx-color-${role}`).trim();
-  if (!value) throw new Error(`--nx-color-${role} is not set`);
-  const probe = document.createElement('span');
-  probe.style.color = value;
-  scope.append(probe);
-  const color = getComputedStyle(probe).color;
-  probe.remove();
-  return color;
-}
-
-/** The painted field: what a state changes. */
-function fieldLook(element: Element) {
-  const style = getComputedStyle(element);
-  return {
-    fill: style.backgroundColor,
-    edge: style.borderTopColor,
-    text: style.color,
-    outline: `${style.outlineStyle} ${style.outlineWidth} ${style.outlineColor}`,
-  };
-}
 
 /** The recipe's rest look for a variant: fill and edge roles. */
 const restRoles: Record<Variant, { fill: string; edge: string }> = {
@@ -122,16 +88,6 @@ const sizeGeometry: Record<Size, { height: number; inset: string }> = {
   default: { height: 48, inset: '20px' },
   lg: { height: 56, inset: '24px' },
 };
-
-// Storybook's `userEvent` dispatches synthetic events, which never set `:hover`.
-// Vitest's moves the real pointer, so stories that use it run only in the test
-// runner.
-async function realPointer() {
-  const { userEvent: pointer } = await import('vitest/browser');
-  return pointer;
-}
-
-const testOnlyTags = ['!dev', '!autodocs'];
 
 export const TypeEmail: Story = {
   tags: ['docs'],
@@ -349,9 +305,9 @@ export const ReadOnlyVsDisabled: Story = {
       <div className="nx:grid nx:gap-2">
         <span className={labelClasses}>Read-only</span>
         <Input
-          aria-label="Read-only account id"
+          aria-label="Read-only course id"
           aria-describedby="input-readonly-note"
-          defaultValue="acct_1024"
+          defaultValue="crs_7f3a91c2"
           readOnly
         />
         <p id="input-readonly-note" className={captionClasses}>
@@ -361,9 +317,9 @@ export const ReadOnlyVsDisabled: Story = {
       <div className="nx:grid nx:gap-2">
         <span className={labelClasses}>Disabled</span>
         <Input
-          aria-label="Disabled account id"
+          aria-label="Disabled course id"
           aria-describedby="input-disabled-note"
-          defaultValue="acct_1024"
+          defaultValue="crs_7f3a91c2"
           disabled
         />
         <p id="input-disabled-note" className={captionClasses}>
@@ -375,10 +331,10 @@ export const ReadOnlyVsDisabled: Story = {
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
     const readOnly = canvas.getByRole('textbox', {
-      name: 'Read-only account id',
+      name: 'Read-only course id',
     });
     const disabled = canvas.getByRole('textbox', {
-      name: 'Disabled account id',
+      name: 'Disabled course id',
     });
 
     await expect(readOnly).toHaveAttribute('readonly');
@@ -397,22 +353,22 @@ export const ReadOnlyStaysFocusable: Story = {
   decorators: [settledScope],
   render: () => (
     <div className="nx:flex nx:flex-col nx:gap-3">
-      <Input aria-label="Editable account id" defaultValue="acct_1024" />
+      <Input aria-label="Editable course id" defaultValue="crs_7f3a91c2" />
       <Input
-        aria-label="Read-only account id"
-        defaultValue="acct_1024"
+        aria-label="Read-only course id"
+        defaultValue="crs_7f3a91c2"
         readOnly
       />
     </div>
   ),
   play: async ({ canvasElement }) => {
-    const pointer = await realPointer();
+    const pointer = await realInput();
     const canvas = within(canvasElement);
     const editable = canvas.getByRole('textbox', {
-      name: 'Editable account id',
+      name: 'Editable course id',
     });
     const readOnly = canvas.getByRole('textbox', {
-      name: 'Read-only account id',
+      name: 'Read-only course id',
     });
 
     const rest = fieldLook(readOnly);
@@ -456,7 +412,7 @@ export const HoverPaintsSurfaceHover: Story = {
     </div>
   ),
   play: async ({ canvasElement }) => {
-    const pointer = await realPointer();
+    const pointer = await realInput();
     const canvas = within(canvasElement);
     await expect(canvas.getAllByRole('textbox')).toHaveLength(variants.length);
     for (const variant of variants) {
@@ -513,36 +469,36 @@ export const LabelHintAndError: Story = {
     return (
       <div className="nx:grid nx:gap-2">
         <label htmlFor={id} className={labelClasses}>
-          Monthly budget
+          Minutes per day
         </label>
         <Input
           id={id}
           aria-describedby={`${id}-hint ${id}-error`}
           aria-invalid
-          defaultValue="125"
+          defaultValue="150"
         />
         <p id={`${id}-hint`} className={captionClasses}>
-          Enter a value from 0 to 100.
+          Enter 5 to 120.
         </p>
         <p id={`${id}-error`} className={errorMessageClasses}>
-          <AlertIcon />
-          Lower the budget to 100 or less.
+          <FieldErrorGlyph />
+          Lower it to 120 or less.
         </p>
       </div>
     );
   },
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
-    const input = canvas.getByRole('textbox', { name: 'Monthly budget' });
+    const input = canvas.getByRole('textbox', { name: 'Minutes per day' });
     await expect(input).toHaveAttribute('aria-invalid', 'true');
     await expect(input).toHaveAccessibleDescription(
-      'Enter a value from 0 to 100. Lower the budget to 100 or less.'
+      'Enter 5 to 120. Lower it to 120 or less.'
     );
     // The error is its alert glyph, hidden from assistive tech, and the text.
     const error = document.getElementById(
       (input.getAttribute('aria-describedby') ?? '').split(' ')[1] ?? ''
     );
-    await expect(error).toHaveTextContent('Lower the budget to 100 or less.');
+    await expect(error).toHaveTextContent('Lower it to 120 or less.');
     await expect(error).toBeVisible();
     await expect(
       error?.querySelectorAll('svg[aria-hidden="true"]')
@@ -690,15 +646,6 @@ export const FieldTextFloor: Story = {
   },
 };
 
-/** Sets the browser's default font size over CDP, as a reader can. */
-async function browserFontSize(px: number) {
-  const { cdp } = await import('vitest/browser');
-  await cdp().send('Page.setFontSizes', { fontSizes: { standard: px } });
-  await waitFor(() =>
-    expect(getComputedStyle(document.documentElement).fontSize).toBe(`${px}px`)
-  );
-}
-
 /**
  * The floor is 16px, not 1rem. A larger browser font size still lifts field
  * text above it, and a smaller one cannot take it under 16px. Text around the
@@ -765,12 +712,12 @@ export const FocusBlurInteraction: Story = {
 };
 
 export const StaticValue: Story = {
-  render: () => <Input aria-label="Account id" value="acct_1024" readOnly />,
+  render: () => <Input aria-label="Course id" value="crs_7f3a91c2" readOnly />,
   play: async ({ canvasElement }) => {
     const input = within(canvasElement).getByRole('textbox', {
-      name: 'Account id',
+      name: 'Course id',
     });
-    await expect(input).toHaveValue('acct_1024');
+    await expect(input).toHaveValue('crs_7f3a91c2');
   },
 };
 
@@ -827,7 +774,11 @@ export const AllVariants: Story = {
           aria-invalid
           aria-label="Invalid input"
         />
-        <Input defaultValue="acct_1024" readOnly aria-label="Read-only input" />
+        <Input
+          defaultValue="crs_7f3a91c2"
+          readOnly
+          aria-label="Read-only input"
+        />
         <Input placeholder="Disabled" disabled />
       </div>
       <div className="nx:flex nx:flex-col nx:gap-3">
@@ -921,7 +872,7 @@ export const HeldEnterSubmitsOnce: Story = {
     </form>
   ),
   play: async ({ canvasElement }) => {
-    const keyboard = await realPointer();
+    const keyboard = await realInput();
     const input = within(canvasElement).getByRole('textbox', {
       name: 'Weekly goal',
     });
@@ -950,17 +901,22 @@ export const NativeFormAndRef: Story = {
       event.preventDefault();
       const data = new FormData(event.currentTarget);
       setSubmitted(
-        `${data.get('name')} / ${data.get('account')} / ${data.has('locked')}`
+        `${data.get('name')} / ${data.get('course')} / ${data.has('locked')}`
       );
     }
     return (
       <form onSubmit={submit}>
-        <label htmlFor="native-name">Display name</label>
-        <Input id="native-name" name="name" ref={ref} defaultValue="Orders" />
+        <label htmlFor="native-name">Notebook name</label>
         <Input
-          aria-label="Account"
-          name="account"
-          defaultValue="acct_1024"
+          id="native-name"
+          name="name"
+          ref={ref}
+          defaultValue="Lesson notes"
+        />
+        <Input
+          aria-label="Course"
+          name="course"
+          defaultValue="crs_7f3a91c2"
           readOnly
         />
         <Input
@@ -981,15 +937,13 @@ export const NativeFormAndRef: Story = {
     const canvas = within(canvasElement);
     await userEvent.click(canvas.getByRole('button', { name: 'Focus name' }));
     await expect(
-      canvas.getByRole('textbox', { name: 'Display name' })
+      canvas.getByRole('textbox', { name: 'Notebook name' })
     ).toHaveFocus();
     await userEvent.tab();
-    await expect(
-      canvas.getByRole('textbox', { name: 'Account' })
-    ).toHaveFocus();
+    await expect(canvas.getByRole('textbox', { name: 'Course' })).toHaveFocus();
     await userEvent.keyboard('changed');
-    await expect(canvas.getByRole('textbox', { name: 'Account' })).toHaveValue(
-      'acct_1024'
+    await expect(canvas.getByRole('textbox', { name: 'Course' })).toHaveValue(
+      'crs_7f3a91c2'
     );
     await userEvent.tab();
     await expect(
@@ -997,7 +951,7 @@ export const NativeFormAndRef: Story = {
     ).toHaveFocus();
     await userEvent.click(canvas.getByRole('button', { name: 'Submit' }));
     await expect(canvas.getByRole('status')).toHaveTextContent(
-      'Orders / acct_1024 / false'
+      'Lesson notes / crs_7f3a91c2 / false'
     );
   },
 };

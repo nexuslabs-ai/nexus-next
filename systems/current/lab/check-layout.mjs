@@ -1,21 +1,32 @@
-// Before any run, the gallery must import every folder in components/, so a
-// component missing from the gallery fails instead of passing unseen. Then it
-// opens the built lab's two pages, the gallery and the proving screen, at five
-// widths, at 100% and 200% text. Each run checks the gallery's light and dark
-// scopes, then the screen in light and, after its Dark toggle, in dark, with
-// every dialog open in turn. A run fails on horizontal page scroll, text that
-// overflows its control, a squeezed field, a dialog taller than the viewport,
-// overlapping 44px hit areas, a rendered nx: class with no CSS rule, a media
-// slot painted like its card, screen navigation in the wrong form for the
-// width, an Input and a Button of one size at different heights, or a pending
-// Button narrower or wider than its idle twin. Two more runs, at 320 and 390px
-// with 200% text, block the DM Sans files, so the same rules check the
-// system-ui fallback layout. A glyph probe checks that DM Sans draws every
-// character of both pages' text. Each lab toggle is pressed twice and must
-// flip its aria-pressed and its scope each time. Then it tabs through each
-// page, and each of its dialogs, in normal and in forced colors, and fails on
-// a focus stop without a 2px solid outline at a 2px offset.
-// The lab's layout script builds the lab, then runs this check.
+// Checks the built lab. The lab's layout script builds it, then runs this.
+//
+// First, the gallery must import every folder in components/, so a component
+// missing from the gallery fails instead of passing unseen.
+//
+// Then it opens the gallery and the proving screen at five widths, at 100% and
+// 200% text: the gallery's light and dark scopes side by side, and the screen
+// in light, then in dark after its Dark toggle, each with every dialog open in
+// turn. Two more runs, at 320 and 390px with 200% text, block the DM Sans
+// files, so the same rules check the system-ui fallback. A run fails on:
+//
+// - horizontal page scroll
+// - content wider than its box, or a box outside the viewport or its control
+// - a field under six of its characters wide, or under 96px
+// - a dialog away from its anchor or within 32px of the viewport's bottom
+// - a compact icon action whose hit area is under 44px or overlaps a neighbor
+// - a media slot painted like its card, or with no text and no named image
+// - an Input and a Button of one size at different heights
+// - a pending Button wider or narrower than its idle twin
+// - screen navigation in the wrong form for the width
+// - a rendered nx: class with no CSS rule
+// - a rule that checked nothing
+//
+// A glyph probe checks that DM Sans draws every character of both pages, their
+// field values and the screen's save states. Each lab toggle is pressed twice
+// and must flip its aria-pressed and its scope each time. Last, it tabs through
+// each page and its dialogs, in normal and in forced colors, and fails on a
+// focus stop without a 2px solid outline at a 2px offset (2px inside the edge
+// for the Dialog body).
 import {
   createReadStream,
   existsSync,
@@ -370,7 +381,9 @@ const pageOverflow = () => {
 /**
  * Media rule: every rendered `[data-lab-media]` slot paints a background that
  * differs from its card's, so the 16:9 slot shows in a frame and a panel Card.
- * While a dialog is open, only the dialog is searched.
+ * It also holds visible text, such as an art-direction note, or an image named
+ * by its alt text, so no slot is a blank box. While a dialog is open, only the
+ * dialog is searched.
  */
 function findMediaProblems() {
   const failures = [];
@@ -389,6 +402,13 @@ function findMediaProblems() {
     const cardFill = getComputedStyle(card).backgroundColor;
     if (fill === cardFill || fill === 'rgba(0, 0, 0, 0)') {
       failures.push(`${name} paints ${fill}, the same as its card`);
+    }
+    const text = (slot.innerText ?? '').trim();
+    const image = [...slot.querySelectorAll('[role=img]')].some(
+      (el) => (el.getAttribute('aria-label') ?? '').trim().length > 0
+    );
+    if (text.length === 0 && !image) {
+      failures.push(`${name} shows no text and no named image`);
     }
   }
   return { failures, slots };
@@ -1138,8 +1158,9 @@ async function checkFocus(browser, target) {
       await page.close();
     }
   }
-  // The group draws the field's one outline. R7 keeps the control's hidden
-  // outline, which forced colors may paint, so only normal colors fail on it.
+  // The group draws the field's one outline. The pilot rules keep the
+  // control's `outline-hidden`, which forced colors may paint, so only normal
+  // colors fail on it.
   for (const [label, mode] of Object.entries(summary)) {
     if (mode.colors === 'normal' && mode.ownOutline > 0) {
       failures.push(

@@ -4,6 +4,21 @@ import * as React from 'react';
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import { expect, fn, userEvent, waitFor, within } from 'storybook/test';
 
+import {
+  afterFocusFixup,
+  atViewportWidth,
+  box,
+  expectBalanced,
+  expectOnFirstLine,
+  holdExit,
+  holdExits,
+  overlaps,
+  realInput,
+  scopeColor,
+  settled,
+  textLines,
+  token,
+} from '../../.storybook/story-support.ts';
 import { SystemScope } from '../../scope/scope.tsx';
 import tokensCss from '../../styles/tokens.css?raw';
 import { Button } from '../button/button.tsx';
@@ -37,8 +52,9 @@ const meta = {
 export default meta;
 type Story = StoryObj<typeof meta>;
 
-const token = (element: Element, name: string) =>
-  getComputedStyle(element).getPropertyValue(name).trim();
+// Storybook reads tags from the story file itself, so this list stays local.
+// Stories with it run only in the test runner, which drives the real browser.
+const testOnlyTags = ['!dev', '!autodocs'];
 
 /** A color as the generated tokens' dark block writes it. */
 const darkToken = (name: string) =>
@@ -51,19 +67,6 @@ const darkBorder = darkToken('--nx-color-border-default');
 
 const transparent = 'rgba(0, 0, 0, 0)';
 
-/** A color role from the element's scope, as the browser computes it. */
-function scopeColor(element: Element, role: string) {
-  const scope = element.closest('[data-nx-scope]') as HTMLElement;
-  const value = token(scope, `--nx-color-${role}`);
-  if (!value) throw new Error(`--nx-color-${role} is not set`);
-  const probe = document.createElement('span');
-  probe.style.color = value;
-  scope.append(probe);
-  const color = getComputedStyle(probe).color;
-  probe.remove();
-  return color;
-}
-
 /** The overlay shadow from the element's scope, as the browser computes it. */
 function scopeShadow(element: Element) {
   const scope = element.closest('[data-nx-scope]') as HTMLElement;
@@ -75,51 +78,11 @@ function scopeShadow(element: Element) {
   return shadow;
 }
 
-const box = (element: Element) => element.getBoundingClientRect();
-
-/** Each line of `element`'s text as a box, from the first line down. */
-function textLines(element: Element) {
-  const range = document.createRange();
-  range.selectNodeContents(element);
-  const lines: DOMRect[] = [];
-  for (const rect of range.getClientRects()) {
-    if (rect.width === 0) continue;
-    const middle = rect.top + rect.height / 2;
-    const line = lines.find(
-      ({ top, bottom }) => top <= middle && middle <= bottom
-    );
-    if (!line) {
-      lines.push(DOMRect.fromRect(rect));
-      continue;
-    }
-    const left = Math.min(line.left, rect.left);
-    line.width = Math.max(line.right, rect.right) - left;
-    line.x = left;
-  }
-  return lines.sort((a, b) => a.top - b.top);
-}
-
-/** Checks a wrapped title is balanced: its shortest line is at least 60% of its longest. */
-async function expectBalanced(title: Element) {
-  const widths = textLines(title).map((line) => line.width);
-  await expect(widths.length, 'title lines').toBeGreaterThanOrEqual(2);
-  await expect(
-    Math.min(...widths) / Math.max(...widths),
-    `line widths ${widths.map(Math.round).join(', ')}px`
-  ).toBeGreaterThanOrEqual(0.6);
-}
-
 /** The dialog's named part. */
 function part(dialog: HTMLElement, slot: string) {
   const element = dialog.querySelector<HTMLElement>(`[data-slot="${slot}"]`);
   if (!element) throw new Error(`No ${slot} in the dialog`);
   return element;
-}
-
-/** Waits for the panel's entry motion to end, so its box holds still. */
-async function settled(dialog: HTMLElement) {
-  await Promise.all(dialog.getAnimations().map(({ finished }) => finished));
-  return dialog;
 }
 
 /** The close glyph's distance from the panel's inner end edge. */
@@ -132,35 +95,6 @@ function closeGlyphInset(dialog: HTMLElement) {
   }
   return panel.right - dialog.clientLeft - glyph.right;
 }
-
-// Storybook's own runner has no viewport control. Vitest's resizes the test
-// frame, so stories that use it run only in the test runner.
-const testOnlyTags = ['!dev', '!autodocs'];
-
-/**
- * Runs `check` in a viewport `width` px wide and `height` px tall, then
- * restores the test's own.
- */
-async function atViewportWidth(
-  width: number,
-  check: () => Promise<void>,
-  height = 900
-) {
-  const { page } = await import('vitest/browser');
-  const { innerWidth, innerHeight } = window;
-  try {
-    await page.viewport(width, height);
-    await waitFor(() => expect(window.innerWidth).toBe(width));
-    await waitFor(() => expect(window.innerHeight).toBe(height));
-    await check();
-  } finally {
-    await page.viewport(innerWidth, innerHeight);
-  }
-}
-
-// ============================================
-// BASIC STORIES
-// ============================================
 
 export const Default: Story = {
   tags: ['docs'],
@@ -510,10 +444,6 @@ export const PropDrivenContent: Story = {
   },
 };
 
-// ============================================
-// INTERACTION TESTS
-// ============================================
-
 export const OpenCloseInteraction: Story = {
   render: () => (
     <Dialog>
@@ -722,10 +652,6 @@ export const CloseButtonFocus: Story = {
   },
 };
 
-// ============================================
-// PANEL GEOMETRY
-// ============================================
-
 /** The panel and its parts: header with the close action, body and footer. */
 export const PanelGeometry: Story = {
   render: () => (
@@ -860,18 +786,6 @@ export const PanelGeometry: Story = {
     await waitFor(() => expect(dialog).not.toBeInTheDocument());
   },
 };
-
-/** Checks `control` is centered on the first line of `title`, within 1px. */
-async function expectOnFirstLine(control: Element, title: Element) {
-  const [first] = textLines(title);
-  if (!first) throw new Error('The title has no text');
-  const line = first.top + first.height / 2;
-  const middle = box(control).top + box(control).height / 2;
-  await expect(
-    Math.abs(middle - line),
-    `control center ${middle.toFixed(1)}px, first line ${line.toFixed(1)}px`
-  ).toBeLessThanOrEqual(1);
-}
 
 function LongTitleDialog({ trigger }: { trigger: string }) {
   return (
@@ -1052,20 +966,6 @@ function heldMotion(layer: Element) {
   };
 }
 
-/** Holds a layer's exit from the moment it starts. Returns the release. */
-function holdExit(layer: Element) {
-  const observer = new MutationObserver(() => {
-    if (layer.getAttribute('data-state') !== 'closed') return;
-    observer.disconnect();
-    for (const animation of layer.getAnimations()) animation.pause();
-  });
-  observer.observe(layer, { attributeFilter: ['data-state'] });
-  return () => {
-    observer.disconnect();
-    for (const animation of layer.getAnimations()) animation.finish();
-  };
-}
-
 /**
  * The panel fades in as it rises 4px over 200ms, and reverses on the way out.
  * The scrim fades with it. Both are transitions, and the panel never scales.
@@ -1210,10 +1110,6 @@ export const ClosingMidEntryTurnsAround: Story = {
     await waitFor(() => expect(dialog).not.toBeInTheDocument());
   },
 };
-
-// ============================================
-// NESTED OVERLAY STACKING
-// ============================================
 
 const zIndexOf = (element: Element) => Number(getComputedStyle(element).zIndex);
 
@@ -1368,32 +1264,6 @@ export const NestedDialogDimsParent: Story = {
     await waitFor(() => expect(parent).not.toBeInTheDocument());
   },
 };
-
-/**
- * Pauses each layer in `portal` as its exit starts, so closing layers stay
- * mounted. A closing panel or scrim runs `nx-hold` while its transitions
- * fade it. `layers` lists the held layers. `release` lets them finish. The
- * listener lives on the story's own portal element, so it ends with the story.
- */
-function holdExits(portal: Element) {
-  const layers: Element[] = [];
-  function hold(event: AnimationEvent) {
-    if (event.animationName !== 'nx-hold') return;
-    const layer = event.target as Element;
-    for (const animation of layer.getAnimations()) animation.pause();
-    layers.push(layer);
-  }
-  portal.addEventListener('animationstart', hold as EventListener);
-  return {
-    layers,
-    release() {
-      portal.removeEventListener('animationstart', hold as EventListener);
-      for (const layer of layers) {
-        for (const animation of layer.getAnimations()) animation.play();
-      }
-    },
-  };
-}
 
 /** A panel's dim opacity once its running transition reaches its target. */
 function settledDim(panel: Element) {
@@ -1558,10 +1428,6 @@ export const NestedStackClosesTogether: Story = {
   },
 };
 
-// ============================================
-// ALL VARIANTS GRID
-// ============================================
-
 export const AllVariants: Story = {
   render: () => (
     <div className="nx:flex nx:flex-col nx:gap-8">
@@ -1656,11 +1522,6 @@ export const AllVariants: Story = {
     </div>
   ),
 };
-
-// ============================================
-// A11Y is tested automatically on ALL stories
-// via addon-a11y with test: 'error'
-// ============================================
 
 // The dialog renders into the scope's portal on document.body, outside the canvas.
 const page = within(document.body);
@@ -1822,17 +1683,6 @@ export const ComposedSlotsAndNativeProps: Story = {
     await expect(composedBodyRef.current).toBeNull();
   },
 };
-
-/**
- * Waits two frames. The browser moves focus off an element that stopped being
- * focusable when it next updates the rendering, so a focus check after this
- * sees it.
- */
-async function afterFocusFixup() {
-  for (let frame = 0; frame < 2; frame += 1) {
-    await new Promise((resolve) => requestAnimationFrame(resolve));
-  }
-}
 
 /**
  * A practice plan whose footer adds and removes steps. Its body holds a fixed
@@ -2038,7 +1888,7 @@ export const ClosingPanelTakesNoClicks: Story = {
   },
   render: () => <SaveGoalDialog />,
   play: async ({ canvasElement }) => {
-    const { userEvent: pointer } = await import('vitest/browser');
+    const pointer = await realInput();
     await userEvent.click(
       within(canvasElement).getByRole('button', { name: 'Edit goal' })
     );
@@ -2287,10 +2137,6 @@ export const DarkOpenAccessibility: Story = {
   },
 };
 
-// ============================================
-// RECIPE LAYOUT
-// ============================================
-
 const sizes = [
   ['sm', 400],
   ['default', 560],
@@ -2505,10 +2351,6 @@ export const HeaderMetaBelow480: Story = {
 
 const longMeta =
   'Lesson 3 of 8 in Reading rhythm, saved 2 minutes ago on mobile';
-
-/** Whether two boxes share any area. */
-const overlaps = (a: DOMRect, b: DOMRect) =>
-  a.left < b.right && b.left < a.right && a.top < b.bottom && b.top < a.bottom;
 
 /**
  * A long header meta wraps in its own column. The title keeps at least 12ch,
@@ -2939,7 +2781,7 @@ export const ClosingPanelIgnoresKeys: Story = {
   },
   render: () => <GoalForm />,
   play: async ({ canvasElement }) => {
-    const { userEvent: keyboard } = await import('vitest/browser');
+    const keyboard = await realInput();
     const trigger = within(canvasElement).getByRole('button', {
       name: 'Edit weekly goal',
     });
@@ -3024,11 +2866,6 @@ export const ScrimPressKeepsFocus: Story = {
     await waitFor(() => expect(dialog).not.toBeInTheDocument());
   },
 };
-
-// ============================================
-// SCOPE AND PORTAL
-// Moved from the scope stories: they need a Dialog.
-// ============================================
 
 /** A Dialog with a field. `children` adds actions to its body. */
 function ScopedDialog({ children }: { children?: React.ReactNode }) {

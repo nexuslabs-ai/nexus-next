@@ -1,15 +1,9 @@
 /* The panel fades and moves with transitions. Closing a dialog partway into
    its entry starts the exit at the opacity and offset the panel has reached.
    It mounts with `data-entering`, the closed look, which gives the entry a
-   start. Radix keeps a closing element
-   mounted only while a CSS animation runs, so the closed state runs `nx-hold`
-   for the same time. The panel moves with `transform`, which composes with
-   the `translate` that places it.
-   A modal dialog opened above this one makes Radix hide every other element in
-   the portal with aria-hidden, this panel included. A hidden panel dims under a
-   scrim-colored layer, border included, in place of a second page scrim, while
-   it is open or while a dialog after it is closing with it. A closing panel
-   hidden by a dialog that is opening (a handoff) does not dim. */
+   start. Radix keeps a closing element mounted only while a CSS animation
+   runs, so the closed state runs `nx-hold` for the same time. The panel moves
+   with `transform`, which composes with the `translate` that places it. */
 @utility dialog-presence {
   transition-property: opacity, transform;
   transition-duration: var(--nx-motion-duration-default);
@@ -21,6 +15,12 @@
   &[data-state='closed'] {
     animation: nx-hold var(--nx-motion-duration-default);
   }
+  /* A modal dialog opened above this one makes Radix hide every other element
+     in the portal with aria-hidden, this panel included. A hidden panel dims
+     under a scrim-colored layer, border included, in place of a second page
+     scrim, while it is open or while a dialog after it is closing with it. A
+     closing panel hidden by a dialog that is opening (a handoff) does not
+     dim. */
   &::after {
     content: '';
     position: absolute;
@@ -56,6 +56,12 @@
   [role='dialog'][aria-hidden='true'] ~ &[data-state='closed'] {
     background: transparent;
   }
+}
+/* The focus outline drawn inside the element's edge, for a scrolling box that
+   clips what lies outside it. */
+@utility focus-inset {
+  @apply nx:focus-outline;
+  outline-offset: calc(var(--nx-borderwidth-focus) * -1);
 }
 /* Changes nothing anyone sees. A closing panel and scrim run it so Radix keeps
    them mounted while their transitions finish. */

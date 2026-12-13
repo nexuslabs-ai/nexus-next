@@ -18,6 +18,7 @@ const nameGlobs = [
   'scope/**/*',
   'components/**/*.{ts,tsx}',
   'lab/**/*.{ts,tsx,mjs,html,css}',
+  '.storybook/*.{ts,tsx,css}',
   'color/brands.ts',
 ];
 
@@ -116,6 +117,8 @@ describe('styles', () => {
       'lib/**/*',
       'scope/**/*',
       'components/**/*.{ts,tsx}',
+      'lab/**/*.{ts,tsx}',
+      '.storybook/*.{ts,tsx}',
     ];
     const declared = declaredVariables(globs);
     const referenced = referencedVariables(globs);
@@ -166,6 +169,26 @@ describe('styles', () => {
         `${file}: of ${variants.length} variants, these have no line`
       ).toEqual([]);
     }
+  });
+
+  it('writes the focus outline once, in a style block', () => {
+    const globs = [
+      'styles/*.css',
+      'components/**/*.tsx',
+      'lab/**/*.tsx',
+      '.storybook/*.{ts,tsx}',
+    ];
+    const files = sourceFilesIn(globs);
+    expect(files.length, 'files scanned').toBeGreaterThan(10);
+    const outline = /var\(--nx-borderwidth-focus\)[\s_]+solid/g;
+    const found = files.flatMap((file) =>
+      [...readFileSync(join(root, file), 'utf8').matchAll(outline)].map(
+        () => file
+      )
+    );
+    expect(found, `${files.length} files scanned`).toEqual([
+      'styles/button.css',
+    ]);
   });
 
   it('keeps state guards in the style blocks', () => {

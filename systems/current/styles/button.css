@@ -1,3 +1,11 @@
+/* The system's focus outline: 2px in the focus color at the focus offset. It
+   has no condition of its own, so each user sets when it shows: on
+   :focus-visible, or while a field holds a focused text control. */
+@utility focus-outline {
+  outline: var(--nx-borderwidth-focus) solid var(--nx-color-focus-default);
+  outline-offset: var(--nx-focus-offset);
+}
+
 @utility button-base {
   position: relative;
   display: inline-flex;
@@ -20,8 +28,7 @@
   -webkit-tap-highlight-color: transparent;
   touch-action: manipulation;
   &:focus-visible {
-    outline: var(--nx-borderwidth-focus) solid var(--nx-color-focus-default);
-    outline-offset: var(--nx-focus-offset);
+    @apply nx:focus-outline;
   }
 }
 
@@ -73,7 +80,10 @@
 }
 
 /* A three-quarter ring in the text color, one turn per spin duration. The
-   reduced-motion preference pauses its turn, so it shows a static arc.
+   ring is whole, and a conic mask cuts its quarter gap. Forced colors repaint
+   every border side, so a gap drawn as a transparent side would close the
+   ring. The reduced-motion preference pauses its turn, so it shows a static
+   arc.
    Pending holds the label for the state duration before the arc replaces it,
    so a fast answer never flashes the arc. The arc and `pending-label` each
    take a 0ms step after that delay, filled both ways. The preference zeroes
@@ -86,8 +96,12 @@
   width: var(--nx-pending-size);
   height: var(--nx-pending-size);
   border: var(--nx-pending-stroke) solid currentColor;
-  border-inline-end-color: transparent;
   border-radius: 50%;
+  mask-image: conic-gradient(
+    currentColor 0 45deg,
+    transparent 0 135deg,
+    currentColor 0
+  );
   animation:
     nx-arc-spin var(--nx-motion-duration-spin) linear infinite,
     nx-fade-in 0ms var(--nx-motion-duration-fast) both;

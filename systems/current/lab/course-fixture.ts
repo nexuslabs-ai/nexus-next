@@ -143,4 +143,7 @@ export const completedCourse: Course = {
   ],
 };
 
+/** The lab's screen: the enrolled courses, then the completed one. */
+export const screenCourses: Course[] = [...enrolledCourses, completedCourse];
+
 export const noCourses: Course[] = [];

@@ -1,12 +1,22 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import { expect, fn, spyOn, userEvent, waitFor, within } from 'storybook/test';
 
+import {
+  afterFocusFixup,
+  atViewportWidth,
+  box,
+  holdExit,
+  realInput,
+  scopeColor,
+  settled,
+} from '../.storybook/story-support.ts';
 import { SystemScope } from '../scope/scope.tsx';
 
 import {
   completedCourse,
   enrolledCourses,
   noCourses,
+  screenCourses,
 } from './course-fixture.ts';
 import { CourseOverview, type CourseOverviewProps, Screen } from './screen.tsx';
 
@@ -25,6 +35,10 @@ const meta = {
 } satisfies Meta<typeof CourseOverview>;
 export default meta;
 type Story = StoryObj<typeof meta>;
+
+// Storybook reads tags from the story file itself, so this list stays local.
+// Stories with it run only in the test runner, which drives the real browser.
+const testOnlyTags = ['!dev', '!autodocs'];
 
 type SaveGoal = CourseOverviewProps['saveGoal'];
 type SaveCall = {
@@ -53,23 +67,6 @@ function call(calls: SaveCall[], index: number) {
     throw new Error(`saveGoal has ${calls.length} calls, not ${index + 1}`);
   return found;
 }
-
-/** A color role from the element's scope, as the browser computes it. */
-function scopeColor(element: Element, role: string) {
-  const scope = element.closest('[data-nx-scope]') as HTMLElement;
-  const value = getComputedStyle(scope)
-    .getPropertyValue(`--nx-color-${role}`)
-    .trim();
-  if (!value) throw new Error(`--nx-color-${role} is not set`);
-  const probe = document.createElement('span');
-  probe.style.color = value;
-  scope.append(probe);
-  const color = getComputedStyle(probe).color;
-  probe.remove();
-  return color;
-}
-
-const box = (element: Element) => element.getBoundingClientRect();
 
 const page = within(document.body);
 
@@ -144,78 +141,17 @@ const steps = [
 
 const GOAL = 'Shade three cast shadows from one lamp';
 
-// Storybook's own runner has no viewport control and dispatches synthetic
-// keys. Vitest's resizes the frame and drives the real keyboard, so stories
-// that use either run only in the test runner.
-const testOnlyTags = ['!dev', '!autodocs'];
-
-async function realKeyboard() {
-  const { userEvent: keyboard } = await import('vitest/browser');
-  return keyboard;
-}
-
-/**
- * Waits two frames. The browser blurs a focused control that turned disabled
- * when it next updates the rendering, so a focus check after this sees it.
- */
-async function afterFocusFixup() {
-  for (let frame = 0; frame < 2; frame += 1) {
-    await new Promise((resolve) => requestAnimationFrame(resolve));
-  }
-}
-
 /** Presses Tab, or Shift+Tab, until `target` has focus. */
 async function tabTo(
   target: HTMLElement,
   { shift = false, limit = 40 }: { shift?: boolean; limit?: number } = {}
 ) {
-  const keyboard = await realKeyboard();
+  const keyboard = await realInput();
   for (let presses = 0; presses < limit; presses++) {
     if (document.activeElement === target) return;
     await keyboard.tab({ shift });
   }
   await expect(target, `focus after ${limit} Tab presses`).toHaveFocus();
-}
-
-/**
- * Runs `check` in a viewport `width` px wide and `height` px tall, then
- * restores the test's own.
- */
-async function atViewportWidth(
-  width: number,
-  check: () => Promise<void>,
-  height = 900
-) {
-  const { page: browser } = await import('vitest/browser');
-  const { innerWidth, innerHeight } = window;
-  try {
-    await browser.viewport(width, height);
-    await waitFor(() => expect(window.innerWidth).toBe(width));
-    await waitFor(() => expect(window.innerHeight).toBe(height));
-    await check();
-  } finally {
-    await browser.viewport(innerWidth, innerHeight);
-  }
-}
-
-/** Waits for the element's running motion to end, so its box holds still. */
-async function settled(element: HTMLElement) {
-  await Promise.all(element.getAnimations().map(({ finished }) => finished));
-  return element;
-}
-
-/** Holds a dialog's exit from the moment it starts. Returns the release. */
-function holdExit(dialog: HTMLElement) {
-  const observer = new MutationObserver(() => {
-    if (dialog.getAttribute('data-state') !== 'closed') return;
-    observer.disconnect();
-    for (const animation of dialog.getAnimations()) animation.pause();
-  });
-  observer.observe(dialog, { attributeFilter: ['data-state'] });
-  return () => {
-    observer.disconnect();
-    for (const animation of dialog.getAnimations()) animation.finish();
-  };
 }
 
 /** React's warnings about updates outside its test scope. */
@@ -526,7 +462,7 @@ export const ProvingFlow: Story = {
 export const KeyboardFlow: Story = {
   tags: testOnlyTags,
   play: async ({ canvasElement, args }) => {
-    const keyboard = await realKeyboard();
+    const keyboard = await realInput();
     const reached: string[] = [];
     const calls = holdSaves(args.saveGoal);
     const card = courseCard(canvasElement, 'Drawing light and shadow');
@@ -642,7 +578,7 @@ export const DiscardUnsavedGoal: Story = {
   tags: testOnlyTags,
   play: async ({ canvasElement, args }) => {
     const actWarnings = watchActWarnings();
-    const { userEvent: real } = await import('vitest/browser');
+    const real = await realInput();
     const card = courseCard(canvasElement, 'Drawing light and shadow');
     const trigger = within(card).getByRole('button', {
       name: 'Set learning goal',
@@ -1032,7 +968,7 @@ export const LessonGroupKeyboard: Story = {
   tags: testOnlyTags,
   args: { courses: [enrolledCourses[0]!] },
   play: async ({ canvasElement }) => {
-    const keyboard = await realKeyboard();
+    const keyboard = await realInput();
     const card = courseCard(canvasElement, 'Drawing light and shadow');
     const group = within(card).getByRole('radiogroup', { name: 'Lessons' });
     const radios = within(group).getAllByRole('radio');
@@ -1108,7 +1044,7 @@ export const CourseNavigation: Story = {
       );
 
       // Chosen by keyboard, the focused title draws the system's outline.
-      const keyboard = await realKeyboard();
+      const keyboard = await realInput();
       menu.focus();
       await keyboard.keyboard('{Enter}');
       const again = await page.findByRole('dialog', { name: 'Courses' });
@@ -1133,9 +1069,6 @@ export const CourseNavigation: Story = {
     });
   },
 };
-
-/** The lab's screen: the enrolled courses, then the completed one. */
-const screenCourses = [...enrolledCourses, completedCourse];
 
 /** The proving screen in a bare scope at a text size, as the lab shows it. */
 function LabScope({
@@ -1198,6 +1131,37 @@ export const LessonWordsStayWhole: Story = {
 };
 
 /**
+ * At 1280px every lesson's title and status sit beside its marker. A short
+ * title, such as "Note values", gives the control room for 6em of text, so it
+ * does not wrap under the marker.
+ */
+export const LessonTextBesideMarker: Story = {
+  tags: testOnlyTags,
+  parameters: { systemScope: false },
+  args: { courses: enrolledCourses },
+  render: (args) => <LabScope {...args} uiFontSize={16} />,
+  play: async ({ canvasElement }) => {
+    await document.fonts.ready;
+    await atViewportWidth(1280, async () => {
+      const lessons = within(canvasElement).getAllByRole('radio');
+      const count = enrolledCourses.flatMap((course) => course.lessons).length;
+      await expect(lessons).toHaveLength(count);
+      for (const lesson of lessons) {
+        const step = lesson.querySelector(
+          '[data-slot="button-loading-label"] > span'
+        );
+        const [marker, text] = step ? [...step.children] : [];
+        if (!marker || !text) throw new Error('A lesson lacks its parts');
+        await expect(
+          box(text).top,
+          `"${text.textContent}" starts above its marker's bottom`
+        ).toBeLessThan(box(marker).bottom);
+      }
+    });
+  },
+};
+
+/**
  * At 1440 by 900 the courses sit two to a row, so each enrolled course's next
  * step shows in the first screen.
  */
@@ -1208,21 +1172,19 @@ export const NextStepsInFirstScreen: Story = {
   render: (args) => <LabScope {...args} uiFontSize={16} />,
   play: async ({ canvasElement }) => {
     await document.fonts.ready;
-    const { page: browser } = await import('vitest/browser');
-    const { innerWidth, innerHeight } = window;
-    try {
-      await browser.viewport(1440, 900);
-      await waitFor(() => expect(window.innerWidth).toBe(1440));
-      const actions = within(canvasElement).getAllByRole('button', {
-        name: 'Continue lesson',
-      });
-      await expect(actions).toHaveLength(enrolledCourses.length);
-      for (const action of actions) {
-        await expect(box(action).bottom).toBeLessThanOrEqual(900);
-      }
-    } finally {
-      await browser.viewport(innerWidth, innerHeight);
-    }
+    await atViewportWidth(
+      1440,
+      async () => {
+        const actions = within(canvasElement).getAllByRole('button', {
+          name: 'Continue lesson',
+        });
+        await expect(actions).toHaveLength(enrolledCourses.length);
+        for (const action of actions) {
+          await expect(box(action).bottom).toBeLessThanOrEqual(900);
+        }
+      },
+      900
+    );
   },
 };
 
@@ -1276,7 +1238,7 @@ export const CardActionsStack: Story = {
 export const HeldEnterOnTriggers: Story = {
   tags: testOnlyTags,
   play: async ({ canvasElement, args }) => {
-    const keyboard = await realKeyboard();
+    const keyboard = await realInput();
     const repeats: Element[] = [];
     function recordRepeat(event: KeyboardEvent) {
       if (event.key === 'Enter' && event.repeat) {
@@ -1335,7 +1297,7 @@ export const HeldEnterOnTriggers: Story = {
 export const ComposingEscapeKeepsGoal: Story = {
   tags: testOnlyTags,
   play: async ({ canvasElement }) => {
-    const keyboard = await realKeyboard();
+    const keyboard = await realInput();
     const card = courseCard(canvasElement, 'Drawing light and shadow');
     await userEvent.click(
       within(card).getByRole('button', { name: 'Set learning goal' })
@@ -1373,7 +1335,7 @@ export const ComposingEscapeKeepsGoal: Story = {
 export const ClosingGoalIgnoresEnter: Story = {
   tags: testOnlyTags,
   play: async ({ canvasElement, args }) => {
-    const keyboard = await realKeyboard();
+    const keyboard = await realInput();
     const card = courseCard(canvasElement, 'Drawing light and shadow');
     const trigger = within(card).getByRole('button', {
       name: 'Set learning goal',
@@ -1538,10 +1500,7 @@ function screenScope(canvasElement: HTMLElement) {
   return scope;
 }
 
-/**
- * The lab screen's options are honest toggles. Dark and 200% text each flip
- * `aria-pressed` on every press, and the scope follows.
- */
+/** Each lab toggle flips its pressed state and its scope on every press. */
 export const ScreenToggles: Story = {
   parameters: { systemScope: false },
   render: () => <Screen />,

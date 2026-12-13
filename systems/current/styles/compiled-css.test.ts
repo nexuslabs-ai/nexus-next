@@ -13,7 +13,12 @@ import { beforeAll, describe, expect, it } from 'vitest';
 const stylesDir = dirname(fileURLToPath(import.meta.url));
 // The folders whose .ts and .tsx files hold nx: classes. A listed folder that
 // does not exist fails the read.
-const CANDIDATE_SOURCES: string[] = ['scope', 'components', 'lab'];
+const CANDIDATE_SOURCES: string[] = [
+  'scope',
+  'components',
+  'lab',
+  '.storybook',
+];
 const systemRoot = realpathSync(join(stylesDir, '..'));
 const tailwindRoot = dirname(
   realpathSync(

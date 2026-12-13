@@ -3,6 +3,12 @@ import * as React from 'react';
 import type { Decorator, Meta, StoryObj } from '@storybook/react-vite';
 import { expect, fn, userEvent, waitFor, within } from 'storybook/test';
 
+import {
+  afterFocusFixup,
+  movePointerAway,
+  realInput,
+  scopeColor,
+} from '../../.storybook/story-support.ts';
 import { SystemScope } from '../../scope/scope.tsx';
 import { Input } from '../input/input.tsx';
 
@@ -121,22 +127,6 @@ const recipePaint: Record<
   },
 };
 
-/** A color role from the element's scope, as the browser computes it. */
-function scopeColor(element: Element, role: string) {
-  const scope = element.closest('[data-nx-scope]') as HTMLElement;
-  const value =
-    role === 'transparent'
-      ? 'transparent'
-      : getComputedStyle(scope).getPropertyValue(`--nx-color-${role}`).trim();
-  if (!value) throw new Error(`--nx-color-${role} is not set`);
-  const probe = document.createElement('span');
-  probe.style.color = value;
-  scope.append(probe);
-  const color = getComputedStyle(probe).color;
-  probe.remove();
-  return color;
-}
-
 /** The painted button: what a state changes. */
 function buttonLook(element: Element) {
   const style = getComputedStyle(element);
@@ -178,15 +168,6 @@ function settledScope(mode: 'light' | 'dark'): Decorator {
   );
 }
 
-// Storybook's `userEvent` dispatches synthetic events, which never set `:hover`
-// or `:active`, and a synthetic Tab after a real click does not set
-// `:focus-visible`. Vitest's drives the real pointer and keyboard, so stories
-// that use it run only in the test runner.
-async function realInput() {
-  const { userEvent: input } = await import('vitest/browser');
-  return input;
-}
-
 /** Holds the real pointer down on the element and reads it while `:active`. */
 async function whilePressed<T>(element: HTMLElement, read: () => T) {
   const pointer = await realInput();
@@ -198,24 +179,6 @@ async function whilePressed<T>(element: HTMLElement, read: () => T) {
   const value = read();
   await released;
   return value;
-}
-
-/** Moves the real pointer off every control, so later stories start at rest. */
-async function movePointerAway() {
-  const pointer = await realInput();
-  await pointer.hover(document.body, { position: { x: 1, y: 1 } });
-}
-
-const testOnlyTags = ['!dev', '!autodocs'];
-
-/**
- * Waits two frames. The browser blurs a focused control that turned disabled
- * when it next updates the rendering, so a focus check after this sees it.
- */
-async function afterFocusFixup() {
-  for (let frame = 0; frame < 2; frame += 1) {
-    await new Promise((resolve) => requestAnimationFrame(resolve));
-  }
 }
 
 /** A pending Button's label and arc, and their running motions. */
@@ -304,9 +267,9 @@ Button triggers an action. Use a specific, visible label, such as Continue lesso
 export default meta;
 type Story = StoryObj<typeof Button>;
 
-// ============================================
-// VARIANT STORIES (visual documentation)
-// ============================================
+// Storybook reads tags from the story file itself, so this list stays local.
+// Stories with it run only in the test runner, which drives the real browser.
+const testOnlyTags = ['!dev', '!autodocs'];
 
 export const Default: Story = {
   tags: ['docs'],
@@ -340,10 +303,6 @@ export const Dashed: Story = {
 export const Link: Story = {
   args: { variant: 'link', children: 'Read lesson notes' },
 };
-
-// ============================================
-// SIZE STORIES
-// ============================================
 
 export const Small: Story = {
   args: { size: 'sm', children: 'Small' },
@@ -565,10 +524,6 @@ export const NoPressScale: Story = {
     await expect(style.transitionProperty).not.toMatch(/scale|transform/);
   },
 };
-
-// ============================================
-// STATE STORIES (real pointer)
-// ============================================
 
 function VariantRow() {
   return (
@@ -821,10 +776,6 @@ export const IconSmallHitArea: Story = {
   },
 };
 
-// ============================================
-// PENDING STORIES
-// ============================================
-
 export const Disabled: Story = {
   args: {
     disabled: true,
@@ -930,6 +881,58 @@ export const PendingKeepsWidth: Story = {
   },
 };
 
+/**
+ * Runs `check` with forced colors emulated through the test browser's
+ * DevTools session, then turns the emulation off.
+ */
+async function withForcedColors(check: () => Promise<void>) {
+  const { cdp } = await import('vitest/browser');
+  const emulate = (value: string) =>
+    cdp().send('Emulation.setEmulatedMedia', {
+      features: [{ name: 'forced-colors', value }],
+    });
+  await emulate('active');
+  try {
+    await expect(matchMedia('(forced-colors: active)').matches).toBe(true);
+    await check();
+  } finally {
+    await emulate('');
+  }
+}
+
+// The arc is a whole 2px ring in the label color, and a mask cuts its quarter
+// gap. Forced colors repaint every border side in one color, so a gap drawn as
+// a transparent side would close into a full ring. A masked gap stays open.
+export const PendingArcGapIsMasked: Story = {
+  tags: testOnlyTags,
+  render: () => <Button loading>Save goal</Button>,
+  play: async ({ canvasElement }) => {
+    const button = within(canvasElement).getByRole('button', {
+      name: 'Save goal',
+    });
+    skipPendingHold(button);
+    const { arc } = pendingParts(button);
+    async function expectMaskedRing(ink: string) {
+      const style = getComputedStyle(arc);
+      await expect([
+        style.borderTopColor,
+        style.borderRightColor,
+        style.borderBottomColor,
+        style.borderLeftColor,
+      ]).toEqual([ink, ink, ink, ink]);
+      await expect(style.borderTopWidth).toBe('2px');
+      await expect(style.maskImage).toMatch(/^conic-gradient\(/);
+    }
+    await expectMaskedRing(getComputedStyle(button).color);
+    await withForcedColors(async () => {
+      await expectMaskedRing(getComputedStyle(arc).borderTopColor);
+      await expect(getComputedStyle(arc).borderTopColor).not.toBe(
+        'rgba(0, 0, 0, 0)'
+      );
+    });
+  },
+};
+
 // Pending holds the label for the first 160ms, the state duration, and only
 // then shows the arc, so a fast answer never flashes it. The disabled look
 // applies at once. The motions are paused and stepped, never waited for.
@@ -1030,10 +1033,6 @@ export const ReducedMotionStopsArc: Story = {
   },
 };
 
-// ============================================
-// INTERACTION TESTS
-// ============================================
-
 export const ClickInteraction: Story = {
   args: {
     children: 'Click me',
@@ -1126,10 +1125,6 @@ export const HeldEnterActivatesOnce: Story = {
     await expect(args.onClick).toHaveBeenCalledTimes(2);
   },
 };
-
-// ============================================
-// PROPS & ATTRIBUTES TESTS
-// ============================================
 
 export const WithDataAttributes: Story = {
   render: () => (
@@ -1235,10 +1230,6 @@ export const RefForwarding: Story = {
   },
 };
 
-// ============================================
-// COMPOSITION (asChild)
-// ============================================
-
 // A Button rendered as a link draws no browser underline unless it is the
 // link variant.
 export const AsLink: Story = {
@@ -1286,10 +1277,6 @@ export const DisabledAsLink: Story = {
     await expect(args.onClick).not.toHaveBeenCalled();
   },
 };
-
-// ============================================
-// AUTHORING CONTRACTS
-// ============================================
 
 export const StartIconSlot: Story = {
   tags: ['docs'],
@@ -1340,10 +1327,6 @@ export const EndIconSlot: Story = {
     await expect(button).toHaveAccessibleName('Continue');
   },
 };
-
-// ============================================
-// ALL VARIANTS GRID (visual reference)
-// ============================================
 
 const headingClasses =
   'nx:m-0 nx:mb-2 nx:[font:var(--nx-typography-font-caption)] nx:[color:var(--nx-color-muted-foreground)]';
@@ -1411,11 +1394,6 @@ export const AllVariants: Story = {
     </div>
   ),
 };
-
-// ============================================
-// A11Y is tested automatically on ALL stories
-// via addon-a11y with test: 'error'
-// ============================================
 
 export const FormSubmission: Story = {
   render: function FormSubmissionExample() {

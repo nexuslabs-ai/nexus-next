@@ -3,6 +3,15 @@ import * as React from 'react';
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import { expect, userEvent, within } from 'storybook/test';
 
+import {
+  box,
+  expectBalanced,
+  expectOnFirstLine,
+  overlaps,
+  realInput,
+  scopeColor,
+  textLines,
+} from '../../.storybook/story-support.ts';
 import { SystemScope } from '../../scope/scope.tsx';
 import { Button } from '../button/button.tsx';
 import { Input } from '../input/input.tsx';
@@ -35,71 +44,14 @@ const meta = {
 export default meta;
 type Story = StoryObj<typeof meta>;
 
+// Storybook reads tags from the story file itself, so this list stays local.
+// Stories with it run only in the test runner, which drives the real browser.
+const testOnlyTags = ['!dev', '!autodocs'];
+
 const caption =
   'nx:m-0 nx:[font:var(--nx-typography-font-caption)] nx:[color:var(--nx-color-muted-foreground)]';
 const figure =
   'nx:m-0 nx:text-[length:24px] nx:[color:var(--nx-color-foreground)]';
-
-/** A color role from the element's scope, as the browser computes it. */
-function scopeColor(element: Element, role: string) {
-  const scope = element.closest('[data-nx-scope]') as HTMLElement;
-  const value = getComputedStyle(scope)
-    .getPropertyValue(`--nx-color-${role}`)
-    .trim();
-  if (!value) throw new Error(`--nx-color-${role} is not set`);
-  const probe = document.createElement('span');
-  probe.style.color = value;
-  scope.append(probe);
-  const color = getComputedStyle(probe).color;
-  probe.remove();
-  return color;
-}
-
-const box = (element: Element) => element.getBoundingClientRect();
-
-/** Each line of `element`'s text as a box, from the first line down. */
-function textLines(element: Element) {
-  const range = document.createRange();
-  range.selectNodeContents(element);
-  const lines: DOMRect[] = [];
-  for (const rect of range.getClientRects()) {
-    if (rect.width === 0) continue;
-    const middle = rect.top + rect.height / 2;
-    const line = lines.find(
-      ({ top, bottom }) => top <= middle && middle <= bottom
-    );
-    if (!line) {
-      lines.push(DOMRect.fromRect(rect));
-      continue;
-    }
-    const left = Math.min(line.left, rect.left);
-    line.width = Math.max(line.right, rect.right) - left;
-    line.x = left;
-  }
-  return lines.sort((a, b) => a.top - b.top);
-}
-
-/** Checks a wrapped title is balanced: its shortest line is at least 60% of its longest. */
-async function expectBalanced(title: Element) {
-  const widths = textLines(title).map((line) => line.width);
-  await expect(widths.length, 'title lines').toBeGreaterThanOrEqual(2);
-  await expect(
-    Math.min(...widths) / Math.max(...widths),
-    `line widths ${widths.map(Math.round).join(', ')}px`
-  ).toBeGreaterThanOrEqual(0.6);
-}
-
-/** Checks `control` is centered on the first line of `title`, within 1px. */
-async function expectOnFirstLine(control: Element, title: Element) {
-  const [first] = textLines(title);
-  if (!first) throw new Error('The title has no text');
-  const line = first.top + first.height / 2;
-  const middle = box(control).top + box(control).height / 2;
-  await expect(
-    Math.abs(middle - line),
-    `control center ${middle.toFixed(1)}px, first line ${line.toFixed(1)}px`
-  ).toBeLessThanOrEqual(1);
-}
 
 const PencilIcon = (props: React.ComponentProps<'svg'>) => (
   <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" {...props}>
@@ -460,8 +412,8 @@ function LongTitleCard() {
     <Card className="nx:w-[560px]">
       <CardHeader>
         <CardTitle>
-          Quarterly revenue operations review with customer expansion notes and
-          renewal forecasts for every region
+          Drawing light and shadow from life, with studio notes and practice
+          plans for every lesson in the course
         </CardTitle>
         <CardAction>
           <EditButton />
@@ -506,7 +458,9 @@ export const LongTitleWithAction: Story = {
     await expect(title.scrollWidth).toBeLessThanOrEqual(title.clientWidth);
     await expect(box(title).height).toBeGreaterThan(26);
     await expect(getComputedStyle(title).textOverflow).toBe('clip');
-    await expect(title).toHaveAccessibleName(/^Quarterly revenue operations/);
+    await expect(title).toHaveAccessibleName(
+      /^Drawing light and shadow from life/
+    );
     await expectBalanced(title);
     for (const [index, text] of ['100%', '200%'].entries()) {
       const edit = within(actions[index]!).getByRole('button', {
@@ -842,10 +796,6 @@ export const TitleToDescriptionGap: Story = {
   },
 };
 
-/** Whether two boxes share any area. */
-const overlaps = (a: DOMRect, b: DOMRect) =>
-  a.left < b.right && b.left < a.right && a.top < b.bottom && b.top < a.bottom;
-
 /** A header whose action is taller than one title line. */
 function TallActionCards() {
   return (
@@ -1117,10 +1067,10 @@ function CourseJump() {
  * browser's ring. Real keys, so it runs only in the test runner.
  */
 export const FocusedTitleOutline: Story = {
-  tags: ['!dev', '!autodocs'],
+  tags: testOnlyTags,
   render: () => <CourseJump />,
   play: async ({ canvasElement }) => {
-    const { userEvent: keyboard } = await import('vitest/browser');
+    const keyboard = await realInput();
     const canvas = within(canvasElement);
     canvas.getByRole('button', { name: 'Go to the course' }).focus();
     await keyboard.keyboard('{Enter}');

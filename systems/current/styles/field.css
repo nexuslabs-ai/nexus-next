@@ -45,8 +45,7 @@
   &:is(:focus-visible, :has(:is(input, textarea):focus-visible)) {
     --nx-field-fill: var(--nx-color-control-background);
     --nx-field-edge: var(--nx-color-focus-default);
-    outline: var(--nx-borderwidth-focus) solid var(--nx-color-focus-default);
-    outline-offset: var(--nx-focus-offset);
+    @apply nx:focus-outline;
   }
   &:is([aria-invalid='true'], :has(:is(input, textarea)[aria-invalid='true'])) {
     --nx-field-fill: var(--nx-color-error-subtle);

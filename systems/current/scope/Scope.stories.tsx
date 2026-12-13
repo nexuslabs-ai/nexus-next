@@ -4,6 +4,8 @@ import { createPortal } from 'react-dom';
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import { expect, userEvent, waitFor, within } from 'storybook/test';
 
+import { browserFontSize, token } from '../.storybook/story-support.ts';
+
 import { usePortalContainer } from './portal-context.ts';
 import { SystemScope } from './scope.tsx';
 
@@ -17,8 +19,9 @@ const meta = {
 export default meta;
 type Story = StoryObj<typeof meta>;
 
-const token = (element: Element, name: string) =>
-  getComputedStyle(element).getPropertyValue(name).trim();
+// Storybook reads tags from the story file itself, so this list stays local.
+// Stories with it run only in the test runner, which drives the real browser.
+const testOnlyTags = ['!dev', '!autodocs'];
 
 /** Renders into the scope's portal element, as a scoped overlay does. */
 function PortalProbe({ children }: { children: ReactNode }) {
@@ -524,10 +527,6 @@ export const PointerCursorSkipsBusyTargets: Story = {
   },
 };
 
-// Storybook's own runner has no browser settings to change. Vitest's drives
-// the browser over CDP, so this story runs only in the test runner.
-const testOnlyTags = ['!dev', '!autodocs'];
-
 /** Each role's px size and line height at the recipe's 16px default. */
 const recipeType: Record<TypeRole, [size: number, line: number]> = {
   body: [16, 24],
@@ -535,15 +534,6 @@ const recipeType: Record<TypeRole, [size: number, line: number]> = {
   title: [20, 26],
   heading: [32, 38],
 };
-
-/** Sets the browser's default font size, as a reader's text-size setting does. */
-async function browserFontSize(px: number) {
-  const { cdp } = await import('vitest/browser');
-  await cdp().send('Page.setFontSizes', { fontSizes: { standard: px } });
-  await waitFor(() =>
-    expect(getComputedStyle(document.documentElement).fontSize).toBe(`${px}px`)
-  );
-}
 
 /**
  * Text sizes are rem, so they follow the reader's browser font size: at a
