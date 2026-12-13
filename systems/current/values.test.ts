@@ -14,15 +14,25 @@ const gaps = readFileSync(new URL('./GAPS.md', import.meta.url), 'utf8');
 const entriesOf = (map: Values) =>
   Object.entries(map) as [keyof Values, string][];
 
-/** A `font` shorthand whose size and line height follow the family's preference scale. */
+/** The recipe's px at the default text size, as rem times a preference scale. */
+const remTimes = (px: number, scale: string) =>
+  `calc(${px / 16}rem * ${scale})`;
+
+/**
+ * A `font` shorthand from the recipe's px size and line height. Both are
+ * emitted in rem and follow the family's preference scale. `lineHeight` may
+ * name the variable that holds the line height instead.
+ */
 function font(
   weight: number,
   size: number,
-  lineHeight: number,
+  lineHeight: number | `var(--nx-${string})`,
   family: 'sans' | 'mono' = 'sans'
 ): string {
   const scale = `var(--nx-${family === 'sans' ? 'ui' : 'code'}-scale)`;
-  return `${weight} calc(${size}px * ${scale})/calc(${lineHeight}px * ${scale}) var(--nx-typography-family-font-${family})`;
+  const line =
+    typeof lineHeight === 'number' ? remTimes(lineHeight, scale) : lineHeight;
+  return `${weight} ${remTimes(size, scale)}/${line} var(--nx-typography-family-font-${family})`;
 }
 
 /** Recipe text (an exact substring of `spec/CURRENT.md`) → the values it pins. */
@@ -107,7 +117,14 @@ const ledger: [string, Values][] = [
   ],
   [
     'card title 20/26px at 600',
-    { '--nx-typography-font-title': font(600, 20, 26) },
+    {
+      '--nx-typography-line-height-title': remTimes(26, 'var(--nx-ui-scale)'),
+      '--nx-typography-font-title': font(
+        600,
+        20,
+        'var(--nx-typography-line-height-title)'
+      ),
+    },
   ],
   [
     'page title 32/38px at 600 with -0.02em tracking',
@@ -170,6 +187,18 @@ describe('values', () => {
     for (const mode of ['light', 'dark'] as const)
       for (const [name, value] of entries)
         expect(values[mode][name], `${mode} ${name}`).toBe(value);
+  });
+
+  it('emits every text size and line height in rem', () => {
+    expect(recipe).toContain('Emit text sizes in rem');
+    const type = entriesOf(values.light).filter(([name]) =>
+      /^--nx-typography-(?:font|line-height)-/.test(name)
+    );
+    expect(type.length, 'type values').toBeGreaterThanOrEqual(7);
+    for (const [name, value] of type) {
+      expect(value, name).toMatch(/rem/);
+      expect(value, name).not.toMatch(/\dpx/);
+    }
   });
 
   it('holds only ledger values and the gap values', () => {

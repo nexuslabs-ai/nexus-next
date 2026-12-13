@@ -53,7 +53,7 @@ const mainClasses =
 const headerClasses =
   'nx:flex nx:flex-wrap nx:items-center nx:justify-between nx:[gap:var(--nx-spacing-3)]';
 const headingClasses =
-  'nx:m-0 nx:min-w-0 nx:[font:var(--nx-typography-font-heading)] nx:[letter-spacing:var(--nx-typography-letterspacing-heading)] nx:[overflow-wrap:anywhere]';
+  'nx:m-0 nx:min-w-0 nx:[font:var(--nx-typography-font-heading)] nx:[letter-spacing:var(--nx-typography-letterspacing-heading)] nx:[overflow-wrap:anywhere] nx:text-balance';
 const narrowOnlyClasses = 'nx:md:hidden';
 const linkListClasses =
   'nx:m-0 nx:flex nx:list-none nx:flex-col nx:p-0 nx:[gap:var(--nx-spacing-1)]';

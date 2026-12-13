@@ -57,6 +57,38 @@ function scopeColor(element: Element, role: string) {
 
 const box = (element: Element) => element.getBoundingClientRect();
 
+/** Each line of `element`'s text as a box, from the first line down. */
+function textLines(element: Element) {
+  const range = document.createRange();
+  range.selectNodeContents(element);
+  const lines: DOMRect[] = [];
+  for (const rect of range.getClientRects()) {
+    if (rect.width === 0) continue;
+    const middle = rect.top + rect.height / 2;
+    const line = lines.find(
+      ({ top, bottom }) => top <= middle && middle <= bottom
+    );
+    if (!line) {
+      lines.push(DOMRect.fromRect(rect));
+      continue;
+    }
+    const left = Math.min(line.left, rect.left);
+    line.width = Math.max(line.right, rect.right) - left;
+    line.x = left;
+  }
+  return lines.sort((a, b) => a.top - b.top);
+}
+
+/** Checks a wrapped title is balanced: its shortest line is at least 60% of its longest. */
+async function expectBalanced(title: Element) {
+  const widths = textLines(title).map((line) => line.width);
+  await expect(widths.length, 'title lines').toBeGreaterThanOrEqual(2);
+  await expect(
+    Math.min(...widths) / Math.max(...widths),
+    `line widths ${widths.map(Math.round).join(', ')}px`
+  ).toBeGreaterThanOrEqual(0.6);
+}
+
 const PencilIcon = (props: React.ComponentProps<'svg'>) => (
   <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" {...props}>
     <path d="M2.5 13.5l.6-3L10.5 3l2.5 2.5-7.4 7.4z" />
@@ -436,6 +468,7 @@ export const LongTitleWithAction: Story = {
     await expect(box(title).height).toBeGreaterThan(26);
     await expect(getComputedStyle(title).textOverflow).toBe('clip');
     await expect(title).toHaveAccessibleName(/^Quarterly revenue operations/);
+    await expectBalanced(title);
   },
 };
 

@@ -8,15 +8,25 @@ const MONO = 'var(--nx-typography-family-font-mono)';
 const UI_SCALE = 'var(--nx-ui-scale)';
 const CODE_SCALE = 'var(--nx-code-scale)';
 
-/** A `font` shorthand whose size and line height follow `scale`. */
+/** A length in rem that follows a preference `scale`. */
+const scaled = (rem: number, scale: string) => `calc(${rem}rem * ${scale})`;
+
+/**
+ * A `font` shorthand in rem, so it follows the reader's browser font size,
+ * whose size and line height also follow `scale`. `lineHeight` is rem, or the
+ * variable that holds the role's line height.
+ */
 const font = (
   weight: number,
   size: number,
-  lineHeight: number,
+  lineHeight: number | string,
   family: string,
   scale: string
-) =>
-  `${weight} calc(${size}px * ${scale})/calc(${lineHeight}px * ${scale}) ${family}`;
+) => {
+  const line =
+    typeof lineHeight === 'number' ? scaled(lineHeight, scale) : lineHeight;
+  return `${weight} ${scaled(size, scale)}/${line} ${family}`;
+};
 
 /** Values the recipe does not give. Each has a GAPS.md entry. */
 export const GAP_VALUES = {
@@ -28,12 +38,20 @@ export const GAP_VALUES = {
 const shared = {
   '--nx-typography-family-font-sans': '"DM Sans", system-ui, sans-serif',
   '--nx-typography-family-font-mono': 'ui-monospace, monospace',
-  '--nx-typography-font-body': font(400, 16, 24, SANS, UI_SCALE),
-  '--nx-typography-font-code': font(400, 16, 24, MONO, CODE_SCALE),
-  '--nx-typography-font-label': font(600, 16, 24, SANS, UI_SCALE),
-  '--nx-typography-font-caption': font(400, 14, 20, SANS, UI_SCALE),
-  '--nx-typography-font-title': font(600, 20, 26, SANS, UI_SCALE),
-  '--nx-typography-font-heading': font(600, 32, 38, SANS, UI_SCALE),
+  '--nx-typography-font-body': font(400, 1, 1.5, SANS, UI_SCALE),
+  '--nx-typography-font-code': font(400, 1, 1.5, MONO, CODE_SCALE),
+  '--nx-typography-font-label': font(600, 1, 1.5, SANS, UI_SCALE),
+  '--nx-typography-font-caption': font(400, 0.875, 1.25, SANS, UI_SCALE),
+  // Card and Dialog headers size their first row from the title's line.
+  '--nx-typography-line-height-title': scaled(1.625, UI_SCALE),
+  '--nx-typography-font-title': font(
+    600,
+    1.25,
+    'var(--nx-typography-line-height-title)',
+    SANS,
+    UI_SCALE
+  ),
+  '--nx-typography-font-heading': font(600, 2, 2.375, SANS, UI_SCALE),
   '--nx-typography-letterspacing-heading': '-0.02em',
   '--nx-control-height-sm': '40px',
   '--nx-control-height-md': '48px',

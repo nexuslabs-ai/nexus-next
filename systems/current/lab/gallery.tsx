@@ -56,7 +56,7 @@ const fieldSizes = ['sm', 'default', 'lg'] as const;
 const dialogSizes = ['sm', 'default', 'lg'] as const;
 
 const headingClasses =
-  'nx:m-0 nx:[font:var(--nx-typography-font-heading)] nx:[letter-spacing:var(--nx-typography-letterspacing-heading)]';
+  'nx:m-0 nx:[font:var(--nx-typography-font-heading)] nx:[letter-spacing:var(--nx-typography-letterspacing-heading)] nx:text-balance';
 const modeTitleClasses = 'nx:m-0 nx:[font:var(--nx-typography-font-title)]';
 const labelClasses =
   'nx:m-0 nx:[font:var(--nx-typography-font-label)] nx:[color:var(--nx-color-foreground)]';

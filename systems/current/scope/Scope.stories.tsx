@@ -60,6 +60,27 @@ function ScopeSamples() {
   );
 }
 
+/** One line of text in each type role, named by its role. */
+const typeRoleClasses = {
+  body: 'nx:m-0 nx:[font:var(--nx-typography-font-body)]',
+  caption: 'nx:m-0 nx:[font:var(--nx-typography-font-caption)]',
+  title: 'nx:m-0 nx:[font:var(--nx-typography-font-title)]',
+  heading: 'nx:m-0 nx:[font:var(--nx-typography-font-heading)]',
+};
+type TypeRole = keyof typeof typeRoleClasses;
+
+function TypeRoles() {
+  return (
+    <>
+      {(Object.keys(typeRoleClasses) as TypeRole[]).map((role) => (
+        <p key={role} data-role={role} className={typeRoleClasses[role]}>
+          {role}
+        </p>
+      ))}
+    </>
+  );
+}
+
 function ModeFixture({ initialMode }: { initialMode: 'light' | 'dark' }) {
   const [mode, setMode] = useState(initialMode);
   const toggleMode = () =>
@@ -349,6 +370,71 @@ export const DarkReducedMotion: Story = {
     for (const element of [scope, portal]) {
       await expect(element).toHaveClass('dark');
       await expect(element).toHaveAttribute('data-reduce-motion', 'true');
+    }
+  },
+};
+
+// Storybook's own runner has no browser settings to change. Vitest's drives
+// the browser over CDP, so this story runs only in the test runner.
+const testOnlyTags = ['!dev', '!autodocs'];
+
+/** Each role's px size and line height at the recipe's 16px default. */
+const recipeType: Record<TypeRole, [size: number, line: number]> = {
+  body: [16, 24],
+  caption: [14, 20],
+  title: [20, 26],
+  heading: [32, 38],
+};
+
+/** Sets the browser's default font size, as a reader's text-size setting does. */
+async function browserFontSize(px: number) {
+  const { cdp } = await import('vitest/browser');
+  await cdp().send('Page.setFontSizes', { fontSizes: { standard: px } });
+  await waitFor(() =>
+    expect(getComputedStyle(document.documentElement).fontSize).toBe(`${px}px`)
+  );
+}
+
+/**
+ * Text sizes are rem, so they follow the reader's browser font size: at a
+ * 24px default every role is 1.5 times the recipe's px, and the scope's 200%
+ * preference doubles that.
+ */
+export const FollowsBrowserFontSize: Story = {
+  tags: testOnlyTags,
+  render: () => (
+    <>
+      <SystemScope mode="light">
+        <TypeRoles />
+      </SystemScope>
+      <SystemScope mode="light" preferences={{ uiFontSize: 32 }}>
+        <TypeRoles />
+      </SystemScope>
+    </>
+  ),
+  play: async ({ canvasElement }) => {
+    const scopes = [...canvasElement.querySelectorAll('[data-nx-scope]')];
+    await expect(scopes).toHaveLength(2);
+    const roles = Object.entries(recipeType) as [TypeRole, [number, number]][];
+    await expect(roles).toHaveLength(4);
+    try {
+      await browserFontSize(24);
+      for (const [index, scope] of scopes.entries()) {
+        const factor = 1.5 * (index + 1);
+        for (const [role, [size, line]] of roles) {
+          const style = getComputedStyle(
+            scope.querySelector(`[data-role="${role}"]`) as Element
+          );
+          await expect(style.fontSize, `${role} at ${factor}x`).toBe(
+            `${size * factor}px`
+          );
+          await expect(style.lineHeight, `${role} at ${factor}x`).toBe(
+            `${line * factor}px`
+          );
+        }
+      }
+    } finally {
+      await browserFontSize(16);
     }
   },
 };
