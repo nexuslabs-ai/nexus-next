@@ -57,8 +57,14 @@ const MIN_FIELD_WIDTH = 96;
  * (button, card) and each text part (label, title, description), even one
  * squeezed to 0px. Unrendered and inline elements are skipped, and so are text
  * fields, which scroll a long value by design (a field squeezed off the page is
- * caught by the page scroll check). While a dialog is open, only the dialog is
- * searched.
+ * caught by the page scroll check). An element with `text-overflow: ellipsis`,
+ * `nowrap` and hidden or clipped overflow is exempt: its text is cut inside its
+ * own box. Every element's box must also stay inside the viewport and inside the
+ * box it is placed against, on both the left and right edges. That box is the
+ * nearest parent `[data-slot]` element's, or for an absolutely positioned
+ * element its containing block's (`offsetParent`), so a part placed at a panel
+ * corner is measured against the panel. A fixed element has no containing
+ * block but the viewport. While a dialog is open, only the dialog is searched.
  *
  * Squeezed-field rule: every rendered input and textarea, even one squeezed to
  * 0px, must be at least MIN_FIELD_WIDTH (96px) wide, so a field never shrinks
@@ -77,12 +83,37 @@ function findOverflows(minFieldWidth) {
       }
       continue;
     }
-    if (
-      el.getClientRects().length === 0 ||
-      getComputedStyle(el).display === 'inline'
-    ) {
+    const style = getComputedStyle(el);
+    if (el.getClientRects().length === 0 || style.display === 'inline') {
       continue;
     }
+    const box = el.getBoundingClientRect();
+    const outOfFlow =
+      style.position === 'absolute' || style.position === 'fixed';
+    const parent = outOfFlow
+      ? el.offsetParent
+      : el.parentElement?.closest('[data-slot]');
+    const name = `${el.getAttribute('data-slot')} "${(el.textContent || '').trim().slice(0, 40)}"`;
+    if (box.right > window.innerWidth + 1 || box.left < -1) {
+      failures.push(
+        `${name} box ${Math.round(box.left)}-${Math.round(box.right)}px leaves the ${window.innerWidth}px viewport`
+      );
+    }
+    const parentBox = parent?.getBoundingClientRect();
+    if (
+      parentBox &&
+      (box.right > parentBox.right + 1 || box.left < parentBox.left - 1)
+    ) {
+      failures.push(
+        `${name} box ${Math.round(box.left)}-${Math.round(box.right)}px is outside ${parent.getAttribute('data-slot') ?? parent.localName} ${Math.round(parentBox.left)}-${Math.round(parentBox.right)}px`
+      );
+    }
+    // Ellipsis truncation is intended: the text is cut inside its own box.
+    const truncates =
+      style.textOverflow === 'ellipsis' &&
+      style.whiteSpace === 'nowrap' &&
+      (style.overflowX === 'hidden' || style.overflowX === 'clip');
+    if (truncates) continue;
     if (el.scrollWidth > el.clientWidth + 1) {
       const text = (
         el.textContent ||
