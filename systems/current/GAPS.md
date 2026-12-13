@@ -15,13 +15,14 @@ What changes the look, on one screen. Each row links to its details.
 | New link and error steps, dark fills on ramp steps  | [Color rules](#color-rules)                |
 | Modal layer 50, 900ms arc turn, 2px arc stroke      | [Token names](#token-names)                |
 | Dialog top `--nx-overlay-top`, `max(32px, 16svh)`   | [Dialog, Placement](#dialog)               |
+| A full Dialog scrolls whole, its body at 48px       | [Dialog, Panel scroll](#dialog)            |
 | A 1px Dialog panel line, a 16px Dialog body gap     | [Dialog](#dialog)                          |
 | Balanced titles, an 8px gap, first-line actions     | [Card](#card), [Dialog](#dialog)           |
 | Labels wrap, and pending shows a ring after 160ms   | [Button](#button), [Styles](#styles)       |
 | Muted placeholders, an error glyph, a 6em basis     | [Input](#input), [InputGroup](#inputgroup) |
 | Course art, a 240px sidebar, an outlined choice     | [Proving flow](#proving-flow)              |
 | Not met: borderless and ghost edges, a doubled ring | [Open items](#open-items)                  |
-| Open: reference lock, real phone, three questions   | [Open items](#open-items)                  |
+| Open: reference lock, real phone, four questions    | [Open items](#open-items)                  |
 
 Polish rounds ([details](#polish-rounds)):
 
@@ -1211,9 +1212,9 @@ both with a 1px `border-default` edge, the 14px panel radius and no shadow.
 attributes and behavior: the Radix primitives, the scoped portal, the generated
 header and body, `showCloseButton` and the `meta` slots on the header and
 footer. `close-icon.tsx` and `overlay-layout.ts` are Sodium's, unchanged. The
-classes change, and so do five behaviors: the body's tab stop, a composing
-Escape, an inert closing panel, an exit that starts where the entry stopped, and
-the panel's top anchor.
+classes change, and so do six behaviors: the body's tab stop, a composing
+Escape, an inert closing panel, an exit that starts where the entry stopped, the
+panel's top anchor and a scroll area for a full panel.
 
 - **Sizes.** `size` is `sm`, `default` or `lg`, 400, 560 and 720px
   (`--nx-overlay-width-*`). The width is
@@ -1222,9 +1223,33 @@ the panel's top anchor.
   max-width per size. `WidthsAndGutters` measures each size at a 1440px viewport
   and the 16px gutters at 390px.
 - **Height cap.** `--nx-overlay-max-height`, `calc(100svh - 64px)`, as in
-  Sodium. Only the body scrolls, so the header, close action and footer stay at
-  the panel's edges. `BodyScrollsHeaderFooterStay` scrolls a body taller than
-  the cap.
+  Sodium. While the header and footer fit, only the body scrolls, so the
+  header, close action and footer stay at the panel's edges.
+  `HeaderAndFooterFixedWhenTheyFit` scrolls a body taller than the cap and finds
+  nothing else moved.
+- **Panel scroll.** The recipe asks for 320px, 200% text and long lesson
+  titles, and does not say what scrolls when the header and footer fill the
+  panel. At 320×640 with 200% text, lesson 3's 90-character title made the goal
+  Dialog's header 596px tall in a 576px panel. Save, Cancel and the discard
+  choice sat below the viewport, and even the default lesson's footer ended 14px
+  past the panel. A `dialog-scroll` element now fills the panel and holds the
+  header, body and footer. While they fit it has nothing to scroll. When the
+  header and footer leave the body no room, it scrolls all three, so every
+  action stays reachable. The body then keeps only its 48px of padding and
+  scrolls inside it (see Open items). This matches Carbon `f4084ad3`, element
+  name included. Current adds rounded corners: the scroll area takes the panel's
+  inner radius, 17px, so a scrollbar stays inside the panel's curve. The close
+  action's outline and hit area stay inside that curve at 100% and 200% text.
+  `NarrowLargeTextReachesFooter` scrolls and tabs to each footer action at
+  320×640 with 200% text. `CloseButtonFocus` and `HeaderFitsNarrowLargeText`
+  hold the close action inside the area, and the lab check's reach run presses
+  Save, Cancel, Keep editing and Discard (see Lab, "Dialog fit").
+- **Why a child scrolls, not the panel.** The panel draws the nested-dialog dim
+  as an `::after` layer over its 1px border. A scrolling panel would clip that
+  layer at its padding box and scroll it away with the content. So the panel
+  clips nothing, and its one child scrolls. `NestedDialogDimsParent` checks that
+  the panel's `overflow` is `visible`, that the dim starts 1px outside it and
+  that the scroll area is the panel's child.
 - **Placement.** The recipe gives widths, gutters and a height cap, and no
   vertical position. Sodium centers the panel, so content that grows moves what
   sits above it: the failed-save alert moves the focused goal field up 44px at
@@ -1496,6 +1521,19 @@ gallery header links to the screen, as Sodium's does.
   least 32px above the viewport's bottom. It replaces Sodium's
   taller-than-the-viewport rule, which it includes. Skills:
   emil-fix-layout-shift, emil-ui-review (see Dialog, "Placement").
+- **Dialog fit.** An open dialog must fit the viewport, and each of its parts
+  that does not scroll must hold its children: a child that ends below the
+  part's bottom or starts above its top fails. A part that scrolls is exempt,
+  since scrolling reaches what it holds. Before the Dialog's scroll area, the
+  rule failed 12 dialogs at 320×640 with 200% text, the goal Dialog among them,
+  and the long-title dialog at 390×844, each on a header or footer outside the
+  panel. A reach run then opens the
+  screen's goal Dialog at 320×640 with 200% text and lesson 3's 90-character
+  title. Save and Cancel, and after an edit and Escape, Keep editing and
+  Discard, must each scroll into view inside the panel and take a press at
+  their center. It fails when the description is under 90 characters, so a
+  shorter title cannot pass it. Before the scroll area, it reached none of the
+  four.
 - **Hit areas.** Every standalone `icon-sm` Button (not an action inside a
   field) must draw an absolute `::after` of at least 44px square. Its box grown
   to 44×44 around its center must not overlap any other control in its row,
@@ -1580,10 +1618,11 @@ gallery header links to the screen, as Sodium's does.
   dialogs, classes, hit-area targets and media slots it checked, the gallery's
   hit-area pairs, size cells and pending twins, and the screen's navigation
   checks. Each page declares the counts it must have. The gallery fails on 0
-  elements, fields, dialogs, classes, hit-area targets, hit-area pairs, media
-  slots, size cells or pending twins. The screen fails on 0 elements, fields,
-  dialogs, classes, hit-area targets, navigation checks or media slots. The
-  toggle step fails on 0 presses. A fallback run also fails on 0 blocked font
+  elements, fields, dialogs, dialog parts, classes, hit-area targets, hit-area
+  pairs, media slots, size cells or pending twins. The screen fails on 0
+  elements, fields, dialogs, dialog parts, classes, hit-area targets, navigation
+  checks or media slots. The toggle step fails on 0 presses, and the reach run
+  on 0 buttons reached. A fallback run also fails on 0 blocked font
   faces, the media probe on 0 probe slots, and the glyph probe on 0 characters,
   field texts or save states, or a canary that does not fall back. The screen
   has no standalone compact icon action outside a dialog, and a dialog's close
@@ -2232,6 +2271,13 @@ Each item needs a person, and none blocks.
   dark mode. A ghost field matches its surface. Each draws an edge only when
   focused or invalid, so a visible label must name it. Round 1 kept the
   recipe's values. Should these variants show a boundary at rest?
+- **Question: a body floor in a full Dialog?** When the header and footer
+  fill the panel, the body keeps only its 48px of padding and scrolls inside
+  it. At 320×640 with 200% text that leaves a 48px window onto the 64px goal
+  field. Carbon makes the same trade. A floor of a few lines would show the
+  field whole, but CSS cannot take the smaller of a body's content and a floor,
+  so a fixed floor would pad every short body too. Should the body keep a
+  floor?
 - **Question: bundle a mono?** In Chromium the recipe's
   `ui-monospace, monospace` resolves to Courier, the browser's default
   monospace, a light slab serif beside DM Sans. `ui-monospace` names a face only

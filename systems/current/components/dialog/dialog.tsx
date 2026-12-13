@@ -16,9 +16,16 @@ const partClasses = {
     'nx:fixed nx:[inset:0] nx:[z-index:var(--nx-z-index-modal)] nx:scrim-presence',
   // The panel's top sits at --nx-overlay-top, so content that grows moves
   // only what is below it. A panel too tall for that sits where centering
-  // puts it, never lower, so it keeps the height cap's margin below.
+  // puts it, never lower, so it keeps the height cap's margin below. It never
+  // clips, so the dim layer that dialog-presence draws covers its border.
   content:
     'nx:@container nx:fixed nx:[top:var(--nx-overlay-top)] nx:left-1/2 nx:[translate:-50%_min(0px,calc((100svh-100%)/2-var(--nx-overlay-top)))] nx:flex nx:flex-col nx:box-border nx:[min-height:0] nx:[max-height:var(--nx-overlay-max-height)] nx:[border:var(--nx-borderwidth-default)_solid_var(--nx-color-border-default)] nx:[border-radius:var(--nx-radius-sheet)] nx:[background:var(--nx-color-popover)] nx:[color:var(--nx-color-foreground)] nx:[box-shadow:var(--nx-shadow-overlay)] nx:[font:var(--nx-typography-font-body)] nx:[z-index:var(--nx-z-index-modal)] nx:outline-hidden nx:dialog-presence',
+  // Fills the panel. The body scrolls while the header and footer fit. When
+  // they leave the body no room, this scrolls instead, so every control stays
+  // reachable. Its corners follow the panel's inner curve, so a scrollbar
+  // stays inside the rounded edge.
+  scroll:
+    'nx:flex nx:flex-col nx:[min-height:0] nx:overflow-y-auto nx:[border-radius:calc(var(--nx-radius-sheet)-var(--nx-borderwidth-default))]',
   // Three columns: the title, which keeps at least 12ch, then the meta and the
   // close action. The 12ch floor gives way to the close action's column in a
   // narrow header. An empty column takes no width, as the 12px gaps are their
@@ -249,18 +256,20 @@ function DialogContent({
         {...props}
         onEscapeKeyDown={ignoreComposingEscape}
       >
-        <DialogCloseContext value={showCloseButton}>
-          {showGeneratedHeader && (
-            <DialogHeader>
-              {title != null && <DialogTitle>{title}</DialogTitle>}
-              {description != null && (
-                <DialogDescription>{description}</DialogDescription>
-              )}
-            </DialogHeader>
-          )}
-          {showGeneratedBody && <DialogBody>{body}</DialogBody>}
-          {children}
-        </DialogCloseContext>
+        <div data-slot="dialog-scroll" className={partClasses.scroll}>
+          <DialogCloseContext value={showCloseButton}>
+            {showGeneratedHeader && (
+              <DialogHeader>
+                {title != null && <DialogTitle>{title}</DialogTitle>}
+                {description != null && (
+                  <DialogDescription>{description}</DialogDescription>
+                )}
+              </DialogHeader>
+            )}
+            {showGeneratedBody && <DialogBody>{body}</DialogBody>}
+            {children}
+          </DialogCloseContext>
+        </div>
       </DialogPrimitive.Content>
     </DialogPortal>
   );

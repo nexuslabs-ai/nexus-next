@@ -13,6 +13,7 @@
 // - content wider than its box, or a box outside the viewport or its control
 // - a field under six of its characters wide, or under 96px
 // - a dialog away from its anchor or within 32px of the viewport's bottom
+// - a dialog part that does not scroll, with a child past its top or bottom
 // - a compact icon action whose hit area is under 44px or overlaps a neighbor
 // - a media slot painted like its card, or with no text and no named image
 // - an Input and a Button of one size at different heights
@@ -25,7 +26,10 @@
 //
 // Before the runs, the media rule must accept a slot holding an <img> with alt
 // text or a named role=img, and reject one with an empty alt or nothing in it.
-// A glyph probe checks that DM Sans draws every character of both pages, their
+// After them, a reach run opens the screen's goal Dialog at 320x640 with 200%
+// text and the longest lesson title chosen. Save, Cancel, Keep editing and
+// Discard must each scroll into view inside the panel and take a press at
+// their center. A glyph probe checks that DM Sans draws every character of both pages, their
 // field values and the screen's save states. Each lab toggle is pressed twice
 // and must flip its aria-pressed and its scope each time. Last, it tabs through
 // each page and its dialogs, in normal and in forced colors, and fails on a
@@ -128,6 +132,7 @@ const pages = [
       'elements',
       'fields',
       'dialogs',
+      'dialog parts',
       'classes',
       'hit-area targets',
       'hit-area pairs',
@@ -153,6 +158,7 @@ const pages = [
       'elements',
       'fields',
       'dialogs',
+      'dialog parts',
       'classes',
       'hit-area targets',
       'navigation checks',
@@ -237,11 +243,19 @@ function pageUrl(path, text) {
  * viewport height), or where centering puts it when that is higher, and its
  * bottom stays at least 32px above the viewport's bottom. A long body scrolls
  * inside it.
+ *
+ * Vertical rule: an open dialog fits the viewport, and each of its
+ * `[data-slot^=dialog-]` parts, the panel included, holds its children: a
+ * child whose box ends below the part's bottom or starts above its top fails.
+ * A part that scrolls (`overflow-y` auto or scroll) is exempt, since scrolling
+ * reaches what it holds. A `display: contents` child, such as a form around
+ * the body and footer, has no box, so its children count instead.
  */
 function findOverflows({ fieldEms, minFieldWidth }) {
   const failures = [];
   let elements = 0;
   let fields = 0;
+  let dialogParts = 0;
   const scope = document.querySelector('[role=dialog]') ?? document;
   const hideHitAreas = document.createElement('style');
   hideHitAreas.textContent = `.${CSS.escape('nx:hit-area')}::after { display: none !important; }`;
@@ -305,8 +319,38 @@ function findOverflows({ fieldEms, minFieldWidth }) {
         `dialog bottom ${bottom.toFixed(1)}px leaves under 32px below it in ${viewport}px`
       );
     }
+    if (top < -1 || bottom > viewport + 1) {
+      failures.push(
+        `dialog ${top.toFixed(1)}-${bottom.toFixed(1)}px leaves the ${viewport}px viewport`
+      );
+    }
+    const boxed = (child) =>
+      getComputedStyle(child).display === 'contents'
+        ? [...child.children].flatMap(boxed)
+        : [child];
+    for (const part of [
+      dialog,
+      ...dialog.querySelectorAll('[data-slot^="dialog-"]'),
+    ]) {
+      if (part.getClientRects().length === 0) continue;
+      const { overflowY } = getComputedStyle(part);
+      if (overflowY === 'auto' || overflowY === 'scroll') continue;
+      dialogParts += 1;
+      const box = part.getBoundingClientRect();
+      const slot = part.getAttribute('data-slot');
+      for (const child of [...part.children].flatMap(boxed)) {
+        if (child.getClientRects().length === 0) continue;
+        const rect = child.getBoundingClientRect();
+        if (rect.bottom > box.bottom + 1 || rect.top < box.top - 1) {
+          const name = child.getAttribute('data-slot') ?? child.localName;
+          failures.push(
+            `${name} ${rect.top.toFixed(1)}-${rect.bottom.toFixed(1)}px is outside its ${slot}'s ${box.top.toFixed(1)}-${box.bottom.toFixed(1)}px`
+          );
+        }
+      }
+    }
   }
-  return { failures, elements, fields };
+  return { failures, elements, fields, dialogParts };
 }
 
 /**
@@ -622,6 +666,97 @@ async function enterScreenMode(page, mode) {
   }
 }
 
+/** The narrowest run at 200% text, where a long lesson title fills the goal Dialog. */
+const REACH_VIEWPORT = { width: 320, height: 640 };
+/** The goal Dialog's description holds the lesson title, so it must be this long. */
+const LONG_TITLE_CHARACTERS = 90;
+
+/**
+ * Whether each named button in the open dialog can be reached: scrolled into
+ * view, its box sits inside the panel, and a press at its center lands on it.
+ * Returns a failure per button that cannot.
+ */
+function findUnreachable(names) {
+  const dialog = document.querySelector('[role=dialog]');
+  const panel = dialog.getBoundingClientRect();
+  const failures = [];
+  for (const name of names) {
+    const button = [...dialog.querySelectorAll('button')].find(
+      (el) => el.textContent.trim() === name
+    );
+    if (!button) {
+      failures.push(`no "${name}" button in the dialog`);
+      continue;
+    }
+    button.scrollIntoView({ block: 'nearest' });
+    const box = button.getBoundingClientRect();
+    const hit = document.elementFromPoint(
+      box.left + box.width / 2,
+      box.top + box.height / 2
+    );
+    if (
+      box.top < panel.top - 1 ||
+      box.bottom > panel.bottom + 1 ||
+      !button.contains(hit)
+    ) {
+      failures.push(
+        `"${name}" at ${box.top.toFixed(1)}-${box.bottom.toFixed(1)}px cannot be reached in the ${panel.top.toFixed(1)}-${panel.bottom.toFixed(1)}px panel`
+      );
+    }
+  }
+  return failures;
+}
+
+/**
+ * Reach rule: at REACH_VIEWPORT with 200% text, the screen's goal Dialog for
+ * the "Reading rhythm" lesson with the 90-character title. Its header and
+ * footer then fill the panel. Save and Cancel must be reachable, and after
+ * an edit and Escape, Keep editing and Discard under the discard question.
+ */
+async function checkLongTitleReach(browser) {
+  const page = await browser.newPage({ viewport: REACH_VIEWPORT });
+  const failures = [];
+  let reached = 0;
+  try {
+    await page.goto(pageUrl('/?view=screen', '200'));
+    await page.evaluate(() => document.fonts.ready);
+    const card = page.getByRole('region', { name: 'Reading rhythm' });
+    await card.getByRole('radio', { name: /^Lesson 3\b/ }).click();
+    await card.getByRole('button', { name: 'Set learning goal' }).click();
+    const dialog = page.getByRole('dialog');
+    await dialog.and(page.locator('[data-state=open]')).waitFor();
+    await dialog.evaluate((el) =>
+      Promise.all(el.getAnimations().map((a) => a.finished))
+    );
+    const description = await dialog
+      .locator('[data-slot=dialog-description]')
+      .innerText();
+    if (description.length < LONG_TITLE_CHARACTERS) {
+      failures.push(
+        `the description "${description}" is under ${LONG_TITLE_CHARACTERS} characters`
+      );
+    }
+    const steps = [
+      { label: 'actions', names: ['Cancel', 'Save'] },
+      { label: 'discard question', names: ['Keep editing', 'Discard'] },
+    ];
+    for (const { label, names } of steps) {
+      if (label === 'discard question') {
+        await page.keyboard.type(' today');
+        await page.keyboard.press('Escape');
+        await dialog.getByText('Discard your goal?').waitFor();
+      }
+      const found = await page.evaluate(findUnreachable, names);
+      failures.push(...found.map((message) => `${label}: ${message}`));
+      reached += names.length - found.length;
+    }
+  } finally {
+    await page.close();
+  }
+  if (reached === 0) failures.push('reached 0 buttons');
+  return { failures, reached };
+}
+
 /** The lab toggles: the page, the toggle's name and what it switches. */
 const labToggles = [
   { path: '/', name: '200% text', switches: 'text' },
@@ -771,6 +906,7 @@ async function checkRun(browser, viewport, text, { blockFonts = false } = {}) {
     failures.push(...found.map((message) => `${prefix}${message}`));
     pageCounts.elements += overflow.elements;
     pageCounts.fields += overflow.fields;
+    pageCounts['dialog parts'] += overflow.dialogParts;
     pageCounts['hit-area targets'] += hitAreas.targets;
     if ('hit-area pairs' in pageCounts) {
       pageCounts['hit-area pairs'] += hitAreas.pairs;
@@ -789,6 +925,7 @@ async function checkRun(browser, viewport, text, { blockFonts = false } = {}) {
         elements: 0,
         fields: 0,
         dialogs: 0,
+        'dialog parts': 0,
         classes: 0,
         'hit-area targets': 0,
         ...(target.hitAreaPairs ? { 'hit-area pairs': 0 } : {}),
@@ -1323,6 +1460,23 @@ try {
     for (const failure of [...new Set(result.failures)]) {
       console.log(`  ${failure}`);
     }
+  }
+
+  let reach;
+  try {
+    reach = await checkLongTitleReach(browser);
+  } catch (error) {
+    reach = { failures: [abortMessage(error)], reached: 0 };
+  }
+  const reachLabel = `${REACH_VIEWPORT.width}x${REACH_VIEWPORT.height} at 200% text, the goal Dialog with a ${LONG_TITLE_CHARACTERS}-character lesson title`;
+  if (reach.failures.length === 0) {
+    console.log(
+      `PASS reach: ${reachLabel}; ${reach.reached} buttons scrolled into view and took a press`
+    );
+  } else {
+    failed = true;
+    console.log(`FAIL reach: ${reachLabel}`);
+    for (const failure of reach.failures) console.log(`  ${failure}`);
   }
 
   let glyphs;

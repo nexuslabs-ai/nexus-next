@@ -96,6 +96,95 @@ function closeGlyphInset(dialog: HTMLElement) {
   return panel.right - dialog.clientLeft - glyph.right;
 }
 
+type Edges = { left: number; top: number; right: number; bottom: number };
+
+/** A box grown by `by` on every side, as a focus outline grows a control. */
+const grown = (rect: Edges, by: number): Edges => ({
+  left: rect.left - by,
+  top: rect.top - by,
+  right: rect.right + by,
+  bottom: rect.bottom + by,
+});
+
+/** How far a focus outline reaches past its control: its width plus offset. */
+const outlineReach = (element: Element) =>
+  parseFloat(token(element, '--nx-borderwidth-focus')) +
+  parseFloat(token(element, '--nx-focus-offset'));
+
+/** The part of an element's box that shows, inside its border and scrollbars. */
+function visibleBox(element: HTMLElement): Edges {
+  const rect = box(element);
+  const left = rect.left + element.clientLeft;
+  const top = rect.top + element.clientTop;
+  return {
+    left,
+    top,
+    right: left + element.clientWidth,
+    bottom: top + element.clientHeight,
+  };
+}
+
+async function expectInside(inner: Edges, outer: Edges, label: string) {
+  await expect(inner.left, `${label} left`).toBeGreaterThanOrEqual(
+    outer.left - 0.01
+  );
+  await expect(inner.top, `${label} top`).toBeGreaterThanOrEqual(
+    outer.top - 0.01
+  );
+  await expect(inner.right, `${label} right`).toBeLessThanOrEqual(
+    outer.right + 0.01
+  );
+  await expect(inner.bottom, `${label} bottom`).toBeLessThanOrEqual(
+    outer.bottom + 0.01
+  );
+}
+
+/**
+ * Expects `rect` where the panel's scroll area shows it: inside its visible
+ * box, with each corner inside the area's rounded corners, which clip too.
+ */
+async function expectInScrollArea(
+  rect: Edges,
+  scroll: HTMLElement,
+  label: string
+) {
+  const area = visibleBox(scroll);
+  await expectInside(rect, area, label);
+  const radius = parseFloat(getComputedStyle(scroll).borderTopLeftRadius);
+  for (const x of [rect.left, rect.right]) {
+    for (const y of [rect.top, rect.bottom]) {
+      const centerX = Math.min(
+        Math.max(x, area.left + radius),
+        area.right - radius
+      );
+      const centerY = Math.min(
+        Math.max(y, area.top + radius),
+        area.bottom - radius
+      );
+      await expect(
+        Math.hypot(x - centerX, y - centerY),
+        `${label} corner at ${x.toFixed(1)}, ${y.toFixed(1)}`
+      ).toBeLessThanOrEqual(radius + 0.01);
+    }
+  }
+}
+
+/** A control's hit area, the `hit-area` layer centered on the control. */
+function hitArea(control: HTMLElement): Edges {
+  const rect = box(control);
+  const area = getComputedStyle(control, '::after');
+  const halfWidth = parseFloat(area.width) / 2;
+  const halfHeight = parseFloat(area.height) / 2;
+  const x = rect.left + rect.width / 2;
+  const y = rect.top + rect.height / 2;
+  return {
+    left: x - halfWidth,
+    top: y - halfHeight,
+    right: x + halfWidth,
+    bottom: y + halfHeight,
+  };
+}
+
 export const Default: Story = {
   tags: ['docs'],
   render: () => (
@@ -280,6 +369,11 @@ export const ScrollableContent: Story = {
     await expect(getComputedStyle(body).outlineColor).toBe(
       scopeColor(body, 'focus-default')
     );
+    // The body, and so its outline, sits inside the panel's scroll area,
+    // which has nothing to scroll while the header and footer fit.
+    const scroll = part(dialog, 'dialog-scroll');
+    await expectInScrollArea(box(body), scroll, 'body');
+    await expect(scroll.scrollHeight).toBe(scroll.clientHeight);
 
     // Only the body scrolls. The header and footer keep their place in the panel.
     await expect(box(dialog).height).toBeLessThanOrEqual(300);
@@ -644,6 +738,16 @@ export const CloseButtonFocus: Story = {
     await expect(
       dialog.querySelector('[data-slot="dialog-header"]')
     ).toContainElement(closeButton);
+
+    // Its outline and hit area stay inside the panel's scroll area, whose
+    // edges and rounded corners clip what it holds.
+    const scroll = part(dialog, 'dialog-scroll');
+    await expectInScrollArea(
+      grown(box(closeButton), outlineReach(closeButton)),
+      scroll,
+      'outline'
+    );
+    await expectInScrollArea(hitArea(closeButton), scroll, 'hit area');
 
     await userEvent.keyboard('{Escape}');
     await waitFor(() => {
@@ -1236,6 +1340,12 @@ export const NestedDialogDimsParent: Story = {
     const dim = getComputedStyle(parent, '::after');
     await expect(dim.opacity).toBe('0');
     await expect(dim.pointerEvents).toBe('none');
+    // The panel clips nothing, so the dim covers its 1px border. Its scroll
+    // area is a child, so the dim never scrolls away with the content.
+    await expect(getComputedStyle(parent).overflow).toBe('visible');
+    await expect(dim.top).toBe('-1px');
+    await expect(dim.left).toBe('-1px');
+    await expect(part(parent, 'dialog-scroll').parentElement).toBe(parent);
     await expect(dim.transitionDuration).toBe('0.2s');
     await expect(dim.borderRadius).toBe('18px');
     await expect(dim.backgroundColor).toBe(
@@ -2424,8 +2534,8 @@ export const LongHeaderMeta: Story = {
 
 /**
  * At 320px with 200% text the title's 12ch floor gives way to the close
- * action, so the header fits its 238px and the close action stays inside the
- * panel.
+ * action, so the header fits its 238px and the close action, its outline and
+ * its hit area stay inside the panel's scroll area.
  */
 export const HeaderFitsNarrowLargeText: Story = {
   tags: testOnlyTags,
@@ -2461,6 +2571,13 @@ export const HeaderFitsNarrowLargeText: Story = {
       await expect(box(close).right).toBeLessThanOrEqual(
         box(dialog).right - dialog.clientLeft
       );
+      const scroll = part(dialog, 'dialog-scroll');
+      await expectInScrollArea(
+        grown(box(close), outlineReach(close)),
+        scroll,
+        'outline'
+      );
+      await expectInScrollArea(hitArea(close), scroll, 'hit area');
       await expectOnFirstLine(close, part(dialog, 'dialog-title'));
       await userEvent.keyboard('{Escape}');
       await waitFor(() => expect(dialog).not.toBeInTheDocument());
@@ -2469,10 +2586,11 @@ export const HeaderFitsNarrowLargeText: Story = {
 };
 
 /**
- * A body taller than the panel's cap scrolls inside the panel. The header and
- * footer stay at the panel's edges while it scrolls.
+ * A body taller than the panel's cap scrolls inside the panel. While the
+ * header and footer fit, the panel's scroll area has nothing to scroll, so
+ * they stay at the panel's edges.
  */
-export const BodyScrollsHeaderFooterStay: Story = {
+export const HeaderAndFooterFixedWhenTheyFit: Story = {
   render: () => (
     <Dialog>
       <DialogTrigger asChild>
@@ -2504,12 +2622,16 @@ export const BodyScrollsHeaderFooterStay: Story = {
     const dialog = await settled(
       await within(document.body).findByRole('dialog', { name: 'Lesson notes' })
     );
+    const scroll = part(dialog, 'dialog-scroll');
     const header = part(dialog, 'dialog-header');
     const body = part(dialog, 'dialog-body');
     const footer = part(dialog, 'dialog-footer');
 
-    // The panel stops at the viewport height less 64px.
+    // The panel stops at the viewport height less 64px. Its scroll area fills
+    // it with nothing to scroll, and the body scrolls.
     await expect(box(dialog).height).toBe(window.innerHeight - 64);
+    await expect(scroll.scrollHeight).toBe(scroll.clientHeight);
+    await expect(scroll.scrollWidth).toBe(scroll.clientWidth);
     await expect(body.scrollHeight).toBeGreaterThan(body.clientHeight);
     await expect(getComputedStyle(header).flexShrink).toBe('0');
     await expect(getComputedStyle(footer).flexShrink).toBe('0');
@@ -2522,6 +2644,7 @@ export const BodyScrollsHeaderFooterStay: Story = {
 
     body.scrollTop = body.scrollHeight;
     await expect(body.scrollTop).toBeGreaterThan(0);
+    await expect(scroll.scrollTop).toBe(0);
     await expect(box(header).toJSON()).toEqual(headerBox);
     await expect(box(footer).toJSON()).toEqual(footerBox);
     await expect(
@@ -2530,6 +2653,100 @@ export const BodyScrollsHeaderFooterStay: Story = {
 
     await userEvent.keyboard('{Escape}');
     await waitFor(() => expect(dialog).not.toBeInTheDocument());
+  },
+};
+
+const narrowTitle = 'Set a learning goal for counting quarter notes aloud';
+
+/**
+ * At a 320px viewport with 200% text, the header and footer leave the body no
+ * room. The panel's scroll area then scrolls them all, so every footer action
+ * stays reachable, by scrolling and by Tab, with its outline in view.
+ */
+export const NarrowLargeTextReachesFooter: Story = {
+  tags: testOnlyTags,
+  parameters: { systemScope: false },
+  render: () => (
+    <SystemScope mode="dark" preferences={{ uiFontSize: 32 }}>
+      <Dialog>
+        <DialogTrigger asChild>
+          <Button variant="secondary">Open narrow goal</Button>
+        </DialogTrigger>
+        <DialogContent
+          title={narrowTitle}
+          description="For lesson 3: Counting quarter notes, eighth notes and rests aloud before clapping the full rhythm lines."
+        >
+          <DialogFooter>
+            <DialogClose asChild>
+              <Button variant="secondary">Cancel</Button>
+            </DialogClose>
+            <Button>Save goal</Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
+    </SystemScope>
+  ),
+  play: async ({ canvasElement }) => {
+    await document.fonts.ready;
+    await atViewportWidth(
+      320,
+      async () => {
+        await userEvent.click(
+          within(canvasElement).getByRole('button', {
+            name: 'Open narrow goal',
+          })
+        );
+        const dialog = await settled(
+          await page.findByRole('dialog', { name: narrowTitle })
+        );
+
+        // The panel fits the viewport, and the header and footer overflow it,
+        // so its scroll area scrolls. The panel itself clips nothing.
+        await expectInside(
+          box(dialog),
+          { left: 0, top: 0, right: 320, bottom: 640 },
+          'panel'
+        );
+        await expect(getComputedStyle(dialog).overflow).toBe('visible');
+        const scroll = part(dialog, 'dialog-scroll');
+        await expect(scroll.scrollHeight).toBeGreaterThan(scroll.clientHeight);
+        await expect(scroll.scrollWidth).toBe(scroll.clientWidth);
+
+        // Each footer action scrolls into view inside the panel.
+        const actions = [
+          within(dialog).getByRole('button', { name: 'Cancel' }),
+          within(dialog).getByRole('button', { name: 'Save goal' }),
+        ];
+        for (const action of actions) {
+          scroll.scrollTop = 0;
+          action.scrollIntoView({ block: 'nearest' });
+          await expectInScrollArea(
+            box(action),
+            scroll,
+            `${action.textContent} in view`
+          );
+        }
+
+        // Tab reaches each from the close action, its whole outline in view.
+        scroll.scrollTop = 0;
+        const close = within(dialog).getByRole('button', { name: 'Close' });
+        close.focus();
+        for (const action of actions) {
+          await userEvent.tab();
+          await expect(action).toHaveFocus();
+          await expect(getComputedStyle(action).outlineStyle).toBe('solid');
+          await expectInScrollArea(
+            grown(box(action), outlineReach(action)),
+            scroll,
+            `${action.textContent} outline`
+          );
+        }
+
+        await userEvent.keyboard('{Escape}');
+        await waitFor(() => expect(dialog).not.toBeInTheDocument());
+      },
+      640
+    );
   },
 };
 
