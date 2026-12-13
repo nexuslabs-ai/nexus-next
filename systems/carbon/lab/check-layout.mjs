@@ -195,11 +195,23 @@ function findOverflows(minFieldWidth) {
  * text field, sets one of the system's type roles at its scope's scale. A role
  * is the family, size, line height, weight and tracking that a probe taking
  * `--nx-typography-font-<role>` (and the role's tracking) computes in the same
- * scope. While a dialog is open, only the dialog is searched.
+ * scope. The eight roles must compute eight different signatures, so a missing
+ * role token cannot fall back to the inherited body font unnoticed. A field is
+ * a textarea or an input that takes typed text. While a dialog is open, only
+ * the dialog is searched.
  *
  * Returns the failures and the number of text elements it checked.
  */
 function findOffRoleText() {
+  const TEXT_INPUT_TYPES = [
+    'text',
+    'search',
+    'email',
+    'url',
+    'tel',
+    'password',
+    'number',
+  ];
   const roles = [
     ['body', null],
     ['label', null],
@@ -218,6 +230,7 @@ function findOffRoleText() {
       style.fontWeight,
       style.letterSpacing,
     ].join(' ');
+  const failures = [];
   const rolesByScope = new Map();
   const rolesIn = (scope) => {
     if (!rolesByScope.has(scope)) {
@@ -232,6 +245,11 @@ function findOffRoleText() {
         found.add(signature(getComputedStyle(probe)));
         probe.remove();
       }
+      if (found.size !== roles.length) {
+        failures.push(
+          `a scope computes ${found.size} distinct type roles, not ${roles.length}`
+        );
+      }
       rolesByScope.set(scope, found);
     }
     return rolesByScope.get(scope);
@@ -243,13 +261,14 @@ function findOffRoleText() {
       .join(' ')
       .trim();
 
-  const failures = [];
   let checked = 0;
   const root = document.querySelector('[role=dialog]') ?? document;
   for (const el of root.querySelectorAll('*')) {
     const scope = el.closest('[data-nx-scope]');
     if (!scope || el.getClientRects().length === 0) continue;
-    const isField = el.matches('input, textarea');
+    const isField =
+      el.matches('textarea') ||
+      (el.matches('input') && TEXT_INPUT_TYPES.includes(el.type));
     const text = isField ? el.value : ownText(el);
     if (!isField && text === '') continue;
     checked++;

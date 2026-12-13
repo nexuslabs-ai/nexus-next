@@ -67,6 +67,9 @@ const narrowViewport = {
   },
 };
 
+/** The page title. A soft hyphen marks the one break inside "diagnostics". */
+const pageTitle = 'Project diag\u00ADnostics';
+
 /** The rows of the run list. No list means no rows. */
 function runRows(canvasElement: HTMLElement) {
   const list = within(canvasElement).queryByRole('list', { name: 'Runs' });
@@ -111,7 +114,7 @@ export const NoRuns: Story = {
     const canvas = within(canvasElement);
     await expect(runRows(canvasElement)).toHaveLength(0);
     await expect(
-      canvas.getByRole('heading', { level: 1, name: 'Project diagnostics' })
+      canvas.getByRole('heading', { level: 1, name: pageTitle })
     ).toBeVisible();
     await expect(
       canvas.getByText(
@@ -604,26 +607,26 @@ export const ScreenTextSize: Story = {
 };
 
 /**
- * How many pieces a word of the title renders in, and on how many lines. A
- * hyphen drawn at a break is a piece of its own.
+ * The line and width of `text`'s character at `index`. At a break Chromium may
+ * also report the drawn hyphen in the next character's rects, so the line is
+ * the one its last rect sits on.
  */
-function wordPieces(title: HTMLElement, word: string) {
-  const text = title.firstChild as Text;
-  const start = text.data.indexOf(word);
-  if (start === -1) throw new Error(`"${word}" is not in the title`);
+function lineTop(text: Text, index: number) {
   const range = document.createRange();
-  range.setStart(text, start);
-  range.setEnd(text, start + word.length);
-  const rects = [...range.getClientRects()].filter((rect) => rect.width > 0);
-  const lines = new Set(rects.map((rect) => Math.round(rect.top))).size;
-  return { pieces: rects.length, lines };
+  range.setStart(text, index);
+  range.setEnd(text, index + 1);
+  const rects = [...range.getClientRects()];
+  const last = rects[rects.length - 1];
+  if (!last) throw new Error(`Character ${index} is not rendered`);
+  return { top: Math.round(last.top), width: last.width };
 }
 
 /**
- * At 320px with 200% text "diagnostics" is wider than the page. It breaks at a
- * dictionary point with a drawn hyphen, never at an arbitrary letter.
+ * At 320px with 200% text "diagnostics" is wider than the page. It breaks at
+ * the title's soft hyphen and draws the hyphen, on every platform, never at an
+ * arbitrary letter.
  */
-export const TitleHyphenatesWhenNarrow: Story = {
+export const TitleBreaksAtSoftHyphen: Story = {
   parameters: { ...narrowViewport, systemScope: false },
   globals: { viewport: { value: 'narrow', isRotated: false } },
   render: () => <Screen />,
@@ -632,22 +635,62 @@ export const TitleHyphenatesWhenNarrow: Story = {
     await expect(document.documentElement.clientWidth).toBe(320);
     await userEvent.click(canvas.getByRole('button', { name: '200% text' }));
     await document.fonts.ready;
-    const title = canvas.getByRole('heading', {
-      level: 1,
-      name: 'Project diagnostics',
-    });
-    await expect(title.closest('[lang]')).toHaveAttribute('lang', 'en');
-    const { pieces, lines } = wordPieces(title, 'diagnostics');
-    await expect(lines).toBeGreaterThan(1);
-    // Each line but the last ends with a hyphen piece.
-    await expect(pieces).toBe(2 * lines - 1);
+    const title = canvas.getByRole('heading', { level: 1, name: pageTitle });
+    const text = title.firstChild as Text;
+    const softHyphen = text.data.indexOf('\u00AD');
+    await expect(softHyphen).toBeGreaterThan(0);
+    const before = lineTop(text, softHyphen - 1);
+    const hyphen = lineTop(text, softHyphen);
+    const after = lineTop(text, softHyphen + 1);
+    // "diag" and the drawn hyphen end one line, and "nostics" starts the next.
+    await expect(hyphen.top).toBe(before.top);
+    await expect(hyphen.width).toBeGreaterThan(0);
+    await expect(after.top).toBeGreaterThan(before.top);
   },
 };
 
+/** The screen's scope element, which paints the page. */
+const scopeOf = (canvasElement: HTMLElement) =>
+  canvasElement.querySelector('[data-nx-scope]') as HTMLElement;
+
+const edgeOf = (element: HTMLElement) =>
+  getComputedStyle(element).borderTopColor;
+
+/** A CSS color as the browser renders it: sRGB channels 0 to 255 and alpha. */
+function rendered(color: string) {
+  const context = document
+    .createElement('canvas')
+    .getContext('2d', { willReadFrequently: true });
+  if (!context) throw new Error('No 2D canvas context');
+  context.fillStyle = color;
+  context.fillRect(0, 0, 1, 1);
+  const [r = 0, g = 0, b = 0, a = 0] = context.getImageData(0, 0, 1, 1).data;
+  return { channels: [r, g, b], alpha: a / 255 };
+}
+
+const alphaOf = (color: string) => rendered(color).alpha;
+
+/** The WCAG 2 contrast ratio of two opaque colors. */
+function contrast(first: string, second: string) {
+  const luminance = (color: string) => {
+    const { channels, alpha } = rendered(color);
+    if (alpha !== 1) throw new Error(`${color} is not opaque`);
+    const [r = 0, g = 0, b = 0] = channels.map((value) => {
+      const c = value / 255;
+      return c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4;
+    });
+    return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+  };
+  const [light, dark] = [luminance(first), luminance(second)].sort(
+    (a, b) => b - a
+  );
+  return ((light ?? 0) + 0.05) / ((dark ?? 0) + 0.05);
+}
+
 /**
  * Coral marks the principal action, so the run list shows none at rest. A
- * pressed option reads as pressed through its fill. In the Dialog, Save is the
- * only coral Button.
+ * pressed option and the current link read as such through an edge that
+ * reaches 3:1 on the page. In the Dialog, Save is the only coral Button.
  */
 export const CoralMarksOnlySave: Story = {
   parameters: { systemScope: false },
@@ -668,11 +711,29 @@ export const CoralMarksOnlySave: Story = {
     );
     const dark = options.getByRole('button', { name: 'Dark' });
     const light = options.getByRole('button', { name: 'Light' });
-    await expect(dark).toHaveAttribute('aria-pressed', 'true');
-    await expect(light).toHaveAttribute('aria-pressed', 'false');
-    await expect(getComputedStyle(dark).backgroundColor).not.toBe(
-      getComputedStyle(light).backgroundColor
-    );
+    const current = within(
+      canvas.getByRole('navigation', { name: 'Project' })
+    ).getByRole('link', { name: 'Runs' });
+    await expect(current).toHaveAttribute('aria-current', 'page');
+
+    /** The pressed option and the current link draw an edge at 3:1 or more on the page. */
+    async function expectEdgeCues(pressed: HTMLElement, other: HTMLElement) {
+      await Promise.all(
+        [pressed, other, current]
+          .flatMap((element) => element.getAnimations())
+          .map((animation) => animation.finished)
+      );
+      await expect(pressed).toHaveAttribute('aria-pressed', 'true');
+      await expect(other).toHaveAttribute('aria-pressed', 'false');
+      const page = getComputedStyle(scopeOf(canvasElement)).backgroundColor;
+      await expect(contrast(edgeOf(pressed), page)).toBeGreaterThanOrEqual(3);
+      await expect(contrast(edgeOf(current), page)).toBeGreaterThanOrEqual(3);
+      await expect(alphaOf(edgeOf(other))).toBe(0);
+    }
+    await expectEdgeCues(dark, light);
+    await userEvent.click(light);
+    await expect(scopeOf(canvasElement)).not.toHaveClass('dark');
+    await expectEdgeCues(light, dark);
 
     await userEvent.click(
       canvas.getByRole('button', { name: 'Open run-8f3a2c' })

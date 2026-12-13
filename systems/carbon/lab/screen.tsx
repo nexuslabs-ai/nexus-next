@@ -32,9 +32,8 @@ const screenClasses =
   'nx:mx-auto nx:box-border nx:flex nx:w-full nx:max-w-[1120px] nx:flex-col nx:[gap:24px] nx:[padding:16px] nx:md:[padding:24px]';
 const headerClasses =
   'nx:flex nx:flex-wrap nx:items-center nx:justify-between nx:[gap:12px]';
-// A word too wide for the page breaks at a dictionary point with a hyphen.
 const titleClasses =
-  'nx:m-0 nx:[min-width:0] nx:[overflow-wrap:anywhere] nx:hyphens-auto nx:text-balance nx:[font:var(--nx-typography-font-heading)] nx:[letter-spacing:var(--nx-typography-letterspacing-heading)]';
+  'nx:m-0 nx:[min-width:0] nx:[overflow-wrap:anywhere] nx:text-balance nx:[font:var(--nx-typography-font-heading)] nx:[letter-spacing:var(--nx-typography-letterspacing-heading)]';
 const narrowOnlyClasses = 'nx:md:hidden';
 const layoutClasses =
   'nx:grid nx:grid-cols-1 nx:items-start nx:[gap:24px] nx:md:grid-cols-[192px_minmax(0,1fr)]';
@@ -507,7 +506,8 @@ export function RunsScreen({
     <div className={screenClasses}>
       <header className={headerClasses}>
         <h1 data-slot="screen-title" className={titleClasses}>
-          Project diagnostics
+          {/* The soft hyphen breaks "diagnostics" the same way on every platform. */}
+          Project diag&shy;nostics
         </h1>
         <div className={narrowOnlyClasses}>
           <Button
@@ -533,7 +533,7 @@ export function RunsScreen({
                 <Button
                   asChild
                   size="sm"
-                  variant={item === 'Runs' ? 'secondary' : 'ghost'}
+                  variant={item === 'Runs' ? 'outline' : 'ghost'}
                 >
                   <a
                     href={`#${item.toLowerCase()}`}
@@ -622,7 +622,7 @@ function ToolbarToggle({
   return (
     <Button
       size="sm"
-      variant={pressed ? 'secondary' : 'ghost'}
+      variant={pressed ? 'outline' : 'ghost'}
       aria-pressed={pressed}
       onClick={onPress}
     >

@@ -31,7 +31,7 @@ const partClasses = {
   headerMeta:
     'nx:[grid-row:1] nx:[min-width:0] nx:[font:var(--nx-typography-font-caption)] nx:[letter-spacing:var(--nx-typography-letterspacing-caption)] nx:[color:var(--nx-color-muted-foreground)] nx:[overflow-wrap:anywhere]',
   title:
-    'nx:[grid-row:1] nx:[margin:0] nx:[min-width:0] nx:[overflow-wrap:anywhere] nx:text-balance nx:[font:var(--nx-typography-font-title)]',
+    'nx:[grid-row:1] nx:[margin:0] nx:[min-width:0] nx:[overflow-wrap:anywhere] nx:hyphens-auto nx:text-balance nx:[font:var(--nx-typography-font-title)]',
   description:
     'nx:[margin:0] nx:[min-width:0] nx:[max-width:65ch] nx:[color:var(--nx-color-muted-foreground)] nx:[overflow-wrap:anywhere] nx:[[data-slot=dialog-header]>&]:[grid-row:2]',
   body: 'nx:flex nx:flex-col nx:[gap:12px] nx:[min-height:0] nx:overflow-y-auto nx:overscroll-contain nx:[padding:var(--nx-overlay-padding)] nx:[scroll-padding:var(--nx-overlay-padding)] nx:focus-inset',

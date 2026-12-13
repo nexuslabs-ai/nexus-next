@@ -42,7 +42,7 @@ function Card({
 const headerClasses =
   'nx:flex nx:flex-wrap nx:items-center nx:box-border nx:[min-width:0] nx:[min-height:var(--nx-layout-header-height)] nx:[gap:8px_12px] nx:[padding:8px_var(--nx-card-padding)] nx:[background:var(--nx-color-container)] nx:[border-block-end:var(--nx-borderwidth-default)_solid_var(--nx-color-border-default)]';
 const titleClasses =
-  'nx:[margin:0] nx:[min-width:0] nx:[flex:1_1_12ch] nx:[overflow-wrap:anywhere] nx:text-balance nx:[font:var(--nx-typography-font-title)] nx:[color:var(--nx-color-foreground)]';
+  'nx:[margin:0] nx:[min-width:0] nx:[flex:1_1_12ch] nx:[overflow-wrap:anywhere] nx:hyphens-auto nx:text-balance nx:[font:var(--nx-typography-font-title)] nx:[color:var(--nx-color-foreground)]';
 const descriptionClasses =
   'nx:[margin:0] nx:[min-width:0] nx:[max-width:65ch] nx:[color:var(--nx-color-muted-foreground)] nx:[overflow-wrap:anywhere]';
 const actionClasses =

@@ -77,7 +77,7 @@ Compared 256 colors (32 tokens × 2 modes × 4 brands); 25 differ by 0.02 or mor
 | Navigation rail                             | `192px` wide at 768px and up, with four links                                           | The recipe asks for a rail and gives no width or content.                   |
 | Saved status                                | A `role="status"` line in the run list's Card footer                                    | The recipe shows the saved result in the row and gives no announcement.     |
 | Status wash                                 | `0 8px` padding and the 4px control radius                                              | The recipe asks for a status wash and gives no padding or corner.           |
-| Title wrapping                              | Card and Dialog titles balance their lines. The page title also hyphenates              | The recipe gives no wrap style. Round 1, `emil-typography`.                 |
+| Title wrapping                              | Card and Dialog titles balance and hyphenate. The page title breaks at a soft hyphen    | The recipe gives no wrap style. Round 1, `emil-typography`.                 |
 | Description measure                         | Card and Dialog descriptions stop at `65ch`                                             | The recipe gives no line length. Round 1, `emil-typography`.                |
 | Faked faces                                 | `font-synthesis: none` on the scope                                                     | The recipe bundles upright faces only. Round 1, `emil-typography`.          |
 
@@ -752,8 +752,9 @@ exports, with `variant` as `frame` or `panel` and `padding` as `default` or
   a row, the actions move under the title and sit at the end. The recipe says to
   stack them if they cannot fit. No container query is needed.
 - **Long titles.** A title wraps and the header grows. Sodium's `truncate` is
-  gone. Long words break at any point so nothing overflows. A wrapped title
-  balances its lines (see "Design polish").
+  gone. A wrapped title balances its lines and hyphenates where the platform
+  can. Any other long word breaks at any point, so nothing overflows (see
+  "Design polish").
 - **Row padding.** A row is 12px block and `--nx-card-padding` (16px) inline,
   with a `border-default` divider. The last row has no divider. Sodium used the
   hairline color for dividers. Carbon has no hairline token.
@@ -814,8 +815,9 @@ ports Sodium's named exports, Radix primitives and props. `close-icon.tsx` and
   description against the footer rule.
 - **Title type.** The recipe gives no Dialog title size. The title uses the
   title role, `--nx-typography-font-title`: Inter 600 at 16/24px, as Card's
-  title does. Titles wrap, balance their lines and break long words anywhere.
-  Nothing truncates. Sodium's `truncate` is gone.
+  title does. Titles wrap, balance their lines and hyphenate where the
+  platform can. Other long words break anywhere. Nothing truncates. Sodium's
+  `truncate` is gone.
 - **Header row.** The header is a grid. Row 1 holds the title, the meta and the
   close action. The title takes the free width, and the meta and close action
   take columns of their own. The title and meta share their first baseline.
@@ -1107,8 +1109,8 @@ ports Sodium's named exports, Radix primitives and props. `close-icon.tsx` and
   above the runs. The title, rail and trigger follow the viewport, because they
   are the page shell. The run strip wraps with its own width.
 - **Page title.** The title uses the heading type. At 320px with 200% text the
-  word "diagnostics" is wider than the page. It breaks at a dictionary point
-  with a hyphen (see "Design polish").
+  word "diagnostics" is wider than the page. It breaks at the soft hyphen
+  written into the title, with a drawn hyphen (see "Design polish").
 - **Lab classes in Storybook.** `.storybook/preview.css` adds
   `@source '../lab'`, so the screen's classes compile in Storybook as they do
   in the lab.
@@ -1123,9 +1125,12 @@ rulings sit in the plan workspace, outside the repository.
 - **Round 1, foundation: layout, type, color and depth.** Skills:
   `emil-design-foundations`, `emil-typography`, `emil-color` and
   `emil-surfaces`. 25 findings: 10 fixed, 15 rejected. Four rejections follow
-  the project rules: no environment queries and only Baseline widely available
-  features. Nine follow a value the recipe states. One follows the color
-  floors and the recipe. One repeats a call Tasks 10 and 13 settled.
+  the project rules: no environment queries, only Baseline widely available
+  features, and font smoothing stays an explicit user preference, off by
+  default. Nine follow a value the recipe states. One follows the color floors
+  and the recipe. One repeats a call Tasks 10 and 13 settled. The round's
+  review added hyphenation to Card and Dialog titles and moved the page title
+  to a soft hyphen.
 
 ### Round 1 fixes
 
@@ -1137,6 +1142,14 @@ rulings sit in the plan workspace, outside the repository.
 - **Balanced titles.** The recipe gives no wrap style. Card and Dialog titles
   use `text-wrap: balance`, so a wrapped title never strands one short word on
   its last line. `text-wrap: balance` is Baseline widely available. Skill:
+  `emil-typography`.
+- **Hyphenated titles.** Card and Dialog titles hold the caller's text, so
+  they set `hyphens: auto`. A word too wide for the title then breaks at a
+  dictionary point with a hyphen. This is one code path, with no query.
+  Automatic hyphenation needs the platform's dictionaries and the host's
+  `lang`. Without either, a long word breaks at any point, as it did before.
+  No story covers it, because the break depends on the platform's
+  dictionaries. A story would pass on one machine and fail on another. Skill:
   `emil-typography`.
 - **Description measure.** The recipe gives no line length. A description in
   a large Dialog ran to about 90 characters a line, and more in a wide Card.
@@ -1151,11 +1164,14 @@ rulings sit in the plan workspace, outside the repository.
   panel's inner radius, `--nx-overlay-inner-radius`: 8px less the 1px edge, as
   Card's slots do. Skill: `emil-surfaces`.
 - **Page title.** At 320px with 200% text "diagnostics" is wider than the
-  page. It broke as "diagnostic" and a lone "s". The title now sets
-  `hyphens: auto` and balances its lines, so it reads "Project", "diag-" and
-  "nostics". The lab page declares `lang="en"`. `hyphens` is Baseline widely
-  available. The emergency break stays for a word with no dictionary point.
-  Skill: `emil-typography`.
+  page. It broke as "diagnostic" and a lone "s". The title is fixture text, so
+  it carries a soft hyphen: "diag", a soft hyphen, "nostics". It now reads
+  "Project", "diag-" and "nostics", the same on every platform. It balances
+  its lines, so it does not break inside the word where the whole word fits.
+  The title sets no `hyphens: auto`, because automatic hyphenation needs the
+  platform's dictionaries and the host's `lang`. Chromium on Linux and Windows
+  gets its dictionaries through its component updater, and Playwright starts
+  Chromium with the updater off. Skill: `emil-typography`.
 - **Lab headings.** The gallery's page, mode and section headings kept the
   browser's sizes and bold weight on the scope's 20px line. At 200% text the
   page title was 56px on a 40px line. They now use the heading, title and
@@ -1163,9 +1179,13 @@ rulings sit in the plan workspace, outside the repository.
   `emil-typography`.
 - **Coral marks the action.** The recipe reserves coral for the principal
   action. The lab's pressed options used the coral `default` Button, so the
-  "Dark" option was the loudest thing on the run list. A pressed option is now
-  `secondary` and the others `ghost`, as the rail marks its current link.
-  Coral shows only on the Dialog's Save. Skill: `emil-design-foundations`.
+  "Dark" option was the loudest thing on the run list. A pressed option and
+  the rail's current link are now `outline` Buttons, and the others `ghost`.
+  The cue is the `control-border` edge, which reaches 3:1 on the page in both
+  modes. A `secondary` fill and edge stayed under 1.7:1, too faint to mark the
+  state. On the screen, coral shows only on the Dialog's Save. The gallery
+  still shows `default` Buttons on purpose, as it lists every variant. Skill:
+  `emil-design-foundations`.
 - **Empty run list.** "No runs yet." now says when runs appear. The screen has
   no action that starts a run, so it explains instead. Skill:
   `emil-design-foundations`.
