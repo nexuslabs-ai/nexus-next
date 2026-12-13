@@ -1,12 +1,17 @@
 import type { CourseArtName, CourseImage } from './course-fixture.ts';
 
 // Original geometric drawings on a 160 by 90 (16:9) grid, painted only with
-// the scope's color tokens, so each follows the brand and the mode.
+// the scope's color tokens, so each follows the brand and the mode. The
+// neutral washes swap their light-to-dark order between modes, so every shade
+// is the action text color (dark in both modes) over what lies below it, or
+// the pressed action fill over the action fill.
 const paperClasses = 'nx:[fill:var(--nx-color-muted)]';
 const ruleClasses =
   'nx:[fill:none] nx:[stroke:var(--nx-color-border-default)] nx:[stroke-width:1]';
-const groundClasses = 'nx:[fill:var(--nx-color-background-hover)]';
-const shadowClasses = 'nx:[fill:var(--nx-color-background-active)]';
+const groundClasses =
+  'nx:[fill:var(--nx-color-primary-foreground)] nx:[fill-opacity:0.12]';
+const shadowClasses =
+  'nx:[fill:var(--nx-color-primary-foreground)] nx:[fill-opacity:0.4]';
 const brandClasses = 'nx:[fill:var(--nx-color-primary-background)]';
 const brandShadeClasses = 'nx:[fill:var(--nx-color-primary-background-active)]';
 const lampClasses =
@@ -15,7 +20,7 @@ const strokeClasses =
   'nx:[fill:none] nx:[stroke:var(--nx-color-primary-subtle-foreground)] nx:[stroke-width:4] nx:[stroke-linecap:round] nx:[stroke-linejoin:round]';
 const marginClasses =
   'nx:[fill:none] nx:[stroke:var(--nx-color-primary-background)] nx:[stroke-width:2]';
-const tipClasses = 'nx:[fill:var(--nx-color-foreground)]';
+const tipClasses = 'nx:[fill:var(--nx-color-primary-foreground)]';
 const svgClasses = 'nx:block nx:h-full nx:w-full';
 
 const RULED_LINES = [18, 36, 54, 72];

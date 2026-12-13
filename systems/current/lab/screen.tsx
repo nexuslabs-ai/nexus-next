@@ -231,32 +231,68 @@ function StepLabel({ progress }: { progress: Lesson['progress'] }) {
   return null;
 }
 
-/** The numbered lessons. Each is a toggle; the pressed one is the chosen lesson. */
+/** Arrow keys and the step each takes through the lessons. */
+const ARROW_STEPS: Record<string, number> = {
+  ArrowRight: 1,
+  ArrowDown: 1,
+  ArrowLeft: -1,
+  ArrowUp: -1,
+};
+
+/**
+ * The numbered lessons, as a radio group: the checked lesson is the one the
+ * next action and the goal apply to. It is the group's one Tab stop, and the
+ * arrow keys move to the next or previous lesson and check it, wrapping at
+ * the ends.
+ */
 function LessonStrip({
   lessons,
-  selectedId,
-  onSelect,
+  chosenId,
+  onChoose,
 }: {
   lessons: Lesson[];
-  selectedId: string | null;
-  onSelect: (lessonId: string) => void;
+  chosenId: string | null;
+  onChoose: (lessonId: string) => void;
 }) {
+  const tabStopId = chosenId ?? lessons[0]?.id;
+
+  function moveChoice(event: React.KeyboardEvent<HTMLButtonElement>) {
+    const step = ARROW_STEPS[event.key];
+    if (!step) return;
+    event.preventDefault();
+    const radios = [
+      ...(event.currentTarget
+        .closest('[role="radiogroup"]')
+        ?.querySelectorAll<HTMLButtonElement>('[role="radio"]') ?? []),
+    ];
+    const from = radios.indexOf(event.currentTarget);
+    const to = (from + step + radios.length) % radios.length;
+    const lesson = lessons[to];
+    if (!lesson) return;
+    onChoose(lesson.id);
+    radios[to]?.focus();
+  }
+
   return (
     <div className="nx:@container">
-      <ol aria-label="Lessons" className={stripClasses}>
+      <ol role="radiogroup" aria-label="Lessons" className={stripClasses}>
         {lessons.map((lesson) => {
-          const selected = lesson.id === selectedId;
+          const chosen = lesson.id === chosenId;
           return (
             <li
               key={lesson.id}
+              role="none"
               data-progress={lesson.progress}
               className={stepItemClasses}
             >
               <Button
-                variant={selected ? 'secondary' : 'ghost'}
-                aria-pressed={selected}
+                role="radio"
+                aria-checked={chosen}
+                tabIndex={lesson.id === tabStopId ? 0 : -1}
+                variant={chosen ? 'secondary' : 'ghost'}
                 aria-current={lesson.progress === 'active' ? 'step' : undefined}
-                onClick={() => onSelect(lesson.id)}
+                onClick={() => onChoose(lesson.id)}
+                onKeyDown={moveChoice}
               >
                 <span className={stepClasses}>
                   <span className={markerClasses[lesson.progress]}>
@@ -455,17 +491,18 @@ function CourseCard({
   course: Course;
   saveGoal: CourseOverviewProps['saveGoal'];
 }) {
-  const [selectedId, setSelectedId] = useState<string | null>(null);
-  const [goals, setGoals] = useState<Record<string, string>>({});
-  const [goalSaved, setGoalSaved] = useState(false);
-  const [resumed, setResumed] = useState<Lesson | null>(null);
   const anchor = courseAnchor(course);
   const titleId = courseTitleId(anchor);
   const nextLesson = course.lessons.find(
     (lesson) => lesson.progress !== 'completed'
   );
-  const target =
-    course.lessons.find((lesson) => lesson.id === selectedId) ?? nextLesson;
+  // The current lesson is checked at first, so the shown choice is always
+  // the one Continue lesson and the goal act on.
+  const [chosenId, setChosenId] = useState(nextLesson?.id ?? null);
+  const [goals, setGoals] = useState<Record<string, string>>({});
+  const [goalSaved, setGoalSaved] = useState(false);
+  const [resumed, setResumed] = useState<Lesson | null>(null);
+  const target = course.lessons.find((lesson) => lesson.id === chosenId);
 
   function recordGoal(lessonId: string, goal: string) {
     setGoals((saved) => ({ ...saved, [lessonId]: goal }));
@@ -493,8 +530,8 @@ function CourseCard({
           </div>
           <LessonStrip
             lessons={course.lessons}
-            selectedId={selectedId}
-            onSelect={setSelectedId}
+            chosenId={chosenId}
+            onChoose={setChosenId}
           />
           {nextLesson && target ? (
             <div className={actionStackClasses}>

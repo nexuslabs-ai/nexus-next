@@ -76,11 +76,29 @@ function courseCard(canvasElement: HTMLElement, title: string) {
   return within(canvasElement).getByRole('region', { name: title });
 }
 
-/** A lesson's control in the strip, named from its number. */
+/** A lesson's radio in the strip, named from its number. */
 function lessonControl(card: HTMLElement, number: number) {
-  return within(card).getByRole('button', {
+  return within(card).getByRole('radio', {
     name: new RegExp(`^Lesson ${number}\\b`),
   });
+}
+
+/** The card's checked lessons, and the lessons in the Tab order. */
+function lessonChoice(card: HTMLElement) {
+  const radios = within(card).getAllByRole('radio');
+  return {
+    checked: radios.filter(
+      (radio) => radio.getAttribute('aria-checked') === 'true'
+    ),
+    tabStops: radios.filter((radio) => radio.tabIndex === 0),
+  };
+}
+
+/** Checks that `lesson` is the one checked lesson and the group's one Tab stop. */
+async function expectChosen(card: HTMLElement, lesson: HTMLElement) {
+  const { checked, tabStops } = lessonChoice(card);
+  await expect(checked).toEqual([lesson]);
+  await expect(tabStops).toEqual([lesson]);
 }
 
 const steps = [
@@ -160,10 +178,11 @@ function Framed(args: CourseOverviewProps) {
 
 /** Checks each lesson's progress: a marker, and its label and check. */
 async function expectProgress(card: HTMLElement) {
-  const items = within(card).getAllByRole('listitem');
-  await expect(items).toHaveLength(5);
-  for (const [index, item] of items.entries()) {
-    const control = within(item).getByRole('button');
+  const controls = within(card).getAllByRole('radio');
+  await expect(controls).toHaveLength(5);
+  const items = controls.map((control) => control.closest('li') as HTMLElement);
+  for (const [index, control] of controls.entries()) {
+    const item = items[index]!;
     const marker = within(control).getByText(String(index + 1));
     await expect(marker).toHaveTextContent(`Lesson ${index + 1}`);
     await expect(box(marker).width).toBeGreaterThanOrEqual(32);
@@ -225,8 +244,10 @@ async function expectGoalSaved(card: HTMLElement) {
 }
 
 /**
- * The recipe's flow with the pointer: choose lesson 3, open the goal Dialog,
- * save, fail, save again, succeed, then resume the lesson.
+ * The recipe's flow with the pointer: choose lesson 3, the current lesson,
+ * open the goal Dialog, save, fail, save again, succeed, then resume it.
+ * Lesson 3 is checked at first, so the walk moves the choice to lesson 4 and
+ * back, and the step fails if choosing does nothing.
  */
 export const ProvingFlow: Story = {
   play: async ({ canvasElement, args }) => {
@@ -239,15 +260,15 @@ export const ProvingFlow: Story = {
     );
     await expectProgress(card);
     const lesson = lessonControl(card, 3);
-    await expect(lesson).toHaveAttribute('aria-pressed', 'false');
+    await expectChosen(card, lesson);
     reached.push('overview');
 
+    const next = lessonControl(card, 4);
+    await userEvent.click(next);
+    await expectChosen(card, next);
+    await expect(lesson).toHaveAttribute('aria-current', 'step');
     await userEvent.click(lesson);
-    await expect(lesson).toHaveAttribute('aria-pressed', 'true');
-    const pressed = within(card)
-      .getAllByRole('button')
-      .filter((button) => button.getAttribute('aria-pressed') === 'true');
-    await expect(pressed).toEqual([lesson]);
+    await expectChosen(card, lesson);
     reached.push('lesson chosen');
 
     await userEvent.click(
@@ -318,7 +339,10 @@ export const ProvingFlow: Story = {
   },
 };
 
-/** The same walk with Tab, Enter, Space and Escape on the real keyboard. */
+/**
+ * The same walk on the real keyboard: Tab, the arrow keys in the lesson
+ * group, Enter, Space and Escape.
+ */
 export const KeyboardFlow: Story = {
   tags: testOnlyTags,
   play: async ({ canvasElement, args }) => {
@@ -327,12 +351,18 @@ export const KeyboardFlow: Story = {
     const calls = holdSaves(args.saveGoal);
     const card = courseCard(canvasElement, 'Drawing light and shadow');
     const lesson = lessonControl(card, 3);
-    await expect(lesson).toHaveAttribute('aria-pressed', 'false');
+    await expectChosen(card, lesson);
     reached.push('overview');
 
+    // The checked lesson is the group's Tab stop. Arrows move and check.
     await tabTo(lesson);
-    await keyboard.keyboard(' ');
-    await expect(lesson).toHaveAttribute('aria-pressed', 'true');
+    await keyboard.keyboard('{ArrowRight}');
+    const next = lessonControl(card, 4);
+    await expect(next).toHaveFocus();
+    await expectChosen(card, next);
+    await keyboard.keyboard('{ArrowLeft}');
+    await expect(lesson).toHaveFocus();
+    await expectChosen(card, lesson);
     reached.push('lesson chosen');
 
     const trigger = within(card).getByRole('button', {
@@ -506,6 +536,7 @@ export const NoEnrolledCourses: Story = {
       within(card).getByRole('button', { name: 'Browse courses' })
     ).toBeVisible();
     await expect(canvas.queryAllByRole('list')).toHaveLength(0);
+    await expect(canvas.queryAllByRole('radiogroup')).toHaveLength(0);
     await expect(canvas.queryAllByRole('region')).toHaveLength(0);
   },
 };
@@ -529,14 +560,19 @@ export const CompletedCourse: Story = {
   args: { courses: [completedCourse] },
   play: async ({ canvasElement }) => {
     const card = courseCard(canvasElement, completedCourse.title);
-    const items = within(card).getAllByRole('listitem');
-    await expect(items).toHaveLength(completedCourse.lessons.length);
-    for (const item of items) {
-      await expect(item).toHaveAttribute('data-progress', 'completed');
-      await expect(within(item).getByRole('button')).toHaveTextContent(
-        /Completed$/
+    const radios = within(card).getAllByRole('radio');
+    await expect(radios).toHaveLength(completedCourse.lessons.length);
+    for (const radio of radios) {
+      await expect(radio.closest('li')).toHaveAttribute(
+        'data-progress',
+        'completed'
       );
+      await expect(radio).toHaveTextContent(/Completed$/);
     }
+    // No lesson is current, so none is checked and the first is the Tab stop.
+    const { checked, tabStops } = lessonChoice(card);
+    await expect(checked).toHaveLength(0);
+    await expect(tabStops).toEqual([radios[0]]);
     const done = within(card).getByText('Course completed');
     await expect(getComputedStyle(done).color).toBe(
       scopeColor(done, 'success-subtle-foreground')
@@ -594,10 +630,13 @@ export const LessonStripStacks: Story = {
   render: (args) => <Framed {...args} />,
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
-    const strip = canvas.getByRole('list', { name: 'Lessons' });
-    const items = within(strip).getAllByRole('listitem');
-    await expect(items).toHaveLength(5);
-    const controls = items.map((item) => within(item).getByRole('button'));
+    const strip = canvas.getByRole('radiogroup', { name: 'Lessons' });
+    await expect(strip.tagName).toBe('OL');
+    const controls = within(strip).getAllByRole('radio');
+    await expect(controls).toHaveLength(5);
+    const items = controls.map(
+      (control) => control.closest('li') as HTMLElement
+    );
     const frame = canvas.getByTestId('frame');
 
     await stripContainerAt(frame, strip, 640);
@@ -626,6 +665,95 @@ export const LessonStripStacks: Story = {
       (control) => control.getAttribute('aria-current') === 'step'
     );
     await expect(current).toEqual([controls[2]]);
+  },
+};
+
+/**
+ * The checked lesson is what the actions use: with lesson 4 chosen, the goal
+ * Dialog, the saved goal and Continue lesson all name lesson 4.
+ */
+export const ChosenLessonDrivesActions: Story = {
+  play: async ({ canvasElement, args }) => {
+    const calls = holdSaves(args.saveGoal);
+    const card = courseCard(canvasElement, 'Drawing light and shadow');
+    const chosen = lessonControl(card, 4);
+    await userEvent.click(chosen);
+    await expectChosen(card, chosen);
+    await expect(lessonControl(card, 3)).toHaveAttribute(
+      'aria-current',
+      'step'
+    );
+
+    await userEvent.click(
+      within(card).getByRole('button', { name: 'Set learning goal' })
+    );
+    const dialog = await page.findByRole('dialog', {
+      name: 'Set learning goal',
+    });
+    await expect(dialog).toHaveAccessibleDescription(
+      'For lesson 4: Reflected light.'
+    );
+    const field = within(dialog).getByRole('textbox', {
+      name: 'Learning goal',
+    });
+    await userEvent.type(field, GOAL);
+    await userEvent.click(within(dialog).getByRole('button', { name: 'Save' }));
+    await expect(calls).toHaveLength(1);
+    await expect(call(calls, 0)).toMatchObject({
+      lessonId: 'reflected-light',
+      goal: GOAL,
+    });
+    call(calls, 0).resolve();
+    await waitFor(() => expect(dialog).not.toBeInTheDocument());
+    await expectGoalSaved(card);
+
+    await userEvent.click(
+      within(card).getByRole('button', { name: 'Continue lesson' })
+    );
+    await expect(within(card).getByRole('status')).toHaveTextContent(
+      'Resuming lesson 4: Reflected light'
+    );
+  },
+};
+
+/**
+ * The lessons are a radio group with one Tab stop, the checked lesson. Right
+ * and Down move to the next lesson and check it, Left and Up to the previous
+ * one, wrapping at the ends.
+ */
+export const LessonGroupKeyboard: Story = {
+  tags: testOnlyTags,
+  args: { courses: [enrolledCourses[0]!] },
+  play: async ({ canvasElement }) => {
+    const keyboard = await realKeyboard();
+    const card = courseCard(canvasElement, 'Drawing light and shadow');
+    const group = within(card).getByRole('radiogroup', { name: 'Lessons' });
+    const radios = within(group).getAllByRole('radio');
+    await expect(radios).toHaveLength(5);
+
+    await tabTo(radios[2]!);
+    await expectChosen(card, radios[2]!);
+    const moves: [key: string, lands: number][] = [
+      ['{ArrowRight}', 3],
+      ['{ArrowDown}', 4],
+      ['{ArrowRight}', 0],
+      ['{ArrowLeft}', 4],
+      ['{ArrowUp}', 3],
+    ];
+    await expect(moves).toHaveLength(5);
+    for (const [key, lands] of moves) {
+      await keyboard.keyboard(key);
+      await expect(radios[lands], key).toHaveFocus();
+      await expectChosen(card, radios[lands]!);
+    }
+
+    // Tab leaves the group, and Shift+Tab comes back to the checked lesson.
+    await keyboard.tab();
+    await expect(
+      within(card).getByRole('button', { name: 'Continue lesson' })
+    ).toHaveFocus();
+    await keyboard.tab({ shift: true });
+    await expect(radios[3]).toHaveFocus();
   },
 };
 
