@@ -15,6 +15,8 @@ export type ColorMove = {
   from: string;
   to: string;
   distance: number;
+  /** `fixer` when the contrast fixer changed the rule's output, `rule` when the rule output stands. */
+  movedBy: 'fixer' | 'rule';
 };
 
 type RecipePalette = Record<Mode, Record<string, string>>;
@@ -86,6 +88,7 @@ function modeMoves(
         recipe
       );
       const to = color(generated, token);
+      const fixerMoved = distance(color(ruleOutput, token), to) > 0;
       return {
         brand,
         mode,
@@ -94,6 +97,7 @@ function modeMoves(
         from,
         to,
         distance: distance(from, to),
+        movedBy: fixerMoved ? ('fixer' as const) : ('rule' as const),
       };
     })
     .filter((move) => move.distance >= VISIBLE);
@@ -118,6 +122,17 @@ export function comparedCount(): number {
   );
 }
 
+/** Throws when `compared` is not every token × mode × brand. Returns the tokens per mode. */
+function tokensPerMode(compared: number): number {
+  const perMode = MODES.map((mode) => Object.keys(rules[mode]).length);
+  const tokens = perMode[0] ?? 0;
+  if (perMode.some((count) => count !== tokens) || compared !== comparedCount())
+    throw new Error(
+      `summary: compared ${compared} colors, but ${perMode.join(' and ')} tokens × ${MODES.length} modes × ${brands.length} brands do not match`
+    );
+  return tokens;
+}
+
 /** A Markdown table laid out as Prettier lays it out. `right` columns align right. */
 function table(header: string[], rows: string[][], right: number[]): string {
   const widths = header.map((cell, i) =>
@@ -137,7 +152,7 @@ function table(header: string[], rows: string[][], right: number[]): string {
   return [line(header), line(alignment), ...rows.map(line)].join('\n');
 }
 
-/** The color summary `generate.mjs` writes into `GAPS.md`. */
+/** The color table `generate.mjs` writes into `GAPS.md`. */
 export function movesMarkdown(moves: ColorMove[], compared: number): string {
   const rows = moves.map((move) => [
     move.brand,
@@ -149,11 +164,40 @@ export function movesMarkdown(moves: ColorMove[], compared: number): string {
     move.distance.toFixed(4),
   ]);
   const header = ['Brand', 'Mode', 'Token', 'Reference', 'From', 'To', 'ΔE'];
-  const perMode = MODES.map((mode) => Object.keys(rules[mode]).length);
-  const tokens = perMode[0];
-  if (perMode.some((count) => count !== tokens) || compared !== comparedCount())
-    throw new Error(
-      `summary: compared ${compared} colors, but ${perMode.join(' and ')} tokens × ${MODES.length} modes × ${brands.length} brands do not match`
-    );
-  return `${table(header, rows, [6])}\n\nCompared ${compared} colors (${tokens} tokens × ${MODES.length} modes × ${brands.length} brands); ${moves.length} differ by 0.02 or more.`;
+  const tokens = tokensPerMode(compared);
+  return `${table(header, rows, [6])}\n\nCompared ${compared} colors (${tokens} tokens × ${MODES.length} modes × ${brands.length} brands). ${moves.length} differ by 0.02 or more.`;
+}
+
+/** `items` joined as prose: "a, b and c". */
+function prose(items: string[]): string {
+  if (items.length < 2) return items.join('');
+  return `${items.slice(0, -1).join(', ')} and ${items[items.length - 1]}`;
+}
+
+/** `text` broken into lines of at most 80 characters, as the rest of `GAPS.md` is. */
+function wrap(text: string): string {
+  const lines: string[] = [];
+  let line = '';
+  for (const word of text.split(' ')) {
+    if (line && line.length + 1 + word.length > 80) {
+      lines.push(line);
+      line = word;
+    } else {
+      line = line ? `${line} ${word}` : word;
+    }
+  }
+  return [...lines, line].join('\n');
+}
+
+/** The color sentence `generate.mjs` writes into the summary of `GAPS.md`. */
+export function summaryMarkdown(moves: ColorMove[], compared: number): string {
+  const tokens = tokensPerMode(compared);
+  const byBrand = brands.map(
+    ({ name }) =>
+      `${name} ${moves.filter((move) => move.brand === name).length}`
+  );
+  const fixer = moves.filter((move) => move.movedBy === 'fixer').length;
+  return wrap(
+    `Of the ${compared} generated colors (${tokens} tokens × ${MODES.length} modes × ${brands.length} brands), ${moves.length} sit 0.02 or more in OKLab from their reference. By brand, that is ${prose(byBrand)}. The contrast fixer moved ${fixer} of them, and ${moves.length - fixer} are rule outputs.`
+  );
 }

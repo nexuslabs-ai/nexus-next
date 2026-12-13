@@ -168,6 +168,11 @@ export const EditWithPointer: Story = {
         .columnGap
     ).toBe('8px');
 
+    // Before any save, the status line says none has happened.
+    await expect(canvas.getByRole('status')).toHaveTextContent(
+      'No labels saved yet.'
+    );
+
     const filter = canvas.getByRole('textbox', { name: 'Filter runs' });
     await expect(filter).toHaveAttribute('spellcheck', 'false');
     await userEvent.type(filter, '8f3a');

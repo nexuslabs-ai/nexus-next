@@ -91,7 +91,11 @@ const transparent = 'rgba(0, 0, 0, 0)';
 
 export const TypeEmail: Story = {
   tags: ['docs'],
-  args: { type: 'email', placeholder: 'email@example.com' },
+  args: {
+    type: 'email',
+    'aria-label': 'Email',
+    placeholder: 'email@example.com',
+  },
   play: async ({ canvasElement }) => {
     const input = within(canvasElement).getByRole('textbox');
     await expect(input).toHaveAttribute('type', 'email');
@@ -591,7 +595,11 @@ export const TypeFile: Story = {
 };
 
 export const SizeSmall: Story = {
-  args: { size: 'sm', placeholder: 'Small input' },
+  args: {
+    size: 'sm',
+    'aria-label': 'Run label',
+    placeholder: 'Nightly export',
+  },
   play: async ({ canvasElement }) => {
     const input = within(canvasElement).getByRole('textbox');
     await expect(input.getBoundingClientRect().height).toBe(36);
@@ -599,7 +607,11 @@ export const SizeSmall: Story = {
 };
 
 export const SizeLarge: Story = {
-  args: { size: 'lg', placeholder: 'Large input' },
+  args: {
+    size: 'lg',
+    'aria-label': 'Run label',
+    placeholder: 'Nightly export',
+  },
   play: async ({ canvasElement }) => {
     const input = within(canvasElement).getByRole('textbox');
     await expect(input.getBoundingClientRect().height).toBe(48);

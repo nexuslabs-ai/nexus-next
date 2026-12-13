@@ -9,11 +9,17 @@ adds its own.
 
 ### Colors that differ from the recipe
 
-25 of the 256 generated colors sit 0.02 or more in OKLab from their reference.
-21 are text colors the contrast fixer moves to reach their floors: the same
-five for every brand, plus blue's light link. The other 4 are coral's dark
-action colors, which the rules set on purpose. "Color moves" lists all 25, and
-"Colors the fixer moves" names the pair behind each move.
+<!-- generated:color-summary:start -->
+
+Of the 256 generated colors (32 tokens × 2 modes × 4 brands), 25 sit 0.02 or
+more in OKLab from their reference. By brand, that is coral 9, navy 5, blue 6
+and violet 5. The contrast fixer moved 21 of them, and 4 are rule outputs.
+
+<!-- generated:color-summary:end -->
+
+"Color moves" lists every one. "Colors the fixer moves" names the pair behind
+each coral text move. "Dark brand tints" and "Dark pressed action" explain
+coral's dark action colors.
 
 ### Parts and values the agent invented
 
@@ -100,7 +106,7 @@ coral row.
 | violet | dark  | `error-subtle-foreground`   | recipe    | `#ffacb4` | `oklch(0.8652 0.0734 13.095)`  | 0.0457 |
 | violet | dark  | `muted-foreground`          | recipe    | `#acb8c8` | `oklch(0.8579 0.0264 255.586)` | 0.0796 |
 
-Compared 256 colors (32 tokens × 2 modes × 4 brands); 25 differ by 0.02 or more.
+Compared 256 colors (32 tokens × 2 modes × 4 brands). 25 differ by 0.02 or more.
 
 <!-- generated:color-moves:end -->
 
@@ -1480,15 +1486,15 @@ rulings sit in the plan workspace, outside the repository.
   names it, as it names the Dialog close.
 
 - **Round 4, cleaning up after the agent.** Skills: `emil-unslop-design` and
-  `emil-unslop-writing`. 47 findings: 32 fixed, 15 rejected. One is the Main
+  `emil-unslop-writing`. 43 findings: 33 fixed, 10 rejected. One is the Main
   session's busy-cursor decision for every system, with a commit of its own.
-  Eight rejections follow a choice the recipe states: dark first, Inter, coral,
-  the Dialog's edge and shadow, mono identifiers, section headings, status
-  washes, and the saved status line, which Task 13 also settled. Two follow the
-  binding entry style and the repo's docs voice. One keeps the generated color
-  block exactly as the generator writes it. Four are not defects here. Two
-  sweeps found nothing, a table cell's semicolon joins no clauses, and specimen
-  labels name what a grid shows.
+  Seven rejections follow a choice the recipe states. They are dark first,
+  Inter, coral, the Dialog's edge and shadow, mono identifiers, section
+  headings and status washes. One more is the saved status line, which the
+  recipe and Task 13 settled. Two follow project rules, the binding entry
+  style and the repo's docs voice. Four checks found nothing to fix. They
+  covered vocabulary and punctuation, a semicolon in a table cell, specimen
+  labels in grids and the rendered screens.
 
 ### Round 4 fixes
 
@@ -1499,18 +1505,25 @@ rulings sit in the plan workspace, outside the repository.
   session decision for every system.
 - **Summary.** The summary ran to 93 lines. It now fits one screen. The
   generated color table moved to "Color moves", right after the summary,
-  unchanged and between its markers. The summary keeps its count and says
-  which colors move and why. The open items are one sentence. Skill:
+  between its markers. The open items are one sentence. Skill:
   `emil-unslop-writing`.
+- **Generated color summary.** `generate.mjs` also writes the summary's color
+  sentence, between its own markers. It gives how many colors it compared and
+  moved, and the count per brand. It also says how many the fixer moved and
+  how many are rule outputs. `check` fails when either block is stale or a marker is missing.
+  `keeps the GAPS.md summary sentence fresh` covers the sentence, and another
+  test checks that its counts add up. The table's count line is now two
+  sentences. Reason: the round's review, so no figure in the summary is
+  written by hand.
 - **Story copy.** The Card, Dialog, Button, Input and InputGroup stories used
-  template copy: placeholder titles, Lorem ipsum, a profile form, terms of
-  service, a sign-in card, revenue figures, a newsletter signup and title-case
-  labels. They now show runs, pipelines and a warehouse connection, in
+  template copy. It included placeholder titles, Lorem ipsum, a profile form,
+  terms of service, a sign-in card, revenue figures, a newsletter signup and
+  title-case labels. They now show runs, pipelines and a warehouse connection, in
   sentence case. `LoginCard` is now `FormInCard`. Each query moved with its
   text and keeps its intent. Skills: `emil-unslop-writing` and
   `emil-unslop-design`.
-- **Field names in Input stories.** Several Input stories named a field only by
-  its placeholder. Each now has an `aria-label`. Reason: the recipe says a
+- **Field names in Input stories.** Every Input story that named a field only
+  by its placeholder now gives it an `aria-label`. Reason: the recipe says a
   placeholder is never the only label.
 - **Icons.** The gallery's "Next step" and its icon-only Copy buttons drew a
   plus. They now draw an arrow and a copy glyph. A rocket in the Button
@@ -1518,7 +1531,7 @@ rulings sit in the plan workspace, outside the repository.
   saves. The lab's and the stories' glyphs all draw a 1.5 stroke. Skill:
   `emil-unslop-design`.
 - **Lab copy.** The saved status starts as "No labels saved yet.", the verb
-  its messages use. The edit Dialog's description no longer repeats where the
+  its messages use. `EditWithPointer` reads it before the first edit. The edit Dialog's description no longer repeats where the
   label shows, which the hint below the field says. The gallery's Card and
   Dialog descriptions say what the warehouse connection does, not how the
   specimen behaves. Skill: `emil-unslop-writing`.
