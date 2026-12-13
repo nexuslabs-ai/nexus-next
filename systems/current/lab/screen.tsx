@@ -1,0 +1,671 @@
+import { useId, useRef, useState } from 'react';
+import { flushSync } from 'react-dom';
+
+import { Button } from '../components/button/button.tsx';
+import {
+  Card,
+  CardContent,
+  CardDescription,
+  CardMeta,
+  CardTitle,
+} from '../components/card/card.tsx';
+import {
+  Dialog,
+  DialogBody,
+  DialogClose,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+  DialogTrigger,
+} from '../components/dialog/dialog.tsx';
+import { Input } from '../components/input/input.tsx';
+import { SystemScope } from '../scope/scope.tsx';
+
+import { CourseArt } from './course-art.tsx';
+import {
+  completedCourse,
+  type Course,
+  type CourseImage,
+  enrolledCourses,
+  type Lesson,
+} from './course-fixture.ts';
+import { initialTextSize, textPreferences, type TextSize } from './gallery.tsx';
+
+export type CourseOverviewProps = {
+  courses: Course[];
+  saveGoal: (lessonId: string, goal: string) => Promise<void>;
+};
+
+const screenCourses = [...enrolledCourses, completedCourse];
+const SAVE_DELAY_MS = 900;
+
+const toolbarClasses =
+  'nx:flex nx:flex-wrap nx:items-center nx:justify-between nx:[gap:var(--nx-spacing-2)] nx:[padding:var(--nx-spacing-2)_var(--nx-spacing-4)] nx:[border-block-end:var(--nx-borderwidth-default)_solid_var(--nx-color-border-default)]';
+const rowClasses =
+  'nx:flex nx:flex-wrap nx:items-center nx:[gap:var(--nx-control-gap)]';
+const shellClasses =
+  'nx:mx-auto nx:box-border nx:grid nx:w-full nx:max-w-[1120px] nx:grid-cols-1 nx:items-start nx:[gap:var(--nx-spacing-6)] nx:[padding:var(--nx-spacing-4)] nx:md:grid-cols-[240px_minmax(0,1fr)] nx:md:[padding:var(--nx-spacing-6)]';
+const sidebarClasses = 'nx:hidden nx:min-w-0 nx:md:block';
+const mainClasses =
+  'nx:flex nx:min-w-0 nx:flex-col nx:[gap:var(--nx-spacing-6)]';
+const headerClasses =
+  'nx:flex nx:flex-wrap nx:items-center nx:justify-between nx:[gap:var(--nx-spacing-3)]';
+const headingClasses =
+  'nx:m-0 nx:min-w-0 nx:[font:var(--nx-typography-font-heading)] nx:[letter-spacing:var(--nx-typography-letterspacing-heading)] nx:[overflow-wrap:anywhere]';
+const narrowOnlyClasses = 'nx:md:hidden';
+const linkListClasses =
+  'nx:m-0 nx:flex nx:list-none nx:flex-col nx:p-0 nx:[gap:var(--nx-spacing-1)]';
+const linkTextClasses = 'nx:w-full nx:min-w-0 nx:text-start';
+const courseListClasses = 'nx:grid nx:grid-cols-1 nx:[gap:var(--nx-spacing-6)]';
+const courseTextClasses = 'nx:grid nx:min-w-0 nx:[gap:var(--nx-spacing-1)]';
+const mediaClasses =
+  'nx:block nx:[aspect-ratio:var(--nx-media-ratio)] nx:[overflow:clip] nx:[background:var(--nx-color-muted)]';
+const placeholderClasses =
+  'nx:flex nx:flex-col nx:items-center nx:justify-center nx:text-center nx:[gap:var(--nx-spacing-2)] nx:[aspect-ratio:var(--nx-media-ratio)] nx:[padding:var(--nx-spacing-4)] nx:[background:var(--nx-color-muted)] nx:[color:var(--nx-color-muted-foreground)] nx:[font:var(--nx-typography-font-caption)]';
+const iconClasses = 'nx:shrink-0 nx:size-[var(--nx-icon-size-md)]';
+const stripClasses =
+  'nx:m-0 nx:flex nx:list-none nx:flex-col nx:items-start nx:p-0 nx:[gap:var(--nx-spacing-2)] nx:@min-[30rem]:flex-row nx:@min-[30rem]:flex-wrap nx:@min-[30rem]:items-stretch';
+const stepItemClasses = 'nx:flex nx:min-w-0 nx:max-w-full';
+const stepClasses =
+  'nx:flex nx:min-w-0 nx:items-center nx:text-start nx:[gap:var(--nx-spacing-3)]';
+const stepTextClasses = 'nx:flex nx:min-w-0 nx:flex-col';
+const stepLabelClasses =
+  'nx:inline-flex nx:items-center nx:[gap:var(--nx-spacing-1)] nx:[font:var(--nx-typography-font-caption)]';
+const markerBaseClasses =
+  'nx:inline-flex nx:shrink-0 nx:items-center nx:justify-center nx:box-border nx:rounded-full nx:[width:max(var(--nx-step-marker-size),1lh)] nx:[height:max(var(--nx-step-marker-size),1lh)] nx:[font:var(--nx-typography-font-label)]';
+const markerClasses: Record<Lesson['progress'], string> = {
+  completed: `${markerBaseClasses} nx:[border:var(--nx-borderwidth-default)_solid_transparent] nx:[background:var(--nx-color-success-subtle)] nx:[color:var(--nx-color-success-subtle-foreground)]`,
+  active: `${markerBaseClasses} nx:[border:var(--nx-borderwidth-strong)_solid_var(--nx-color-primary-subtle-foreground)]`,
+  upcoming: `${markerBaseClasses} nx:[border:var(--nx-borderwidth-default)_solid_var(--nx-color-control-border)]`,
+};
+const actionStackClasses = 'nx:flex nx:flex-col';
+const statusClasses = 'nx:flex nx:flex-col nx:items-start';
+const pillClasses =
+  'nx:inline-flex nx:items-center nx:[gap:var(--nx-spacing-2)] nx:[padding:var(--nx-spacing-1)_var(--nx-spacing-3)] nx:[border-radius:var(--nx-radius-control)] nx:[background:var(--nx-color-success-subtle)] nx:[color:var(--nx-color-success-subtle-foreground)] nx:[font:var(--nx-typography-font-label)]';
+const completedClasses = `${pillClasses} nx:self-start nx:[margin:0]`;
+const savedClasses = `${pillClasses} nx:[margin:var(--nx-spacing-3)_0_0]`;
+const resumeClasses =
+  'nx:[margin:var(--nx-spacing-3)_0_0] nx:[font:var(--nx-typography-font-body)] nx:[overflow-wrap:anywhere]';
+const emptyTextClasses = 'nx:grid nx:[gap:var(--nx-spacing-2)]';
+const fieldClasses = 'nx:flex nx:flex-col nx:[gap:var(--nx-spacing-2)]';
+const labelClasses =
+  'nx:[font:var(--nx-typography-font-label)] nx:[color:var(--nx-color-foreground)]';
+const hintClasses =
+  'nx:m-0 nx:[font:var(--nx-typography-font-caption)] nx:[color:var(--nx-color-muted-foreground)]';
+const alertClasses =
+  'nx:m-0 nx:flex nx:items-start nx:[gap:var(--nx-spacing-2)] nx:[padding:var(--nx-spacing-3)] nx:[border-radius:var(--nx-radius-control)] nx:[background:var(--nx-color-error-subtle)] nx:[color:var(--nx-color-error-subtle-foreground)] nx:[font:var(--nx-typography-font-body)]';
+const questionClasses =
+  'nx:[margin:0_auto_0_0] nx:[font:var(--nx-typography-font-label)] nx:[color:var(--nx-color-foreground)]';
+
+function Icon({ path }: { path: string }) {
+  return (
+    <svg
+      aria-hidden="true"
+      viewBox="0 0 16 16"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="1.5"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      className={iconClasses}
+    >
+      <path d={path} />
+    </svg>
+  );
+}
+const ArrowRightIcon = () => <Icon path="M2.5 8h11M9 3.5L13.5 8 9 12.5" />;
+const CheckIcon = () => <Icon path="M3 8.5l3 3 7-7" />;
+const MenuIcon = () => <Icon path="M2.5 4h11M2.5 8h11M2.5 12h11" />;
+const AlertIcon = () => (
+  <Icon path="M8 1.5a6.5 6.5 0 1 0 0 13a6.5 6.5 0 1 0 0-13zM8 4.5v4M8 11v.5" />
+);
+const MissingImageIcon = () => (
+  <Icon path="M2 3h12v10H2zM2 11l4-4 3 3 2-2 3 3M2 2l12 12" />
+);
+
+const courseAnchor = (course: Course) => `course-${course.id}`;
+const courseTitleId = (anchor: string) => `${anchor}-title`;
+const totalMinutes = (lessons: Lesson[]) =>
+  lessons.reduce((sum, lesson) => sum + lesson.minutes, 0);
+
+/** Focuses the element when it mounts. Stable, so it runs only then. */
+function focusOnMount(node: HTMLElement | null) {
+  node?.focus();
+}
+
+function CourseLinks({
+  courses,
+  onChoose,
+}: {
+  courses: Course[];
+  onChoose?: (event: React.MouseEvent<HTMLAnchorElement>) => void;
+}) {
+  return (
+    <ul className={linkListClasses}>
+      {courses.map((course) => (
+        <li key={course.id}>
+          <Button asChild variant="ghost" className="nx:w-full">
+            <a href={`#${courseAnchor(course)}`} onClick={onChoose}>
+              <span className={linkTextClasses}>{course.title}</span>
+            </a>
+          </Button>
+        </li>
+      ))}
+    </ul>
+  );
+}
+
+/** Below 768px, the course links in a Dialog. A chosen link focuses its course. */
+function CourseMenu({ courses }: { courses: Course[] }) {
+  const [open, setOpen] = useState(false);
+  const chosen = useRef<string | null>(null);
+
+  function choose(event: React.MouseEvent<HTMLAnchorElement>) {
+    event.preventDefault();
+    chosen.current = event.currentTarget.hash.slice(1);
+    setOpen(false);
+  }
+
+  function focusChosenCourse(event: Event) {
+    const anchor = chosen.current;
+    chosen.current = null;
+    if (!anchor) return;
+    event.preventDefault();
+    document.getElementById(courseTitleId(anchor))?.focus();
+  }
+
+  return (
+    <Dialog open={open} onOpenChange={setOpen}>
+      <DialogTrigger asChild>
+        <Button
+          variant="secondary"
+          startIcon={<MenuIcon />}
+          data-screen-dialog=""
+        >
+          Course menu
+        </Button>
+      </DialogTrigger>
+      <DialogContent size="sm" onCloseAutoFocus={focusChosenCourse}>
+        <DialogHeader>
+          <DialogTitle>Courses</DialogTitle>
+          <DialogDescription>Go to a course on this page.</DialogDescription>
+        </DialogHeader>
+        <DialogBody>
+          <CourseLinks courses={courses} onChoose={choose} />
+        </DialogBody>
+      </DialogContent>
+    </Dialog>
+  );
+}
+
+function CourseMedia({ image }: { image: CourseImage | null }) {
+  if (!image) {
+    return (
+      <div className={placeholderClasses}>
+        <MissingImageIcon />
+        Course image unavailable
+      </div>
+    );
+  }
+  return (
+    <div className={mediaClasses}>
+      <CourseArt image={image} />
+    </div>
+  );
+}
+
+function StepLabel({ progress }: { progress: Lesson['progress'] }) {
+  if (progress === 'completed') {
+    return (
+      <span className={stepLabelClasses}>
+        <CheckIcon />
+        Completed
+      </span>
+    );
+  }
+  if (progress === 'active') {
+    return <span className={stepLabelClasses}>Current</span>;
+  }
+  return null;
+}
+
+/** The numbered lessons. Each is a toggle; the pressed one is the chosen lesson. */
+function LessonStrip({
+  lessons,
+  selectedId,
+  onSelect,
+}: {
+  lessons: Lesson[];
+  selectedId: string | null;
+  onSelect: (lessonId: string) => void;
+}) {
+  return (
+    <div className="nx:@container">
+      <ol aria-label="Lessons" className={stripClasses}>
+        {lessons.map((lesson) => {
+          const selected = lesson.id === selectedId;
+          return (
+            <li
+              key={lesson.id}
+              data-progress={lesson.progress}
+              className={stepItemClasses}
+            >
+              <Button
+                variant={selected ? 'secondary' : 'ghost'}
+                aria-pressed={selected}
+                aria-current={lesson.progress === 'active' ? 'step' : undefined}
+                onClick={() => onSelect(lesson.id)}
+              >
+                <span className={stepClasses}>
+                  <span className={markerClasses[lesson.progress]}>
+                    <span className="nx:sr-only">Lesson </span>
+                    {lesson.number}
+                  </span>
+                  <span className={stepTextClasses}>
+                    <span>{lesson.title}</span>
+                    <StepLabel progress={lesson.progress} />
+                  </span>
+                </span>
+              </Button>
+            </li>
+          );
+        })}
+      </ol>
+    </div>
+  );
+}
+
+/**
+ * Sets a lesson's goal. Save shows its pending state, a failed save keeps the
+ * text and says what to do, and dismissing unsaved text asks first.
+ */
+function GoalDialog({
+  lesson,
+  savedGoal,
+  saveGoal,
+  onSaved,
+}: {
+  lesson: Lesson;
+  savedGoal: string;
+  saveGoal: CourseOverviewProps['saveGoal'];
+  onSaved: (lessonId: string, goal: string) => void;
+}) {
+  const id = useId();
+  const fieldRef = useRef<HTMLInputElement>(null);
+  const [open, setOpen] = useState(false);
+  const [draft, setDraft] = useState(savedGoal);
+  const [saving, setSaving] = useState(false);
+  const [failed, setFailed] = useState(false);
+  const [confirming, setConfirming] = useState(false);
+  const fieldId = `${id}-goal`;
+  const hintId = `${id}-hint`;
+  const errorId = `${id}-error`;
+  const questionId = `${id}-question`;
+
+  // Escape, Cancel, the close control and the scrim all ask Radix to close.
+  function changeOpen(next: boolean) {
+    if (next) {
+      setDraft(savedGoal);
+      setFailed(false);
+      setConfirming(false);
+      setOpen(true);
+      return;
+    }
+    if (saving || confirming) return;
+    if (draft !== savedGoal) {
+      setConfirming(true);
+      return;
+    }
+    setOpen(false);
+  }
+
+  function keepEditing() {
+    setConfirming(false);
+    fieldRef.current?.focus();
+  }
+
+  /** While the discard choice shows, Escape backs out of it. */
+  function keepEditingOnEscape(event: KeyboardEvent) {
+    if (!confirming) return;
+    event.preventDefault();
+    keepEditing();
+  }
+
+  function discard() {
+    setConfirming(false);
+    setFailed(false);
+    setOpen(false);
+  }
+
+  function focusField(event: Event) {
+    event.preventDefault();
+    fieldRef.current?.focus();
+  }
+
+  async function save(event: React.FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    // Enter in the field submits too, so a save in flight ignores it.
+    if (saving) return;
+    setConfirming(false);
+    setFailed(false);
+    setSaving(true);
+    try {
+      await saveGoal(lesson.id, draft);
+    } catch {
+      // Render the alert before focus moves, so the field is described by it.
+      flushSync(() => {
+        setSaving(false);
+        setFailed(true);
+      });
+      fieldRef.current?.focus();
+      return;
+    }
+    setSaving(false);
+    setOpen(false);
+    onSaved(lesson.id, draft);
+  }
+
+  return (
+    <Dialog open={open} onOpenChange={changeOpen}>
+      <DialogTrigger asChild>
+        <Button variant="secondary" data-screen-dialog="">
+          Set learning goal
+        </Button>
+      </DialogTrigger>
+      <DialogContent
+        onOpenAutoFocus={focusField}
+        onEscapeKeyDown={keepEditingOnEscape}
+      >
+        <DialogHeader>
+          <DialogTitle>Set learning goal</DialogTitle>
+          <DialogDescription>
+            For lesson {lesson.number}: {lesson.title}.
+          </DialogDescription>
+        </DialogHeader>
+        <form onSubmit={save} className="nx:contents">
+          <DialogBody>
+            <div className={fieldClasses}>
+              <label htmlFor={fieldId} className={labelClasses}>
+                Learning goal
+              </label>
+              <Input
+                ref={fieldRef}
+                id={fieldId}
+                autoComplete="off"
+                value={draft}
+                aria-describedby={failed ? `${hintId} ${errorId}` : hintId}
+                onChange={(event) => setDraft(event.target.value)}
+              />
+              <p id={hintId} className={hintClasses}>
+                Say what you want to get from this lesson.
+              </p>
+            </div>
+            {failed && (
+              <p id={errorId} role="alert" className={alertClasses}>
+                <AlertIcon />
+                Your goal wasn’t saved. Check your connection, then select Save
+                again.
+              </p>
+            )}
+          </DialogBody>
+          {confirming ? (
+            <DialogFooter role="group" aria-labelledby={questionId}>
+              <p id={questionId} className={questionClasses}>
+                Discard your goal?
+              </p>
+              <Button
+                ref={focusOnMount}
+                variant="secondary"
+                onClick={keepEditing}
+              >
+                Keep editing
+              </Button>
+              <Button variant="destructive" onClick={discard}>
+                Discard
+              </Button>
+            </DialogFooter>
+          ) : (
+            <DialogFooter
+              meta={
+                <span role="status">{saving ? 'Saving your goal…' : ''}</span>
+              }
+            >
+              <DialogClose asChild>
+                <Button variant="secondary" disabled={saving}>
+                  Cancel
+                </Button>
+              </DialogClose>
+              <Button type="submit" loading={saving}>
+                Save
+              </Button>
+            </DialogFooter>
+          )}
+        </form>
+      </DialogContent>
+    </Dialog>
+  );
+}
+
+function CourseCard({
+  course,
+  saveGoal,
+}: {
+  course: Course;
+  saveGoal: CourseOverviewProps['saveGoal'];
+}) {
+  const [selectedId, setSelectedId] = useState<string | null>(null);
+  const [goals, setGoals] = useState<Record<string, string>>({});
+  const [goalSaved, setGoalSaved] = useState(false);
+  const [resumed, setResumed] = useState<Lesson | null>(null);
+  const anchor = courseAnchor(course);
+  const titleId = courseTitleId(anchor);
+  const nextLesson = course.lessons.find(
+    (lesson) => lesson.progress !== 'completed'
+  );
+  const target =
+    course.lessons.find((lesson) => lesson.id === selectedId) ?? nextLesson;
+
+  function recordGoal(lessonId: string, goal: string) {
+    setGoals((saved) => ({ ...saved, [lessonId]: goal }));
+    setGoalSaved(true);
+  }
+
+  return (
+    <Card asChild variant="frame">
+      <section id={anchor} aria-labelledby={titleId}>
+        <CardContent padding="none">
+          <CourseMedia image={course.image} />
+        </CardContent>
+        <CardContent>
+          <div className={courseTextClasses}>
+            <CardMeta>{course.category}</CardMeta>
+            <CardTitle asChild>
+              <h2 id={titleId} tabIndex={-1}>
+                {course.title}
+              </h2>
+            </CardTitle>
+            <CardMeta>
+              {course.lessons.length} lessons · {totalMinutes(course.lessons)}{' '}
+              minutes
+            </CardMeta>
+          </div>
+          <LessonStrip
+            lessons={course.lessons}
+            selectedId={selectedId}
+            onSelect={setSelectedId}
+          />
+          {nextLesson && target ? (
+            <div className={actionStackClasses}>
+              <div className={rowClasses}>
+                <Button
+                  endIcon={<ArrowRightIcon />}
+                  onClick={() => setResumed(target)}
+                >
+                  Continue lesson
+                </Button>
+                <GoalDialog
+                  lesson={target}
+                  savedGoal={goals[target.id] ?? ''}
+                  saveGoal={saveGoal}
+                  onSaved={recordGoal}
+                />
+              </div>
+              <div role="status" className={statusClasses}>
+                {goalSaved && (
+                  <p className={savedClasses}>
+                    <CheckIcon />
+                    Goal saved
+                  </p>
+                )}
+                {resumed && (
+                  <p className={resumeClasses}>
+                    Resuming lesson {resumed.number}: {resumed.title}
+                  </p>
+                )}
+              </div>
+            </div>
+          ) : (
+            <p className={completedClasses}>
+              <CheckIcon />
+              Course completed
+            </p>
+          )}
+        </CardContent>
+      </section>
+    </Card>
+  );
+}
+
+function NoCourses() {
+  return (
+    <Card variant="frame">
+      <CardContent>
+        <div className={emptyTextClasses}>
+          <CardTitle asChild>
+            <h2>No courses yet</h2>
+          </CardTitle>
+          <CardDescription>Courses you enroll in show up here.</CardDescription>
+        </div>
+        <Button className="nx:self-start">Browse courses</Button>
+      </CardContent>
+    </Card>
+  );
+}
+
+/**
+ * The course overview: a page heading, course navigation (a sidebar from
+ * 768px, a Course menu below) and a card per course.
+ */
+export function CourseOverview({ courses, saveGoal }: CourseOverviewProps) {
+  const hasCourses = courses.length > 0;
+  return (
+    <div className={shellClasses}>
+      {hasCourses && (
+        <nav aria-label="Course navigation" className={sidebarClasses}>
+          <CourseLinks courses={courses} />
+        </nav>
+      )}
+      <main className={mainClasses}>
+        <header className={headerClasses}>
+          <h1 className={headingClasses}>My courses</h1>
+          {hasCourses && (
+            <div className={narrowOnlyClasses}>
+              <CourseMenu courses={courses} />
+            </div>
+          )}
+        </header>
+        {hasCourses ? (
+          <div className={courseListClasses}>
+            {courses.map((course) => (
+              <CourseCard key={course.id} course={course} saveGoal={saveGoal} />
+            ))}
+          </div>
+        ) : (
+          <NoCourses />
+        )}
+      </main>
+    </div>
+  );
+}
+
+/** The lab's save: its first call fails, every later call succeeds. */
+function createLabSave(): CourseOverviewProps['saveGoal'] {
+  let calls = 0;
+  return () => {
+    calls += 1;
+    const fails = calls === 1;
+    return new Promise<void>((resolve, reject) => {
+      window.setTimeout(() => {
+        if (fails) reject(new Error('The lab fails its first save.'));
+        else resolve();
+      }, SAVE_DELAY_MS);
+    });
+  };
+}
+
+function ToolbarToggle({
+  pressed,
+  onPress,
+  children,
+}: {
+  pressed: boolean;
+  onPress: () => void;
+  children: string;
+}) {
+  return (
+    <Button
+      size="sm"
+      variant={pressed ? 'default' : 'secondary'}
+      aria-pressed={pressed}
+      onClick={onPress}
+    >
+      {children}
+    </Button>
+  );
+}
+
+/** The proving screen in the lab, with its mode and text-size options. */
+export function Screen() {
+  const [mode, setMode] = useState<'light' | 'dark'>('light');
+  const [textSize, setTextSize] = useState<TextSize>(initialTextSize);
+  const [saveGoal] = useState(createLabSave);
+
+  return (
+    <SystemScope
+      mode={mode}
+      preferences={textPreferences(textSize)}
+      className="nx:min-h-svh"
+    >
+      <div className={toolbarClasses}>
+        <Button asChild variant="ghost" size="sm">
+          <a href="./">Gallery</a>
+        </Button>
+        <div role="group" aria-label="Screen options" className={rowClasses}>
+          <ToolbarToggle
+            pressed={mode === 'light'}
+            onPress={() => setMode('light')}
+          >
+            Light
+          </ToolbarToggle>
+          <ToolbarToggle
+            pressed={mode === 'dark'}
+            onPress={() => setMode('dark')}
+          >
+            Dark
+          </ToolbarToggle>
+          <ToolbarToggle
+            pressed={textSize === '200'}
+            onPress={() =>
+              setTextSize((size) => (size === '100' ? '200' : '100'))
+            }
+          >
+            200% text
+          </ToolbarToggle>
+        </div>
+      </div>
+      <CourseOverview courses={screenCourses} saveGoal={saveGoal} />
+    </SystemScope>
+  );
+}

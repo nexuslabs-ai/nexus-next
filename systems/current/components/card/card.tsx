@@ -48,8 +48,10 @@ function Card({
 // full row and the action wraps under it.
 const headerClasses =
   'nx:flex nx:flex-wrap nx:items-center nx:box-border nx:[min-width:0] nx:[column-gap:var(--nx-spacing-3)] nx:[padding-inline:var(--nx-card-padding)] nx:[margin-block-start:var(--nx-card-padding)] nx:last:[margin-block-end:var(--nx-card-padding)]';
+// The title shares the header's row through its flex basis. In any other
+// parent, such as a content column, it is as tall as its text.
 const titleClasses =
-  'nx:[margin:0] nx:[min-width:0] nx:[flex:1_1_12ch] nx:@max-[30rem]:[flex-basis:100%] nx:[font:var(--nx-typography-font-title)] nx:[color:var(--nx-color-foreground)] nx:[overflow-wrap:anywhere]';
+  'nx:[margin:0] nx:[min-width:0] nx:[[data-slot=card-header]>&]:[flex:1_1_12ch] nx:@max-[30rem]:[[data-slot=card-header]>&]:[flex-basis:100%] nx:[font:var(--nx-typography-font-title)] nx:[color:var(--nx-color-foreground)] nx:[overflow-wrap:anywhere]';
 const descriptionClasses =
   'nx:[margin:0] nx:[min-width:0] nx:[flex-basis:100%] nx:[font:var(--nx-typography-font-body)] nx:[color:var(--nx-color-muted-foreground)] nx:[overflow-wrap:anywhere]';
 const actionClasses =

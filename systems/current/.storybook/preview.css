@@ -3,6 +3,8 @@
  * on, so a missing reset shows here. */
 @import '../styles/index.css';
 @source '.';
+/* The lab's proving screen renders in its stories. */
+@source '../lab';
 
 @layer base {
   *,

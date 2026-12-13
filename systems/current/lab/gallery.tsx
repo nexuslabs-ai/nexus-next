@@ -37,7 +37,7 @@ import { SystemScope } from '../scope/scope.tsx';
 
 const DEFAULT_FONT_SIZE = 16;
 const textSizes = { '100': DEFAULT_FONT_SIZE, '200': DEFAULT_FONT_SIZE * 2 };
-type TextSize = keyof typeof textSizes;
+export type TextSize = keyof typeof textSizes;
 
 const buttonVariantNames = [
   'default',
@@ -77,13 +77,13 @@ const mediaClasses =
   'nx:[aspect-ratio:var(--nx-media-ratio)] nx:[background:var(--nx-color-secondary-background)]';
 
 /** The `?text=200` query sets the starting text size so a script needs no clicks. */
-function initialTextSize(): TextSize {
+export function initialTextSize(): TextSize {
   const value = new URLSearchParams(window.location.search).get('text');
   return value === '200' ? '200' : '100';
 }
 
 /** The text-size preference scales the body and the code text together. */
-function textPreferences(textSize: TextSize) {
+export function textPreferences(textSize: TextSize) {
   return {
     uiFontSize: textSizes[textSize],
     codeFontSize: textSizes[textSize],
@@ -744,6 +744,9 @@ export function Gallery() {
       >
         <header className={rowClasses}>
           <h1 className={headingClasses}>{`Lab (${chosenBrand})`}</h1>
+          <Button asChild variant="ghost" size="sm">
+            <a href="?view=screen">Screen</a>
+          </Button>
           <div role="group" aria-label="Text size" className={rowClasses}>
             {(Object.keys(textSizes) as TextSize[]).map((value) => (
               <Button

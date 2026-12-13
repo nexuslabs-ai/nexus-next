@@ -786,6 +786,34 @@ export const MediaAboveBody: Story = {
   },
 };
 
+// A title in a content column, as in a course card under its media, is as tall
+// as its text. Only in the header does it take a flex basis to share its row.
+// The card is wider than 480px, where the header's 12ch basis applies.
+export const TitleInContentHugsItsText: Story = {
+  render: () => (
+    <Card className="nx:w-[560px]">
+      <CardContent>
+        <CardMeta>Music theory</CardMeta>
+        <CardTitle>Reading rhythm</CardTitle>
+        <CardMeta>6 lessons</CardMeta>
+      </CardContent>
+    </Card>
+  ),
+  play: async ({ canvasElement }) => {
+    const title = within(canvasElement).getByRole('heading', {
+      name: 'Reading rhythm',
+    });
+    const metas = canvasElement.querySelectorAll('[data-slot="card-meta"]');
+    await expect(metas).toHaveLength(2);
+    const lineHeight = parseFloat(getComputedStyle(title).lineHeight);
+    await expect(lineHeight).toBe(26);
+    await expect(box(title).height).toBe(lineHeight);
+    // The 16px content gap sits on each side of the one-line title.
+    await expect(box(title).top - box(metas[0]!).bottom).toBe(16);
+    await expect(box(metas[1]!).top - box(title).bottom).toBe(16);
+  },
+};
+
 // The card never clips, so a control flush to its edge keeps its whole outline.
 export const EdgeFocusNotClipped: Story = {
   render: () => (
