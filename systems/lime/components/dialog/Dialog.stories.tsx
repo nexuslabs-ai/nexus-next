@@ -1590,3 +1590,58 @@ export const HeldEnterOpensOnce: Story = {
     await waitFor(() => expect(host).not.toBeInTheDocument());
   },
 };
+
+/** A Dialog that refuses to close while its save is pending. */
+function PendingSaveDialog() {
+  const [open, setOpen] = React.useState(false);
+  return (
+    <Dialog open={open} onOpenChange={(next) => next && setOpen(true)}>
+      <DialogTrigger asChild>
+        <Button variant="outline">Edit pending note</Button>
+      </DialogTrigger>
+      <DialogContent
+        title="Pending note"
+        description="Wait for the save, or discard the note to close."
+      >
+        <DialogBody>
+          <Input aria-label="Note" defaultValue="Check the warehouse grants." />
+        </DialogBody>
+        <DialogFooter>
+          <Button variant="outline" onClick={() => setOpen(false)}>
+            Discard
+          </Button>
+          <Button loading>Save note</Button>
+        </DialogFooter>
+      </DialogContent>
+    </Dialog>
+  );
+}
+
+/**
+ * A press on the scrim never moves focus. When the dialog refuses to close,
+ * focus stays on the control that had it, the field or the pending Save.
+ * Real pointer presses only: a synthetic click doesn't move focus the way the
+ * browser does.
+ */
+export const ScrimPressKeepsFocus: Story = {
+  tags: testRunnerOnly,
+  render: () => <PendingSaveDialog />,
+  play: async ({ canvasElement }) => {
+    const { userEvent: pointer } = await import('vitest/browser');
+    const dialog = await openFrom(canvasElement, 'Edit pending note');
+    const scrim = dialog.previousElementSibling as HTMLElement;
+    await expect(scrim).toHaveAttribute('data-slot', 'dialog-overlay');
+    const field = within(dialog).getByRole('textbox', { name: 'Note' });
+    const save = within(dialog).getByRole('button', { name: 'Save note' });
+    for (const control of [field, save]) {
+      control.focus();
+      await pointer.click(scrim, { position: { x: 4, y: 4 } });
+      await expect(dialog).toHaveAttribute('data-state', 'open');
+      await expect(control).toHaveFocus();
+    }
+    await userEvent.click(
+      within(dialog).getByRole('button', { name: 'Discard' })
+    );
+    await waitFor(() => expect(dialog).not.toBeInTheDocument());
+  },
+};

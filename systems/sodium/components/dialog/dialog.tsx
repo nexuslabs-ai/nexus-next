@@ -85,14 +85,25 @@ const DialogClose = DialogPrimitive.Close;
 type DialogOverlayProps = React.ComponentProps<typeof DialogPrimitive.Overlay>;
 
 /**
- * Semi-transparent backdrop behind the dialog.
+ * Semi-transparent backdrop behind the dialog. A press on it never moves
+ * focus, so a dialog that refuses to close keeps focus where it was.
  */
-function DialogOverlay({ className, ...props }: DialogOverlayProps) {
+function DialogOverlay({
+  className,
+  onMouseDown,
+  ...props
+}: DialogOverlayProps) {
+  function keepFocus(event: React.MouseEvent<HTMLDivElement>) {
+    event.preventDefault();
+    onMouseDown?.(event);
+  }
+
   return (
     <DialogPrimitive.Overlay
       data-slot="dialog-overlay"
       className={cn(partClasses.overlay, className)}
       {...props}
+      onMouseDown={keepFocus}
     />
   );
 }

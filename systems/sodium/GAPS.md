@@ -975,8 +975,9 @@ the rewrite departs from those recipes or from the spec's prose.
 
 Every system adopts these behavior changes (Main session decision). Each row
 names the source commits, with any review fix commit, and the stories that
-fail without the change. Ledger's commits are on `claude/ledger-system-76131b`
-and Carbon's on `claude/carbon-system-a76314`.
+fail without the change. Ledger's commits are on `claude/ledger-system-76131b`,
+Carbon's on `claude/carbon-system-a76314` and Current's on
+`claude/current-system-55cbe0`.
 
 | Change                                                                                                                                                | Source                                                          | Proof                                                                                                                                                         |
 | ----------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -999,6 +1000,8 @@ and Carbon's on `claude/carbon-system-a76314`.
 | The scope and its portal keep text at its set size on rotation (`-webkit-text-size-adjust: 100%`)                                                     | Ledger `bcdc71f5`                                               | Scope `TextKeepsItsSizeOnRotation`                                                                                                                            |
 | Mono fields turn off spellcheck, autocapitalize and autocorrect                                                                                       | Ledger `4f2bba0f`                                               | Input `Mono`, InputGroup `Mono`, `MonoTextarea`                                                                                                               |
 | An in-group button takes a press across the field's full height                                                                                       | Ledger `e0754f7d`                                               | InputGroup `InGroupButtonHitArea`                                                                                                                             |
+| A press on the scrim of a Dialog that refuses to close keeps focus where it was                                                                       | Current `86193b2c` (`DialogOverlay`)                            | Dialog `ScrimPressKeepsFocus`                                                                                                                                 |
+| A Dialog footer that swaps in place takes a distinct `key` per footer                                                                                 | Current `86193b2c` (lab `GoalDialog`)                           | Not applicable: no lab Dialog footer swaps in place                                                                                                           |
 
 - **Pending against the spec.** The spec's Deliberate adaptations say no
   change to pending focus is approved there. Main approved it for every system.
@@ -1015,6 +1018,18 @@ and Carbon's on `claude/carbon-system-a76314`.
 - **Hit area geometry.** The in-group button is already a flush cell inside the
   field's edge. Its `::after` reaches past its own 1px edge and the field's 1px
   edge.
+- **Scrim press.** A Dialog that refuses to close, such as one waiting on a
+  pending Save, kept the dialog open on a scrim press, but the press moved
+  focus to the page body. `DialogOverlay` now cancels the mousedown default,
+  as Current's does. Radix dismisses on `pointerdown`, so a scrim press still
+  closes a dialog that allows it (`OverlayClick`). `ScrimPressKeepsFocus`
+  presses the scrim with the real pointer, with focus on the field and then on
+  the pending Save. Main's message named Current `d3d8e2bf`. The fix is in
+  `86193b2c`, the next round 3 commit.
+- **Footer keys.** Current gave its two swapping goal footers distinct keys,
+  so React never reuses Keep editing's button as Save. Every Dialog footer in
+  this system's lab is static: its actions change `disabled` or `loading`, and
+  none swaps for another. There is nothing to key.
 - **Real IME open.** `ComposingEscapeKeepsDialogOpen` uses synthetic events. An
   Escape from a real input method is untested.
 - **Lab proof.** The lab has no stories, so the layout check proves the toggles
