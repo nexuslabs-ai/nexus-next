@@ -1584,15 +1584,15 @@ gallery header links to the screen, as Sodium's does.
   slots, size cells or pending twins. The screen fails on 0 elements, fields,
   dialogs, classes, hit-area targets, navigation checks or media slots. The
   toggle step fails on 0 presses. A fallback run also fails on 0 blocked font
-  faces, the media probe on 0 probe slots, and the glyph probe on 0
-  characters, field texts or save states, or a canary that does not fall back. The screen has no standalone compact icon
-  action outside a dialog, and a dialog's close action has no control beside it,
-  so a pair count there would read "0 hit-area pairs", like a silent pass. The
-  screen counts and requires its hit-area targets instead, each open dialog's
-  close action (6 at the widths with a Course menu, 4 above), and only the
-  gallery counts pairs. Skill: emil-ui-review. The focus sweep fails on a page
-  with no stops or no dialogs, and the gallery also on no grouped fields. A
-  missing build fails.
+  faces, the media probe on 0 probe slots, and the glyph probe on 0 characters,
+  field texts or save states, or a canary that does not fall back. The screen
+  has no standalone compact icon action outside a dialog, and a dialog's close
+  action has no control beside it, so a pair count there would read "0 hit-area
+  pairs", like a silent pass. The screen counts and requires its hit-area
+  targets instead, each open dialog's close action (6 at the widths with a
+  Course menu, 4 above), and only the gallery counts pairs. Skill:
+  emil-ui-review. The focus sweep fails on a page with no stops or no dialogs,
+  and the gallery also on no grouped fields. A missing build fails.
 - **Shared files.** Two files hold code that several files share.
   `.storybook/story-support.ts` holds the stories' test helpers, such as
   `settled`, `holdExit`, `atViewportWidth`, `textLines`, `scopeColor` and
