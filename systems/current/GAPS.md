@@ -279,7 +279,7 @@ text. The values the recipe lacks are `GAP_VALUES`.
 
 ## Contrast pairs
 
-Pairs live in `color/pairs.ts`. Light and dark use the same list: 47 text pairs
+Pairs live in `color/pairs.ts`. Light and dark use the same list: 51 text pairs
 and 19 edges. The surfaces are the page (`background`), a frame Card
 (`container`), a Dialog (`popover`) and a panel Card (`muted`). The field fills
 are rest and focus (`control-background`), hover (`background-hover`), read-only
@@ -293,8 +293,13 @@ are rest and focus (`control-background`), hover (`background-hover`), read-only
 - **Tiers.** Button labels are ui. The neutral labels also sit on the surfaces
   that outline, ghost and dashed Buttons show through, where they are checked as
   body, like the link ink (body-sized text). Descriptions, metadata, error
-  messages, status text and field values are body. Placeholder and InputGroup
-  addon text are incidental. Every text pair, incidental too, needs 4.5:1.
+  messages, status text and field values are body. Placeholders are
+  incidental. InputGroup addon text is body-sized and names its field, as a
+  label does, so it is ui, not incidental. On the field fills it measures at
+  least Lc 70.0 and 5.61:1 (light, on the hovered fill), and raising its tier
+  moved no color for any brand. Every text pair, incidental too, needs 4.5:1.
+  `color/palette.test.ts` "checks InputGroup addon text as ui text on every
+  field fill".
 - **Lowest WCAG ratios.** Across all four brands and both modes: ui 5.05:1
   (light `error-subtle-foreground` on `error-subtle-active`), body 6.06:1 (light
   `muted-foreground` on `muted`), incidental 5.61:1 (light placeholder on
@@ -1077,8 +1082,8 @@ optional named action with a 4px inset) and the behavior, and no component.
 - **Adornment type and color.** Addon text is the body type (16/24 at 400) in
   every variant, because mono changes only the editable text. It and its glyphs
   read `--nx-field-text-subtle`: `muted-foreground`, or `disabled-foreground`
-  when the control is disabled. The contrast pairs already check
-  `muted-foreground` on every field fill. Text adornments are not focusable.
+  when the control is disabled. The contrast pairs check `muted-foreground` on
+  every field fill at the ui tier (see Contrast pairs, "Tiers"). Text adornments are not focusable.
   Sodium's uppercase mono label type for addons and actions is gone. The action
   keeps the Button label type.
 - **Block addons and textarea.** As Sodium, a block addon takes its own row,
@@ -2180,7 +2185,7 @@ layout check, and `pnpm build` runs the check again.
 ### Floor
 
 - **Colors.** The check generates cyan, navy, blue and violet in light and
-  dark, and prints "light ok, dark ok" for each. After the fixer, 47 text pairs
+  dark, and prints "light ok, dark ok" for each. After the fixer, 51 text pairs
   meet their APCA tier (body 75, ui 60, incidental 45) and 19 edges reach 3:1,
   or generation fails. The unit tests repeat it: `color/palette.test.ts`
   "passes every pair for every listed brand color" and "keeps the picked brand
@@ -2248,7 +2253,7 @@ layout check, and `pnpm build` runs the check again.
   1280×800 and 1440×900, at 100% and 200% text, under every layout rule. Two
   more runs, at 320 and 390px with 200% text, block the DM Sans files.
 - **WCAG AA, path B.** In the check, after the fixer, `textRatioProblems`
-  (`color/states.ts`) fails generation when any of the 47 text pairs is under
+  (`color/states.ts`) fails generation when any of the 51 text pairs is under
   4.5:1, for every brand in both modes, incidental text included. The engine
   stays APCA-only, so WCAG moves no color, and a brand that misses it leaves
   the list. None did. For non-text contrast, the same run holds all 19 edges

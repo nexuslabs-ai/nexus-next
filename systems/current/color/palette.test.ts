@@ -79,6 +79,23 @@ describe('generatePalette', () => {
   });
 });
 
+describe('pairs', () => {
+  it('checks InputGroup addon text as ui text on every field fill', () => {
+    // Rest and focus, hover, read-only and invalid.
+    const fieldFills = [
+      'control-background',
+      'background-hover',
+      'muted',
+      'error-subtle',
+    ];
+    for (const mode of MODES)
+      for (const bg of fieldFills)
+        expect(pairs[mode], `${mode} muted-foreground on ${bg}`).toContainEqual(
+          { kind: 'text', fg: 'muted-foreground', bg, tier: 'ui' }
+        );
+  });
+});
+
 describe('ladders', () => {
   it('declares each ladder order as the recipe values give it', () => {
     const recipe = recipePalette();

@@ -92,9 +92,11 @@ const pairList = distinct([
   // Status text on its wash.
   text('success-subtle-foreground', 'success-subtle', 'body'),
   text('warning-subtle-foreground', 'warning-subtle', 'body'),
-  // Field value, then placeholder and InputGroup addon text, on each fill.
+  // Field value, placeholder and InputGroup addon text, on each fill. Addon
+  // text names the field, as a label does, so it is ui.
   ...on('foreground', FIELD_FILLS, 'body'),
   ...on('muted-foreground', FIELD_FILLS, 'incidental'),
+  ...on('muted-foreground', FIELD_FILLS, 'ui'),
   // The resting field edge, the focus outline (also over a field and an
   // invalid fill), the invalid edge and the pending arc.
   ...edges('control-border', SURFACES),
