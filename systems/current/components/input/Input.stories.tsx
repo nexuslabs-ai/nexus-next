@@ -800,20 +800,26 @@ export const AllVariants: Story = {
   render: () => (
     <div className="nx:flex nx:flex-col nx:gap-8">
       <div className="nx:flex nx:flex-col nx:gap-3">
-        <h3>Variants</h3>
+        <h3 className="nx:m-0 nx:[font:var(--nx-typography-font-label)]">
+          Variants
+        </h3>
         <Input variant="bordered" placeholder="Bordered" />
         <Input variant="borderless" placeholder="Borderless" />
         <Input variant="ghost" placeholder="Ghost" />
         <Input variant="mono" placeholder="Mono" />
       </div>
       <div className="nx:flex nx:flex-col nx:gap-3">
-        <h3>Sizes</h3>
+        <h3 className="nx:m-0 nx:[font:var(--nx-typography-font-label)]">
+          Sizes
+        </h3>
         <Input size="sm" placeholder="Small input" />
         <Input size="default" placeholder="Default input" />
         <Input size="lg" placeholder="Large input" />
       </div>
       <div className="nx:flex nx:flex-col nx:gap-3">
-        <h3>States</h3>
+        <h3 className="nx:m-0 nx:[font:var(--nx-typography-font-label)]">
+          States
+        </h3>
         <Input placeholder="Placeholder text" />
         <Input defaultValue="Filled value" aria-label="Filled input" />
         <Input
@@ -825,7 +831,9 @@ export const AllVariants: Story = {
         <Input placeholder="Disabled" disabled />
       </div>
       <div className="nx:flex nx:flex-col nx:gap-3">
-        <h3>Types</h3>
+        <h3 className="nx:m-0 nx:[font:var(--nx-typography-font-label)]">
+          Types
+        </h3>
         <Input type="text" placeholder="Text input" />
         <Input type="email" placeholder="email@example.com" />
         <Input type="password" placeholder="••••••••" />

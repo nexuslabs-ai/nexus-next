@@ -86,11 +86,17 @@ const server = createServer((request, response) => {
 await new Promise((resolve) => server.listen(0, '127.0.0.1', resolve));
 const origin = `http://127.0.0.1:${server.address().port}`;
 
+/** The desktop reference, where the toggles, glyphs and focus are checked. */
+const DESKTOP_VIEWPORT = { width: 1280, height: 800 };
+/** The phone reference, where the screen's focus is checked too. */
+const PHONE_VIEWPORT = { width: 390, height: 844 };
+
 /**
  * The lab's pages. Each is checked at every viewport and text size, in each of
  * its modes. `enter` reaches a mode on a loaded page. `dialogTriggers` finds the
  * page's visible dialog triggers. `requires` names the run counts and
  * `focusRequires` the focus-sweep counts that must not be 0 on this page.
+ * `focusViewports` lists the sizes the focus sweep runs at.
  */
 const pages = [
   {
@@ -105,13 +111,16 @@ const pages = [
       'fields',
       'dialogs',
       'classes',
+      'hit-area targets',
       'hit-area pairs',
       'media slots',
       'size cells',
       'pending twins',
     ],
     focusRequires: ['stops', 'dialogs', 'grouped fields'],
+    focusViewports: [DESKTOP_VIEWPORT],
     navigation: false,
+    hitAreaPairs: true,
     sizePairs: true,
   },
   {
@@ -127,11 +136,15 @@ const pages = [
       'fields',
       'dialogs',
       'classes',
+      'hit-area targets',
       'navigation checks',
       'media slots',
     ],
     focusRequires: ['stops', 'dialogs'],
+    // Below 768px the Course menu opens the Courses Dialog.
+    focusViewports: [DESKTOP_VIEWPORT, PHONE_VIEWPORT],
     navigation: true,
+    hitAreaPairs: false,
     sizePairs: false,
   },
 ];
@@ -156,15 +169,8 @@ const runs = [
   ),
   ...fallbackRuns.map((run) => ({ ...run, blockFonts: true })),
 ];
-const FOCUS_VIEWPORT = { width: 1280, height: 800 };
-const GLYPH_VIEWPORT = { width: 1280, height: 800 };
 const FONT_FAMILY = 'DM Sans';
 const FONT_WEIGHTS = [400, 600];
-/**
- * Punctuation that copy uses outside the rendered text: in a state the probe
- * does not reach ("Saving your goal…", "wasn’t"), or in dashes and quotes.
- */
-const STATE_PUNCTUATION = '’…·–—“”';
 /** A letter outside DM Sans's Latin subset. The probe must find it missing. */
 const MISSING_CANARY = 'Ж';
 
@@ -287,7 +293,8 @@ function findOverflows({ fieldEms, minFieldWidth }) {
  * draws a hit area of at least MIN_TARGET_SIZE (44px) square. Its box grown to
  * that size around its center must not overlap the box of any other control in
  * the same row, grown the same way when that control is a compact icon action
- * too.
+ * too. `targets` counts the compact controls measured, `pairs` the neighbours
+ * compared.
  */
 function findHitAreaOverlaps(minTarget) {
   const failures = [];
@@ -346,7 +353,7 @@ function findHitAreaOverlaps(minTarget) {
     }
     compared.add(el);
   }
-  return { failures, pairs };
+  return { failures, pairs, targets: targets.length };
 }
 
 const pageOverflow = () => {
@@ -526,7 +533,7 @@ const scopeIsOn = (switches) => {
  * scale.
  */
 async function checkToggles(browser) {
-  const page = await browser.newPage({ viewport: FOCUS_VIEWPORT });
+  const page = await browser.newPage({ viewport: DESKTOP_VIEWPORT });
   const failures = [];
   let presses = 0;
   try {
@@ -652,7 +659,10 @@ async function checkRun(browser, viewport, text, { blockFonts = false } = {}) {
     failures.push(...found.map((message) => `${prefix}${message}`));
     pageCounts.elements += overflow.elements;
     pageCounts.fields += overflow.fields;
-    pageCounts['hit-area pairs'] += hitAreas.pairs;
+    pageCounts['hit-area targets'] += hitAreas.targets;
+    if ('hit-area pairs' in pageCounts) {
+      pageCounts['hit-area pairs'] += hitAreas.pairs;
+    }
     pageCounts['media slots'] += media.slots;
     if ('size cells' in pageCounts) {
       pageCounts['size cells'] += pairs.cells;
@@ -668,7 +678,8 @@ async function checkRun(browser, viewport, text, { blockFonts = false } = {}) {
         fields: 0,
         dialogs: 0,
         classes: 0,
-        'hit-area pairs': 0,
+        'hit-area targets': 0,
+        ...(target.hitAreaPairs ? { 'hit-area pairs': 0 } : {}),
         'media slots': 0,
       };
       if (target.navigation) pageCounts['navigation checks'] = 0;
@@ -755,6 +766,44 @@ async function checkRun(browser, viewport, text, { blockFonts = false } = {}) {
 const pageText = () => document.body.textContent ?? '';
 
 /**
+ * The value and placeholder of each rendered field in `root`: text the page
+ * draws that its textContent leaves out.
+ */
+function fieldTexts(root = document) {
+  return [...root.querySelectorAll('input, textarea')]
+    .flatMap((field) => [field.value, field.placeholder])
+    .filter((text) => text.length > 0);
+}
+
+/**
+ * Walks the screen's goal Dialog through the states a save renders, and
+ * returns the Dialog's text in each: saving, failed, and the discard
+ * question. The lab's first save on a page fails, so a fresh page shows all
+ * three.
+ */
+async function screenSaveStates(page) {
+  await page.goto(pageUrl('/?view=screen', '100'));
+  await page.evaluate(() => document.fonts.ready);
+  const states = [];
+  const dialog = page.getByRole('dialog');
+  const dialogText = () => dialog.evaluate((el) => el.textContent ?? '');
+  await page.getByRole('button', { name: 'Set learning goal' }).first().click();
+  await dialog.and(page.locator('[data-state=open]')).waitFor();
+  await page.keyboard.type('Shade three cast shadows');
+  await page.keyboard.press('Enter');
+  await dialog.getByRole('status').filter({ hasText: 'Saving' }).waitFor();
+  states.push(await dialogText());
+  await dialog.getByRole('alert').waitFor();
+  states.push(await dialogText());
+  await page.keyboard.press('Escape');
+  await dialog.getByRole('group', { name: 'Discard your goal?' }).waitFor();
+  states.push(await dialogText());
+  await dialog.getByRole('button', { name: 'Discard' }).click();
+  await dialog.waitFor({ state: 'detached' });
+  return states;
+}
+
+/**
  * Adds one span per character of `text` per weight to the page's first scope,
  * in the scope's sans family, and returns how many it added. The browser
  * records which fonts draw each span's text.
@@ -823,13 +872,15 @@ async function missingGlyphs(page, { family, weights, text }) {
 }
 
 /**
- * Collects the text of each page and of each of its dialogs, adds the state
- * punctuation, and fails on a character DM Sans does not draw at 400 or 600.
- * The canary, a letter outside the Latin subset, must come back missing at
- * both weights, so a probe that finds nothing missing has not silently passed.
+ * Collects the text of each page and of each of its dialogs, every field's
+ * value and placeholder, and the screen's save states as they render, and
+ * fails on a character DM Sans does not draw at 400 or 600. It also fails if
+ * it read no field text or rendered no save state. The canary, a letter
+ * outside the Latin subset, must come back missing at both weights, so a
+ * probe that finds nothing missing has not silently passed.
  */
 async function checkGlyphs(browser) {
-  const page = await browser.newPage({ viewport: GLYPH_VIEWPORT });
+  const page = await browser.newPage({ viewport: DESKTOP_VIEWPORT });
   const sources = [];
   const chars = new Set();
   /** Adds the characters of `texts` that draw something, and counts the new ones. */
@@ -839,10 +890,12 @@ async function checkGlyphs(browser) {
     sources.push(`${chars.size - before} from ${name}`);
   };
   try {
+    const fields = [];
     for (const target of pages) {
       await page.goto(pageUrl(target.path, '100'));
       await page.evaluate(() => document.fonts.ready);
       const texts = [await page.evaluate(pageText)];
+      fields.push(...(await page.evaluate(fieldTexts)));
       const triggers = target.dialogTriggers(page);
       const triggerCount = await triggers.count();
       for (let i = 0; i < triggerCount; i++) {
@@ -850,15 +903,21 @@ async function checkGlyphs(browser) {
         const dialog = page.getByRole('dialog');
         await dialog.and(page.locator('[data-state=open]')).waitFor();
         texts.push(await dialog.evaluate((el) => el.textContent ?? ''));
+        fields.push(...(await dialog.evaluate(fieldTexts)));
         await page.keyboard.press('Escape');
         await dialog.waitFor({ state: 'detached' });
       }
       collect(`the ${target.name} and its ${triggerCount} dialogs`, texts);
     }
-    collect('state punctuation', [STATE_PUNCTUATION]);
+    collect(`${fields.length} field values and placeholders`, fields);
+    const states = await screenSaveStates(page);
+    collect(`${states.length} screen save states`, states);
     const text = [...chars].join('');
     const failures = [];
     if (text.length === 0) failures.push('checked 0 characters');
+    if (fields.length === 0)
+      failures.push('read 0 field values or placeholders');
+    if (states.length === 0) failures.push('rendered 0 screen save states');
     const missing = await missingGlyphs(page, {
       family: FONT_FAMILY,
       weights: FONT_WEIGHTS,
@@ -966,90 +1025,99 @@ async function tabStops(page) {
 }
 
 /**
- * Tabs through one page in each of its modes, in normal and in forced colors,
- * then through each of its dialogs opened from the keyboard.
+ * Tabs through one page at each of its focus viewports, in each of its modes,
+ * in normal and in forced colors, then through each of its dialogs opened
+ * from the keyboard. Every dialog must take at least one stop.
  */
 async function checkFocus(browser, target) {
   const failures = [];
   const summary = {};
-  for (const mode of target.modes) {
-    for (const forcedColors of ['none', 'active']) {
-      const colors = forcedColors === 'active' ? 'forced' : 'normal';
-      const label = `${mode.name}, ${colors} colors`;
-      const page = await browser.newPage({ viewport: FOCUS_VIEWPORT });
-      try {
-        await page.emulateMedia({ forcedColors });
-        await page.goto(pageUrl(target.path, '100'));
-        await page.evaluate(() => document.fonts.ready);
-        const active = await page.evaluate(
-          () => matchMedia('(forced-colors: active)').matches
-        );
-        if (active !== (forcedColors === 'active')) {
-          throw new Error(`forced colors did not turn ${forcedColors}`);
-        }
-        if (mode.enter) {
-          await mode.enter(page);
-          // Pressing the toggle focused it. A click on the page's top corner
-          // moves focus back to the start, so the sweep covers every stop.
-          await page.mouse.click(1, 1);
-          const reset = await page.evaluate(
-            () => document.activeElement === document.body
-          );
-          if (!reset)
-            throw new Error(`${label}: focus did not return to the page`);
-        }
-        const stops = await tabStops(page);
-
-        // Each dialog, opened from the keyboard, with focus kept inside it.
-        const triggers = target.dialogTriggers(page);
-        const triggerCount = await triggers.count();
-        let dialogStops = 0;
-        for (let i = 0; i < triggerCount; i++) {
-          const trigger = triggers.nth(i);
-          await trigger.focus();
-          await page.keyboard.press('Enter');
-          const dialog = page.getByRole('dialog');
-          await dialog.and(page.locator('[data-state=open]')).waitFor();
-          await dialog.evaluate((el) =>
-            Promise.all(el.getAnimations().map((a) => a.finished))
-          );
-          const inside = await tabStops(page);
-          if (inside.length === 0)
-            failures.push(`${label}: dialog ${i} has no focus stops`);
-          dialogStops += inside.length;
-          stops.push(...inside);
-          await page.keyboard.press('Escape');
-          await dialog.waitFor({ state: 'detached' });
-        }
-
-        for (const stop of stops) {
-          const failure = focusFailure(stop);
-          if (failure) failures.push(`${label}: ${failure}`);
-        }
-        const grouped = stops.filter((stop) => stop.grouped);
-        const ringed = grouped.filter((stop) =>
-          passesOutline(stop.group, '2px')
-        );
-        const found = {
-          stops: stops.length,
-          dialogs: triggerCount,
-          'grouped fields': grouped.length,
-        };
-        for (const name of target.focusRequires) {
-          if (found[name] === 0) failures.push(`${label}: no ${name}`);
-        }
-        summary[label] = {
-          colors,
-          stops: stops.length,
-          dialogStops,
-          grouped: grouped.length,
-          ringed: ringed.length,
-          ownOutline: grouped.filter((stop) => draws(stop.own)).length,
-          doubled: ringed.filter((stop) => draws(stop.own)).length,
-        };
-      } finally {
-        await page.close();
+  const sweeps = target.focusViewports.flatMap((viewport) =>
+    target.modes.flatMap((mode) =>
+      ['none', 'active'].map((forcedColors) => ({
+        viewport,
+        mode,
+        forcedColors,
+      }))
+    )
+  );
+  for (const { viewport, mode, forcedColors } of sweeps) {
+    const colors = forcedColors === 'active' ? 'forced' : 'normal';
+    const label = `${mode.name} at ${viewport.width}x${viewport.height}, ${colors} colors`;
+    const page = await browser.newPage({ viewport });
+    try {
+      await page.emulateMedia({ forcedColors });
+      await page.goto(pageUrl(target.path, '100'));
+      await page.evaluate(() => document.fonts.ready);
+      const active = await page.evaluate(
+        () => matchMedia('(forced-colors: active)').matches
+      );
+      if (active !== (forcedColors === 'active')) {
+        throw new Error(`forced colors did not turn ${forcedColors}`);
       }
+      if (mode.enter) {
+        await mode.enter(page);
+        // Pressing the toggle focused it. A click on the page's top corner
+        // moves focus back to the start, so the sweep covers every stop.
+        await page.mouse.click(1, 1);
+        const reset = await page.evaluate(
+          () => document.activeElement === document.body
+        );
+        if (!reset)
+          throw new Error(`${label}: focus did not return to the page`);
+      }
+      const stops = await tabStops(page);
+
+      // Each dialog, opened from the keyboard, with focus kept inside it.
+      const triggers = target.dialogTriggers(page);
+      const triggerCount = await triggers.count();
+      let dialogStops = 0;
+      for (let i = 0; i < triggerCount; i++) {
+        const trigger = triggers.nth(i);
+        await trigger.focus();
+        await page.keyboard.press('Enter');
+        const dialog = page.getByRole('dialog');
+        await dialog.and(page.locator('[data-state=open]')).waitFor();
+        await dialog.evaluate((el) =>
+          Promise.all(el.getAnimations().map((a) => a.finished))
+        );
+        const inside = await tabStops(page);
+        if (inside.length === 0) {
+          const name = await dialog.getAttribute('aria-labelledby');
+          failures.push(`${label}: dialog ${i} (${name}) has no focus stops`);
+        }
+        dialogStops += inside.length;
+        stops.push(...inside);
+        await page.keyboard.press('Escape');
+        await dialog.waitFor({ state: 'detached' });
+      }
+
+      for (const stop of stops) {
+        const failure = focusFailure(stop);
+        if (failure) failures.push(`${label}: ${failure}`);
+      }
+      const grouped = stops.filter((stop) => stop.grouped);
+      const ringed = grouped.filter((stop) => passesOutline(stop.group, '2px'));
+      const found = {
+        stops: stops.length,
+        dialogs: triggerCount,
+        'grouped fields': grouped.length,
+      };
+      for (const name of target.focusRequires) {
+        if (found[name] === 0) failures.push(`${label}: no ${name}`);
+      }
+      summary[label] = {
+        colors,
+        stops: stops.length,
+        dialogs: triggerCount,
+        dialogStops,
+        grouped: grouped.length,
+        ringed: ringed.length,
+        ownOutline: grouped.filter((stop) => draws(stop.own)).length,
+        doubled: ringed.filter((stop) => draws(stop.own)).length,
+      };
+    } finally {
+      await page.close();
     }
   }
   // The group draws the field's one outline. R7 keeps the control's hidden
@@ -1165,7 +1233,7 @@ try {
     for (const [label, mode] of Object.entries(focus.summary)) {
       const grouped = mode.grouped > 0 ? `; ${outlines(mode)}` : '';
       focusLines.push(
-        `  ${target.name} ${label}: ${mode.stops} stops, ${mode.dialogStops} in dialogs${grouped}`
+        `  ${target.name} ${label}: ${mode.stops} stops, ${mode.dialogStops} in ${mode.dialogs} dialogs${grouped}`
       );
     }
     focusFailures.push(

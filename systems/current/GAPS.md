@@ -1140,6 +1140,18 @@ both with a 1px `border-default` edge, the 14px panel radius and no shadow.
   type is gone.
 - **No click state.** Card has no hover, pressed or focus paint. `NoClickState`
   hovers and clicks it and finds nothing changed.
+- **Focused title.** A page may move focus to a title, as the lab's Course
+  menu does with `tabIndex={-1}`. Such a title drew the browser's default
+  ring, `auto 1px`, the one focus target in the lab that did, and the lab's
+  focus sweep never reached it, since it is not in the Tab order. The title's
+  classes now draw the system's outline on `:focus-visible`: 2px solid
+  `focus-default` at the 2px offset, as `button-base` does. It sits in the
+  title's classes, as the Dialog body's outline sits in the body's (R9), and
+  is written once there. The lab cannot pass it: the appearance lint rejects
+  an outline class on a component's child. `FocusedTitleOutline` moves focus
+  to a title from the real keyboard, and Lab/Screen `CourseNavigation` chooses
+  a course from the Course menu by keyboard, and both read the outline. From
+  the round 3 audit (emil-touch-and-accessibility, emil-ui-polish).
 - **Name.** `--nx-media-ratio` is the recipe's media ratio, listed under token
   names.
 
@@ -1318,6 +1330,17 @@ panel's top.
   the 18px radius. Sodium's limits on closing panels hold with a 200ms window in
   place of its 120ms: closing a new dialog within 200ms of a handoff looks like
   a stack closing together, and closing only a parent is not supported.
+- **A press on the scrim keeps focus.** A dialog that refuses to close, as
+  the goal Dialog does while its discard question shows, kept its scrim
+  showing, but the press moved focus to the page body, out of the panel: the
+  mousedown's default focus change ran even though Radix stayed open. Round 3
+  found it while proving the discard question's scrim. `DialogOverlay`
+  cancels the mousedown's default, so a press on the scrim never moves focus.
+  A dialog that does close still returns focus to its trigger. A caller's
+  `onMouseDown` still runs. `ScrimPressKeepsFocus` presses the scrim of a
+  dialog that refuses to close and finds focus still on its field, and
+  Lab/Screen `DiscardUnsavedGoal` finds it on Keep editing. From the round 3
+  audit (emil-interrupt-ui, emil-touch-and-accessibility, K8).
 - **Dismissal never submits.** Escape, the close action, a `DialogClose`
   Cancel and the scrim close the dialog without submitting a form inside it,
   because Button defaults to `type="button"` and Radix submits nothing.
@@ -1399,12 +1422,18 @@ The gallery header links to the screen, as Sodium's does.
   button named "Course menu" must exist.
 - **Rules kept from Sodium.** Horizontal page scroll, a `[data-slot]` element
   whose content is wider than its box, a box outside the viewport or its parent
-  `[data-slot]` box, a text field under 96px, and a Dialog taller than the
-  viewport, with every dialog open in turn. Sodium's ellipsis exemption is gone:
+  `[data-slot]` box, and a text field narrower than six of its characters (6
+  times its font size, never under 96px; round 3, as the InputGroup input's
+  basis), with every dialog open in turn. Sodium's ellipsis exemption is gone:
   Current wraps labels and titles and truncates nothing. Sodium skips every
   element 0px wide as if it were inline, which hid a Dialog title squeezed to
   0px. The check skips only inline elements and elements with no box, so a
   squeezed part or field fails.
+- **Dialog placement.** Every open dialog's top must sit at
+  `min(max(32px, 16% of the viewport height), (viewport height - its height) / 2)`
+  within 1px, and its bottom at least 32px above the viewport's bottom (round
+  3, see Dialog, "Placement"). This replaces Sodium's taller-than-the-viewport
+  rule, which it includes.
 - **Hit areas.** Every standalone `icon-sm` Button (not an action inside a
   field) must draw an absolute `::after` of at least 44px square. Its box grown
   to 44×44 around its center must not overlap any other control in its row,
@@ -1427,20 +1456,32 @@ The gallery header links to the screen, as Sodium's does.
   squeezed field, misplaced box or overlapping hit area in either page or any
   dialog, with 2 DM Sans faces blocked on each page.
 - **Glyph coverage.** The recipe asks to verify glyph coverage. The check
-  collects the text of both pages and every dialog, adds the punctuation that
-  shows only in a state or that copy may use (’ … · – — “ ”), and renders each
-  character at 400 and 600 in the sans family. Chromium names the fonts that
-  drew each one (CDP `CSS.getPlatformFontsForNode`), and any font but DM Sans
-  fails. A canary, Ж, must fall back at both weights, so a probe that cannot see
-  a missing glyph fails. DM Sans draws all 73 characters at both weights: 63
-  from the gallery and its 14 dialogs, 4 more from the screen and its 2, and 6
-  more punctuation marks. Each character sits on its own line, because an fl or
+  collects the text of both pages and every dialog, the value and placeholder
+  of every field there, which a page's text leaves out, and the goal Dialog's
+  text in each state a save renders: saving, failed, and the discard
+  question. It renders each character at 400 and 600 in the sans family.
+  Chromium names the fonts that drew each one (CDP
+  `CSS.getPlatformFontsForNode`), and any font but DM Sans fails. A canary, Ж,
+  must fall back at both weights, so a probe that cannot see a missing glyph
+  fails. It also fails if it reads no field text or renders no save state.
+  Before round 3 the probe missed field text and added a hand-kept list of
+  punctuation for the states it did not reach, so a new placeholder or state
+  message could carry an unchecked glyph. DM Sans draws all 71 characters at
+  both weights: 63 from the gallery and its 14 dialogs, 4 more from the screen
+  and its 2, 1 more from 108 field values and placeholders, and 3 more from 3
+  save states. Dashes and quotes that no rendered text uses are no longer
+  checked (from the round 3 audit, emil-prep-for-prod, emil-break-ui). Each character sits on its own line, because an fl or
   fi ligature across two inline spans hid the second letter's font. A canvas
   width probe was tried first: Chromium's fallbacks for Ж measured the same
   behind three generic families, and the canary caught it.
-- **Focus sweep.** Once per page and mode at 1280×800 and 100% text, in
-  normal and in emulated forced colors, the check tabs through the page, then
-  opens each dialog from the keyboard and tabs through it. On the screen,
+- **Focus sweep.** Once per page, viewport and mode at 100% text, in normal
+  and in emulated forced colors, the check tabs through the page, then opens
+  each dialog from the keyboard and tabs through it. The gallery runs at
+  1280×800, and the screen at 1280×800 and 390×844. At 1280 the screen's
+  Course menu is hidden, so before round 3 the Courses Dialog was never swept.
+  At 390 it opens the Courses Dialog, and every dialog must take at least one
+  stop (from the round 3 audit, emil-touch-and-accessibility,
+  emil-prep-for-prod). On the screen,
   pressing a mode toggle focuses it, so a click on the page's top corner
   returns focus to the start before the sweep. Every stop, or its InputGroup,
   needs a drawn 2px solid outline at a 2px offset. A text control in an
@@ -1466,16 +1507,20 @@ The gallery header links to the screen, as Sodium's does.
   components". From the round 2 audit (emil-kitchen-sink,
   emil-design-system-review), Carbon `8b911bb1`.
 - **No silent passes.** Each run prints, per page, how many elements, fields,
-  dialogs, classes, hit-area pairs and media slots it checked, the gallery's
-  size cells and pending twins, and the screen's navigation checks. Each page
-  declares the counts it must have: the gallery fails on 0 elements, fields,
-  dialogs, classes, hit-area pairs, media slots, size cells or pending twins;
-  the screen fails on 0 elements, fields, dialogs, classes, navigation checks
-  or media slots. The toggle step fails on 0 presses. A fallback run also fails on 0 blocked font faces, and the
-  glyph probe on 0 characters or a canary that does not fall back. The
-  screen has no standalone compact icon action outside a dialog, so it
-  declares no hit-area pairs; the close action's 44px target is still
-  measured. The focus sweep fails on a page with no stops or no dialogs, and
+  dialogs, classes, hit-area targets and media slots it checked, the
+  gallery's hit-area pairs, size cells and pending twins, and the screen's
+  navigation checks. Each page declares the counts it must have: the gallery
+  fails on 0 elements, fields, dialogs, classes, hit-area targets, hit-area
+  pairs, media slots, size cells or pending twins; the screen fails on 0
+  elements, fields, dialogs, classes, hit-area targets, navigation checks or
+  media slots. The toggle step fails on 0 presses. A fallback run also fails on 0 blocked font faces, and the
+  glyph probe on 0 characters, field texts or save states, or a canary that
+  does not fall back. The screen has no standalone compact icon action
+  outside a dialog, and a dialog's close action has no control beside it, so
+  the screen printed "0 hit-area pairs", which read like a silent pass. It
+  now counts and requires its hit-area targets, each open dialog's close
+  action (6 at the widths with a Course menu, 4 above), and only the gallery
+  counts pairs (from the round 3 audit, emil-ui-review). The focus sweep fails on a page with no stops or no dialogs, and
   the gallery also on no grouped fields. A missing build fails.
 
 ## Proving flow
@@ -1513,20 +1558,33 @@ width.
   the sidebar is hidden and a secondary "Course menu" Button opens the same
   links in a small Dialog titled "Courses". Choosing a link there closes the
   Dialog and moves focus to that course's title, not back to the menu button,
-  so the reader lands where they chose. With no courses there is no
+  so the reader lands where they chose. The title draws the system's focus
+  outline there (see Card, "Focused title"). With no courses there is no
   navigation. The recipe asks for navigation at narrow widths and gives no
   form; the sidebar width and the menu are the agent's.
 - **Course card.** A frame Card, named by its title (`section` with
   `aria-labelledby`). A 16:9 media slot in `CardContent padding="none"`, then
   category (meta), title (`h2`), metadata ("5 lessons · 65 minutes"), the
   lesson strip and the next action. Category, title and metadata sit in a
-  grid with a 4px gap, so they read as one block above the strip.
+  grid with a 4px gap, so they read as one block above the strip. A count of
+  one reads in the singular, "1 lesson · 1 minute", where it read "1 lessons ·
+  1 minutes" (`OneLessonCourse`, from the round 3 audit, emil-break-ui).
+- **No lessons yet.** The recipe names an empty state for no courses, not for
+  a course with no lessons. Such a course found no next lesson and showed
+  "Course completed", which was wrong, above an empty radio group. It now
+  shows no lesson strip and no actions, and a muted "No lessons yet" line in
+  body type and `muted-foreground`, the card description's pair.
+  `CourseWithoutLessons` checks all three. From the round 3 audit
+  (emil-break-ui, emil-prep-for-prod).
 - **Media.** The media element rounds its top corners from the content's
   radius and clips its drawing with `overflow: clip`, so the art stays inside
   the card's 14px radius (Task 10's hand-off). It holds nothing focusable. A
   course with `image: null` shows "Course image unavailable" with a crossed
   frame icon, centered in the same 16:9 box, in `muted-foreground` on `muted`.
   The placeholder does not clip, so its text is never cut.
+  `CourseArtStaysInItsSlot` checks the art slot clips, its top corners are
+  13px (the 14px card radius less its 1px edge), and the drawing stays inside
+  it (from the round 3 audit, K8).
 - **Art direction.** `lab/course-art.tsx` draws two original pictures on a
   160×90 grid: a sphere lit by a lamp at the upper left, with its core shadow
   and cast shadow, on ruled paper; and a looping pen stroke between ruled
@@ -1628,8 +1686,9 @@ width.
   was lost without a discard question. Read-only keeps focus and Enter in the
   field, and the sent value cannot change under the request (from the round 2
   audit, emil-forms-and-inputs, as Ledger's and Carbon's screens).
-  `ProvingFlow` checks the key hint, types while saving, presses Escape, the
-  close control and the scrim, and reopens the saved goal.
+  `ProvingFlow` checks the key hint, checks Cancel is disabled and types while
+  saving, presses Escape, the close control and the scrim, and reopens the
+  saved goal.
 - **Failed save.** The text stays, an alert (alert icon, body type,
   `error-subtle-foreground` on `error-subtle`) reads "Your goal wasn’t saved.
   Check your connection, then select Save again." and is linked to the field
@@ -1641,10 +1700,24 @@ width.
   Discard (destructive) in place of the footer, inside the same Dialog, as a
   group named by the question. Focus moves to Keep editing. Keep editing, or
   Escape while the choice shows, returns to the field with the text intact.
-  The close control and the scrim leave the choice showing. Only Discard
-  closes, and it saves nothing. Ordinary dismissal never discards, as the
-  recipe requires. A nested confirm Dialog would also work, but the brief asks
-  for the choice inside the Dialog.
+  The close control and the scrim leave the choice showing, with focus still
+  on Keep editing (see Dialog, "A press on the scrim keeps focus"). Only
+  Discard closes, and it saves nothing. Ordinary dismissal never discards, as
+  the recipe requires. A nested confirm Dialog would also work, but the brief
+  asks for the choice inside the Dialog.
+- **Keep editing never saves.** The question's footer and the Save footer
+  were one element to React, so React reused Keep editing's `<button>` as
+  Save, a submit button. A real press runs its activation after React has
+  swapped the footer back, so a real click, Enter or Space on Keep editing
+  submitted the form: it saved the goal and closed the Dialog. Synthetic
+  events in the stories hid it. The two footers now take distinct keys, so
+  React builds each fresh and never reuses Keep editing's button. Round 3
+  found it while moving `DiscardUnsavedGoal` to real input (K9).
+  `DiscardUnsavedGoal` presses Keep editing by key and by pointer in turn and
+  checks the Dialog stays open and nothing saves. It uses the real keyboard
+  and pointer throughout, so it runs only in the test runner, and checks
+  that React logs no act() warning: Storybook's synthetic Escape that first
+  swapped in the question logged five.
 - **Success.** The Dialog closes, focus returns to Set learning goal, and the
   card shows "Goal saved". The saved goal fills the field when the Dialog
   reopens for that lesson.

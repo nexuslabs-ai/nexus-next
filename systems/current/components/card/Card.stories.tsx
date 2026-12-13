@@ -152,7 +152,7 @@ export const TitleAsHeading: Story = {
       <Card className="nx:w-[350px]">
         <CardHeader>
           <CardTitle asChild>
-            <h2 id="card-section-heading">Campaign overview</h2>
+            <h2 id="card-section-heading">Course overview</h2>
           </CardTitle>
         </CardHeader>
         <CardContent>
@@ -161,7 +161,7 @@ export const TitleAsHeading: Story = {
             heading.
           </CardDescription>
           <p className="nx:m-0">
-            Campaign metrics belong to this section of the page outline.
+            Course progress belongs to this section of the page outline.
           </p>
         </CardContent>
       </Card>
@@ -171,7 +171,7 @@ export const TitleAsHeading: Story = {
     const canvas = within(canvasElement);
     const heading = canvas.getByRole('heading', {
       level: 2,
-      name: 'Campaign overview',
+      name: 'Course overview',
     });
     await expect(heading).toHaveAttribute('data-slot', 'card-title');
     await expect(canvas.queryByRole('heading', { level: 3 })).toBeNull();
@@ -317,12 +317,12 @@ export const MediaCard: Story = {
         />
       </CardContent>
       <CardHeader>
-        <CardTitle>Campaign Snapshot</CardTitle>
+        <CardTitle>Course snapshot</CardTitle>
         <CardMeta>12 minutes ago</CardMeta>
       </CardHeader>
       <CardContent>
         <p className="nx:m-0">
-          Performance improved across three regions after the latest rollout.
+          You finished three lessons this week, one more than last week.
         </p>
       </CardContent>
     </Card>
@@ -334,7 +334,7 @@ export const MediaCard: Story = {
       'true'
     );
     await expect(
-      canvas.getByRole('heading', { name: 'Campaign Snapshot' })
+      canvas.getByRole('heading', { name: 'Course snapshot' })
     ).toBeInTheDocument();
   },
 };
@@ -404,15 +404,15 @@ export const FooterWithMeta: Story = {
   render: () => (
     <Card className="nx:w-[350px]">
       <CardHeader>
-        <CardTitle>Plan Usage</CardTitle>
+        <CardTitle>Plan usage</CardTitle>
       </CardHeader>
       <CardContent>
         <CardDescription>
-          Seats and billing are managed together.
+          One plan covers every course in the library.
         </CardDescription>
         <div className="nx:flex nx:items-baseline nx:gap-2">
           <span className={figure}>$49</span>
-          <span className={caption}>per seat</span>
+          <span className={caption}>per month</span>
         </div>
       </CardContent>
       <CardFooter>
@@ -620,8 +620,8 @@ export const FrameGeometry: Story = {
   render: () => (
     <Card className="nx:w-[350px]">
       <CardHeader>
-        <CardTitle>Pipeline runs</CardTitle>
-        <CardMeta>12 runs</CardMeta>
+        <CardTitle>Recent lessons</CardTitle>
+        <CardMeta>12 lessons</CardMeta>
         <CardAction>
           <EditButton />
         </CardAction>
@@ -679,7 +679,7 @@ export const FrameGeometry: Story = {
     ).toBe(16);
 
     const title = getComputedStyle(
-      canvas.getByRole('heading', { name: 'Pipeline runs' })
+      canvas.getByRole('heading', { name: 'Recent lessons' })
     );
     await expect(title.fontFamily).toMatch(/^"DM Sans"/);
     await expect(title.fontSize).toBe('20px');
@@ -687,7 +687,7 @@ export const FrameGeometry: Story = {
     await expect(title.fontWeight).toBe('600');
     await expect(title.color).toBe(scopeColor(card, 'foreground'));
 
-    const meta = getComputedStyle(canvas.getByText('12 runs'));
+    const meta = getComputedStyle(canvas.getByText('12 lessons'));
     await expect(meta.fontFamily).toMatch(/^"DM Sans"/);
     await expect(meta.fontSize).toBe('14px');
     await expect(meta.lineHeight).toBe('20px');
@@ -1087,6 +1087,54 @@ export const EdgeFocusNotClipped: Story = {
   },
 };
 
+function CourseJump() {
+  const titleRef = React.useRef<HTMLHeadingElement>(null);
+  return (
+    <>
+      <Button
+        variant="secondary"
+        onClick={() => titleRef.current?.focus()}
+        className="nx:self-start"
+      >
+        Go to the course
+      </Button>
+      <Card className="nx:w-[350px]">
+        <CardHeader>
+          <CardTitle asChild>
+            <h2 ref={titleRef} tabIndex={-1}>
+              Reading rhythm
+            </h2>
+          </CardTitle>
+        </CardHeader>
+      </Card>
+    </>
+  );
+}
+
+/**
+ * A page may move focus to a title, as the lab's Course menu does. A title
+ * focused from the keyboard draws the system's 2px outline at 2px, not the
+ * browser's ring. Real keys, so it runs only in the test runner.
+ */
+export const FocusedTitleOutline: Story = {
+  tags: ['!dev', '!autodocs'],
+  render: () => <CourseJump />,
+  play: async ({ canvasElement }) => {
+    const { userEvent: keyboard } = await import('vitest/browser');
+    const canvas = within(canvasElement);
+    canvas.getByRole('button', { name: 'Go to the course' }).focus();
+    await keyboard.keyboard('{Enter}');
+    const title = canvas.getByRole('heading', { name: 'Reading rhythm' });
+    await expect(title).toHaveFocus();
+    await expect(title.matches(':focus-visible')).toBe(true);
+    const style = getComputedStyle(title);
+    await expect(style.outlineStyle).toBe('solid');
+    await expect(style.outlineWidth).toBe('2px');
+    await expect(style.outlineOffset).toBe('2px');
+    await expect(style.outlineColor).toBe(scopeColor(title, 'focus-default'));
+  },
+};
+
 const allVariantsParts = (
   <>
     <CardHeader>
@@ -1104,7 +1152,9 @@ export const AllVariants: Story = {
     <div className="nx:flex nx:flex-col nx:gap-8">
       {(['frame', 'panel'] as const).map((variant) => (
         <div key={variant} className="nx:flex nx:flex-col nx:gap-4">
-          <h3>{variant}</h3>
+          <h3 className="nx:m-0 nx:[font:var(--nx-typography-font-label)]">
+            {variant}
+          </h3>
           <Card variant={variant} className="nx:w-[350px]">
             {allVariantsParts}
           </Card>
@@ -1167,21 +1217,21 @@ export const MetaAndRows: Story = {
   render: () => (
     <Card className="nx:w-[350px]">
       <CardHeader>
-        <CardTitle>Pipeline runs</CardTitle>
-        <CardMeta>12 runs</CardMeta>
+        <CardTitle>Recent lessons</CardTitle>
+        <CardMeta>12 lessons</CardMeta>
       </CardHeader>
       <CardContent padding="none">
         <CardRow>
-          <span>09:42</span>
+          <span>Cast shadows</span>
           <span>Completed</span>
         </CardRow>
-        <CardRow>08:42 · Completed</CardRow>
+        <CardRow>Shading a sphere · Completed</CardRow>
       </CardContent>
     </Card>
   ),
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
-    await expect(canvas.getByText('12 runs')).toHaveAttribute(
+    await expect(canvas.getByText('12 lessons')).toHaveAttribute(
       'data-slot',
       'card-meta'
     );
@@ -1236,27 +1286,27 @@ export const NamedRegion: Story = {
       <section aria-labelledby="card-region-name">
         <CardHeader>
           <CardTitle asChild>
-            <h2 id="card-region-name">Pipeline runs</h2>
+            <h2 id="card-region-name">Recent lessons</h2>
           </CardTitle>
-          <CardMeta>12 runs</CardMeta>
+          <CardMeta>12 lessons</CardMeta>
         </CardHeader>
         <CardContent padding="none">
-          <CardRow>09:42 · Completed</CardRow>
-          <CardRow>08:42 · Completed</CardRow>
+          <CardRow>Cast shadows · Completed</CardRow>
+          <CardRow>Shading a sphere · Completed</CardRow>
         </CardContent>
         <CardFooter>
-          <Button size="sm">View runs</Button>
+          <Button size="sm">View lessons</Button>
         </CardFooter>
       </section>
     </Card>
   ),
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
-    const region = canvas.getByRole('region', { name: 'Pipeline runs' });
+    const region = canvas.getByRole('region', { name: 'Recent lessons' });
     await expect(region).toHaveAttribute('data-slot', 'card');
     await expect(
       canvas.getByRole('heading', { level: 2 })
-    ).toHaveAccessibleName('Pipeline runs');
+    ).toHaveAccessibleName('Recent lessons');
   },
 };
 

@@ -1,5 +1,5 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
-import { expect, fn, userEvent, waitFor, within } from 'storybook/test';
+import { expect, fn, spyOn, userEvent, waitFor, within } from 'storybook/test';
 
 import { SystemScope } from '../scope/scope.tsx';
 
@@ -218,6 +218,26 @@ function holdExit(dialog: HTMLElement) {
   };
 }
 
+/** React's warnings about updates outside its test scope. */
+const ACT_WARNING = /inside an `act` scope|not wrapped in act\(/;
+
+/**
+ * Records console errors until the returned function is called, which stops
+ * and returns React's act warnings among them. The story setup lets those
+ * through, so a story that must cause none checks them itself.
+ */
+function watchActWarnings() {
+  const errors = spyOn(console, 'error');
+  return async () => {
+    await afterFocusFixup();
+    const warnings = errors.mock.calls
+      .map(([message]) => String(message))
+      .filter((message) => ACT_WARNING.test(message));
+    errors.mockRestore();
+    return warnings;
+  };
+}
+
 /** Opens the card's goal Dialog and types the goal. */
 async function openGoal(card: HTMLElement) {
   await userEvent.click(
@@ -352,11 +372,14 @@ function statusOpacityAt(status: Element, time: number) {
 
 /**
  * While a save is in flight the field is read-only, so typing changes
- * nothing, and Escape, the close control and the scrim leave the Dialog open
- * with no discard question.
+ * nothing, Cancel is disabled, and Escape, the close control and the scrim
+ * leave the Dialog open with no discard question.
  */
 async function expectSaveHoldsDialog(dialog: HTMLElement, field: HTMLElement) {
   await expect(field).toHaveAttribute('readonly');
+  await expect(
+    within(dialog).getByRole('button', { name: 'Cancel' })
+  ).toBeDisabled();
   await userEvent.type(field, ' twice');
   await expect(field).toHaveValue(GOAL);
   const dismissals: [string, () => Promise<unknown>][] = [
@@ -574,14 +597,16 @@ export const KeyboardFlow: Story = {
     await expect(field).toHaveValue(GOAL);
     reached.push('error');
 
-    await tabTo(save);
+    // The footer that comes back after the question is a new one.
+    const retry = within(dialog).getByRole('button', { name: 'Save' });
+    await tabTo(retry);
     await keyboard.keyboard(' ');
-    await expect(save).toHaveAttribute('aria-busy', 'true');
+    await expect(retry).toHaveAttribute('aria-busy', 'true');
     await expect(calls).toHaveLength(2);
     // Save is busy, not natively disabled, so it keeps focus, and Tab stays
     // in the dialog.
     await afterFocusFixup();
-    await expect(save).toHaveFocus();
+    await expect(retry).toHaveFocus();
     await keyboard.tab();
     await expect(dialog).toContainElement(
       document.activeElement as HTMLElement
@@ -608,43 +633,49 @@ export const KeyboardFlow: Story = {
 };
 
 /**
- * With unsaved edits, Escape, Cancel and the close control ask first. Keep
- * editing returns to the text, and Discard closes without saving.
+ * With unsaved edits, Escape, Cancel, the close control and the scrim ask
+ * first. A click on the scrim while the question shows leaves it showing.
+ * Keep editing returns to the text, and Discard closes without saving. Real
+ * keys and pointer, so React logs no act() warning, and the story checks it.
  */
 export const DiscardUnsavedGoal: Story = {
+  tags: testOnlyTags,
   play: async ({ canvasElement, args }) => {
+    const actWarnings = watchActWarnings();
+    const { userEvent: real } = await import('vitest/browser');
     const card = courseCard(canvasElement, 'Drawing light and shadow');
     const trigger = within(card).getByRole('button', {
       name: 'Set learning goal',
     });
-    await userEvent.click(trigger);
-    const dialog = await page.findByRole('dialog', {
-      name: 'Set learning goal',
-    });
+    await real.click(trigger);
+    const dialog = await settled(
+      await page.findByRole('dialog', { name: 'Set learning goal' })
+    );
     const field = within(dialog).getByRole('textbox', {
       name: 'Learning goal',
     });
-    await userEvent.type(field, GOAL);
+    const scrim = dialog.previousElementSibling as HTMLElement;
+    await expect(scrim).toHaveAttribute('data-slot', 'dialog-overlay');
+    // A corner of the scrim, outside the panel.
+    const pressScrim = () => real.click(scrim, { position: { x: 4, y: 4 } });
+    await waitFor(() => expect(field).toHaveFocus());
+    await real.keyboard(GOAL);
 
     const dismissals: [string, () => Promise<unknown>][] = [
-      ['Escape', () => userEvent.keyboard('{Escape}')],
+      ['Escape', () => real.keyboard('{Escape}')],
       [
         'Cancel',
         () =>
-          userEvent.click(
-            within(dialog).getByRole('button', { name: 'Cancel' })
-          ),
+          real.click(within(dialog).getByRole('button', { name: 'Cancel' })),
       ],
       [
         'the close control',
-        () =>
-          userEvent.click(
-            within(dialog).getByRole('button', { name: 'Close' })
-          ),
+        () => real.click(within(dialog).getByRole('button', { name: 'Close' })),
       ],
+      ['the scrim', pressScrim],
     ];
-    await expect(dismissals).toHaveLength(3);
-    for (const [name, dismiss] of dismissals) {
+    await expect(dismissals).toHaveLength(4);
+    for (const [index, [name, dismiss]] of dismissals.entries()) {
       await dismiss();
       const choice = await within(dialog).findByRole('group', {
         name: 'Discard your goal?',
@@ -652,7 +683,17 @@ export const DiscardUnsavedGoal: Story = {
       await expect(dialog, name).toHaveAttribute('data-state', 'open');
       const keep = within(choice).getByRole('button', { name: 'Keep editing' });
       await waitFor(() => expect(keep, name).toHaveFocus());
-      await userEvent.click(keep);
+      // The scrim leaves the question showing, with focus on Keep editing.
+      await pressScrim();
+      await expect(dialog, name).toHaveAttribute('data-state', 'open');
+      await expect(choice, name).toBeInTheDocument();
+      await expect(keep, name).toHaveFocus();
+      // Pressed by key and by pointer in turn.
+      if (index % 2 === 0) await real.keyboard('{Enter}');
+      else await real.click(keep);
+      // Save takes Keep editing's place, and a real press must not reach it.
+      await expect(dialog, name).toHaveAttribute('data-state', 'open');
+      await expect(args.saveGoal, name).not.toHaveBeenCalled();
       await expect(
         within(dialog).queryByRole('group', { name: 'Discard your goal?' }),
         name
@@ -661,28 +702,27 @@ export const DiscardUnsavedGoal: Story = {
       await expect(field, name).toHaveFocus();
     }
 
-    await userEvent.keyboard('{Escape}');
+    await real.keyboard('{Escape}');
     const choice = await within(dialog).findByRole('group', {
       name: 'Discard your goal?',
     });
-    await userEvent.click(
-      within(choice).getByRole('button', { name: 'Discard' })
-    );
+    await real.click(within(choice).getByRole('button', { name: 'Discard' }));
     await waitFor(() => expect(dialog).not.toBeInTheDocument());
     await waitFor(() => expect(trigger).toHaveFocus());
     await expect(args.saveGoal).not.toHaveBeenCalled();
     await expect(within(card).getByRole('status')).toHaveTextContent('');
 
     // The draft is gone: the field reopens empty, and closes without asking.
-    await userEvent.click(trigger);
+    await real.click(trigger);
     const reopened = await page.findByRole('dialog', {
       name: 'Set learning goal',
     });
     await expect(
       within(reopened).getByRole('textbox', { name: 'Learning goal' })
     ).toHaveValue('');
-    await userEvent.keyboard('{Escape}');
+    await real.keyboard('{Escape}');
     await waitFor(() => expect(reopened).not.toBeInTheDocument());
+    await expect(await actWarnings()).toEqual([]);
   },
 };
 
@@ -725,6 +765,34 @@ export const UnavailableCourseImage: Story = {
   },
 };
 
+/**
+ * The course art fills its 16:9 slot, which clips it to the card's inner
+ * corners: 13px, the 14px card radius less its 1px edge.
+ */
+export const CourseArtStaysInItsSlot: Story = {
+  args: { courses: [enrolledCourses[0]!] },
+  play: async ({ canvasElement }) => {
+    const card = courseCard(canvasElement, 'Drawing light and shadow');
+    const slot = card.querySelector<HTMLElement>('[data-lab-media="art"]');
+    if (!slot) throw new Error('The card has no art slot');
+    const style = getComputedStyle(slot);
+    await expect(style.overflowX).toBe('clip');
+    await expect(style.overflowY).toBe('clip');
+    await expect(style.borderTopLeftRadius).toBe('13px');
+    await expect(style.borderTopRightRadius).toBe('13px');
+    const art = within(slot).getByRole('img');
+    const outer = box(slot);
+    const inner = box(art);
+    await expect(inner.left).toBeGreaterThanOrEqual(outer.left);
+    await expect(inner.right).toBeLessThanOrEqual(outer.right);
+    await expect(inner.top).toBeGreaterThanOrEqual(outer.top);
+    await expect(inner.bottom).toBeLessThanOrEqual(outer.bottom);
+    await expect(Math.abs(outer.height - (outer.width * 9) / 16)).toBeLessThan(
+      1
+    );
+  },
+};
+
 export const CompletedCourse: Story = {
   args: { courses: [completedCourse] },
   play: async ({ canvasElement }) => {
@@ -752,6 +820,54 @@ export const CompletedCourse: Story = {
     await expect(
       within(card).queryByRole('button', { name: 'Set learning goal' })
     ).toBeNull();
+  },
+};
+
+const shadowCourse = enrolledCourses[0]!;
+
+/** A course of one one-minute lesson: its counts read in the singular. */
+export const OneLessonCourse: Story = {
+  args: {
+    courses: [
+      {
+        ...shadowCourse,
+        id: 'quick-sketch',
+        title: 'Quick sketch',
+        lessons: [{ ...shadowCourse.lessons[2]!, number: 1, minutes: 1 }],
+      },
+    ],
+  },
+  play: async ({ canvasElement }) => {
+    const card = courseCard(canvasElement, 'Quick sketch');
+    await expect(within(card).getByText('1 lesson · 1 minute')).toBeVisible();
+    await expect(within(card).getAllByRole('radio')).toHaveLength(1);
+  },
+};
+
+/**
+ * A course with no lessons yet has nothing to choose or continue, and is not
+ * completed: no lesson group, no actions, and a muted line that says so.
+ */
+export const CourseWithoutLessons: Story = {
+  args: {
+    courses: [
+      {
+        ...shadowCourse,
+        id: 'new-course',
+        title: 'Ink washes',
+        lessons: [],
+      },
+    ],
+  },
+  play: async ({ canvasElement }) => {
+    const card = courseCard(canvasElement, 'Ink washes');
+    await expect(within(card).queryByRole('radiogroup')).toBeNull();
+    await expect(within(card).queryByText('Course completed')).toBeNull();
+    await expect(within(card).queryAllByRole('button')).toHaveLength(0);
+    const empty = within(card).getByText('No lessons yet');
+    await expect(getComputedStyle(empty).color).toBe(
+      scopeColor(empty, 'muted-foreground')
+    );
   },
 };
 
@@ -990,6 +1106,30 @@ export const CourseNavigation: Story = {
           canvas.getByRole('heading', { level: 2, name: 'Reading rhythm' })
         ).toHaveFocus()
       );
+
+      // Chosen by keyboard, the focused title draws the system's outline.
+      const keyboard = await realKeyboard();
+      menu.focus();
+      await keyboard.keyboard('{Enter}');
+      const again = await page.findByRole('dialog', { name: 'Courses' });
+      const link = within(again).getByRole('link', {
+        name: 'Drawing light and shadow',
+      });
+      await waitFor(() => expect(again).toHaveAttribute('data-state', 'open'));
+      link.focus();
+      await keyboard.keyboard('{Enter}');
+      await waitFor(() => expect(again).not.toBeInTheDocument());
+      const title = canvas.getByRole('heading', {
+        level: 2,
+        name: 'Drawing light and shadow',
+      });
+      await waitFor(() => expect(title).toHaveFocus());
+      await expect(title.matches(':focus-visible')).toBe(true);
+      const style = getComputedStyle(title);
+      await expect(style.outlineStyle).toBe('solid');
+      await expect(style.outlineWidth).toBe('2px');
+      await expect(style.outlineOffset).toBe('2px');
+      await expect(style.outlineColor).toBe(scopeColor(title, 'focus-default'));
     });
   },
 };

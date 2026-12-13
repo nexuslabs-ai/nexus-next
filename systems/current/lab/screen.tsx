@@ -97,6 +97,8 @@ const statusClasses = 'nx:flex nx:flex-col nx:items-start';
 const pillClasses =
   'nx:inline-flex nx:items-center nx:[gap:var(--nx-spacing-2)] nx:[padding:var(--nx-spacing-1)_var(--nx-spacing-3)] nx:[border-radius:var(--nx-radius-control)] nx:[background:var(--nx-color-success-subtle)] nx:[color:var(--nx-color-success-subtle-foreground)] nx:[font:var(--nx-typography-font-label)]';
 const completedClasses = `${pillClasses} nx:self-start nx:[margin:0]`;
+const noLessonsClasses =
+  'nx:m-0 nx:[font:var(--nx-typography-font-body)] nx:[color:var(--nx-color-muted-foreground)]';
 const savedClasses = `${pillClasses} nx:[margin:var(--nx-spacing-3)_0_0]`;
 const resumeClasses =
   'nx:[margin:var(--nx-spacing-3)_0_0] nx:[font:var(--nx-typography-font-body)] nx:[overflow-wrap:anywhere]';
@@ -143,6 +145,9 @@ const courseAnchor = (course: Course) => `course-${course.id}`;
 const courseTitleId = (anchor: string) => `${anchor}-title`;
 const totalMinutes = (lessons: Lesson[]) =>
   lessons.reduce((sum, lesson) => sum + lesson.minutes, 0);
+/** `count` with its noun, singular for one: "1 lesson", "12 minutes". */
+const counted = (count: number, noun: string) =>
+  `${count} ${noun}${count === 1 ? '' : 's'}`;
 
 /** Focuses the element when it mounts. Stable, so it runs only then. */
 function focusOnMount(node: HTMLElement | null) {
@@ -463,8 +468,15 @@ function GoalDialog({
               </p>
             )}
           </DialogBody>
+          {/* Distinct keys, so React never reuses Keep editing's button as
+              Save: a real press's activation runs after the swap and would
+              submit the form. */}
           {confirming ? (
-            <DialogFooter role="group" aria-labelledby={questionId}>
+            <DialogFooter
+              key="question"
+              role="group"
+              aria-labelledby={questionId}
+            >
               <p id={questionId} className={questionClasses}>
                 Discard your goal?
               </p>
@@ -481,6 +493,7 @@ function GoalDialog({
             </DialogFooter>
           ) : (
             <DialogFooter
+              key="actions"
               meta={
                 <span
                   role="status"
@@ -506,6 +519,17 @@ function GoalDialog({
   );
 }
 
+/** Where a course with no next lesson stands: finished, or nothing yet. */
+function CourseEnd({ hasLessons }: { hasLessons: boolean }) {
+  if (!hasLessons) return <p className={noLessonsClasses}>No lessons yet</p>;
+  return (
+    <p className={completedClasses}>
+      <CheckIcon />
+      Course completed
+    </p>
+  );
+}
+
 function CourseCard({
   course,
   saveGoal,
@@ -515,6 +539,7 @@ function CourseCard({
 }) {
   const anchor = courseAnchor(course);
   const titleId = courseTitleId(anchor);
+  const hasLessons = course.lessons.length > 0;
   const nextLesson = course.lessons.find(
     (lesson) => lesson.progress !== 'completed'
   );
@@ -549,15 +574,17 @@ function CourseCard({
               </h2>
             </CardTitle>
             <CardMeta>
-              {course.lessons.length} lessons · {totalMinutes(course.lessons)}{' '}
-              minutes
+              {counted(course.lessons.length, 'lesson')} ·{' '}
+              {counted(totalMinutes(course.lessons), 'minute')}
             </CardMeta>
           </div>
-          <LessonStrip
-            lessons={course.lessons}
-            chosenId={chosenId}
-            onChoose={setChosenId}
-          />
+          {hasLessons && (
+            <LessonStrip
+              lessons={course.lessons}
+              chosenId={chosenId}
+              onChoose={setChosenId}
+            />
+          )}
           {nextLesson && target ? (
             <div className={actionStackClasses}>
               <div className={actionRowClasses}>
@@ -589,10 +616,7 @@ function CourseCard({
               </div>
             </div>
           ) : (
-            <p className={completedClasses}>
-              <CheckIcon />
-              Course completed
-            </p>
+            <CourseEnd hasLessons={hasLessons} />
           )}
         </CardContent>
       </section>

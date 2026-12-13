@@ -452,12 +452,12 @@ export const PropDrivenContent: Story = {
         <Button variant="secondary">Open invite dialog</Button>
       </DialogTrigger>
       <DialogContent
-        title="Invite teammate"
-        description="Send an invitation to a teammate and assign their first workspace role."
+        title="Invite a classmate"
+        description="Invite a classmate to study this course with you."
         body={
           <p className="nx:[margin:0]">
-            The invitation expires in seven days and can be revoked from team
-            settings.
+            The invitation expires in seven days, and you can take it back from
+            the course page.
           </p>
         }
       >
@@ -478,7 +478,7 @@ export const PropDrivenContent: Story = {
     );
 
     const dialog = await within(document.body).findByRole('dialog', {
-      name: 'Invite teammate',
+      name: 'Invite a classmate',
     });
     await expect(dialog).toHaveAttribute('data-variant', 'default');
     await expect(dialog).toHaveAttribute('data-orientation', 'horizontal');
@@ -486,10 +486,10 @@ export const PropDrivenContent: Story = {
     const header = part(dialog, 'dialog-header');
     await expect(header).toHaveAttribute('data-variant', 'default');
     await expect(part(dialog, 'dialog-title')).toHaveTextContent(
-      'Invite teammate'
+      'Invite a classmate'
     );
     await expect(part(dialog, 'dialog-description')).toHaveTextContent(
-      'Send an invitation to a teammate'
+      'Invite a classmate to study this course'
     );
     const body = part(dialog, 'dialog-body');
 
@@ -1565,7 +1565,9 @@ export const AllVariants: Story = {
   render: () => (
     <div className="nx:flex nx:flex-col nx:gap-8">
       <div>
-        <h3 className="nx:[margin:0_0_16px]">Dialog Trigger Variants</h3>
+        <h3 className="nx:[margin:0_0_16px] nx:[font:var(--nx-typography-font-label)]">
+          Trigger variants
+        </h3>
         <div className="nx:flex nx:flex-wrap nx:gap-4">
           <Dialog>
             <DialogTrigger asChild>
@@ -1603,7 +1605,9 @@ export const AllVariants: Story = {
       </div>
 
       <div>
-        <h3 className="nx:[margin:0_0_16px]">Dialog with Footer Actions</h3>
+        <h3 className="nx:[margin:0_0_16px] nx:[font:var(--nx-typography-font-label)]">
+          With footer actions
+        </h3>
         <Dialog>
           <DialogTrigger asChild>
             <Button variant="secondary">Open with Actions</Button>
@@ -1626,7 +1630,9 @@ export const AllVariants: Story = {
       </div>
 
       <div>
-        <h3 className="nx:[margin:0_0_16px]">Dialog without Close Button</h3>
+        <h3 className="nx:[margin:0_0_16px] nx:[font:var(--nx-typography-font-label)]">
+          Without a close button
+        </h3>
         <Dialog>
           <DialogTrigger asChild>
             <Button variant="secondary">Open without X</Button>
@@ -1871,7 +1877,9 @@ export const BodyTabStopFollowsContent: Story = {
     await userEvent.click(
       within(canvasElement).getByRole('button', { name: 'Open practice plan' })
     );
-    const dialog = await page.findByRole('dialog', { name: 'Practice plan' });
+    const dialog = await settled(
+      await page.findByRole('dialog', { name: 'Practice plan' })
+    );
     const body = part(dialog, 'dialog-body');
     const height = box(body).height;
     await expect(body).not.toHaveAttribute('tabindex');
@@ -2963,6 +2971,56 @@ export const ClosingPanelIgnoresKeys: Story = {
       await waitFor(() => expect(dialog).not.toBeInTheDocument());
       await waitFor(() => expect(trigger).toHaveFocus());
     }
+  },
+};
+
+/** A goal Dialog that refuses to close while its goal is unsaved. */
+function UnsavedGoalDialog() {
+  const [open, setOpen] = React.useState(false);
+  return (
+    <Dialog open={open} onOpenChange={(next) => next && setOpen(true)}>
+      <DialogTrigger asChild>
+        <Button variant="secondary">Edit unsaved goal</Button>
+      </DialogTrigger>
+      <DialogContent
+        title="Unsaved goal"
+        description="Save or discard the goal to close."
+      >
+        <DialogBody>
+          <Input aria-label="Goal" defaultValue="Two lessons" />
+        </DialogBody>
+        <DialogFooter>
+          <Button onClick={() => setOpen(false)}>Discard</Button>
+        </DialogFooter>
+      </DialogContent>
+    </Dialog>
+  );
+}
+
+/**
+ * A press on the scrim never moves focus. When the dialog refuses to close,
+ * focus stays on the control that had it, inside the panel.
+ */
+export const ScrimPressKeepsFocus: Story = {
+  render: () => <UnsavedGoalDialog />,
+  play: async ({ canvasElement }) => {
+    await userEvent.click(
+      within(canvasElement).getByRole('button', { name: 'Edit unsaved goal' })
+    );
+    const dialog = await settled(
+      await page.findByRole('dialog', { name: 'Unsaved goal' })
+    );
+    const scrim = dialog.previousElementSibling as HTMLElement;
+    await expect(scrim).toHaveAttribute('data-slot', 'dialog-overlay');
+    const field = within(dialog).getByRole('textbox', { name: 'Goal' });
+    field.focus();
+    await userEvent.click(scrim);
+    await expect(dialog).toHaveAttribute('data-state', 'open');
+    await expect(field).toHaveFocus();
+    await userEvent.click(
+      within(dialog).getByRole('button', { name: 'Discard' })
+    );
+    await waitFor(() => expect(dialog).not.toBeInTheDocument());
   },
 };
 
