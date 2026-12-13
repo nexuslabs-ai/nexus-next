@@ -110,6 +110,13 @@ const fallbackRuns = [
   { viewport: { width: 320, height: 640 }, text: '200' },
   { viewport: { width: 390, height: 844 }, text: '200' },
 ];
+/** Each viewport at each text size, then the runs with the font files blocked. */
+const runs = [
+  ...viewports.flatMap((viewport) =>
+    textSizes.map((text) => ({ viewport, text, blockFonts: false }))
+  ),
+  ...fallbackRuns.map((run) => ({ ...run, blockFonts: true })),
+];
 const FOCUS_VIEWPORT = { width: 1280, height: 800 };
 const GLYPH_VIEWPORT = { width: 1280, height: 800 };
 const FONT_FAMILY = 'DM Sans';
@@ -422,7 +429,7 @@ const triggerMode = (trigger, fallback) =>
     fallback
   );
 
-/** The rendered DM Sans faces and how many loaded and failed to load. */
+/** How many of `family`'s font faces loaded and how many failed to load. */
 const fontFaces = (family) => {
   const faces = [...document.fonts].filter(
     (face) => face.family.replaceAll('"', '') === family
@@ -899,38 +906,12 @@ let failed = false;
 let browser;
 try {
   browser = await chromium.launch({ headless: true });
-  for (const viewport of viewports) {
-    for (const text of textSizes) {
-      const label = `${viewport.width}x${viewport.height} at ${text}% text`;
-      let result;
-      try {
-        result = await checkRun(browser, viewport, text);
-      } catch (error) {
-        result = {
-          failures: [abortMessage(error)],
-        };
-      }
-      if (result.failures.length === 0) {
-        const checked = pages.map(
-          (target) =>
-            `${target.name} (${pageModes(target)}): ${describeCounts(result.counts[target.name])}`
-        );
-        console.log(`PASS ${label}; checked ${checked.join('; ')}`);
-        continue;
-      }
-      failed = true;
-      console.log(`FAIL ${label}`);
-      for (const failure of [...new Set(result.failures)]) {
-        console.log(`  ${failure}`);
-      }
-    }
-  }
-
-  for (const { viewport, text } of fallbackRuns) {
-    const label = `${viewport.width}x${viewport.height} at ${text}% text with ${FONT_FAMILY} blocked`;
+  for (const { viewport, text, blockFonts } of runs) {
+    const fonts = blockFonts ? ` with ${FONT_FAMILY} blocked` : '';
+    const label = `${viewport.width}x${viewport.height} at ${text}% text${fonts}`;
     let result;
     try {
-      result = await checkRun(browser, viewport, text, { blockFonts: true });
+      result = await checkRun(browser, viewport, text, { blockFonts });
     } catch (error) {
       result = { failures: [abortMessage(error)] };
     }
