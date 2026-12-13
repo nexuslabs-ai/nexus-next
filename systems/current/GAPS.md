@@ -364,6 +364,14 @@ pair before → after.
   and violet (`#00151d`). At the same OKLCH lightness their pressed fills have
   less luminance than cyan's, so the dark label needs more room. In light mode
   navy, blue and violet take a white label and move nothing else.
+- **No moves.** The check prints the move count, 0 included. It fails on no
+  text pairs, edges, ladders, modes or brands, but not on no moves: if no color
+  moved, the table keeps only its header row. The unit test asserts the brand
+  list is not empty instead.
+- **One block.** The generator rewrites the text between the start and end
+  markers. It stops with an error unless this file holds exactly one of each,
+  start first. A stray second end marker used to make a write drop everything
+  after it.
 
 ## States
 

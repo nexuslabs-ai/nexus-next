@@ -136,9 +136,11 @@ describe('ladders', () => {
 });
 
 describe('fixerMoves', () => {
+  // No move at all is a valid result, so only the brands it compares must
+  // be non-empty.
   it('lists every fixer move and nothing it did not move', () => {
+    expect(brands.length, 'brands compared').toBeGreaterThan(0);
     const moves = fixerMoves();
-    expect(moves.length, 'fixer moves').toBeGreaterThan(0);
     for (const move of moves)
       expect(
         move.distance,

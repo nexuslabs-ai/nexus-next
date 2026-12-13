@@ -18,12 +18,20 @@ const gapsFile = new URL('./GAPS.md', import.meta.url);
 const chosen = brands.find((brand) => brand.name === chosenBrand);
 const chosenCss = () => tokensCss(generatePalette(chosen.value), values);
 
-/** GAPS.md with `block` between the fixer-moves markers. Throws without them. */
+/**
+ * GAPS.md with `block` between the fixer-moves markers. Throws unless the file
+ * holds exactly one start marker and one end marker after it.
+ */
 function gapsWith(block) {
   const gaps = readFileSync(gapsFile, 'utf8');
-  const [before, rest, ...extra] = gaps.split(START);
-  const after = rest?.split(END)[1];
-  if (after === undefined || extra.length > 0) {
+  const [before, rest, ...extraStarts] = gaps.split(START);
+  const [, after, ...extraEnds] = rest?.split(END) ?? [];
+  if (
+    after === undefined ||
+    extraStarts.length > 0 ||
+    extraEnds.length > 0 ||
+    before.includes(END)
+  ) {
     throw new Error(`GAPS.md needs one ${START} … ${END} block`);
   }
   return `${before}${START}\n\n${block}\n\n${END}${after}`;
@@ -68,6 +76,8 @@ if (readFileSync(gapsFile, 'utf8') !== gapsWith(movesBlock(moves))) {
   print('GAPS.md fixer moves are stale: run the generator without --check');
 }
 
+// Zero fixer moves is a result, not a check that saw nothing, so only the
+// inputs must be non-empty.
 const kinds = (kind) => pairs.light.filter((pair) => pair.kind === kind).length;
 const counts = {
   'text pairs': kinds('text'),
@@ -75,10 +85,9 @@ const counts = {
   ladders: ladders.length,
   modes: MODES.length,
   brands: brands.length,
-  'fixer moves': moves.length,
 };
 print(
-  `checked ${counts['text pairs']} text pairs, ${counts.edges} edges and ${counts.ladders} ladders in ${counts.modes} modes × ${counts.brands} brands; ${counts['fixer moves']} fixer moves`
+  `checked ${counts['text pairs']} text pairs, ${counts.edges} edges and ${counts.ladders} ladders in ${counts.modes} modes × ${counts.brands} brands; ${moves.length} fixer moves`
 );
 for (const [name, count] of Object.entries(counts)) {
   if (count === 0) {
