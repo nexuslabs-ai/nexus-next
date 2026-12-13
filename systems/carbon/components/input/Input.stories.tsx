@@ -683,6 +683,48 @@ export const FieldTextIsSixteenPx: Story = {
   },
 };
 
+// The recipe sets field text at 16px or more in every size. A smaller text
+// size preference shrinks body text, but no field value drops under 16px.
+export const FieldTextFloorsAtSixteenPx: Story = {
+  parameters: { systemScope: false },
+  render: () => (
+    <SystemScope mode="dark" preferences={{ uiFontSize: 10 }}>
+      <div className="nx:flex nx:flex-col nx:gap-3">
+        <p
+          data-testid="body"
+          className="nx:m-0 nx:[font:var(--nx-typography-font-body)]"
+        >
+          Runs start at 02:00 UTC.
+        </p>
+        {variants.map((variant) => (
+          <Input
+            key={variant}
+            variant={variant}
+            aria-label={variant}
+            defaultValue="Nightly export"
+          />
+        ))}
+      </div>
+    </SystemScope>
+  ),
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await expect(
+      parseFloat(getComputedStyle(canvas.getByTestId('body')).fontSize)
+    ).toBeLessThan(14);
+    const fields = canvas.getAllByRole('textbox');
+    await expect(fields).toHaveLength(variants.length);
+    for (const field of fields) {
+      const style = getComputedStyle(field);
+      const name = field.getAttribute('aria-label') ?? '';
+      await expect(parseFloat(style.fontSize), name).toBeGreaterThanOrEqual(16);
+      await expect(parseFloat(style.lineHeight), name).toBeGreaterThanOrEqual(
+        24
+      );
+    }
+  },
+};
+
 // The placeholder and a disabled value keep their own color and full opacity,
 // whatever the browser's built-in text fill would do.
 export const UnconditionalTextFill: Story = {

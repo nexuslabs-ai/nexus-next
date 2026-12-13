@@ -40,8 +40,8 @@
   --nx-typography-font-title: 600 calc(1rem * var(--nx-ui-scale))/calc(1.5rem * var(--nx-ui-scale)) var(--nx-typography-family-font-sans);
   --nx-typography-font-heading: 600 calc(1.75rem * var(--nx-ui-scale))/calc(2.125rem * var(--nx-ui-scale)) var(--nx-typography-family-font-sans);
   --nx-typography-letterspacing-heading: -0.02em;
-  --nx-typography-font-field: 400 calc(1rem * var(--nx-ui-scale))/calc(1.5rem * var(--nx-ui-scale)) var(--nx-typography-family-font-sans);
-  --nx-typography-font-field-mono: 400 calc(1rem * var(--nx-ui-scale))/calc(1.5rem * var(--nx-ui-scale)) var(--nx-typography-family-font-mono);
+  --nx-typography-font-field: 400 max(1rem, calc(1rem * var(--nx-ui-scale)))/max(1.5rem, calc(1.5rem * var(--nx-ui-scale))) var(--nx-typography-family-font-sans);
+  --nx-typography-font-field-mono: 400 max(1rem, calc(1rem * var(--nx-ui-scale)))/max(1.5rem, calc(1.5rem * var(--nx-ui-scale))) var(--nx-typography-family-font-mono);
   --nx-typography-font-caption: 400 calc(0.75rem * var(--nx-ui-scale))/calc(1.125rem * var(--nx-ui-scale)) var(--nx-typography-family-font-sans);
   --nx-typography-letterspacing-caption: 0.01em;
   --nx-typography-font-code: 400 calc(0.875rem * var(--nx-code-scale))/calc(1.25rem * var(--nx-code-scale)) var(--nx-typography-family-font-mono);

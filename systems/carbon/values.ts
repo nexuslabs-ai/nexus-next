@@ -21,6 +21,18 @@ const font = (
 ) =>
   `${weight} calc(${size / 16}rem * ${scale})/calc(${lineHeight / 16}rem * ${scale}) ${family}`;
 
+/**
+ * A field role. As `font` at the ui scale, but a smaller text size never takes
+ * it under its recipe size, which the recipe sets as a minimum.
+ */
+const fieldFont = (
+  weight: number,
+  size: number,
+  lineHeight: number,
+  family: string
+) =>
+  `${weight} max(${size / 16}rem, calc(${size / 16}rem * ${UI_SCALE}))/max(${lineHeight / 16}rem, calc(${lineHeight / 16}rem * ${UI_SCALE})) ${family}`;
+
 const shared = {
   '--nx-typography-family-font-sans': 'Inter, system-ui, sans-serif',
   '--nx-typography-family-font-mono':
@@ -30,8 +42,8 @@ const shared = {
   '--nx-typography-font-title': font(600, 16, 24, SANS, UI_SCALE),
   '--nx-typography-font-heading': font(600, 28, 34, SANS, UI_SCALE),
   '--nx-typography-letterspacing-heading': '-0.02em',
-  '--nx-typography-font-field': font(400, 16, 24, SANS, UI_SCALE),
-  '--nx-typography-font-field-mono': font(400, 16, 24, MONO, UI_SCALE),
+  '--nx-typography-font-field': fieldFont(400, 16, 24, SANS),
+  '--nx-typography-font-field-mono': fieldFont(400, 16, 24, MONO),
   '--nx-typography-font-caption': font(400, 12, 18, SANS, UI_SCALE),
   '--nx-typography-letterspacing-caption': '0.01em',
   '--nx-typography-font-code': font(400, 14, 20, MONO, CODE_SCALE),

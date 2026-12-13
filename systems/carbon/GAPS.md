@@ -330,6 +330,10 @@ gap values appears.
   line height in rem times `var(--nx-ui-scale)`, then the family. The recipe's
   px become rem at 16px. The scope sets the scale, so the text-size preference
   grows every role.
+- **Field floor.** The recipe says all field text is at least 16px in every
+  size. So the two field roles take `max()` of their recipe size and the scaled
+  size, for the line height too. A smaller text size preference shrinks every
+  other role, but field text stays at 16/24px. A larger one grows it as before.
 - **Field weight.** The recipe gives field values a size but no weight. They
   take body's 400.
 - **Mono family.** The value quotes `"IBM Plex Mono"`, because the name has
@@ -1488,9 +1492,9 @@ rulings sit in the plan workspace, outside the repository.
   names it, as it names the Dialog close.
 
 - **Round 4, cleaning up after the agent.** Skills: `emil-unslop-design` and
-  `emil-unslop-writing`. 44 findings: 34 fixed, 10 rejected. Two are Main
+  `emil-unslop-writing`. 45 findings: 35 fixed, 10 rejected. Three are Main
   session decisions for every system, each with a commit of its own: the busy
-  cursor and the tall Dialog's growth.
+  cursor, the tall Dialog's growth and the field text floor.
   Seven rejections follow a choice the recipe states. They are dark first,
   Inter, coral, the Dialog's edge and shadow, mono identifiers, section
   headings and status washes. One more is the saved status line, which the
@@ -1557,3 +1561,10 @@ rulings sit in the plan workspace, outside the repository.
   `TallPanelMovesNoMoreThanCentred` covers it: the field moved 52px before the
   fix, against a centred 26px. Reason: Main session decision for every system,
   from Current's measurement.
+- **Field text floor.** The recipe says all field text is at least 16px in
+  every size. At a text size preference under 14px, the field roles scaled
+  down with every other role, so a field value could drop to 11.4px at 10px.
+  The field roles now floor at their recipe size (see "Fixed values", "Field
+  floor"). `FieldTextFloorsAtSixteenPx` covers it at a 10px preference, where
+  body text still shrinks. It failed first at 11.4px. `values.test.ts` checks
+  the new expression. Reason: the recipe, through a Main session decision.

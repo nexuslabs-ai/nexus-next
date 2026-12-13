@@ -160,6 +160,18 @@ function font(
   return `${weight} ${rem(size)}/${rem(lineHeight)} var(--nx-typography-family-font-${family})`;
 }
 
+/** A field role: `font` at the ui scale, floored at its recipe size. */
+function fieldFont(
+  weight: string,
+  size: string,
+  lineHeight: string,
+  family: 'sans' | 'mono'
+): string {
+  const floored = (px: string) =>
+    `max(${Number(px) / 16}rem, calc(${Number(px) / 16}rem * var(--nx-ui-scale)))`;
+  return `${weight} ${floored(size)}/${floored(lineHeight)} var(--nx-typography-family-font-${family})`;
+}
+
 /** Each mode's value for `name`. */
 function both(name: Name): (string | undefined)[] {
   return [values.light[name], values.dark[name]];
@@ -256,9 +268,10 @@ describe('values', () => {
       ],
       ['--nx-typography-letterspacing-heading', headTracking],
       // The recipe gives field values no weight, so they take body's.
+      // "All field text is at least 16px in every size", so it never shrinks.
       [
         '--nx-typography-font-field',
-        font(bodyWeight, fieldSize, fieldLine, 'sans', 'ui'),
+        fieldFont(bodyWeight, fieldSize, fieldLine, 'sans'),
       ],
       [
         '--nx-typography-font-caption',
@@ -278,7 +291,7 @@ describe('values', () => {
     const derived: [Name, string][] = [
       [
         '--nx-typography-font-field-mono',
-        font(bodyWeight, fieldSize, fieldLine, 'mono', 'ui'),
+        fieldFont(bodyWeight, fieldSize, fieldLine, 'mono'),
       ],
       [
         '--nx-typography-font-code',
