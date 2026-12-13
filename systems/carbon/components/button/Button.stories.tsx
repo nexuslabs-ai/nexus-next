@@ -62,6 +62,16 @@ function labelBox(button: HTMLElement) {
   return { x: box.x, y: box.y, width: box.width, height: box.height };
 }
 
+/** The element's CSS animation that runs `name`. */
+function animationNamed(element: Element, name: string) {
+  return element
+    .getAnimations()
+    .find(
+      (animation) =>
+        animation instanceof CSSAnimation && animation.animationName === name
+    );
+}
+
 /** The spread of the first shadow, such as `1px` in `rgb(0, 0, 0) 0px 0px 0px 1px inset`. */
 function shadowSpread(button: HTMLElement) {
   const lengths = getComputedStyle(button).boxShadow.match(/-?[\d.]+px/g);
@@ -78,7 +88,7 @@ const meta: Meta<typeof Button> = {
 Button triggers an action. Use it for short, visible labels.
 
 - Use one decorative icon slot at most: \`startIcon\` or \`endIcon\`.
-- A loading button shows a ring in place of its label and icons.
+- A loading button keeps focus and blocks activation. After one state duration, a ring replaces its label and icons.
 - Icon-only buttons need \`aria-label\` or \`aria-labelledby\`.
         `,
       },
@@ -496,8 +506,8 @@ export const Loading: Story = {
       '[data-slot="button-loading-label"]'
     );
 
-    // Loading button should be disabled
-    await expect(button).toBeDisabled();
+    // A loading button blocks activation but stays focusable.
+    await expect(button).not.toBeDisabled();
     await expect(button).toHaveAttribute('aria-busy', 'true');
     await expect(button).toHaveAttribute('aria-disabled', 'true');
     await expect(button).toHaveAttribute('data-loading', 'true');
@@ -564,16 +574,107 @@ export const PendingArc: Story = {
       buttonBox.top + buttonBox.height / 2,
       0
     );
-    await expect(arcStyle.animationName).toBe('nx-arc');
-    await expect(arcStyle.animationTimingFunction).toBe('linear');
+    const turn = animationNamed(arc, 'nx-arc');
+    await expect(turn?.effect?.getTiming().easing).toBe('linear');
     await expect(arcStyle.borderTopColor).toBe('rgba(0, 0, 0, 0)');
     await expect(arcStyle.borderRightColor).toBe(
       getComputedStyle(pending).color
     );
-    await expect(getComputedStyle(label).opacity).toBe('0');
+    // After one state duration the arc has replaced the label.
+    await waitFor(() => {
+      expect(getComputedStyle(label).opacity).toBe('0');
+      expect(getComputedStyle(arc).opacity).toBe('1');
+    });
     await expect(pending.getBoundingClientRect().width).toBe(
       rest.getBoundingClientRect().width
     );
+  },
+};
+
+// A Button pressed with the pointer holds focus. Turning pending keeps it there,
+// so a Dialog's focus trap holds, and the guards still block every activation.
+export const PendingKeepsFocus: Story = {
+  render: function PendingKeepsFocusExample() {
+    const [pending, setPending] = React.useState(false);
+    const [count, setCount] = React.useState(0);
+    function save() {
+      setCount((value) => value + 1);
+      setPending(true);
+    }
+    return (
+      <>
+        <Button loading={pending} onClick={save}>
+          Save changes
+        </Button>
+        <output aria-label="Request count">{count}</output>
+      </>
+    );
+  },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const button = canvas.getByRole('button', { name: 'Save changes' });
+
+    await userEvent.click(button);
+    await expect(button).toHaveAttribute('aria-busy', 'true');
+    // The browser drops focus from a disabled control at its next rendering
+    // step, so look after two frames.
+    await new Promise((resolve) =>
+      requestAnimationFrame(() => requestAnimationFrame(resolve))
+    );
+    await expect(button).toHaveFocus();
+    await expect(button).not.toHaveAttribute('disabled');
+    await expect(button).toHaveAttribute('aria-disabled', 'true');
+
+    await userEvent.click(button);
+    await userEvent.keyboard('{Enter} ');
+    await expect(canvas.getByLabelText('Request count')).toHaveTextContent('1');
+    await expect(button).toHaveFocus();
+  },
+};
+
+// The arc replaces the label one state duration after the Button turns
+// pending, so a save that ends sooner never flashes the arc. Until then the
+// Button shows its disabled look with the label in place.
+export const PendingArcWaitsOneStateDuration: Story = {
+  render: function PendingArcWaitsExample() {
+    const [pending, setPending] = React.useState(false);
+    return (
+      <Button loading={pending} onClick={() => setPending(true)}>
+        Save changes
+      </Button>
+    );
+  },
+  play: async ({ canvasElement }) => {
+    const button = within(canvasElement).getByRole('button', {
+      name: 'Save changes',
+    });
+    await userEvent.click(button);
+    await expect(button).toHaveAttribute('aria-busy', 'true');
+    const arc = button.querySelector(
+      '[data-slot="button-loading-indicator"]'
+    ) as HTMLElement;
+    const label = button.querySelector(
+      '[data-slot="button-loading-label"]'
+    ) as HTMLElement;
+    const wait = parseFloat(
+      getComputedStyle(button).getPropertyValue('--nx-motion-duration-state')
+    );
+    const arcHold = animationNamed(arc, 'nx-fade-in');
+    const labelHold = animationNamed(label, 'nx-fade-out');
+    await expect(arcHold, 'the arc waits').toBeDefined();
+    await expect(labelHold, 'the label waits').toBeDefined();
+
+    // Each wait is the state duration. Hold both at its start, then at its end.
+    for (const hold of [arcHold, labelHold] as Animation[]) {
+      await expect(hold.effect?.getTiming().delay).toBe(wait);
+      hold.pause();
+      hold.currentTime = 0;
+    }
+    await expect(getComputedStyle(arc).opacity).toBe('0');
+    await expect(getComputedStyle(label).opacity).toBe('1');
+    for (const hold of [arcHold, labelHold] as Animation[]) hold.finish();
+    await expect(getComputedStyle(arc).opacity).toBe('1');
+    await expect(getComputedStyle(label).opacity).toBe('0');
   },
 };
 
@@ -1077,9 +1178,10 @@ export const PendingTransition: Story = {
     const button = canvas.getByRole('button', { name: 'Save changes' });
     await userEvent.tab();
     await userEvent.keyboard('{Enter}');
-    await expect(button).toBeDisabled();
+    await expect(button).toHaveAttribute('aria-disabled', 'true');
     await expect(button).toHaveAccessibleName('Save changes');
     await expect(button).toHaveAttribute('aria-busy', 'true');
+    await expect(button).toHaveFocus();
     await userEvent.click(button);
     await userEvent.keyboard('{Enter} ');
     await expect(canvas.getByLabelText('Request count')).toHaveTextContent('1');
@@ -1135,6 +1237,14 @@ export const ReducedMotionStopsPendingArc: Story = {
     const arc = button.querySelector(
       '[data-slot="button-loading-indicator"]'
     ) as Element;
+    const label = button.querySelector(
+      '[data-slot="button-loading-label"]'
+    ) as Element;
     await expect(getComputedStyle(arc).animationPlayState).toBe('paused');
+    // No wait: the arc shows and the label hides at once.
+    await expect(getComputedStyle(arc).animationDelay).toBe('0s');
+    await expect(getComputedStyle(label).animationDelay).toBe('0s');
+    await expect(getComputedStyle(arc).opacity).toBe('1');
+    await expect(getComputedStyle(label).opacity).toBe('0');
   },
 };

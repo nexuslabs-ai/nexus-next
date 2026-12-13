@@ -94,7 +94,9 @@
   }
 }
 
-/* A ring with its top quarter clear, centred in the nearest positioned box. */
+/* A ring with its top quarter clear, centred in the nearest positioned box. It
+   shows one state duration after it appears, as `show-after-state` does, so a
+   pending state that ends sooner never flashes it. */
 @utility pending-arc {
   position: absolute;
   inset: 0;
@@ -105,11 +107,24 @@
   border: 2px solid currentColor;
   border-top-color: transparent;
   border-radius: 50%;
-  animation: nx-arc var(--nx-motion-duration-pending) linear infinite;
+  animation:
+    nx-fade-in 0s var(--nx-motion-duration-state) backwards,
+    nx-arc var(--nx-motion-duration-pending) linear infinite;
   animation-play-state: var(--nx-preference-animation-play-state);
 }
 @keyframes nx-arc {
   to {
     rotate: 1turn;
   }
+}
+
+/* Hidden for one state duration after it appears, then shown at once. The
+   fade takes no time, so only its delay shows. `nx-fade-in` and `nx-fade-out`
+   live in dialog.css. */
+@utility show-after-state {
+  animation: nx-fade-in 0s var(--nx-motion-duration-state) backwards;
+}
+/* Shown for one state duration after it applies, then hidden at once. */
+@utility hide-after-state {
+  animation: nx-fade-out 0s var(--nx-motion-duration-state) both;
 }

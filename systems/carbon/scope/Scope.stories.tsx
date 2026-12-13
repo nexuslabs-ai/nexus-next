@@ -337,6 +337,41 @@ export const NoSynthesizedFaces: Story = {
   },
 };
 
+// With pointer cursors on, an action the user can take shows the pointer. A
+// pending, disabled or aria-disabled action keeps its own cursor.
+export const PointerCursorSkipsBlocked: Story = {
+  render: () => (
+    <SystemScope
+      mode="dark"
+      preferences={{ pointerCursors: true }}
+      className="nx:[padding:24px]"
+    >
+      <Button>Ready</Button>
+      <Button loading>Saving</Button>
+      <Button disabled>Unavailable</Button>
+      <Button asChild disabled>
+        <a href="#runs">Runs</a>
+      </Button>
+    </SystemScope>
+  ),
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const cursor = (element: HTMLElement) => getComputedStyle(element).cursor;
+    await expect(cursor(canvas.getByRole('button', { name: 'Ready' }))).toBe(
+      'pointer'
+    );
+    await expect(cursor(canvas.getByRole('button', { name: 'Saving' }))).toBe(
+      'progress'
+    );
+    await expect(
+      cursor(canvas.getByRole('button', { name: 'Unavailable' }))
+    ).toBe('not-allowed');
+    await expect(cursor(canvas.getByRole('link', { name: 'Runs' }))).toBe(
+      'not-allowed'
+    );
+  },
+};
+
 export const PortalContainerCopiesScope: Story = {
   args: { mode: 'dark', preferences: { reduceMotion: true, uiFontSize: 28 } },
   play: async () => {

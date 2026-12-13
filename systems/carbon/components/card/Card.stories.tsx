@@ -654,6 +654,62 @@ export const HeaderHeightIsExact: Story = {
   },
 };
 
+/**
+ * A description in the header takes a line of its own under the title, at the
+ * title's start. The title keeps its action on the first line.
+ */
+export const HeaderDescriptionTakesItsOwnLine: Story = {
+  render: () => (
+    <div className="nx:grid nx:gap-4">
+      <Card className="nx:w-[350px]" data-testid="narrow">
+        <CardHeader>
+          <CardTitle>Warehouse connection</CardTitle>
+          <CardDescription>Syncs every hour from eu-west-1.</CardDescription>
+          <CardAction>
+            <EditButton />
+          </CardAction>
+        </CardHeader>
+      </Card>
+      <Card className="nx:w-[900px]" data-testid="wide">
+        <CardHeader>
+          <CardTitle>Warehouse connection</CardTitle>
+          <CardDescription>Syncs every hour from eu-west-1.</CardDescription>
+          <CardAction>
+            <EditButton />
+          </CardAction>
+        </CardHeader>
+      </Card>
+    </div>
+  ),
+  play: async ({ canvasElement }) => {
+    await document.fonts.ready;
+    const canvas = within(canvasElement);
+    for (const id of ['narrow', 'wide']) {
+      const card = canvas.getByTestId(id);
+      const title = slot(card, 'card-title').getBoundingClientRect();
+      const descriptionSlot = slot(card, 'card-description');
+      const description = descriptionSlot.getBoundingClientRect();
+      const action = slot(card, 'card-action').getBoundingClientRect();
+      // It keeps the 65-character measure on its own line.
+      await expect(description.width).toBeLessThanOrEqual(
+        chWidth(descriptionSlot, 65) + 0.5
+      );
+      await expect(
+        description.top,
+        `${id} under the title`
+      ).toBeGreaterThanOrEqual(title.bottom - 0.5);
+      await expect(
+        Math.abs(description.left - title.left),
+        `${id} start`
+      ).toBeLessThanOrEqual(0.5);
+      await expect(
+        action.bottom,
+        `${id} action on the title line`
+      ).toBeLessThanOrEqual(description.top + 0.5);
+    }
+  },
+};
+
 /** At 480px the actions move under the title when they cannot fit. */
 export const ActionsWrapAt480: Story = {
   render: () => (

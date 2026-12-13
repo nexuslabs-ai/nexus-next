@@ -165,10 +165,9 @@ export const EditWithPointer: Story = {
         .columnGap
     ).toBe('8px');
 
-    await userEvent.type(
-      canvas.getByRole('textbox', { name: 'Filter runs' }),
-      '8f3a'
-    );
+    const filter = canvas.getByRole('textbox', { name: 'Filter runs' });
+    await expect(filter).toHaveAttribute('spellcheck', 'false');
+    await userEvent.type(filter, '8f3a');
     await expect(runRows(canvasElement)).toHaveLength(1);
 
     const { open, dialog, field } = await editLabel(
@@ -178,6 +177,8 @@ export const EditWithPointer: Story = {
     );
     await expect(dialog).toHaveAccessibleDescription(/run-8f3a2c/);
     await expect(field).toHaveValue('Nightly export v2');
+    // Identifiers are not words, so neither field marks them as misspelled.
+    await expect(field).toHaveAttribute('spellcheck', 'false');
     const saveButton = within(dialog).getByRole('button', { name: 'Save' });
     await userEvent.click(saveButton);
 
@@ -186,6 +187,8 @@ export const EditWithPointer: Story = {
       'Nightly export v2'
     );
     await expect(saveButton).toHaveAttribute('aria-busy', 'true');
+    // The pending Save keeps focus, so focus stays inside the Dialog.
+    await expect(saveButton).toHaveFocus();
     await expect(within(dialog).getByRole('status')).toHaveTextContent(
       'Saving label…'
     );
@@ -354,6 +357,60 @@ export const ServerErrorKeepsInput: Story = {
       'Saved “Schema migration check v2” for run-41d9e7.'
     );
     await waitFor(() => expect(open).toHaveFocus());
+  },
+};
+
+/** The element's CSS animation that runs `name`. */
+function animationNamed(element: Element, name: string) {
+  return element
+    .getAnimations()
+    .find(
+      (animation) =>
+        animation instanceof CSSAnimation && animation.animationName === name
+    );
+}
+
+/**
+ * "Saving label…" and the Save arc show on one beat, one state duration after
+ * the save starts, so a fast save flashes neither. The live region still
+ * announces the text at once.
+ */
+export const PendingStatusWaitsForArc: Story = {
+  play: async ({ canvasElement }) => {
+    const { dialog } = await editLabel(
+      canvasElement,
+      'run-8f3a2c',
+      'Nightly export v3'
+    );
+    const saveButton = within(dialog).getByRole('button', { name: 'Save' });
+    await userEvent.click(saveButton);
+    const status = within(dialog).getByRole('status');
+    await expect(status).toHaveTextContent('Saving label…');
+
+    const arc = saveButton.querySelector(
+      '[data-slot="button-loading-indicator"]'
+    ) as HTMLElement;
+    const statusHold = animationNamed(status, 'nx-fade-in');
+    const arcHold = animationNamed(arc, 'nx-fade-in');
+    await expect(statusHold, 'the status waits').toBeDefined();
+    await expect(arcHold, 'the arc waits').toBeDefined();
+    await expect(statusHold?.effect?.getTiming().delay).toBe(
+      arcHold?.effect?.getTiming().delay
+    );
+    await expect(arcHold?.effect?.getTiming().delay).toBeGreaterThan(0);
+
+    for (const hold of [statusHold, arcHold] as Animation[]) {
+      hold.pause();
+      hold.currentTime = 0;
+    }
+    await expect(getComputedStyle(status).opacity).toBe('0');
+    await expect(getComputedStyle(arc).opacity).toBe('0');
+    for (const hold of [statusHold, arcHold] as Animation[]) hold.finish();
+    await expect(getComputedStyle(status).opacity).toBe('1');
+    await expect(getComputedStyle(arc).opacity).toBe('1');
+
+    save.resolve();
+    await waitFor(() => expect(dialog).not.toBeInTheDocument());
   },
 };
 

@@ -261,15 +261,55 @@ function DialogHeader({
 type DialogBodyProps = React.ComponentProps<'div'>;
 
 /**
+ * Makes the body a Tab stop only while its content overflows, so a keyboard
+ * user can scroll it and nobody tabs through an empty stop. It watches the
+ * body and its children, so content that grows at the height cap counts too.
+ * Returns the cleanup.
+ */
+function tabStopWhileOverflowing(body: HTMLElement) {
+  const update = () => {
+    if (body.scrollHeight > body.clientHeight) body.tabIndex = 0;
+    else body.removeAttribute('tabindex');
+  };
+  update();
+  const observer = new ResizeObserver(update);
+  observer.observe(body);
+  for (const child of body.children) observer.observe(child);
+  return () => observer.disconnect();
+}
+
+/** Hands `element` to a caller's ref and returns how to take it back. */
+function attachRef<T>(ref: React.Ref<T> | undefined, element: T) {
+  if (typeof ref === 'function') {
+    const cleanup = ref(element);
+    return () => (typeof cleanup === 'function' ? cleanup() : ref(null));
+  }
+  if (ref) ref.current = element;
+  return () => {
+    if (ref) ref.current = null;
+  };
+}
+
+/**
  * Holds the dialog's main content. Scrolls when the content overflows.
  */
-function DialogBody({ className, ...props }: DialogBodyProps) {
+function DialogBody({ className, ref, ...props }: DialogBodyProps) {
+  const bodyRef = React.useCallback(
+    (body: HTMLDivElement) => {
+      const stopTracking = tabStopWhileOverflowing(body);
+      const detach = attachRef(ref, body);
+      return () => {
+        stopTracking();
+        detach();
+      };
+    },
+    [ref]
+  );
   return (
     <div
       data-slot="dialog-body"
       className={cn(partClasses.body, className)}
-      // Overlay bodies own the scroll region, so pure-text overflow must be keyboard reachable.
-      tabIndex={0}
+      ref={bodyRef}
       {...props}
     />
   );

@@ -76,6 +76,8 @@ const iconClasses =
 const toolbarClasses =
   'nx:flex nx:flex-wrap nx:items-center nx:justify-between nx:[gap:8px] nx:[padding:8px_16px] nx:[border-block-end:var(--nx-borderwidth-default)_solid_var(--nx-color-border-default)]';
 const toolbarGroupClasses = 'nx:flex nx:flex-wrap nx:items-center nx:[gap:8px]';
+// "Saving label…" shows on the Save arc's beat, one state duration in.
+const pendingStatusClasses = 'nx:show-after-state';
 
 const stateLabels: Record<RunState, string> = {
   passed: 'Passed',
@@ -375,6 +377,7 @@ function EditRunDialog({
               ref={fieldRef}
               id={fieldId}
               autoComplete="off"
+              spellCheck={false}
               value={draft}
               readOnly={pending}
               aria-invalid={empty || undefined}
@@ -402,7 +405,12 @@ function EditRunDialog({
           aria-labelledby={confirming ? questionId : undefined}
           meta={
             <>
-              <span role="status">{pending ? 'Saving label…' : ''}</span>
+              <span
+                role="status"
+                className={pending ? pendingStatusClasses : undefined}
+              >
+                {pending ? 'Saving label…' : ''}
+              </span>
               {confirming && <span id={questionId}>Discard your changes?</span>}
             </>
           }
@@ -562,6 +570,7 @@ export function RunsScreen({
                   ref={filterRef}
                   id={filterId}
                   autoComplete="off"
+                  spellCheck={false}
                   value={query}
                   onChange={(event) => setQuery(event.target.value)}
                 />

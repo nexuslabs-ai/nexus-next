@@ -43,8 +43,11 @@ const headerClasses =
   'nx:flex nx:flex-wrap nx:items-center nx:box-border nx:[min-width:0] nx:[min-height:var(--nx-layout-header-height)] nx:[gap:8px_12px] nx:[padding:8px_var(--nx-card-padding)] nx:[background:var(--nx-color-container)] nx:[border-block-end:var(--nx-borderwidth-default)_solid_var(--nx-color-border-default)]';
 const titleClasses =
   'nx:[margin:0] nx:[min-width:0] nx:[flex:1_1_12ch] nx:[overflow-wrap:anywhere] nx:hyphens-auto nx:text-balance nx:[font:var(--nx-typography-font-title)] nx:[color:var(--nx-color-foreground)]';
+// In the header, the description takes a last line of its own, so the title's
+// line keeps its actions. Source order stays title, description, actions. Its
+// end margin fills the rest of the line past the 65ch measure.
 const descriptionClasses =
-  'nx:[margin:0] nx:[min-width:0] nx:[max-width:65ch] nx:[color:var(--nx-color-muted-foreground)] nx:[overflow-wrap:anywhere]';
+  'nx:[margin:0] nx:[min-width:0] nx:[max-width:65ch] nx:[color:var(--nx-color-muted-foreground)] nx:[overflow-wrap:anywhere] nx:[[data-slot=card-header]>&]:[flex-basis:100%] nx:[[data-slot=card-header]>&]:[margin-inline-end:max(0px,100%-65ch)] nx:[[data-slot=card-header]>&]:[order:1]';
 const actionClasses =
   'nx:flex nx:flex-wrap nx:items-center nx:[gap:8px] nx:[min-width:0] nx:[max-width:100%] nx:[margin-inline-start:auto]';
 const footerClasses =

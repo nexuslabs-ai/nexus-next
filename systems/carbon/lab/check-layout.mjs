@@ -16,11 +16,40 @@
 // through the gallery and checks that every focused control shows a solid 2px
 // outline at a 2px offset, and that every Button variant, Input variant,
 // InputGroup shell, InputGroup button and the Dialog close were each reached.
+// Before any run, the gallery must import every folder in components/, so a
+// component missing from the gallery fails instead of passing unseen.
 // The lab's layout script builds the lab, then runs this check.
-import { createReadStream, existsSync, statSync } from 'node:fs';
+import {
+  createReadStream,
+  existsSync,
+  readdirSync,
+  readFileSync,
+  statSync,
+} from 'node:fs';
 import { createServer } from 'node:http';
 import { extname, join, normalize, sep } from 'node:path';
 import { chromium } from 'playwright';
+
+const components = readdirSync(join(import.meta.dirname, '../components'), {
+  withFileTypes: true,
+})
+  .filter((entry) => entry.isDirectory())
+  .map((entry) => entry.name);
+const gallery = readFileSync(join(import.meta.dirname, 'gallery.tsx'), 'utf8');
+const notInGallery = components.filter(
+  (name) => !gallery.includes(`'../components/${name}/${name}.tsx'`)
+);
+if (components.length === 0 || notInGallery.length > 0) {
+  console.error(
+    components.length === 0
+      ? 'No component folders found.'
+      : `The gallery does not import: ${notInGallery.join(', ')}`
+  );
+  process.exit(1);
+}
+console.log(
+  `The gallery imports all ${components.length} components: ${components.join(', ')}`
+);
 
 const root = join(import.meta.dirname, 'dist');
 if (!existsSync(join(root, 'index.html'))) {

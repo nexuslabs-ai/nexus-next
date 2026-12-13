@@ -164,7 +164,7 @@ function InputsSection({ scopeId }: { scopeId: string }) {
         </Section>
       ))}
       <Section title="Input · states">
-        <Input aria-label={`${scopeId} empty`} placeholder="Vacation fund" />
+        <Input aria-label={`${scopeId} empty`} placeholder="Nightly export" />
         <Input
           aria-label={`${scopeId} read only`}
           readOnly

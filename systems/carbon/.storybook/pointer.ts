@@ -50,3 +50,23 @@ export async function pointerOver(element: HTMLElement) {
   await pointer.hover(element);
   await waitFor(() => expect(element.matches(':hover')).toBe(true));
 }
+
+/** Clicks the element's centre with real pointer input, so whatever is on top at that point takes the click. */
+export async function clickAtCentre(element: HTMLElement) {
+  const { cdp } = await import('vitest/browser');
+  const box = element.getBoundingClientRect();
+  const frame = window.frameElement?.getBoundingClientRect();
+  const scale = frame ? frame.width / window.innerWidth : 1;
+  const point = {
+    x: (frame?.left ?? 0) + (box.left + box.width / 2) * scale,
+    y: (frame?.top ?? 0) + (box.top + box.height / 2) * scale,
+  };
+  for (const type of ['mousePressed', 'mouseReleased'] as const) {
+    await cdp().send('Input.dispatchMouseEvent', {
+      type,
+      button: 'left',
+      clickCount: 1,
+      ...point,
+    });
+  }
+}

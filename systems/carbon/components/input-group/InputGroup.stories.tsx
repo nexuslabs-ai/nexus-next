@@ -746,6 +746,127 @@ export const KeyboardActionOrder: Story = {
   },
 };
 
+// Pressing the field, an addon or the inset around the control, focuses the
+// text control, so the box works as one field. The field shows the text
+// cursor, and an action in it keeps the arrow.
+export const PressingAddonFocusesControl: Story = {
+  render: () => (
+    <InputGroup>
+      <InputGroupAddon>
+        <InputGroupText data-testid="prefix">https://</InputGroupText>
+      </InputGroupAddon>
+      <InputGroupInput aria-label="Host" defaultValue="warehouse.example" />
+      <InputGroupAddon align="inline-end">
+        <MagnifyingGlassIcon aria-hidden data-testid="icon" />
+        <InputGroupButton>Check</InputGroupButton>
+      </InputGroupAddon>
+    </InputGroup>
+  ),
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const input = canvas.getByRole('textbox', { name: 'Host' });
+    const group = groupOf(input) as HTMLElement;
+    for (const part of [
+      canvas.getByTestId('prefix'),
+      canvas.getByTestId('icon'),
+      group,
+    ]) {
+      input.blur();
+      await userEvent.click(part);
+      await expect(input, part.tagName).toHaveFocus();
+    }
+    await expect(getComputedStyle(group).cursor).toBe('text');
+    await expect(
+      getComputedStyle(canvas.getByRole('button', { name: 'Check' })).cursor
+    ).toBe('default');
+  },
+};
+
+// Pressing Copy runs it and leaves focus in the field, so the caret stays.
+// Tab still reaches Copy (CopyHasItsOwnFocus).
+const copyToken = fn();
+
+export const ButtonKeepsFieldFocus: Story = {
+  beforeEach: () => {
+    copyToken.mockClear();
+  },
+  render: () => (
+    <InputGroup>
+      <InputGroupInput aria-label="Token" defaultValue="tok_8f2a91" />
+      <InputGroupAddon align="inline-end">
+        <InputGroupButton onClick={copyToken}>Copy</InputGroupButton>
+      </InputGroupAddon>
+    </InputGroup>
+  ),
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const input = canvas.getByRole('textbox', { name: 'Token' });
+    input.focus();
+    await userEvent.click(canvas.getByRole('button', { name: 'Copy' }));
+    await expect(copyToken).toHaveBeenCalledTimes(1);
+    await expect(input).toHaveFocus();
+  },
+};
+
+const submitNote = fn();
+
+function handleNoteSubmit(event: React.FormEvent<HTMLFormElement>) {
+  event.preventDefault();
+  submitNote(new FormData(event.currentTarget).get('note'));
+}
+
+/** Presses Ctrl plus Enter as one keydown with the given extra fields. */
+function pressControlEnter(target: Element, init: KeyboardEventInit) {
+  target.dispatchEvent(
+    new KeyboardEvent('keydown', {
+      key: 'Enter',
+      ctrlKey: true,
+      bubbles: true,
+      cancelable: true,
+      ...init,
+    })
+  );
+}
+
+// Ctrl or Meta plus Enter submits the textarea's form. Plain Enter adds a line.
+// An Enter that ends an IME composition, or a held key's repeat, sends nothing.
+export const TextareaSubmitsWithModifierEnter: Story = {
+  beforeEach: () => {
+    submitNote.mockClear();
+  },
+  render: () => (
+    <form onSubmit={handleNoteSubmit}>
+      <InputGroup>
+        <InputGroupTextarea aria-label="Note" name="note" />
+        <InputGroupAddon align="block-end">
+          <InputGroupButton type="submit">Post</InputGroupButton>
+        </InputGroupAddon>
+      </InputGroup>
+    </form>
+  ),
+  play: async ({ canvasElement }) => {
+    const textarea = within(canvasElement).getByRole('textbox', {
+      name: 'Note',
+    });
+    const note = 'Retry at 02:00\nthen page on-call';
+    await userEvent.click(textarea);
+    await userEvent.keyboard('Retry at 02:00{Enter}then page on-call');
+    await expect(textarea).toHaveValue(note);
+    await expect(submitNote).not.toHaveBeenCalled();
+
+    await userEvent.keyboard('{Control>}{Enter}{/Control}');
+    await expect(submitNote).toHaveBeenCalledTimes(1);
+    await expect(submitNote).toHaveBeenCalledWith(note);
+    await userEvent.keyboard('{Meta>}{Enter}{/Meta}');
+    await expect(submitNote).toHaveBeenCalledTimes(2);
+    await expect(textarea).toHaveValue(note);
+
+    pressControlEnter(textarea, { isComposing: true });
+    pressControlEnter(textarea, { repeat: true });
+    await expect(submitNote).toHaveBeenCalledTimes(2);
+  },
+};
+
 // The inner input paints no shell of its own: the group draws the one box.
 export const InnerInputPaintsNothing: Story = {
   parameters: { systemScope: false },
@@ -887,7 +1008,11 @@ export const DisabledButtonOnly: Story = {
     const enabled = canvas.getByRole('group', { name: 'Enabled' });
     for (const name of ['Disabled button', 'Pending button']) {
       const group = canvas.getByRole('group', { name });
-      await expect(within(group).getByRole('button')).toBeDisabled();
+      // A pending button stays focusable, so both read aria-disabled.
+      await expect(within(group).getByRole('button')).toHaveAttribute(
+        'aria-disabled',
+        'true'
+      );
       await expect(shellLook(group)).toEqual(shellLook(enabled));
       await expect(getComputedStyle(group).cursor).not.toBe('not-allowed');
     }

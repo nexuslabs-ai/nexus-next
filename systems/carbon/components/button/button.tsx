@@ -12,7 +12,7 @@ const partClasses = {
   icon: 'nx:inline-flex nx:shrink-0',
   loadingContent: 'nx:relative nx:grid nx:[min-width:0] nx:place-items-center',
   loadingLabel:
-    'nx:col-start-1 nx:row-start-1 nx:inline-flex nx:max-w-full nx:[min-width:0] nx:items-center nx:justify-center nx:[gap:var(--nx-control-gap)] nx:group-data-[loading]/button:opacity-0',
+    'nx:col-start-1 nx:row-start-1 nx:inline-flex nx:max-w-full nx:[min-width:0] nx:items-center nx:justify-center nx:[gap:var(--nx-control-gap)] nx:group-data-[loading]/button:hide-after-state',
   loadingIndicator: 'nx:pending-arc',
 };
 
@@ -70,7 +70,8 @@ interface ButtonProps extends React.ComponentProps<'button'> {
   asChild?: boolean;
 
   /**
-   * Disables the button and shows a ring in place of its content.
+   * Marks the button busy and blocks activation. It keeps focus, and a ring
+   * replaces its content after one state duration.
    */
   loading?: boolean;
 
@@ -155,6 +156,7 @@ function ButtonContent({
 /**
  * Triggers an action. Renders a native `<button>`, or the child element with `asChild`.
  * A non-button child ignores `disabled`, so Button sets `aria-disabled` and removes it from the tab order.
+ * A pending button stays focusable with `aria-disabled`, so a focused Save keeps focus.
  */
 function Button({
   asChild = false,
@@ -174,10 +176,9 @@ function Button({
   'aria-disabled': ariaDisabled,
   ...props
 }: ButtonProps) {
-  const isDisabled = disabled || loading;
   const iconOnly = isIconButtonSize(size);
   const blocked =
-    isDisabled || ariaDisabled === true || ariaDisabled === 'true';
+    disabled || loading || ariaDisabled === true || ariaDisabled === 'true';
 
   // Capture guards also protect slotted anchors and child handlers without CSS.
   function handleClickCapture(event: React.MouseEvent<HTMLButtonElement>) {
@@ -207,7 +208,7 @@ function Button({
     'data-end-icon': (!slotted && hasIconSlot(endIcon)) || undefined,
     className: cn(buttonVariants({ variant, size }), className),
     'aria-busy': loading || ariaBusy || undefined,
-    'aria-disabled': isDisabled || ariaDisabled || undefined,
+    'aria-disabled': disabled || loading || ariaDisabled || undefined,
   };
 
   if (slotted) {
@@ -241,7 +242,7 @@ function Button({
       onClickCapture={handleClickCapture}
       onKeyDownCapture={handleKeyDownCapture}
       type={type}
-      disabled={isDisabled}
+      disabled={disabled}
       tabIndex={tabIndex}
     >
       <ButtonContent loading={loading} startIcon={startIcon} endIcon={endIcon}>

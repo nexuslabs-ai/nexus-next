@@ -80,6 +80,9 @@ Compared 256 colors (32 tokens × 2 modes × 4 brands); 25 differ by 0.02 or mor
 | Title wrapping                              | Card and Dialog titles balance and hyphenate. The page title breaks at a soft hyphen    | The recipe gives no wrap style. Round 1, `emil-typography`.                 |
 | Description measure                         | Card and Dialog descriptions stop at `65ch`                                             | The recipe gives no line length. Round 1, `emil-typography`.                |
 | Faked faces                                 | `font-synthesis: none` on the scope                                                     | The recipe bundles upright faces only. Round 1, `emil-typography`.          |
+| Pending wait                                | The arc replaces the label after 120ms. Reduced motion: at once                         | The recipe gives no wait. Round 2, behavior parity.                         |
+| Header description line                     | A line of its own under the Card title, at the 65ch measure                             | The recipe gives it no place. Round 2, `emil-kitchen-sink`.                 |
+| Screen width                                | The proving screen is at most `1120px` wide, centred                                    | The recipe gives no page width. Round 2, `emil-design-system-review`.       |
 
 ### Brands dropped for contrast
 
@@ -361,9 +364,10 @@ Pairs live in `color/pairs.ts`. Light and dark use the same 45 pairs.
 - **WCAG 4.5:1.** Every text pair also needs WCAG 4.5:1, whatever its tier. No
   pair uses the 3:1 large-text allowance. See "WCAG AA".
 - **Exempt text.** Disabled controls are inactive, so their text is not
-  checked, as WCAG exempts inactive components. A pending Button hides its
-  label behind the arc, and the arc is checked as an edge. A focused Button
-  only adds an outline, so its resting pairs cover it.
+  checked, as WCAG exempts inactive components. For its first 120ms a pending
+  Button shows its label in `muted-foreground` on `muted`, the body pair on
+  `muted`. Then it hides the label behind the arc, and the arc is checked as an
+  edge. A focused Button only adds an outline, so its resting pairs cover it.
 - **Edges.** The resting field edge (`control-border`), the focus outline
   (`focus-default`) and the invalid edge (`error-border`) reach 3:1 on each
   surface. The outline and dashed Buttons draw the same `control-border`. The
@@ -522,7 +526,8 @@ gap the recipe leaves.
   pairs".
 - **Cursors.** `button-base` sets `not-allowed` when disabled and `progress`
   when pending. At rest the cursor is the browser's, unless the scope's pointer
-  cursor preference is on.
+  cursor preference is on. That preference skips a pending or `aria-disabled`
+  Button or link, so they keep their own cursor (see "Design polish").
 - **Button motion.** Colors, edges and `box-shadow` change over
   `--nx-motion-duration-state` with `--nx-motion-ease-standard`. The underline
   width changes at once. Nothing scales, glows or carries a gradient.
@@ -542,9 +547,17 @@ gap the recipe leaves.
   stroke. Its top quarter is clear. It turns once per
   `--nx-motion-duration-pending`, at a linear pace. It is centred in the
   nearest positioned box, so the label keeps its place at opacity 0. The
-  component sets that opacity, because a block never selects a component's
-  parts. The play state reads `--nx-preference-animation-play-state`, so the
-  reduced motion preference leaves the arc still.
+  component hides the label with `hide-after-state`, because a block never
+  selects a component's parts. The arc stays hidden for
+  `--nx-motion-duration-state` (120ms), and the label stays shown for the same
+  time (see "Design polish"). The play state reads
+  `--nx-preference-animation-play-state`, so the reduced motion preference
+  leaves the arc still.
+- **Waits.** `show-after-state` holds an element hidden for one state duration
+  after it appears, then shows it at once. `hide-after-state` holds it shown
+  for that time, then hides it. Each runs the Dialog's `nx-fade-in` or
+  `nx-fade-out` for no time, so only its delay shows. The pending arc runs the
+  same fade as `show-after-state`.
 - **Field precedence.** Hover, focus, read-only, invalid and disabled follow in
   that order. Focus, read-only, invalid and disabled share one specificity, and
   hover sits below them. So disabled wins over invalid, invalid over read-only,
@@ -575,7 +588,8 @@ gap the recipe leaves.
   to the field's text color, because the browser forces its own. The shadow is
   paint, not a focus halo.
 - **Dialog presence.** `dialog-presence` and `scrim-presence` keep Sodium's
-  handoff and nested dialog logic. The scrim keeps its fill while one dialog
+  handoff and nested dialog logic. A closing panel takes no pointer input (see
+  "Design polish"). The scrim keeps its fill while one dialog
   hands off to the next. A dialog hidden by a modal above it dims its own
   panel, border and corners included, and the scrim above it draws nothing.
 - **Dialog motion.** The panel fades in over `--nx-motion-duration-overlay`
@@ -589,11 +603,13 @@ gap the recipe leaves.
   uses it. `styles.test.ts` fails when a component writes a pseudo-class state,
   such as `focus-visible:`, in its own classes.
 - **Reduced motion.** No block queries the system. The scope's reduced motion
-  preference sets transition and animation durations to zero.
+  preference sets transition and animation durations and delays to zero, so
+  nothing waits to appear.
 - **New names.** Utilities: `button-base`, `button-state`, `hit-area`,
-  `pending-arc`, `field`, `field-input`, `dialog-presence`, `scrim-presence`
-  and `focus-inset`. Keyframes: `nx-arc`, `nx-dialog-in`, `nx-dialog-out`,
-  `nx-fade-in` and `nx-fade-out`. Variables: the eleven `--nx-button-*` slots,
+  `pending-arc`, `show-after-state`, `hide-after-state`, `field`,
+  `field-input`, `dialog-presence`, `scrim-presence` and `focus-inset`.
+  Keyframes: `nx-arc`, `nx-dialog-in`, `nx-dialog-out`, `nx-fade-in` and
+  `nx-fade-out`. Variables: the eleven `--nx-button-*` slots,
   the five `--nx-field-*` slots and `--nx-field-text`, which the disabled state
   sets. `--nx-button-pad-inline` is the one component variable that is not a
   slot. Only the link Button sets it.
@@ -629,10 +645,12 @@ data attributes and slots match Sodium's Button. Each variant sets only the
   disabled link Button does the same and keeps its 1px underline. The recipe
   gives no disabled look for either. A disabled dashed edge turns solid.
 - **Pending look.** A pending Button takes the disabled look, not its resting
-  paint. Its label stays in the layout at opacity 0, so the width does not
-  change and the label still names the Button. The arc sits in the label's grid
-  cell and is centred by `pending-arc`. The Button sets `aria-busy` and
-  `disabled`.
+  paint. For the first 120ms it shows that look with its label and icons in
+  place, in `muted-foreground`. Then the label goes to opacity 0 and the arc
+  shows. The label stays in the layout, so the width does not change and the
+  label still names the Button. The arc sits in the label's grid cell and is
+  centred by `pending-arc`. The Button sets `aria-busy` and `aria-disabled`,
+  not `disabled`, so it keeps focus (see "Design polish").
 - **Default and destructive in light mode.** The two fills look alike for the
   coral brand. `primary-background` is `#a7352a` and `error-background` is
   `#a62535`. The OKLab distance is 0.033, so only the label tells them apart.
@@ -716,6 +734,10 @@ every state from `styles/field.css`.
   or the icon sizes, because the 44px target would reach past the shell.
 - **Focus.** Focusing the input outlines the shell. A Button inside keeps its
   own outline, and the shell draws none then. Text addons are not focusable.
+- **Presses.** Pressing an addon or the inset focuses the text control, and
+  the group shows the text cursor. Pressing a Button inside keeps the field's
+  focus. A textarea submits its form on Ctrl or Meta plus Enter (see "Design
+  polish").
 - **First line.** Inline addons are as tall as one field row and sit at the
   top. A textarea pads its first line to the same row, so an icon stays on the
   first line. The recipe gives no rule for multiline fields.
@@ -751,6 +773,9 @@ exports, with `variant` as `frame` or `panel` and `padding` as `default` or
 - **Header actions.** The header wraps. When the title and actions cannot share
   a row, the actions move under the title and sit at the end. The recipe says to
   stack them if they cannot fit. No container query is needed.
+- **Header description.** A description in the header takes a line of its own
+  under the title, so the title's line keeps its actions (see "Design
+  polish").
 - **Long titles.** A title wraps and the header grows. Sodium's `truncate` is
   gone. A wrapped title balances its lines and hyphenates where the platform
   can. Any other long word breaks at any point, so nothing overflows (see
@@ -862,8 +887,9 @@ ports Sodium's named exports, Radix primitives and props. `close-icon.tsx` and
 - **Body.** The body is a column with a 12px gap. It scrolls with
   `overflow-y: auto`, and its scroll padding is 20px, so a field scrolled into
   view keeps clear of the edges. `ScrollPaddingKeepsRing` checks it. The body
-  takes `tabIndex={0}` so keyboard users can scroll it. Its focus outline comes
-  from the `focus-inset` utility in `styles/dialog.css`. It is the 2px
+  is a Tab stop only while its content overflows, so keyboard users can scroll
+  it (see "Design polish"). Its focus outline comes from the `focus-inset`
+  utility in `styles/dialog.css`. It is the 2px
   `focus-default` outline at a −2px offset, drawn inside the body's edge, where
   the header and footer cannot cover it.
 - **Focus rings.** Nothing uses `overflow: clip` or `hidden`, and the panel
@@ -1033,6 +1059,9 @@ ports Sodium's named exports, Radix primitives and props. `close-icon.tsx` and
   second, at the brand in `brand.config.ts`.
 - **Views.** `?view=screen` opens the proving screen. Any other value opens the
   gallery. The gallery header links to the screen, and the screen links back.
+- **Complete gallery.** Before any run, the check requires the gallery to
+  import every folder in `components/`. It prints the count and fails on a
+  missing component or on none (see "Design polish").
 
 ## Proving flow
 
@@ -1081,7 +1110,7 @@ ports Sodium's named exports, Radix primitives and props. `close-icon.tsx` and
 - **Pending text status.** While the save runs, Save shows its pending arc and
   `aria-busy`. The footer shows "Saving label…" in a `role="status"` line. The
   line shows with or without reduced motion, so the pending state has one
-  appearance. The field turns read-only, so the label saved is the label shown.
+  appearance. It shows on the arc's beat, 120ms in (see "Design polish"). The field turns read-only, so the label saved is the label shown.
   Cancel is disabled. Escape, a pointer outside the panel and Close do nothing.
   A second submit while pending sends nothing.
 - **One status line.** The footer keeps the same `role="status"` element
@@ -1192,3 +1221,76 @@ rulings sit in the plan workspace, outside the repository.
 - **Quotes.** The screen's messages use typographic quotes and apostrophes:
   `No runs match “<text>”.`, `Saved “<label>” for <id>.` and "wasn’t". Skill:
   `emil-typography`.
+
+- **Round 2, building the interface: components, forms, motion and design
+  system.** Skills: `emil-component-design`, `emil-forms-and-inputs`,
+  `emil-interaction-details`, `emil-animate`, `emil-choreograph`,
+  `emil-find-animation-opportunities`, `emil-remove-animations`,
+  `emil-improve-animations`, `emil-review-animations`,
+  `emil-design-system-review` and `emil-kitchen-sink`. The gallery was judged
+  with `emil-kitchen-sink`, and no second page was built. 30 findings: 12
+  fixed, 18 rejected. Five of the fixes are behavior parity with the other
+  systems. Six rejections follow the project rules: no input-device or engine
+  branching, no human review step, and no edits to shared files. Nine follow a
+  value the recipe states. One follows the recipe and round 1. One keeps the
+  parity timing over a skill's numbers. One repeats a call Task 8 settled.
+
+### Round 2 fixes
+
+- **Pending keeps focus.** A pending Button sets `aria-busy` and
+  `aria-disabled`, not native `disabled`. A focused Save keeps focus, so a modal
+  Dialog keeps its focus trap. A natively disabled Button dropped focus to the
+  page. The click and keydown guards still block every activation, and the look
+  is unchanged. The disabled state keeps native `disabled`. Reason: behavior
+  parity.
+- **Pointer cursor.** The pointer cursor preference skips a pending or
+  `aria-disabled` Button or link. Its layer comes after `button-base`, so it
+  would have shown a pointer on a pending Button. Reason: behavior parity, as a
+  ripple of the pending change.
+- **Closing Dialog.** A closing panel sets `pointer-events: none` while
+  `data-state` is `closed`. Radix keeps an inline `pointer-events: auto` on the
+  panel until its exit ends, so a click on Save just after Cancel still saved.
+  Only `!important` beats an inline style, and this is its one use. It is
+  written once, in `dialog-presence`. Reason: behavior parity.
+- **Dialog body.** The body is a Tab stop only while its content overflows. A
+  `ResizeObserver` in a ref callback adds `tabindex="0"` or removes it. It
+  watches the body and its children, so content that grows at the height cap
+  counts too. A caller's `ref` still gets the element, and the `focus-inset`
+  ring stays. Reason: behavior parity.
+- **InputGroup presses.** Pressing an addon or the inset around the control
+  focuses the text control. A press on a Button, a link or a field keeps its
+  own behavior. The group shows the text cursor, and an in-group Button keeps
+  the arrow. Pressing an in-group Button calls `preventDefault` on
+  `mousedown`, so focus stays in the field. Tab still reaches the Button. The
+  group keeps `role="group"`, so the handler carries an inline exemption from
+  `jsx-a11y/no-noninteractive-element-interactions`, as Ledger's does. The
+  press only hands focus to the control, which keyboard users reach with Tab.
+  Reason: behavior parity.
+- **Textarea submit.** An InputGroupTextarea submits its form on Ctrl or Meta
+  plus Enter. Plain Enter adds a line. Reason: behavior parity. An Enter that
+  ends an IME composition, or a held key's repeat, submits nothing. Skill:
+  `emil-interaction-details`.
+- **Pending wait.** The arc shows, and the label hides, 120ms after the Button
+  turns pending. A save shorter than that never flashes the arc. Until then the
+  Button shows the disabled look with its label and icons in place. The wait is
+  `--nx-motion-duration-state`, Carbon's own state duration. Ledger waits its
+  own 160ms. The reduced motion preference now sets every delay to zero, so the
+  arc shows at once there, as the task asks. Ledger keeps its wait under
+  reduced motion. Reason: behavior parity.
+- **Status on the arc's beat.** "Saving label…" shows with the arc, 120ms into
+  the save, through `show-after-state`. A fast save flashes neither. The live
+  region still announces the text at once. Skill: `emil-choreograph`.
+- **Header description.** A `CardDescription` in `CardHeader` takes a line of
+  its own under the title. It used to sit beside the title, against the action
+  on a wide Card. It keeps its 65ch measure, and its end margin fills the rest
+  of the line. The header's 8px row gap separates it from the title. Skill:
+  `emil-kitchen-sink`.
+- **Gallery content.** The empty Input's placeholder reads "Nightly export", a
+  run label, not finance copy. Skill: `emil-kitchen-sink`.
+- **Complete gallery.** The layout check fails when the gallery does not import
+  a component folder, and prints the count. Skill: `emil-kitchen-sink`.
+- **Spellcheck.** The screen's filter and label fields set
+  `spellcheck="false"`, so run identifiers are not marked as misspelled. Skill:
+  `emil-forms-and-inputs`.
+- **Screen width.** The screen's `1120px` maximum width now has a row in the
+  invented table. Skill: `emil-design-system-review`.

@@ -4,6 +4,7 @@ import * as React from 'react';
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import { expect, fn, userEvent, waitFor, within } from 'storybook/test';
 
+import { clickAtCentre } from '../../.storybook/pointer.ts';
 import { chWidth, lineWidths } from '../../.storybook/text-metrics.ts';
 import { SystemScope } from '../../scope/scope.tsx';
 import tokensCss from '../../styles/tokens.css?raw';
@@ -702,6 +703,135 @@ export const EscapeDoesNotSubmit: Story = {
   },
 };
 
+const runLogBody = React.createRef<HTMLDivElement>();
+
+/** A run log whose footer adds or removes lines. */
+function RunLogDialog() {
+  const [lines, setLines] = React.useState(1);
+  return (
+    <Dialog>
+      <DialogTrigger asChild>
+        <Button variant="secondary">Open run log</Button>
+      </DialogTrigger>
+      <DialogContent title="Run log" className="nx:[max-height:320px]">
+        <DialogBody ref={runLogBody}>
+          {Array.from({ length: lines }, (_, i) => (
+            <p key={i} className="nx:[margin:0]">
+              {`Step ${i + 1}: copied a batch of events to the bucket.`}
+            </p>
+          ))}
+        </DialogBody>
+        <DialogFooter>
+          <Button variant="secondary" onClick={() => setLines(1)}>
+            Show less
+          </Button>
+          <Button onClick={() => setLines(40)}>Show more</Button>
+        </DialogFooter>
+      </DialogContent>
+    </Dialog>
+  );
+}
+
+/**
+ * The body is a Tab stop only while its content overflows, so a keyboard user
+ * can scroll it. A body that fits adds no stop between the controls.
+ */
+export const BodyTabStopOnlyWhileOverflowing: Story = {
+  render: () => <RunLogDialog />,
+  play: async ({ canvasElement }) => {
+    await userEvent.click(
+      within(canvasElement).getByRole('button', { name: 'Open run log' })
+    );
+    const dialog = await within(document.body).findByRole('dialog', {
+      name: 'Run log',
+    });
+    const body = part(dialog, 'dialog-body');
+    const close = within(dialog).getByRole('button', { name: 'Close' });
+    const less = within(dialog).getByRole('button', { name: 'Show less' });
+    await expect(runLogBody.current).toBe(body);
+
+    await expect(body.scrollHeight).toBeLessThanOrEqual(body.clientHeight);
+    await expect(body).not.toHaveAttribute('tabindex');
+    close.focus();
+    await userEvent.tab();
+    await expect(less).toHaveFocus();
+
+    await userEvent.click(
+      within(dialog).getByRole('button', { name: 'Show more' })
+    );
+    await expect(body.scrollHeight).toBeGreaterThan(body.clientHeight);
+    await waitFor(() => expect(body).toHaveAttribute('tabindex', '0'));
+    close.focus();
+    await userEvent.tab();
+    await expect(body).toHaveFocus();
+    // Its focus outline is drawn inside its edge.
+    await expect(getComputedStyle(body).outlineStyle).toBe('solid');
+    await expect(getComputedStyle(body).outlineWidth).toBe('2px');
+    await expect(getComputedStyle(body).outlineOffset).toBe('-2px');
+
+    await userEvent.click(less);
+    await waitFor(() => expect(body).not.toHaveAttribute('tabindex'));
+
+    await userEvent.keyboard('{Escape}');
+    await waitFor(() => expect(dialog).not.toBeInTheDocument());
+    await expect(runLogBody.current).toBeNull();
+  },
+};
+
+const saveDuringExit = fn();
+
+/**
+ * A closing panel takes no pointer input. Radix keeps it clickable while it
+ * fades out, so a click just after Cancel could otherwise still save.
+ */
+export const ClosingPanelIgnoresPointer: Story = {
+  beforeEach: () => {
+    saveDuringExit.mockClear();
+  },
+  render: () => (
+    <Dialog>
+      <DialogTrigger asChild>
+        <Button>Edit label</Button>
+      </DialogTrigger>
+      <DialogContent title="Edit run label">
+        <DialogFooter>
+          <DialogClose asChild>
+            <Button variant="secondary">Cancel</Button>
+          </DialogClose>
+          <Button onClick={saveDuringExit}>Save</Button>
+        </DialogFooter>
+      </DialogContent>
+    </Dialog>
+  ),
+  play: async ({ canvasElement }) => {
+    await userEvent.click(
+      within(canvasElement).getByRole('button', { name: 'Edit label' })
+    );
+    const dialog = await within(document.body).findByRole('dialog', {
+      name: 'Edit run label',
+    });
+    await settled(dialog);
+    const save = within(dialog).getByRole('button', { name: 'Save' });
+    await userEvent.click(
+      within(dialog).getByRole('button', { name: 'Cancel' })
+    );
+
+    // Hold the exit, so the closing panel stays where it was.
+    const exit = dialog.getAnimations();
+    for (const animation of exit) animation.pause();
+    try {
+      await expect(exit.length).toBeGreaterThan(0);
+      await expect(dialog).toHaveAttribute('data-state', 'closed');
+      await expect(getComputedStyle(dialog).pointerEvents).toBe('none');
+      await clickAtCentre(save);
+      await expect(saveDuringExit).not.toHaveBeenCalled();
+    } finally {
+      for (const animation of exit) animation.finish();
+    }
+    await waitFor(() => expect(dialog).not.toBeInTheDocument());
+  },
+};
+
 export const WithDataAttributes: Story = {
   render: () => (
     <Dialog>
@@ -756,10 +886,8 @@ export const WithDataAttributes: Story = {
     await expect(part(document, 'dialog-header')).toContainElement(
       part(document, 'dialog-close-button')
     );
-    await expect(part(document, 'dialog-body')).toHaveAttribute(
-      'tabindex',
-      '0'
-    );
+    // The body fits its content, so it is no Tab stop.
+    await expect(part(document, 'dialog-body')).not.toHaveAttribute('tabindex');
 
     await userEvent.keyboard('{Escape}');
     await waitFor(() => {
@@ -1534,7 +1662,7 @@ export const BodyKeepsFocusRings: Story = {
     });
     const close = within(dialog).getByRole('button', { name: 'Close' });
     await waitFor(() => expect(close).toHaveFocus());
-    await userEvent.tab();
+    // The body fits, so Tab goes from the close straight to the field.
     await userEvent.tab();
     const field = within(dialog).getByRole('textbox', { name: 'Bucket' });
     await expect(field).toHaveFocus();
@@ -2339,13 +2467,7 @@ export const FocusTrapAndReturn: Story = {
     await expect(done).toHaveFocus();
     await userEvent.tab();
     await expect(close).toHaveFocus();
-    await userEvent.tab();
-    const body = part(dialog, 'dialog-body');
-    await expect(body).toHaveFocus();
-    // The body's focus outline is drawn inside its edge.
-    await expect(getComputedStyle(body).outlineStyle).toBe('solid');
-    await expect(getComputedStyle(body).outlineWidth).toBe('2px');
-    await expect(getComputedStyle(body).outlineOffset).toBe('-2px');
+    // The body fits, so it adds no stop before the field.
     await userEvent.tab();
     await expect(within(dialog).getByRole('textbox')).toHaveFocus();
     await userEvent.keyboard('{Escape}');

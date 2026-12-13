@@ -28,8 +28,10 @@ const controlClasses =
 const textareaClasses =
   'nx:field-input nx:[flex:1_1_96px] nx:[min-width:96px] nx:[min-height:64px] nx:[margin:0] nx:[padding-inline:0] nx:[padding-block:calc((var(--nx-field-height)-2*var(--nx-borderwidth-default)-1lh)/2)] nx:[border:0] nx:[background:transparent] nx:[color:inherit] nx:[font:inherit] nx:[cursor:inherit] nx:resize-y';
 
+// A press anywhere on the group focuses its control, so it shows the text
+// cursor.
 const inputGroupVariants = cva(
-  'nx:field nx:flex nx:flex-wrap nx:items-center nx:[column-gap:8px] nx:[&_svg]:shrink-0',
+  'nx:field nx:cursor-text nx:flex nx:flex-wrap nx:items-center nx:[column-gap:8px] nx:[&_svg]:shrink-0',
   {
     variants: {
       variant: {
@@ -56,21 +58,41 @@ type InputGroupProps = Omit<React.ComponentProps<'div'>, 'size'> & {
   size?: InputGroupSize;
 };
 
-/** One visible field box. Native controls own disabled, read-only and invalid semantics. */
+/** A press on a control inside the group keeps that control's own behavior. */
+const OWN_PRESS = 'button, a[href], input, textarea, select, [tabindex]';
+
+/**
+ * One visible field box. Native controls own disabled, read-only and invalid
+ * semantics. A press on an addon or the inset focuses the text control.
+ */
 function InputGroup({
   className,
   variant = 'bordered',
   size = 'default',
+  onMouseDown,
   ...props
 }: InputGroupProps) {
+  // Cancelling the press keeps focus off the page body.
+  function focusControl(event: React.MouseEvent<HTMLDivElement>) {
+    onMouseDown?.(event);
+    if (event.defaultPrevented || event.button !== 0 || event.ctrlKey) return;
+    if ((event.target as Element).closest(OWN_PRESS)) return;
+    event.preventDefault();
+    event.currentTarget
+      .querySelector<HTMLElement>('[data-slot="input-group-control"]')
+      ?.focus();
+  }
+
   return (
     <InputGroupContext value={{ variant, size }}>
+      {/* eslint-disable-next-line jsx-a11y/no-noninteractive-element-interactions -- the press only hands focus to the control, which keyboard users reach with Tab */}
       <div
         data-slot="input-group"
         data-variant={variant}
         data-size={size}
         role="group"
         className={cn(inputGroupVariants({ variant, size }), className)}
+        onMouseDown={focusControl}
         {...props}
       />
     </InputGroupContext>
@@ -115,9 +137,10 @@ function InputGroupAddon({
 }
 
 // A ghost Button with the group's inset on every side. It never takes the
-// icon sizes, so it has no `hit-area` that would reach past the shell.
+// icon sizes, so it has no `hit-area` that would reach past the shell. It keeps
+// the arrow over the field's text cursor.
 const inputGroupButtonVariants = cva(
-  'nx:[min-height:calc(var(--nx-field-height)-2*var(--nx-input-group-inset))]! nx:[padding-block:0px]!',
+  'nx:[cursor:default] nx:[min-height:calc(var(--nx-field-height)-2*var(--nx-input-group-inset))]! nx:[padding-block:0px]!',
   {
     variants: {
       size: {
@@ -134,8 +157,15 @@ function InputGroupButton({
   className,
   variant = 'ghost',
   size = 'default',
+  onMouseDown,
   ...props
 }: InputGroupButtonProps) {
+  // A pointer press leaves focus where it is, so the field keeps its caret.
+  function keepFocus(event: React.MouseEvent<HTMLButtonElement>) {
+    onMouseDown?.(event);
+    event.preventDefault();
+  }
+
   return (
     <Button
       data-slot="input-group-button"
@@ -143,6 +173,7 @@ function InputGroupButton({
       size="sm"
       variant={variant}
       className={cn(inputGroupButtonVariants({ size }), className)}
+      onMouseDown={keepFocus}
       {...props}
     />
   );
@@ -175,15 +206,37 @@ function InputGroupInput({ className, ...props }: InputGroupInputProps) {
 }
 
 type InputGroupTextareaProps = React.ComponentProps<'textarea'>;
-/** A multiline control for the group. It follows the group's variant. */
-function InputGroupTextarea({ className, ...props }: InputGroupTextareaProps) {
+/**
+ * A multiline control for the group. It follows the group's variant. Enter adds
+ * a line, and Ctrl or Meta plus Enter submits its form.
+ */
+function InputGroupTextarea({
+  className,
+  onKeyDown,
+  ...props
+}: InputGroupTextareaProps) {
   const { variant, size } = React.useContext(InputGroupContext);
+
+  function submitOnModifierEnter(
+    event: React.KeyboardEvent<HTMLTextAreaElement>
+  ) {
+    onKeyDown?.(event);
+    if (event.defaultPrevented || event.key !== 'Enter') return;
+    if (!event.ctrlKey && !event.metaKey) return;
+    // An Enter that ends an IME composition, or a held key's repeat, is not a
+    // request to submit.
+    if (event.nativeEvent.isComposing || event.repeat) return;
+    event.preventDefault();
+    event.currentTarget.form?.requestSubmit();
+  }
+
   return (
     <textarea
       data-slot="input-group-control"
       data-variant={variant}
       data-size={size}
       className={cn(textareaClasses, className)}
+      onKeyDown={submitOnModifierEnter}
       {...props}
     />
   );
