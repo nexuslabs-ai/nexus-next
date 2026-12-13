@@ -45,6 +45,9 @@ export function scopePreferences(raw: Partial<Preferences>) {
     '--nx-ui-scale': prefs.uiFontSize / DEFAULT_PREFERENCES.uiFontSize,
     '--nx-code-scale': prefs.codeFontSize / DEFAULT_PREFERENCES.codeFontSize,
     '--nx-preference-motion-duration': prefs.reduceMotion ? '0ms' : 'initial',
+    '--nx-preference-transition-duration': prefs.reduceMotion
+      ? '0ms'
+      : 'initial',
     '--nx-preference-motion-iterations': prefs.reduceMotion ? '1' : 'initial',
     '--nx-preference-animation-play-state': prefs.reduceMotion
       ? 'paused'

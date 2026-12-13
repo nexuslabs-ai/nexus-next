@@ -677,6 +677,30 @@ export const WithDataAttributes: Story = {
   },
 };
 
+// A tap acts at once: the group skips the browser's double-tap zoom, and so
+// does everything in it, its control and action included.
+export const TapSkipsDoubleTapZoom: Story = {
+  render: () => (
+    <InputGroup>
+      <InputGroupInput aria-label="Email" placeholder="ada@example.com" />
+      <InputGroupAddon align="inline-end">
+        <InputGroupButton>Add</InputGroupButton>
+      </InputGroupAddon>
+    </InputGroup>
+  ),
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const group = canvasElement.querySelector(
+      '[data-slot="input-group"]'
+    ) as Element;
+    await expect(group).toBeInTheDocument();
+    await expect(getComputedStyle(group).touchAction).toBe('manipulation');
+    await expect(
+      getComputedStyle(canvas.getByRole('button', { name: 'Add' })).touchAction
+    ).toBe('manipulation');
+  },
+};
+
 // Clicking the action fires its handler, and the event bubbles to the group.
 export const ClickInteraction: Story = {
   args: { onClick: fn() },

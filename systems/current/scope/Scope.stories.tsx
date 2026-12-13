@@ -374,6 +374,156 @@ export const DarkReducedMotion: Story = {
   },
 };
 
+/**
+ * Current bundles DM Sans at 400 and 600, upright only, so no italic, bold or
+ * small capitals is faked inside a scope or its portal. A missing face shows
+ * as the face it falls back to.
+ */
+export const NoSynthesizedFaces: Story = {
+  render: () => (
+    <SystemScope mode="dark" className="nx:[padding:24px]">
+      <ScopeSamples />
+    </SystemScope>
+  ),
+  play: async ({ canvasElement }) => {
+    const text = canvasElement.querySelector('[data-probe="text"]') as Element;
+    const portalText = await within(document.body).findByText('Portal text');
+    for (const element of [text, portalText]) {
+      await expect(getComputedStyle(element).fontSynthesis).toBe('none');
+    }
+  },
+};
+
+/**
+ * iOS enlarges text when a phone turns to landscape. The scope and its portal
+ * element keep text at the size the text-size preference sets.
+ */
+export const TextKeepsItsSizeOnRotation: Story = {
+  render: () => (
+    <SystemScope mode="dark" className="nx:[padding:24px]">
+      <ScopeSamples />
+    </SystemScope>
+  ),
+  play: async ({ canvasElement }) => {
+    const text = canvasElement.querySelector('[data-probe="text"]') as Element;
+    const portalText = await within(document.body).findByText('Portal text');
+    for (const element of [text, portalText]) {
+      await expect(
+        getComputedStyle(element).getPropertyValue('-webkit-text-size-adjust')
+      ).toBe('100%');
+    }
+  },
+};
+
+/** A blocked target's own cursor, as `button-state` gives a blocked Button. */
+const busyClasses = 'nx:[cursor:progress]';
+const disabledClasses = 'nx:[cursor:not-allowed]';
+
+/**
+ * With pointer cursors on, every target the preference names shows the
+ * pointer: a link, a role="button", a radio, a tab and a summary. The same
+ * target disabled, aria-disabled or busy keeps its own cursor.
+ */
+export const PointerCursorSkipsBusyTargets: Story = {
+  render: () => (
+    <SystemScope
+      mode="light"
+      preferences={{ pointerCursors: true }}
+      className="nx:[padding:24px]"
+    >
+      <a href="#notes">Lesson notes</a>
+      <a href="#sync" aria-busy="true" className={busyClasses}>
+        Syncing notes
+      </a>
+      <span role="button" tabIndex={0}>
+        Retry lesson
+      </span>
+      <span role="button" tabIndex={0} aria-busy="true" className={busyClasses}>
+        Retrying lesson
+      </span>
+      <div role="radiogroup" aria-label="Lessons">
+        <button type="button" role="radio" aria-checked="true">
+          Lesson 3
+        </button>
+        <button
+          type="button"
+          role="radio"
+          aria-checked="false"
+          aria-busy="true"
+          className={busyClasses}
+        >
+          Lesson 4
+        </button>
+        <span
+          role="radio"
+          aria-checked="false"
+          aria-disabled="true"
+          className={disabledClasses}
+        >
+          Lesson 5
+        </span>
+      </div>
+      <div role="tablist" aria-label="Lesson parts">
+        <button type="button" role="tab" aria-selected="true">
+          Notes
+        </button>
+        <button
+          type="button"
+          role="tab"
+          aria-selected="false"
+          disabled
+          className={disabledClasses}
+        >
+          Quiz
+        </button>
+      </div>
+      <details>
+        <summary>Answers</summary>
+        <p>Shade the far side first.</p>
+      </details>
+      <details>
+        <summary aria-busy="true" className={busyClasses}>
+          Hints
+        </summary>
+        <p>Start from the lamp.</p>
+      </details>
+    </SystemScope>
+  ),
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const cursorOf = (element: Element) => getComputedStyle(element).cursor;
+    const summary = (name: string) =>
+      [...canvasElement.querySelectorAll('summary')].find(
+        (element) => element.textContent === name
+      ) as Element;
+    const ready = [
+      canvas.getByRole('link', { name: 'Lesson notes' }),
+      canvas.getByRole('button', { name: 'Retry lesson' }),
+      canvas.getByRole('radio', { name: 'Lesson 3' }),
+      canvas.getByRole('tab', { name: 'Notes' }),
+      summary('Answers'),
+    ];
+    const blocked: [Element, string][] = [
+      [canvas.getByRole('link', { name: 'Syncing notes' }), 'progress'],
+      [canvas.getByRole('button', { name: 'Retrying lesson' }), 'progress'],
+      [canvas.getByRole('radio', { name: 'Lesson 4' }), 'progress'],
+      [canvas.getByRole('radio', { name: 'Lesson 5' }), 'not-allowed'],
+      [canvas.getByRole('tab', { name: 'Quiz' }), 'not-allowed'],
+      [summary('Hints'), 'progress'],
+    ];
+    await expect(ready).toHaveLength(5);
+    await expect(blocked).toHaveLength(6);
+    for (const element of ready) {
+      await expect(cursorOf(element), element.textContent ?? '').toBe(
+        'pointer'
+      );
+    }
+    for (const [element, own] of blocked) {
+      await expect(cursorOf(element), element.textContent ?? '').toBe(own);
+    }
+  },
+};
+
 // Storybook's own runner has no browser settings to change. Vitest's drives
 // the browser over CDP, so this story runs only in the test runner.
 const testOnlyTags = ['!dev', '!autodocs'];

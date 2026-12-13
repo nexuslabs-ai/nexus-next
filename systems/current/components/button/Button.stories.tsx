@@ -4,6 +4,7 @@ import type { Decorator, Meta, StoryObj } from '@storybook/react-vite';
 import { expect, fn, userEvent, waitFor, within } from 'storybook/test';
 
 import { SystemScope } from '../../scope/scope.tsx';
+import { Input } from '../input/input.tsx';
 
 import { Button, type ButtonProps } from './button.tsx';
 
@@ -1155,6 +1156,69 @@ export const WithDataAttributes: Story = {
     await expect(explicitButton).toHaveAttribute('data-slot', 'button');
     await expect(explicitButton).toHaveAttribute('data-variant', 'secondary');
     await expect(explicitButton).toHaveAttribute('data-size', 'lg');
+  },
+};
+
+// A tap acts at once: the Button skips the browser's double-tap zoom, so the
+// browser waits for no second tap.
+export const TapSkipsDoubleTapZoom: Story = {
+  args: { children: 'Save goal' },
+  play: async ({ canvasElement }) => {
+    const button = within(canvasElement).getByRole('button', {
+      name: 'Save goal',
+    });
+    await expect(getComputedStyle(button).touchAction).toBe('manipulation');
+  },
+};
+
+/** A scope whose mode its own Button switches, with a field beside it. */
+function ModeSwitch() {
+  const [mode, setMode] = React.useState<'light' | 'dark'>('light');
+  const switchMode = () =>
+    setMode((current) => (current === 'dark' ? 'light' : 'dark'));
+  return (
+    <SystemScope mode={mode} className="nx:[padding:24px]">
+      <Button variant="secondary" onClick={switchMode}>
+        Switch mode
+      </Button>
+      <Input aria-label="Learning goal" defaultValue="Shade three shadows" />
+    </SystemScope>
+  );
+}
+
+/** The CSS transitions running on each element. */
+const transitionsOn = (elements: Element[]) =>
+  elements.flatMap((element) =>
+    element
+      .getAnimations()
+      .filter((animation) => animation instanceof CSSTransition)
+  );
+
+/**
+ * A mode switch recolors every control at once, with the page around it. The
+ * state transitions are off for the switch, so no fill tweens behind the
+ * page, and they come back for the next state change.
+ */
+export const ModeSwitchRecolorsAtOnce: Story = {
+  parameters: { systemScope: false },
+  render: () => <ModeSwitch />,
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const button = canvas.getByRole('button', { name: 'Switch mode' });
+    const field = canvas.getByRole('textbox', { name: 'Learning goal' });
+    const scope = canvasElement.querySelector('[data-nx-scope]') as Element;
+    button.focus();
+    for (const mode of ['dark', 'light']) {
+      await userEvent.keyboard('{Enter}');
+      await expect(scope.classList.contains('dark'), mode).toBe(
+        mode === 'dark'
+      );
+      await expect(transitionsOn([button, field]), mode).toEqual([]);
+      await waitFor(() =>
+        expect(getComputedStyle(button).transitionDuration).toBe('0.16s')
+      );
+      await expect(getComputedStyle(field).transitionDuration).toBe('0.16s');
+    }
   },
 };
 

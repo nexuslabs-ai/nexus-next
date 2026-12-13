@@ -450,7 +450,14 @@ names a place where a block departs from the recipe or from Sodium.
   recipe's 160ms state duration (`--nx-motion-duration-fast`) on its one curve
   (`--nx-motion-ease-default`). Pressed uses the same pace. Sodium slows its
   lit Buttons, and Current has none, so one pace covers every state. The focus
-  outline appears at once.
+  outline appears at once. A mode switch skips the state duration (see Scope,
+  "A mode switch recolors at once").
+- **Taps.** `button-base` and `field` set `touch-action: manipulation`, so a
+  tap on a Button, a field or anything in an InputGroup acts at once: the
+  browser skips double-tap zoom and its wait for a second tap, whatever the
+  host's viewport tag says. `TapSkipsDoubleTapZoom` in the Button, Input and
+  InputGroup stories reads it. From the round 3 audit
+  (emil-touch-and-accessibility, emil-mobile-native), Carbon `5100d69c`.
 - **Focus outline.** `button-base` draws a real outline on `:focus-visible`:
   `--nx-borderwidth-focus` solid `focus-default`, offset `--nx-focus-offset`.
   It is never a box shadow, so forced colors keep it. The field's focus rule
@@ -636,18 +643,53 @@ Three things differ.
   `button:not(:disabled)` and every `a[href]`, and its layer wins over
   `button-state`. A pending Button is no longer natively disabled (see Button,
   "Pending focus"), so it showed the pointer, as did an `aria-disabled` Button
-  and a disabled link Button. The button, `role=button` and link clauses now
-  skip `[aria-disabled='true']` and `[aria-busy='true']`. `button-state` gives
-  both the blocked look, and a Button given only `aria-busy="true"`, without
-  `loading`, takes the `progress` cursor, which the preference must not
-  replace. A pending Button keeps `progress` and a disabled one, link or
-  button, keeps `not-allowed`. The rule stays a `:where([data-nx-scope] …)`
-  preference rule. Carbon's selector skips only `:disabled` and
-  `aria-disabled`, so its `aria-busy`-only Button shows the pointer. Current
-  also skips `aria-busy`. `PointerPreferenceSkipsBlocked` checks each, an
-  `aria-busy` Button and link included. From the round 2 audit
-  (emil-interaction-details), Ledger `04e1d265` and `8bd55628`, Carbon
-  `8b911bb1`.
+  and a disabled link Button. `button-state` gives both the blocked look, and a
+  Button given only `aria-busy="true"`, without `loading`, takes the `progress`
+  cursor, which the preference must not replace. Round 2 made the button,
+  `role=button` and link clauses skip `[aria-disabled='true']` and
+  `[aria-busy='true']`. Round 3 extends the skip to every target the rule
+  names, `role=tab`, `role=radio` and `summary` included, as one
+  `:where(:not(:disabled, [aria-disabled='true'], [aria-busy='true']))` after
+  the list. The lesson strip's radios are Buttons, so a busy or aria-disabled
+  lesson showed the pointer over its own cursor. A pending Button keeps
+  `progress` and a disabled one, link or button, keeps `not-allowed`. The rule
+  stays a `:where([data-nx-scope] …)` preference rule.
+  `PointerPreferenceSkipsBlocked` checks Buttons and link Buttons, an
+  `aria-busy` one of each included. `PointerCursorSkipsBusyTargets` gives a
+  link, a `role=button`, two radios, a tab and a summary their own blocked
+  cursor and checks each keeps it, beside a ready one of each that shows the
+  pointer. From the round 2 audit (emil-interaction-details), Ledger
+  `04e1d265` and `8bd55628`, Carbon `8b911bb1`, and the main session's round 3
+  parity item, Carbon `8c8b0633`.
+- **A mode switch recolors at once.** The page and every control fill change
+  with the `dark` class, but Button and field colors move over the 160ms state
+  duration, so they tweened behind a page that had already switched. The
+  round 3 audit counted 10 fills on "Set learning goal" across one switch.
+  A mode switch is not a state change. `SystemScope` keeps the mode it last
+  showed, and when `mode` changes it sets a new variable,
+  `--nx-preference-transition-duration`, to `0ms` on the scope and its portal
+  until two frames have painted, through a `requestAnimationFrame` pair in an
+  effect that its cleanup cancels. `preferences.css` reads transition
+  durations from that variable, which the reduced-motion preference also sets
+  to `0ms`. Animations keep `--nx-preference-motion-duration`, so a running
+  pending arc or Dialog hold is untouched. `ModeSwitchRecolorsAtOnce` (Button
+  stories) finds no running transition on a Button or a field right after each
+  switch, and the state duration back after it. From the round 3 audit
+  (emil-performance, emil-prep-for-prod), Carbon `5100d69c`.
+- **Landscape text size.** iOS Safari enlarges text when a phone turns to
+  landscape, which would override the text-size preference. The scope and its
+  portal set `-webkit-text-size-adjust: 100%`, prefixed only: a vendor-prefixed
+  single appearance, which `no-environment-branching.md` allows, and the
+  unprefixed property is not Baseline widely available.
+  `TextKeepsItsSizeOnRotation` reads it on scope and portal text. From the
+  round 3 audit (emil-mobile-native), Carbon `5100d69c` and `8851edcd`.
+- **No synthesized faces.** Current bundles DM Sans at 400 and 600, upright
+  only, so a bold above 600, an italic or small capitals would be faked by the
+  browser. The scope and its portal set `font-synthesis: none`, as Carbon and
+  Ledger do, so a face Current does not ship shows as its fallback instead.
+  The round 3 audit found no rendered text asking for such a face, so this is
+  parity, from the main session. `NoSynthesizedFaces` reads it on scope and
+  portal text.
 - **Stories.** Stories that render a Button, an Input or a Dialog live with
   those components. Button geometry is in the Button stories (`SizeGeometry`,
   `GrowsWithTextSize`), Input geometry in the Input stories (`FixedGeometry`),

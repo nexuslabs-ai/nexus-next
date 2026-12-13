@@ -18,6 +18,7 @@
   -webkit-user-select: none;
   user-select: none;
   -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;
   &:focus-visible {
     outline: var(--nx-borderwidth-focus) solid var(--nx-color-focus-default);
     outline-offset: var(--nx-focus-offset);

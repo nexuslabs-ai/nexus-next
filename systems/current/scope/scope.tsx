@@ -1,6 +1,11 @@
 'use client';
 
-import { type ReactNode, useState, useSyncExternalStore } from 'react';
+import {
+  type ReactNode,
+  useEffect,
+  useState,
+  useSyncExternalStore,
+} from 'react';
 import { createPortal } from 'react-dom';
 
 import { PortalContext } from './portal-context.ts';
@@ -38,8 +43,33 @@ export function SystemScope({
     serverSnapshot
   );
   const [container, setContainer] = useState<HTMLDivElement | null>(null);
-  const preferenceAttributes = scopePreferences(preferences);
-  const scopeClassName = `nx:[color:var(--nx-color-foreground)] nx:[font:var(--nx-typography-font-body)] ${modeClasses[mode]}`;
+  // A mode switch recolors everything at once. Transitions stay off until the
+  // frame after the switch has painted, so no control tweens through it.
+  const [shownMode, setShownMode] = useState(mode);
+  const [switching, setSwitching] = useState(false);
+  if (mode !== shownMode) {
+    setShownMode(mode);
+    setSwitching(true);
+  }
+  useEffect(() => {
+    if (!switching) return;
+    let frame = requestAnimationFrame(() => {
+      frame = requestAnimationFrame(() => setSwitching(false));
+    });
+    return () => cancelAnimationFrame(frame);
+  }, [switching]);
+
+  const { style, ...flags } = scopePreferences(preferences);
+  const preferenceAttributes = {
+    ...flags,
+    style: switching
+      ? { ...style, '--nx-preference-transition-duration': '0ms' }
+      : style,
+  };
+  // Only DM Sans 400 and 600 upright ship, so no other face is faked. iOS
+  // enlarges text when a phone turns to landscape, so the scope keeps the
+  // size the text-size preference sets.
+  const scopeClassName = `nx:[color:var(--nx-color-foreground)] nx:[font:var(--nx-typography-font-body)] nx:[font-synthesis:none] nx:[-webkit-text-size-adjust:100%] ${modeClasses[mode]}`;
 
   return (
     <PortalContext value={container}>

@@ -684,6 +684,17 @@ export const WithDataAttributes: Story = {
   },
 };
 
+// A tap acts at once: the field skips the browser's double-tap zoom.
+export const TapSkipsDoubleTapZoom: Story = {
+  args: { 'aria-label': 'Learning goal' },
+  play: async ({ canvasElement }) => {
+    const input = within(canvasElement).getByRole('textbox', {
+      name: 'Learning goal',
+    });
+    await expect(getComputedStyle(input).touchAction).toBe('manipulation');
+  },
+};
+
 export const AllVariants: Story = {
   tags: ['docs'],
   render: () => (

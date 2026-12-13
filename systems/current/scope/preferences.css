@@ -13,21 +13,21 @@
       revert-layer
     ) !important;
     transition-duration: var(
-      --nx-preference-motion-duration,
+      --nx-preference-transition-duration,
       revert-layer
     ) !important;
     scroll-behavior: var(--nx-preference-scroll, revert-layer) !important;
   }
-  /* A pending, busy or aria-disabled button or link keeps its own cursor. */
+  /* A disabled, aria-disabled or busy target keeps its own cursor. */
   :where([data-nx-scope])
     :where(
-      button:not(:disabled, [aria-disabled='true'], [aria-busy='true']),
-      [role='button']:not([aria-disabled='true'], [aria-busy='true']),
+      button,
+      [role='button'],
       [role='tab'],
       [role='radio'],
-      a[href]:not([aria-disabled='true'], [aria-busy='true']),
+      a[href],
       summary
-    ) {
+    ):where(:not(:disabled, [aria-disabled='true'], [aria-busy='true'])) {
     cursor: var(--nx-preference-cursor, revert-layer);
   }
 }
