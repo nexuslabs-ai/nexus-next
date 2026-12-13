@@ -19,14 +19,20 @@
 // - a pending Button wider or narrower than its idle twin
 // - screen navigation in the wrong form for the width
 // - a rendered nx: class with no CSS rule
+// - a page error, a failed request, or a response with HTTP status 400 or more
+// - with the font files blocked, a DM Sans face that loads, or none that fails
 // - a rule that checked nothing
 //
+// Before the runs, the media rule must accept a slot holding an <img> with alt
+// text or a named role=img, and reject one with an empty alt or nothing in it.
 // A glyph probe checks that DM Sans draws every character of both pages, their
 // field values and the screen's save states. Each lab toggle is pressed twice
 // and must flip its aria-pressed and its scope each time. Last, it tabs through
 // each page and its dialogs, in normal and in forced colors, and fails on a
 // focus stop without a 2px solid outline at a 2px offset (2px inside the edge
-// for the Dialog body).
+// for the Dialog body, the group's outline for a text control in an
+// InputGroup). In normal colors it also fails when a grouped text control
+// draws an outline of its own.
 import {
   createReadStream,
   existsSync,
@@ -381,8 +387,9 @@ const pageOverflow = () => {
 /**
  * Media rule: every rendered `[data-lab-media]` slot paints a background that
  * differs from its card's, so the 16:9 slot shows in a frame and a panel Card.
- * It also holds visible text, such as an art-direction note, or an image named
- * by its alt text, so no slot is a blank box. While a dialog is open, only the
+ * It also holds visible text, such as an art-direction note, or a rendered
+ * image with a name: an `<img>` with alt text, or a `role=img` element with an
+ * aria-label. So no slot is a blank box. While a dialog is open, only the
  * dialog is searched.
  */
 function findMediaProblems() {
@@ -404,14 +411,95 @@ function findMediaProblems() {
       failures.push(`${name} paints ${fill}, the same as its card`);
     }
     const text = (slot.innerText ?? '').trim();
-    const image = [...slot.querySelectorAll('[role=img]')].some(
-      (el) => (el.getAttribute('aria-label') ?? '').trim().length > 0
+    const image = [...slot.querySelectorAll('img, [role=img]')].some(
+      (el) =>
+        el.getClientRects().length > 0 &&
+        (el.getAttribute(el.matches('img') ? 'alt' : 'aria-label') ?? '').trim()
+          .length > 0
     );
     if (text.length === 0 && !image) {
       failures.push(`${name} shows no text and no named image`);
     }
   }
   return { failures, slots };
+}
+
+/** A 1×1 transparent GIF, so a probe image loads without a request. */
+const BLANK_IMAGE =
+  'data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7';
+
+/**
+ * Probe slots for the media rule. The lab's art is named SVG, and real course
+ * art will be an <img> with alt text, so the rule must accept both. Each probe
+ * holds no text, so only its image can pass it.
+ */
+const MEDIA_PROBES = [
+  {
+    holding: 'an <img> with alt text',
+    passes: true,
+    html: `<img src="${BLANK_IMAGE}" alt="A lit sphere on ruled paper" width="160" height="90">`,
+  },
+  {
+    holding: 'a named role=img',
+    passes: true,
+    html: '<svg role="img" aria-label="A looping pen stroke" width="160" height="90"></svg>',
+  },
+  {
+    holding: 'an <img> with an empty alt',
+    passes: false,
+    html: `<img src="${BLANK_IMAGE}" alt="" width="160" height="90">`,
+  },
+  { holding: 'nothing', passes: false, html: '' },
+];
+
+/**
+ * Checks the media rule itself. Each probe is a copy of the gallery's first
+ * media slot, placed in the same Card, so only its content differs.
+ */
+async function checkMediaRule(browser) {
+  const page = await browser.newPage({ viewport: DESKTOP_VIEWPORT });
+  try {
+    await page.goto(pageUrl('/', '100'));
+    const probeTexts = await page.evaluate((probes) => {
+      const slot = [...document.querySelectorAll('[data-lab-media]')].find(
+        (el) => el.getClientRects().length > 0
+      );
+      if (!slot) return [];
+      let anchor = slot;
+      return probes.map(({ holding, html }) => {
+        const probe = slot.cloneNode(false);
+        probe.setAttribute('data-lab-media', `probe holding ${holding}`);
+        probe.innerHTML = html;
+        anchor.after(probe);
+        anchor = probe;
+        return probe.innerText.trim();
+      });
+    }, MEDIA_PROBES);
+    if (probeTexts.length === 0) {
+      return { failures: ['the gallery has no media slot to copy'], probes: 0 };
+    }
+    await page.evaluate(() =>
+      Promise.all([...document.images].map((image) => image.decode()))
+    );
+    const found = (await page.evaluate(findMediaProblems)).failures;
+    const failures = [];
+    MEDIA_PROBES.forEach(({ holding, passes }, i) => {
+      if (probeTexts[i]) {
+        failures.push(`the probe holding ${holding} shows text`);
+      }
+      const failed = found.some((failure) =>
+        failure.startsWith(`media slot "probe holding ${holding}"`)
+      );
+      if (failed === passes) {
+        failures.push(
+          `the media rule ${passes ? 'rejects' : 'accepts'} a slot holding ${holding}`
+        );
+      }
+    });
+    return { failures, probes: probeTexts.length };
+  } finally {
+    await page.close();
+  }
 }
 
 /**
@@ -1196,6 +1284,23 @@ let failed = false;
 let browser;
 try {
   browser = await chromium.launch({ headless: true });
+
+  let media;
+  try {
+    media = await checkMediaRule(browser);
+  } catch (error) {
+    media = { failures: [abortMessage(error)], probes: 0 };
+  }
+  if (media.failures.length === 0) {
+    console.log(
+      `PASS media rule: ${media.probes} probe slots; an <img> with alt text and a named role=img pass, an empty alt and an empty slot fail`
+    );
+  } else {
+    failed = true;
+    console.log('FAIL media rule');
+    for (const failure of media.failures) console.log(`  ${failure}`);
+  }
+
   for (const { viewport, text, blockFonts } of runs) {
     const fonts = blockFonts ? ` with ${FONT_FAMILY} blocked` : '';
     const label = `${viewport.width}x${viewport.height} at ${text}% text${fonts}`;
