@@ -338,7 +338,7 @@ export const NoSynthesizedFaces: Story = {
 };
 
 // With pointer cursors on, an action the user can take shows the pointer. A
-// pending, disabled or aria-disabled action keeps its own cursor.
+// pending, busy, disabled or aria-disabled action keeps its own cursor.
 export const PointerCursorSkipsBlocked: Story = {
   render: () => (
     <SystemScope
@@ -348,6 +348,7 @@ export const PointerCursorSkipsBlocked: Story = {
     >
       <Button>Ready</Button>
       <Button loading>Saving</Button>
+      <Button aria-busy="true">Syncing</Button>
       <Button disabled>Unavailable</Button>
       <Button asChild disabled>
         <a href="#runs">Runs</a>
@@ -361,6 +362,9 @@ export const PointerCursorSkipsBlocked: Story = {
       'pointer'
     );
     await expect(cursor(canvas.getByRole('button', { name: 'Saving' }))).toBe(
+      'progress'
+    );
+    await expect(cursor(canvas.getByRole('button', { name: 'Syncing' }))).toBe(
       'progress'
     );
     await expect(
@@ -696,6 +700,22 @@ export const ExistingDialogUsesScope: Story = {
   },
 };
 
+/**
+ * Resolves with the animation a dialog panel runs as it starts to close, read
+ * before it can end.
+ */
+function closingAnimation(dialog: Element) {
+  return new Promise<{ name: string; duration: string }>((resolve) => {
+    const observer = new MutationObserver(() => {
+      if (dialog.getAttribute('data-state') !== 'closed') return;
+      observer.disconnect();
+      const style = getComputedStyle(dialog);
+      resolve({ name: style.animationName, duration: style.animationDuration });
+    });
+    observer.observe(dialog, { attributeFilter: ['data-state'] });
+  });
+}
+
 export const DialogPreferences: Story = {
   args: { preferences: { uiFontSize: 28, reduceMotion: true } },
   render: (args) => (
@@ -723,7 +743,11 @@ export const DialogPreferences: Story = {
     await expect(getComputedStyle(dialog, '::after').transitionDuration).toBe(
       '0s'
     );
+    // Reduced motion also zeroes animation durations, so the closing hold
+    // ends at once and the dialog unmounts.
+    const closing = closingAnimation(dialog);
     await userEvent.keyboard('{Escape}');
+    await expect(await closing).toEqual({ name: 'nx-hold', duration: '0s' });
     await waitFor(() => expect(dialog).not.toBeInTheDocument());
   },
 };
@@ -760,7 +784,9 @@ export const NestedDialogPreferenceIsolation: Story = {
     await expect(getComputedStyle(dialog, '::after').transitionDuration).toBe(
       '0.16s'
     );
+    const closing = closingAnimation(dialog);
     await userEvent.keyboard('{Escape}');
+    await expect(await closing).toEqual({ name: 'nx-hold', duration: '0.16s' });
     await waitFor(() => expect(dialog).not.toBeInTheDocument());
   },
 };

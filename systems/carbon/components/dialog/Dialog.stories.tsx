@@ -101,9 +101,8 @@ function resolvedColor(parent: Element, value: string) {
 const part = (root: ParentNode, slot: string) =>
   root.querySelector<HTMLElement>(`[data-slot="${slot}"]`) as HTMLElement;
 
-/** Resolves once the element has started its entry and every animation on it has finished. */
+/** Resolves once every animation running on the element has finished. */
 async function settled(element: Element) {
-  await waitFor(() => expect(element).not.toHaveAttribute('data-entering'));
   await Promise.all(
     element.getAnimations().map((animation) => animation.finished)
   );
@@ -1017,8 +1016,8 @@ const opacityOf = (element: Element) =>
   Number(getComputedStyle(element).opacity);
 
 /**
- * A dialog closed while it fades in fades out from where it is. Its panel and
- * scrim never jump back to full opacity first.
+ * A dialog closed while it fades in fades out from its current opacity. Its
+ * panel and scrim never jump back to full opacity first.
  */
 export const ClosingMidEntryStartsWhereItIs: Story = {
   render: () => (
@@ -1880,6 +1879,7 @@ export const HeightCap: Story = {
     const rect = dialog.getBoundingClientRect();
     await expect(rect.height).toBeCloseTo(cap, 1);
     await expect(rect.top).toBeCloseTo(32, 1);
+    await expect(window.innerHeight - rect.bottom).toBeCloseTo(32, 1);
 
     // The body scrolls. The header and footer stay whole inside the panel.
     const body = part(dialog, 'dialog-body');

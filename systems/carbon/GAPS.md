@@ -83,7 +83,7 @@ Compared 256 colors (32 tokens × 2 modes × 4 brands); 25 differ by 0.02 or mor
 | Pending wait                                | The arc replaces the label after 120ms, with or without reduced motion                  | The recipe gives no wait. Round 2, behavior parity.                         |
 | Header description line                     | A line of its own under the Card title, at the 65ch measure                             | The recipe gives it no place. Round 2, `emil-kitchen-sink`.                 |
 | Screen width                                | The proving screen is at most `1120px` wide, centred                                    | The recipe gives no page width. Round 2, `emil-design-system-review`.       |
-| `--nx-overlay-top`                          | `max(32px, 16svh)`: the Dialog panel's top edge                                         | The recipe gives no vertical place. Round 3, Main decision.                 |
+| `--nx-overlay-top`                          | `16svh`, at least the height cap's 32px margin: the Dialog panel's top edge             | The recipe gives no vertical place. Carbon's choice, accepted by Main.      |
 | Exit hold                                   | `nx-hold`, a 160ms animation that changes nothing, while a Dialog closes                | Radix keeps a closing element only while an animation runs. Round 3.        |
 
 ### Brands dropped for contrast
@@ -605,7 +605,7 @@ the recipe leaves.
   4px. The scrim fades over the same 160ms. Every overlay motion uses
   `--nx-motion-ease-standard`. The panel moves with `transform`, so the
   `translate` that places it is kept. Both are transitions, so a dialog closed
-  while it enters turns around from where it is (see "Design polish").
+  while it enters reverses from its current opacity (see "Design polish").
 - **Inset focus.** `focus-inset` draws the 2px `focus-default` outline at a
   −2px offset on `:focus-visible`, inside the element's edge. The Dialog body
   uses it. `styles.test.ts` fails when a component writes a pseudo-class state,
@@ -616,10 +616,11 @@ the recipe leaves.
 - **New names.** Utilities: `button-base`, `button-state`, `hit-area`,
   `pending-arc`, `show-after-state`, `hide-after-state`, `field`,
   `field-input`, `dialog-presence`, `scrim-presence` and `focus-inset`.
-  Keyframes: `nx-arc`, `nx-fade-in`, `nx-fade-out` and `nx-hold`. Variables: the eleven `--nx-button-*` slots, the five
-  `--nx-field-*` slots and `--nx-field-text`, which the disabled state sets.
-  `--nx-button-pad-inline` is the one component variable that is not a slot.
-  Only the link Button sets it.
+  Keyframes: `nx-arc`, `nx-fade-in`, `nx-fade-out` and `nx-hold`. Variables:
+  the eleven `--nx-button-*` slots, the five `--nx-field-*` slots and
+  `--nx-field-text`, which the disabled state sets. `--nx-button-pad-inline` is
+  the one component variable that is not a slot. Only the link Button sets it.
+  `--nx-hold` is the one property `nx-hold` animates, and nothing reads it.
 
 ## Button
 
@@ -839,10 +840,12 @@ ports Sodium's named exports, Radix primitives and props. `close-icon.tsx` and
   clips, and its one child scrolls. `NestedDialogDimsParent` checks that the
   panel's overflow is `visible` and the dim starts 1px outside it.
 - **Placement.** The panel is centred across with `left: 50%` and a −50%
-  `translate`. Its top edge sits at `--nx-overlay-top`, `max(32px, 16svh)`. A
-  panel too tall to end 32px above the viewport's bottom moves up until it
-  does. The height cap always allows that, so a capped panel sits 32px from
-  each edge. The panel used to be centred down too, and content that grew,
+  `translate`. Its top edge sits at `--nx-overlay-top`: `16svh`, and never
+  less than the height cap's margin, half of the 64px the cap leaves. A panel
+  too tall to keep that margin below it moves up until it does. Both the floor
+  and the move derive from `--nx-overlay-max-height`, so the margin is written
+  once. The cap always allows the move, so a capped panel sits 32px from each
+  edge. `HeightCap` checks both edges. The panel used to be centred down too, and content that grew,
   such as an error under a field, moved the field up by half its height (see
   "Design polish"). The motion animates `transform`, a separate property, so
   it never undoes the placement.
@@ -936,9 +939,11 @@ ports Sodium's named exports, Radix primitives and props. `close-icon.tsx` and
   the same 160ms while sinking 4px. Both use `--nx-motion-ease-standard`,
   `cubic-bezier(0.2, 0, 0, 1)`. The recipe gives the duration, the ease and the
   4px limit but no exit, so the exit mirrors the entry. A dialog closed while
-  it enters fades out from where it is, over the part of the 160ms it had run.
-  Nothing scales. The scope's reduced motion preference sets every duration to
-  zero. No query reads the system.
+  it enters fades out from its current opacity, over the part of the 160ms it
+  had run. Its `nx-hold` still runs the whole 160ms, so the unmount, the focus
+  return and Radix's page pointer lock can trail the invisible panel by up to
+  about 144ms. Nothing scales. The scope's reduced motion preference sets every
+  duration to zero, `nx-hold` included. No query reads the system.
 - **Nested-dialog dimming.** Sodium's logic carries over unchanged. When a
   modal Dialog opens, Radix sets `aria-hidden="true"` on every other element in
   its portal element, the dialog below included. `dialog-presence` then raises
@@ -1057,8 +1062,6 @@ ports Sodium's named exports, Radix primitives and props. `close-icon.tsx` and
   `scrollWidth`. The Dialog close button is held to the Dialog panel, not to
   its own cell, because it hangs into the header padding on purpose. A
   `display: contents` child has no box, so its own children are measured.
-- **Dialog entry.** Before it measures an open Dialog, the check waits for the
-  panel to drop `data-entering` and for its transitions to end.
 - **Counts.** Each run prints the `[data-slot]` elements it measured, the text
   elements it checked for a type role and the Dialogs it opened. It fails when
   any is zero.
@@ -1367,36 +1370,39 @@ rulings sit in the plan workspace, outside the repository.
   `emil-touch-and-accessibility`, `emil-mobile-native`, `emil-break-ui`,
   `emil-interrupt-ui`, `emil-ui-polish`, `emil-ui-review` and
   `emil-prep-for-prod`, in its accessibility, performance, mobile, forms,
-  states, motion, theming and content lanes. 42 findings: 20 fixed, 22
-  rejected. Eighteen came from earlier reviews and from Main session decisions
-  for every system. The Dialog exit decision has a commit of its own (see
-  Dialog, "Closing panel"). Six rejections follow the project rules: no
-  hand-written hover or pointer queries, no rules on the host's `html` or
-  `body`, a lab that is never deployed, only Baseline widely available
-  features, and Radix's own modal behavior. Three follow a value the recipe
-  states. Eight repeat a call an earlier task settled. One follows the rule
-  that no check passes in silence. Two fail the skill's own gate. One is not
-  needed. One belongs to round 4. Phone fixes are code only, and the
-  real-phone check stays open.
+  states, motion, theming and content lanes. 43 findings: 22 fixed, 21
+  rejected. Nineteen came from earlier reviews and from Main session decisions
+  for every system, one of them from the round's review. The Dialog exit
+  decision has a commit of its own (see Dialog, "Closing panel"). Six
+  rejections follow the project rules: no hand-written hover or pointer
+  queries, no rules on the host's `html` or `body`, a lab that is never
+  deployed, only Baseline widely available features, and Radix's own modal
+  behavior. Three follow a value the recipe states. Eight repeat a call an
+  earlier task settled. One follows the rule that no check passes in silence.
+  Three are not defects here, each with its evidence in the audit. Phone fixes
+  are code only, and the real-phone check stays open.
 
 ### Round 3 fixes
 
-- **Dialog exit turns around.** A Dialog closed while it faded in jumped to
-  full opacity, then faded out. Radix keeps a closing element mounted only
-  while a CSS animation runs, and a keyframe animation restarts from its first
-  frame. The panel and scrim now fade and move with transitions, which turn
-  around from where they are. Each mounts with `data-entering`, which holds
-  the closed look until the next frame, so the entry has a start. A closing
-  element runs `nx-hold`, which changes nothing, for the same 160ms, so Radix
-  waits for it. The values stay the recipe's. `ClosingMidEntryStartsWhereItIs`
-  covers it. Skill: `emil-interrupt-ui`.
+- **Dialog exit reverses.** A Dialog closed while it faded in jumped to full
+  opacity, then faded out. Radix keeps a closing element mounted only while a
+  CSS animation runs, and a keyframe animation restarts from its first frame.
+  The panel and scrim now fade and move with transitions, which reverse from
+  their current opacity. Each mounts with `data-entering`, its closed look.
+  The ref reads that look once and drops the marker in the same moment, so the
+  entry runs from closed to open. `@starting-style` would give the entry a
+  start with no marker, but it is not Baseline widely available until about
+  February 2027. A closing element runs `nx-hold`, which changes nothing, for
+  the same 160ms, so Radix waits for it. The values stay the recipe's.
+  `ClosingMidEntryStartsWhereItIs` covers it. Skill: `emil-interrupt-ui`.
 - **Dialog placement.** The panel was centred down, so content that grew
   inside it moved everything above the growth. An error line under a field
   moved the focused field up 16px. The panel's top edge now sits at
   `--nx-overlay-top`, and growth moves only what is below it. A tall panel
   still moves up to keep 32px below it (see Dialog, "Placement").
-  `GrowingBodyKeepsFieldStill` covers it. Reason: Main session check for
-  every system. Skill: `emil-fix-layout-shift`.
+  `GrowingBodyKeepsFieldStill` covers it. Reason: the Main session's check for
+  every system found the jump. The top placement is Carbon's own choice, which
+  the Main session accepted. Skill: `emil-fix-layout-shift`.
 - **Held Enter.** Holding Enter on a Dialog trigger opened the Dialog, and the
   key's repeats then pressed its close button. A Button now cancels a repeated
   Enter, and an Input cancels the implicit submit of a repeated Enter. The
@@ -1446,10 +1452,20 @@ rulings sit in the plan workspace, outside the repository.
   `TapActsAtOnce` and `FieldTapActsAtOnce` cover it. Skill:
   `emil-mobile-native`.
 - **Landscape text.** iOS enlarges text when a phone turns to landscape. The
-  scope and its portal element set `text-size-adjust: 100%`, with the
-  `-webkit-` prefix Safari needs, so text keeps the size the preference sets.
-  `TextKeepsItsSizeOnRotation` covers it. The effect needs a real phone to
-  see. Skill: `emil-mobile-native`.
+  scope and its portal element set `-webkit-text-size-adjust: 100%`, so text
+  keeps the size the preference sets. It is a vendor-prefixed declaration that
+  one appearance needs, which `no-environment-branching.md` allows. The
+  unprefixed `text-size-adjust` is not Baseline widely available, so Carbon
+  leaves it out. `TextKeepsItsSizeOnRotation` covers it. The effect needs a
+  real phone to see. Skill: `emil-mobile-native`.
+- **Busy cursor.** The pointer cursor preference skipped a disabled or
+  `aria-disabled` Button, but not one with `aria-busy` alone. That Button shows
+  the pending look and the `progress` cursor, and the preference turned the
+  cursor back to `pointer`. The preference now skips `aria-busy` Buttons too.
+  `PointerCursorSkipsBlocked` covers it. Reason: behavior parity, from the
+  Main session.
+- **Story placeholders.** Two Input stories used three dots in a placeholder.
+  They now use the ellipsis character. Skill: `emil-ui-polish`.
 - **Layout check.** A part with no text used to fail when a `display: contents`
   child reported its empty box. The check now measures that child's own
   children. A child that overhangs on purpose still fails until the check

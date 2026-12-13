@@ -18,10 +18,10 @@
     ) !important;
     scroll-behavior: var(--nx-preference-scroll, revert-layer) !important;
   }
-  /* A pending or aria-disabled control keeps its own cursor. */
+  /* A pending, busy or aria-disabled control keeps its own cursor. */
   :where([data-nx-scope])
     :where(
-      button:not(:disabled, [aria-disabled='true']),
+      button:not(:disabled, [aria-disabled='true'], [aria-busy='true']),
       [role='button']:not([aria-disabled='true']),
       [role='tab'],
       [role='radio'],

@@ -1,9 +1,9 @@
 /* The panel fades and moves with transitions, so a dialog closed while it
-   enters turns around from where it is. `data-entering` holds the closed look
-   for the first frame, so the entry has a start. Radix keeps a closing element
-   mounted only while a CSS animation runs, so the closed state runs `nx-hold`
-   for the same time. The panel moves with `transform`, so it keeps the
-   `translate` that places it.
+   enters reverses from its current opacity. It mounts with `data-entering`,
+   the closed look, which gives the entry a start. Radix keeps a closing
+   element mounted only while a CSS animation runs, so the closed state runs
+   `nx-hold` for the same time. The panel moves with `transform`, so it keeps
+   the `translate` that places it.
    A modal dialog opened above this one makes Radix hide every other element in
    the portal with aria-hidden, this panel included. A hidden panel dims under a
    scrim-colored layer, border included, in place of a second page scrim, while

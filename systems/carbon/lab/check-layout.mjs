@@ -126,6 +126,12 @@ const MARKER = /^nx:(?:group|peer)(?:\/.*)?$/;
 function findOverflows(minFieldWidth) {
   const failures = [];
   let measured = 0;
+  // A `display: contents` child draws no box of its own, so its children are
+  // measured in its place.
+  const boxed = (child) =>
+    getComputedStyle(child).display === 'contents'
+      ? [...child.children].flatMap(boxed)
+      : [child];
   const scope = document.querySelector('[role=dialog]') ?? document;
   const elements = [...scope.querySelectorAll('[data-slot]')];
   if (scope !== document && scope.hasAttribute('data-slot')) {
@@ -184,12 +190,6 @@ function findOverflows(minFieldWidth) {
       // so it is ignored here. The close cell holds the button that hangs out
       // on purpose.
       if (slot === 'dialog-close' || scrolls) continue;
-      // A `display: contents` child draws no box of its own, so its children
-      // are measured in its place.
-      const boxed = (child) =>
-        getComputedStyle(child).display === 'contents'
-          ? [...child.children].flatMap(boxed)
-          : [child];
       for (const child of [...el.children].flatMap(boxed)) {
         const rect = child.getBoundingClientRect();
         if (
@@ -391,10 +391,7 @@ async function openDialog(page, trigger, { byKeyboard = false } = {}) {
   }
   const dialog = page.getByRole('dialog');
   await dialog.waitFor();
-  // The panel starts its entry one frame after it opens.
-  await dialog
-    .and(page.locator('[data-state=open]:not([data-entering])'))
-    .waitFor();
+  await dialog.and(page.locator('[data-state=open]')).waitFor();
   await dialog.evaluate((el) =>
     Promise.all(el.getAnimations().map((a) => a.finished))
   );

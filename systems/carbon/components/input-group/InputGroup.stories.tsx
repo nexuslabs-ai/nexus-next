@@ -1119,22 +1119,25 @@ export const InnerInputFollowsGroupFill: Story = {
   },
 };
 
-// A natively disabled in-group button shows no hover of its own, so the field
-// keeps its hover while the pointer is over it. An enabled button still takes
-// the hover itself.
+// A natively disabled or a pending in-group button shows no hover of its own,
+// so the field keeps its hover while the pointer is over it. An enabled button
+// still takes the hover itself.
 export const DisabledButtonKeepsFieldHover: Story = {
   parameters: { systemScope: false },
   decorators: [settledScope],
   render: () => (
     <div className="nx:flex nx:w-80 nx:flex-col nx:gap-3">
-      {[false, true].map((disabled) => (
-        <InputGroup key={String(disabled)}>
-          <InputGroupInput
-            aria-label={disabled ? 'Locked token' : 'Token'}
-            defaultValue="tok_8f2a91"
-          />
+      {[
+        { name: 'Token', disabled: false, loading: false },
+        { name: 'Locked token', disabled: true, loading: false },
+        { name: 'Copying token', disabled: false, loading: true },
+      ].map(({ name, disabled, loading }) => (
+        <InputGroup key={name}>
+          <InputGroupInput aria-label={name} defaultValue="tok_8f2a91" />
           <InputGroupAddon align="inline-end">
-            <InputGroupButton disabled={disabled}>Copy</InputGroupButton>
+            <InputGroupButton disabled={disabled} loading={loading}>
+              Copy
+            </InputGroupButton>
           </InputGroupAddon>
         </InputGroup>
       ))}
@@ -1142,16 +1145,16 @@ export const DisabledButtonKeepsFieldHover: Story = {
   ),
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
-    const locked = groupOf(
-      canvas.getByRole('textbox', { name: 'Locked token' })
-    );
     const open = groupOf(canvas.getByRole('textbox', { name: 'Token' }));
     await pointerAway();
     const rest = shellLook(open).fill;
     const hover = scopeColor(open, '--nx-color-background-hover');
 
-    await pointerOver(within(locked as HTMLElement).getByRole('button'));
-    await expect(shellLook(locked).fill).toBe(hover);
+    for (const name of ['Locked token', 'Copying token']) {
+      const group = groupOf(canvas.getByRole('textbox', { name }));
+      await pointerOver(within(group as HTMLElement).getByRole('button'));
+      await expect(shellLook(group).fill, name).toBe(hover);
+    }
 
     await pointerOver(within(open as HTMLElement).getByRole('button'));
     await expect(shellLook(open).fill).toBe(rest);

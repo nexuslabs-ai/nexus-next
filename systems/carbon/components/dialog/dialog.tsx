@@ -17,10 +17,10 @@ const partClasses = {
   // The panel is the container its footer queries. It never clips, so the
   // dim layer that dialog-presence draws covers its border. Its top edge sits
   // at --nx-overlay-top, so content that grows moves only what is below it.
-  // A panel too tall to end 32px above the viewport's bottom moves up until it
-  // does, which the height cap always allows.
+  // A panel too tall to keep the height cap's margin below it moves up until
+  // it does, which the cap always allows.
   content:
-    'nx:@container nx:fixed nx:[top:var(--nx-overlay-top)] nx:left-1/2 nx:[translate:-50%_min(0px,calc(100svh-32px-var(--nx-overlay-top)-100%))] nx:flex nx:flex-col nx:box-border nx:[min-height:0] nx:[max-height:var(--nx-overlay-max-height)] nx:[border:var(--nx-borderwidth-default)_solid_var(--nx-color-border-default)] nx:[border-radius:var(--nx-radius-overlay)] nx:[background:var(--nx-color-container)] nx:[color:var(--nx-color-foreground)] nx:[box-shadow:var(--nx-shadow-overlay)] nx:[font:var(--nx-typography-font-body)] nx:[z-index:var(--nx-z-index-modal)] nx:outline-hidden nx:dialog-presence',
+    'nx:@container nx:fixed nx:[top:var(--nx-overlay-top)] nx:left-1/2 nx:[translate:-50%_min(0px,calc((100svh+var(--nx-overlay-max-height))/2-var(--nx-overlay-top)-100%))] nx:flex nx:flex-col nx:box-border nx:[min-height:0] nx:[max-height:var(--nx-overlay-max-height)] nx:[border:var(--nx-borderwidth-default)_solid_var(--nx-color-border-default)] nx:[border-radius:var(--nx-radius-overlay)] nx:[background:var(--nx-color-container)] nx:[color:var(--nx-color-foreground)] nx:[box-shadow:var(--nx-shadow-overlay)] nx:[font:var(--nx-typography-font-body)] nx:[z-index:var(--nx-z-index-modal)] nx:outline-hidden nx:dialog-presence',
   // Fills the panel. The body scrolls while the header and footer fit. When
   // they leave the body no room, this scrolls instead, so every control stays
   // reachable. Like the body, it stops a control 20px short of its edge, so
@@ -108,21 +108,15 @@ const DialogClose = DialogPrimitive.Close;
 type DialogOverlayProps = React.ComponentProps<typeof DialogPrimitive.Overlay>;
 
 /**
- * Elements that have started their entry. Radix attaches a ref again whenever
- * its own refs change, and the entry must run once per element.
+ * Starts the entry of an element that mounted in its closed look, through
+ * `data-entering`. Reading the closed look gives the transition its start, and
+ * dropping the marker gives its end. Radix attaches a ref again whenever its
+ * own refs change, and the missing marker makes that a no-op.
  */
-const entered = new WeakSet<Element>();
-
-/**
- * Lets an element that mounted in its closed look, through `data-entering`,
- * transition to open on the next frame. The closed look is read at once, so
- * the transition has a start.
- */
-function enterOnNextFrame(element: HTMLElement) {
-  if (entered.has(element)) return;
-  entered.add(element);
+function enter(element: HTMLElement) {
+  if (!element.hasAttribute('data-entering')) return;
   getComputedStyle(element).getPropertyValue('opacity');
-  requestAnimationFrame(() => element.removeAttribute('data-entering'));
+  element.removeAttribute('data-entering');
 }
 
 /**
@@ -131,11 +125,8 @@ function enterOnNextFrame(element: HTMLElement) {
 function DialogOverlay({ className, ref, ...props }: DialogOverlayProps) {
   const overlayRef = React.useCallback(
     (overlay: HTMLDivElement) => {
-      enterOnNextFrame(overlay);
-      const detach = attachRef(ref, overlay);
-      return () => {
-        detach();
-      };
+      enter(overlay);
+      return attachRef(ref, overlay);
     },
     [ref]
   );
@@ -224,7 +215,7 @@ function DialogContent({
     !containsComposedSlot(children, DialogBody) && body != null;
   const panelRef = React.useCallback(
     (panel: HTMLDivElement) => {
-      enterOnNextFrame(panel);
+      enter(panel);
       const stopWatching = inertWhileClosing(panel);
       const detach = attachRef(ref, panel);
       return () => {
@@ -372,10 +363,13 @@ function tabStopWhileOverflowing(body: HTMLElement) {
 }
 
 /** Hands `element` to a caller's ref and returns how to take it back. */
-function attachRef<T>(ref: React.Ref<T> | undefined, element: T) {
+function attachRef<T>(ref: React.Ref<T> | undefined, element: T): () => void {
   if (typeof ref === 'function') {
     const cleanup = ref(element);
-    return () => (typeof cleanup === 'function' ? cleanup() : ref(null));
+    return () => {
+      if (typeof cleanup === 'function') cleanup();
+      else ref(null);
+    };
   }
   if (ref) ref.current = element;
   return () => {

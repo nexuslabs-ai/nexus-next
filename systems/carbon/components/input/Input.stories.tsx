@@ -697,7 +697,7 @@ export const UnconditionalTextFill: Story = {
 };
 
 export const TypeInteraction: Story = {
-  args: { placeholder: 'Type here...' },
+  args: { placeholder: 'Type here…' },
   play: async ({ canvasElement, args }) => {
     const input = within(canvasElement).getByRole('textbox');
     await userEvent.type(input, 'Hello World');
@@ -707,7 +707,7 @@ export const TypeInteraction: Story = {
 };
 
 export const FocusBlurInteraction: Story = {
-  args: { placeholder: 'Focus me...' },
+  args: { placeholder: 'Focus me…' },
   play: async ({ canvasElement, args }) => {
     const input = within(canvasElement).getByRole('textbox');
 

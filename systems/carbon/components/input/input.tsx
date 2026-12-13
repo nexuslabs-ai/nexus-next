@@ -44,8 +44,8 @@ function Input({
 }: InputProps) {
   // A held Enter submits the form once. Its repeats would submit it again.
   function submitOnce(event: React.KeyboardEvent<HTMLInputElement>) {
-    onKeyDown?.(event);
     if (event.key === 'Enter' && event.repeat) event.preventDefault();
+    onKeyDown?.(event);
   }
 
   return (

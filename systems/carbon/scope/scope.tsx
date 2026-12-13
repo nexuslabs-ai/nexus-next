@@ -68,7 +68,7 @@ export function SystemScope({
   };
   // iOS enlarges text when a phone turns to landscape. The scope keeps the
   // size the text-size preference sets.
-  const scopeClassName = `nx:[color:var(--nx-color-foreground)] nx:[font:var(--nx-typography-font-body)] nx:[font-synthesis:none] nx:[-webkit-text-size-adjust:100%] nx:[text-size-adjust:100%] ${modeClasses[mode]}`;
+  const scopeClassName = `nx:[color:var(--nx-color-foreground)] nx:[font:var(--nx-typography-font-body)] nx:[font-synthesis:none] nx:[-webkit-text-size-adjust:100%] ${modeClasses[mode]}`;
 
   return (
     <PortalContext value={container}>
