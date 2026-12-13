@@ -475,8 +475,7 @@ names a place where a block departs from the recipe or from Sodium.
   160ms blink it. Pending now holds the label for the state duration
   (`--nx-motion-duration-fast`, 160ms) before the arc replaces it. The arc and
   the new `pending-label` utility each take a 0ms step after that delay,
-  filled both ways, with `nx-fade-in` and `nx-fade-out` from `dialog.css`. No
-  new duration. The disabled look and the click block apply at once. The
+  filled both ways, with `nx-fade-in` and `nx-fade-out`. No new duration. The disabled look and the click block apply at once. The
   reduced-motion preference zeroes durations, not delays, so the hold stays,
   as R14 decides for every system: it guards against a flash, it is not
   motion. The arc's play state is two values, the preference's for the turn
@@ -540,22 +539,49 @@ names a place where a block departs from the recipe or from Sodium.
 - **No Card block.** Card has no states, so its component classes carry its
   look, as in Sodium and Lime.
 - **Dialog motion.** The recipe gives opacity plus at most 4px of translation
-  over its 200ms Dialog duration. `nx-dialog-in` fades the panel in as it rises
-  `--nx-motion-distance-enter` (4px), and `nx-dialog-out` reverses it. The
-  scrim fades with `nx-fade-in` and `nx-fade-out`. The recipe gives one Dialog
+  over its 200ms Dialog duration. `dialog-presence` transitions the panel's
+  `opacity` and `transform`: it fades in as it rises
+  `--nx-motion-distance-enter` (4px), and the exit reverses it.
+  `scrim-presence` transitions the scrim's opacity. The recipe gives one Dialog
   duration, so the exit takes 200ms like the entry. Sodium's exit was faster.
-  The keyframes move the panel with `transform`, which composes with a
-  `translate` that centers it.
-- **A closing panel takes no clicks.** A closed panel stays mounted for its
-  200ms exit, and Radix sets an inline `pointer-events: auto` on it. A click on
-  Save during that exit still ran it after Cancel, though the recipe says
-  ordinary dismissal must not submit. `dialog-presence` sets
-  `pointer-events: none` on a closed panel, marked important to win over the
-  inline style, so the click passes through. `ClosingPanelTakesNoClicks` holds
-  the exit after Cancel and clicks Save's center with the real pointer. Keys
-  during the exit are round 3's. From the round 2 audit
-  (emil-interaction-details, emil-forms-and-inputs), Ledger `d1128b72` and
-  `26e9b1b2`.
+  The panel moves with `transform`, which composes with the `translate` that
+  places it (see Dialog, "Placement").
+- **Closing during the entry.** Keyframes always start from their first frame,
+  so a dialog closed while it entered snapped to full opacity, then faded out:
+  the round 3 audit measured the panel at 0.10, then 1.00 in the next frame,
+  for an Escape 60ms after the click. The scrim restarted the same way. Both
+  are transitions now, so the exit starts where the entry was. Each mounts with
+  `data-entering`, which holds the closed look: opacity 0, and the panel 4px
+  down. Its ref callback reads that look, so the transition has a start, then
+  removes the attribute at once, with no frame wait and no module state. The
+  closed state runs `nx-hold` for the Dialog duration, a keyframe that changes
+  nothing anyone sees, because Radix keeps a closing element mounted only while
+  a CSS animation runs. The reduced-motion preference zeroes it with every
+  other duration, so a closing dialog unmounts at once.
+  `ClosingMidEntryTurnsAround` holds both layers 20ms into the entry, closes,
+  and checks each starts its exit within 0.05 of its opacity and never rises.
+  `RiseAndFade` reads the transitions, and `DialogPreferences` and
+  `NestedDialogPreferenceIsolation` the closing hold. From the round 3 audit
+  (emil-interrupt-ui, emil-performance, emil-prep-for-prod), Carbon `5100d69c`
+  and `8851edcd`.
+- **A closing panel takes no input.** A closed panel stays mounted for its
+  200ms exit, with focus still inside it. Round 2 gave it
+  `pointer-events: none`, so a click on Save after Cancel passed through, but a
+  key still reached it: with the goal field unchanged, Escape, then Enter in
+  the field during the exit, saved the goal after the user dismissed. The
+  round 3 audit measured "Goal saved for lesson 3". The recipe says ordinary
+  dismissal must not submit. `DialogContent` makes the panel `inert` while its
+  `data-state` is `closed`, through a `MutationObserver` in its ref callback,
+  and a caller's `ref` still reaches the panel. `inert` blocks the pointer too,
+  so the important `pointer-events: none` rule is gone. The browser moves focus
+  off the inert control, and Radix returns it to the trigger once the panel
+  unmounts. `ClosingPanelIgnoresKeys` holds the exit and presses real Escape,
+  then Enter and Space, with focus in the field and then on Save.
+  `ClosingPanelTakesNoClicks` clicks Save's center during the exit and checks
+  `inert`. Lab/Screen `ClosingGoalIgnoresEnter` presses Enter in the goal
+  field during the exit. From the round 2 audit (emil-interaction-details,
+  emil-forms-and-inputs), Ledger `d1128b72` and `26e9b1b2`, and the round 3
+  audit (emil-interrupt-ui, emil-touch-and-accessibility), Carbon `f94d1a9e`.
 - **Dialog handoff and nested stack.** Sodium's rules, as written: a panel that
   a modal above hides dims under a scrim-colored layer, and the scrim behind it
   draws nothing. A closing panel hidden by an opening one does not dim. Only the
@@ -580,9 +606,13 @@ names a place where a block departs from the recipe or from Sodium.
   `pending-label`, `show-after-state`, `hit-area`, `field`, `field-input`,
   `dialog-presence` and `scrim-presence`. Round 2 adds `pending-label` (Ledger's
   name) and `show-after-state` (Carbon's).
-  Keyframes: `nx-arc-spin`, `nx-dialog-in`, `nx-dialog-out`, `nx-fade-in` and
-  `nx-fade-out`. Variables: the thirteen `--nx-button-*` slots, the four
-  `--nx-field-*` slots, and `--nx-field-text` and `--nx-field-text-subtle`.
+  Keyframes: `nx-arc-spin`, `nx-fade-in` and `nx-fade-out` in `button.css`,
+  and `nx-hold` in `dialog.css`. Variables: the thirteen `--nx-button-*` slots,
+  the four `--nx-field-*` slots, `--nx-field-text` and `--nx-field-text-subtle`,
+  and `--nx-hold`, the one value `nx-hold` animates. Round 3 replaces
+  `nx-dialog-in` and `nx-dialog-out` with `nx-hold` (Carbon's name) and the
+  `data-entering` attribute, and moves the two fades to `button.css`, the only
+  block that uses them.
 
 ## Scope
 
@@ -1040,7 +1070,9 @@ attributes and behavior: the Radix primitives, the scoped portal, the generated
 header and body, `showCloseButton` and the `meta` slots on the header and
 footer. `close-icon.tsx` and `overlay-layout.ts` are Sodium's, unchanged. The
 classes change, and round 2 changes three behaviors: the body's tab stop, a
-composing Escape and a closing panel's clicks.
+composing Escape and a closing panel's clicks. Round 3 makes a closing panel
+inert, lets a dialog closed during its entry turn around, and anchors the
+panel's top.
 
 - **Sizes.** `size` is `sm`, `default` or `lg`, 400, 560 and 720px
   (`--nx-overlay-width-*`). The width is
@@ -1052,6 +1084,28 @@ composing Escape and a closing panel's clicks.
   Sodium. Only the body scrolls, so the header, close action and footer stay at
   the panel's edges. `BodyScrollsHeaderFooterStay` scrolls a body taller than
   the cap.
+- **Placement.** The recipe gives widths, gutters and a height cap, and no
+  vertical position. Sodium centers the panel, so content that grew moved
+  what sat above it. The round 3 audit measured the failed-save alert moving
+  the focused goal field up 44px at 1280×800 and 56px at 390×844, and at 390 a
+  retry tap on Save's old spot landed on Cancel. The panel's top now sits at
+  `--nx-overlay-top`, `max(32px, 16svh)`, and a `translate` of
+  `min(0px, (100svh - 100%) / 2 - --nx-overlay-top)` lifts a panel too tall
+  for that to where centering puts it, never lower. 16svh is invented, the
+  value Carbon chose, and 32px is half the height cap's 64px, so every panel
+  keeps 32px below it. Growth now moves only what is below the field, and Save
+  moves off its old spot without reaching Cancel. Near the cap a growing panel
+  must move, and it moves no further than centering would, half its growth.
+  Carbon's anchor, pushed up one for one at the bottom margin, moves its full
+  growth there: 73px against 37px at 390×844 with 200% text. The cost: every
+  panel shorter than 68svh opens higher than centered. At 1280×800 the default
+  goal Dialog's top moves from about 250px to 128px. `TopAnchorsShortPanels`
+  measures a short and a capped panel at 1280×800 and 390×844. Lab/Screen
+  `GoalFieldHoldsStill` holds the field within 1px at both and keeps Save's
+  old center off Cancel, and `GoalFieldNearHeightCap` checks the half-growth
+  bound at 200% text. The lab check measures every open dialog's top and
+  bottom. From the round 3 audit (emil-fix-layout-shift, emil-interrupt-ui,
+  emil-ui-review), ruling R21.
 - **Panel edge.** The recipe gives the panel a fill, a radius and a shadow, and
   no edge. In dark mode the black shadow barely shows, and the `popover` fill
   stands only 1.33:1 against the page under the dark scrim. The panel takes a
@@ -1155,6 +1209,14 @@ composing Escape and a closing panel's clicks.
   actions at the end. `DialogFooter` sets no Button size, so footer actions
   take Button's default 48px. Sodium's stories pass `size="sm"` for its spec's
   26px actions, and Current's recipe gives none.
+- **Footer meta line.** The meta keeps one caption line (`min-height: 1lh`)
+  even while empty. In a stacked footer the empty meta was a 0px row, so
+  "Saving your goal…" moved Save 10px down the moment it was pressed at 390px,
+  and back up when a failed save cleared it. Now the status fills a line that
+  is already there. In a row footer the 48px actions set the row's height, so
+  nothing changes. `FooterMetaHoldsActions` fills the meta of a 400px panel,
+  and Lab/Screen `GoalFieldHoldsStill` presses Save at 390px. From the round 3
+  audit (emil-fix-layout-shift, emil-touch-and-accessibility).
 - **Footer below 480px.** The panel is a size container (`nx:@container`).
   Below a `30rem` container width the footer becomes a column and stretches its
   parts to full width, in document order, so the visual, reading and Tab orders
@@ -1165,9 +1227,11 @@ composing Escape and a closing panel's clicks.
   stacks. At 1440px only `sm` does. `FooterStacksBelow480` checks both.
 - **Motion.** The panel uses `dialog-presence`: it fades in as it rises 4px
   over 200ms on the recipe's curve, and its exit reverses that over the same
-  200ms. Sodium's exit was faster. The scrim fades with `scrim-presence`. The
-  reduced-motion preference makes both instant (see "Dialog motion" under
-  Styles). `RiseAndFade` and `DialogPreferences` check them.
+  200ms. Sodium's exit was faster. The scrim fades with `scrim-presence`. Both
+  are transitions, so a dialog closed while it enters turns around. The
+  reduced-motion preference makes both instant (see "Dialog motion" and
+  "Closing during the entry" under Styles). `RiseAndFade`,
+  `ClosingMidEntryTurnsAround` and `DialogPreferences` check them.
 - **Handoff and nested stack.** Sodium's rules and its stories
   `DialogHandoffKeepsScrim`, `NestedStackClosesTogether` and
   `NestedDialogDimsParent`, unchanged but for the timing. The dim layer takes
@@ -1179,9 +1243,9 @@ composing Escape and a closing panel's clicks.
   because Button defaults to `type="button"` and Radix submits nothing.
   `EscapeDoesNotSubmit` checks all four, and that Enter in the field does
   submit. The recipe's explicit discard decision for unsaved edits is the
-  caller's to compose, as `NestedStackClosesTogether` does. A click during the
-  exit no longer reaches the panel (see Styles, "A closing panel takes no
-  clicks").
+  caller's to compose, as `NestedStackClosesTogether` does. Neither a click
+  nor a key during the exit reaches the panel (see Styles, "A closing panel
+  takes no input").
 - **A composing Escape.** Radix dismisses on any Escape keydown. An Escape
   that only cancels an input method's composition in the goal field opened
   "Discard your goal?". `DialogContent` wraps `onEscapeKeyDown`: when the event

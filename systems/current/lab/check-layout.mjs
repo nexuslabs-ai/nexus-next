@@ -201,7 +201,11 @@ function pageUrl(path, text) {
  *
  * Squeezed-field rule: every rendered input and textarea must be at least
  * MIN_FIELD_WIDTH (96px) wide, so a field never shrinks to an unusable sliver.
- * A dialog must also fit the viewport height; a long body scrolls inside it.
+ *
+ * Dialog placement rule: an open dialog's top sits at max(32px, 16% of the
+ * viewport height), or where centering puts it when that is higher, and its
+ * bottom stays at least 32px above the viewport's bottom. A long body scrolls
+ * inside it.
  */
 function findOverflows(minFieldWidth) {
   const failures = [];
@@ -249,11 +253,23 @@ function findOverflows(minFieldWidth) {
   }
   hideHitAreas.remove();
   const dialog = document.querySelector('[role=dialog]');
-  if (
-    dialog &&
-    dialog.getBoundingClientRect().bottom > window.innerHeight + 1
-  ) {
-    failures.push(`dialog taller than the viewport (${window.innerHeight}px)`);
+  if (dialog) {
+    const { top, bottom, height } = dialog.getBoundingClientRect();
+    const viewport = window.innerHeight;
+    const placed = Math.min(
+      Math.max(32, 0.16 * viewport),
+      (viewport - height) / 2
+    );
+    if (Math.abs(top - placed) > 1) {
+      failures.push(
+        `dialog top ${top.toFixed(1)}px, not ${placed.toFixed(1)}px (anchor or centered, ${height.toFixed(1)}px tall in ${viewport}px)`
+      );
+    }
+    if (bottom > viewport - 32 + 1) {
+      failures.push(
+        `dialog bottom ${bottom.toFixed(1)}px leaves under 32px below it in ${viewport}px`
+      );
+    }
   }
   return { failures, elements, fields };
 }

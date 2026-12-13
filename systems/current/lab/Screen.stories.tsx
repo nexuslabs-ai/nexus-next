@@ -177,17 +177,70 @@ async function tabTo(
   await expect(target, `focus after ${limit} Tab presses`).toHaveFocus();
 }
 
-/** Runs `check` in a viewport `width` px wide, then restores the test's own. */
-async function atViewportWidth(width: number, check: () => Promise<void>) {
+/**
+ * Runs `check` in a viewport `width` px wide and `height` px tall, then
+ * restores the test's own.
+ */
+async function atViewportWidth(
+  width: number,
+  check: () => Promise<void>,
+  height = 900
+) {
   const { page: browser } = await import('vitest/browser');
   const { innerWidth, innerHeight } = window;
   try {
-    await browser.viewport(width, 900);
+    await browser.viewport(width, height);
     await waitFor(() => expect(window.innerWidth).toBe(width));
+    await waitFor(() => expect(window.innerHeight).toBe(height));
     await check();
   } finally {
     await browser.viewport(innerWidth, innerHeight);
   }
+}
+
+/** Waits for the element's running motion to end, so its box holds still. */
+async function settled(element: HTMLElement) {
+  await Promise.all(element.getAnimations().map(({ finished }) => finished));
+  return element;
+}
+
+/** Holds a dialog's exit from the moment it starts. Returns the release. */
+function holdExit(dialog: HTMLElement) {
+  const observer = new MutationObserver(() => {
+    if (dialog.getAttribute('data-state') !== 'closed') return;
+    observer.disconnect();
+    for (const animation of dialog.getAnimations()) animation.pause();
+  });
+  observer.observe(dialog, { attributeFilter: ['data-state'] });
+  return () => {
+    observer.disconnect();
+    for (const animation of dialog.getAnimations()) animation.finish();
+  };
+}
+
+/** Opens the card's goal Dialog and types the goal. */
+async function openGoal(card: HTMLElement) {
+  await userEvent.click(
+    within(card).getByRole('button', { name: 'Set learning goal' })
+  );
+  const dialog = await settled(
+    await page.findByRole('dialog', { name: 'Set learning goal' })
+  );
+  const field = within(dialog).getByRole('textbox', { name: 'Learning goal' });
+  await userEvent.type(field, GOAL);
+  return { dialog, field };
+}
+
+/** Closes a goal Dialog with unsaved text: Escape, then Discard. */
+async function discardGoal(dialog: HTMLElement) {
+  await userEvent.keyboard('{Escape}');
+  const choice = await within(dialog).findByRole('group', {
+    name: 'Discard your goal?',
+  });
+  await userEvent.click(
+    within(choice).getByRole('button', { name: 'Discard' })
+  );
+  await waitFor(() => expect(dialog).not.toBeInTheDocument());
 }
 
 /**
@@ -1168,6 +1221,143 @@ export const ComposingEscapeKeepsGoal: Story = {
 
     await keyboard.keyboard('{Escape}');
     await within(dialog).findByRole('group', { name: 'Discard your goal?' });
+  },
+};
+
+/**
+ * Escape closes the goal Dialog when the field is unchanged. Enter in the
+ * field during its exit saves nothing, and the card shows no status.
+ */
+export const ClosingGoalIgnoresEnter: Story = {
+  tags: testOnlyTags,
+  play: async ({ canvasElement, args }) => {
+    const keyboard = await realKeyboard();
+    const card = courseCard(canvasElement, 'Drawing light and shadow');
+    const trigger = within(card).getByRole('button', {
+      name: 'Set learning goal',
+    });
+    await userEvent.click(trigger);
+    const dialog = await settled(
+      await page.findByRole('dialog', { name: 'Set learning goal' })
+    );
+    const field = within(dialog).getByRole('textbox', {
+      name: 'Learning goal',
+    });
+    await waitFor(() => expect(field).toHaveFocus());
+
+    const release = holdExit(dialog);
+    try {
+      await keyboard.keyboard('{Escape}');
+      await expect(dialog).toHaveAttribute('data-state', 'closed');
+      await keyboard.keyboard('{Enter}');
+      await expect(args.saveGoal).not.toHaveBeenCalled();
+      await expect(dialog.inert).toBe(true);
+    } finally {
+      release();
+    }
+    await waitFor(() => expect(dialog).not.toBeInTheDocument());
+    await waitFor(() => expect(trigger).toHaveFocus());
+    await expect(args.saveGoal).not.toHaveBeenCalled();
+    await expect(within(card).getByRole('status')).toHaveTextContent('');
+  },
+};
+
+/**
+ * The failed-save alert grows the goal Dialog under its field. The panel's
+ * top holds, so the field does not move, and Save moves down, off its old
+ * spot, which never lands on Cancel. Below 480px the footer stacks, and the
+ * saving status fills a line it already keeps, so pressing Save moves
+ * nothing.
+ */
+export const GoalFieldHoldsStill: Story = {
+  tags: testOnlyTags,
+  play: async ({ canvasElement, args }) => {
+    const viewports = [
+      [1280, 800],
+      [390, 844],
+    ] as const;
+    await expect(viewports).toHaveLength(2);
+    for (const [width, height] of viewports) {
+      await atViewportWidth(
+        width,
+        async () => {
+          const name = `${width}x${height}`;
+          const calls = holdSaves(args.saveGoal);
+          const card = courseCard(canvasElement, 'Drawing light and shadow');
+          const { dialog, field } = await openGoal(card);
+          const save = within(dialog).getByRole('button', { name: 'Save' });
+          const cancel = within(dialog).getByRole('button', { name: 'Cancel' });
+          const fieldTop = box(field).top;
+          const saveBox = box(save);
+
+          await userEvent.click(save);
+          await expect(within(dialog).getByRole('status')).toHaveTextContent(
+            'Saving your goal…'
+          );
+          await expect(box(save).top, `${name} Save while saving`).toBe(
+            saveBox.top
+          );
+
+          call(calls, 0).reject(new Error('The network request failed.'));
+          await within(dialog).findByRole('alert');
+          await expect(
+            Math.abs(box(field).top - fieldTop),
+            `${name} field moved from ${fieldTop}px to ${box(field).top}px`
+          ).toBeLessThanOrEqual(1);
+          const x = saveBox.left + saveBox.width / 2;
+          const y = saveBox.top + saveBox.height / 2;
+          const onCancel = box(cancel);
+          await expect(
+            x >= onCancel.left &&
+              x <= onCancel.right &&
+              y >= onCancel.top &&
+              y <= onCancel.bottom,
+            `${name} Save's old center lands on Cancel`
+          ).toBe(false);
+          await discardGoal(dialog);
+        },
+        height
+      );
+    }
+  },
+};
+
+/**
+ * At 200% text on a 390 by 844 screen the alert takes the goal Dialog to its
+ * height cap, so the panel must move. It moves no further than centering
+ * would: half of what the panel grew.
+ */
+export const GoalFieldNearHeightCap: Story = {
+  tags: testOnlyTags,
+  parameters: { systemScope: false },
+  args: { courses: [enrolledCourses[0]!] },
+  render: (args) => <LabScope {...args} uiFontSize={32} />,
+  play: async ({ canvasElement, args }) => {
+    await atViewportWidth(
+      390,
+      async () => {
+        const calls = holdSaves(args.saveGoal);
+        const card = courseCard(canvasElement, 'Drawing light and shadow');
+        const { dialog, field } = await openGoal(card);
+        const fieldTop = box(field).top;
+        const panelHeight = box(dialog).height;
+
+        await userEvent.click(
+          within(dialog).getByRole('button', { name: 'Save' })
+        );
+        call(calls, 0).reject(new Error('The network request failed.'));
+        await within(dialog).findByRole('alert');
+        await waitFor(() => expect(field).toHaveFocus());
+        const grew = box(dialog).height - panelHeight;
+        await expect(grew, 'the panel grows').toBeGreaterThan(0);
+        await expect(
+          Math.abs(box(field).top - fieldTop),
+          `field moved from ${fieldTop}px to ${box(field).top}px; the panel grew ${grew}px`
+        ).toBeLessThanOrEqual(grew / 2 + 1);
+        await discardGoal(dialog);
+      },
+      844
+    );
   },
 };
 

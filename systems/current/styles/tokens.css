@@ -95,6 +95,7 @@
   --nx-z-index-modal: 50;
   --nx-motion-duration-spin: 900ms;
   --nx-pending-stroke: 2px;
+  --nx-overlay-top: max(32px, 16svh);
 }
 
 [data-nx-scope].dark {

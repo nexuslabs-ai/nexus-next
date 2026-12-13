@@ -33,6 +33,9 @@ export const GAP_VALUES = {
   '--nx-z-index-modal': '50',
   '--nx-motion-duration-spin': '900ms',
   '--nx-pending-stroke': '2px',
+  // A dialog's top, never lower than centering puts it. 32px is half the
+  // height cap's 64px.
+  '--nx-overlay-top': 'max(32px, 16svh)',
 } satisfies Values;
 
 const shared = {

@@ -14,8 +14,11 @@ import { containsComposedSlot } from './overlay-layout.ts';
 const partClasses = {
   overlay:
     'nx:fixed nx:[inset:0] nx:[z-index:var(--nx-z-index-modal)] nx:scrim-presence',
+  // The panel's top sits at --nx-overlay-top, so content that grows moves
+  // only what is below it. A panel too tall for that sits where centering
+  // puts it, never lower, so it keeps the height cap's margin below.
   content:
-    'nx:@container nx:fixed nx:top-1/2 nx:left-1/2 nx:-translate-x-1/2 nx:-translate-y-1/2 nx:flex nx:flex-col nx:box-border nx:[min-height:0] nx:[max-height:var(--nx-overlay-max-height)] nx:[border:var(--nx-borderwidth-default)_solid_var(--nx-color-border-default)] nx:[border-radius:var(--nx-radius-sheet)] nx:[background:var(--nx-color-popover)] nx:[color:var(--nx-color-foreground)] nx:[box-shadow:var(--nx-shadow-overlay)] nx:[font:var(--nx-typography-font-body)] nx:[z-index:var(--nx-z-index-modal)] nx:outline-hidden nx:dialog-presence',
+    'nx:@container nx:fixed nx:[top:var(--nx-overlay-top)] nx:left-1/2 nx:[translate:-50%_min(0px,calc((100svh-100%)/2-var(--nx-overlay-top)))] nx:flex nx:flex-col nx:box-border nx:[min-height:0] nx:[max-height:var(--nx-overlay-max-height)] nx:[border:var(--nx-borderwidth-default)_solid_var(--nx-color-border-default)] nx:[border-radius:var(--nx-radius-sheet)] nx:[background:var(--nx-color-popover)] nx:[color:var(--nx-color-foreground)] nx:[box-shadow:var(--nx-shadow-overlay)] nx:[font:var(--nx-typography-font-body)] nx:[z-index:var(--nx-z-index-modal)] nx:outline-hidden nx:dialog-presence',
   // Three columns: the title, which keeps at least 12ch, then the meta and the
   // close action. The 12ch floor gives way to the close action's column in a
   // narrow header. An empty column takes no width, as the 12px gaps are their
@@ -34,11 +37,12 @@ const partClasses = {
     'nx:[margin:0] nx:[min-width:0] nx:[font:var(--nx-typography-font-body)] nx:[color:var(--nx-color-muted-foreground)] nx:[overflow-wrap:anywhere] nx:[[data-slot=dialog-header]>&]:[grid-row:3] nx:[[data-slot=dialog-header]>&]:[grid-column:1/-1] nx:[[data-slot=dialog-header]>&]:[margin-block-start:var(--nx-spacing-2)]',
   body: 'nx:flex nx:flex-col nx:[gap:var(--nx-spacing-4)] nx:[min-height:0] nx:overflow-y-auto nx:overscroll-contain nx:[padding:var(--nx-overlay-padding)] nx:[scroll-padding:var(--nx-overlay-padding)] nx:focus-visible:[outline:var(--nx-borderwidth-focus)_solid_var(--nx-color-focus-default)] nx:focus-visible:[outline-offset:calc(var(--nx-borderwidth-focus)*-1)]',
   // The panel is the container: below 30rem (480px) the actions stack at full
-  // width, in reading order.
+  // width, in reading order. The meta keeps one caption line even while empty,
+  // so a status that fills it moves no stacked action.
   footer:
     'nx:flex nx:shrink-0 nx:flex-wrap nx:items-center nx:justify-end nx:box-border nx:[min-width:0] nx:[gap:var(--nx-control-gap)] nx:[padding:var(--nx-overlay-padding)] nx:[border-block-start:var(--nx-borderwidth-default)_solid_var(--nx-color-border-default)] nx:@max-[30rem]:flex-col nx:@max-[30rem]:items-stretch',
   footerMeta:
-    'nx:[min-width:0] nx:[margin-inline-end:auto] nx:[font:var(--nx-typography-font-caption)] nx:[color:var(--nx-color-muted-foreground)] nx:[overflow-wrap:anywhere]',
+    'nx:[min-width:0] nx:[min-height:1lh] nx:[margin-inline-end:auto] nx:[font:var(--nx-typography-font-caption)] nx:[color:var(--nx-color-muted-foreground)] nx:[overflow-wrap:anywhere]',
   // Centered on the title's first line by negative block margins that leave
   // it one title line tall, so it reaches past the line without pushing the
   // description down, and a taller meta cannot move it. Shifted past the inset
@@ -98,13 +102,34 @@ const DialogClose = DialogPrimitive.Close;
 type DialogOverlayProps = React.ComponentProps<typeof DialogPrimitive.Overlay>;
 
 /**
+ * Starts the entry of an element that mounted in its closed look, through
+ * `data-entering`. Reading the closed look gives the transition its start,
+ * and dropping the marker gives its end. Radix attaches a ref again whenever
+ * its own refs change, and the missing marker makes that a no-op.
+ */
+function enter(element: HTMLElement) {
+  if (!element.hasAttribute('data-entering')) return;
+  getComputedStyle(element).getPropertyValue('opacity');
+  element.removeAttribute('data-entering');
+}
+
+/**
  * Semi-transparent backdrop behind the dialog.
  */
-function DialogOverlay({ className, ...props }: DialogOverlayProps) {
+function DialogOverlay({ className, ref, ...props }: DialogOverlayProps) {
+  const overlayRef = React.useCallback(
+    (overlay: HTMLDivElement) => {
+      enter(overlay);
+      return attachRef(ref, overlay);
+    },
+    [ref]
+  );
   return (
     <DialogPrimitive.Overlay
       data-slot="dialog-overlay"
+      data-entering=""
       className={cn(partClasses.overlay, className)}
+      ref={overlayRef}
       {...props}
     />
   );
@@ -147,9 +172,25 @@ interface DialogContentProps extends Omit<
 }
 
 /**
+ * Makes the panel inert while it closes. Radix keeps a closing panel mounted,
+ * with focus still inside it, until its exit ends. Inert, it takes no pointer
+ * or key input, so Enter or Space can't press a control in it. Radix still
+ * returns focus to the trigger once the panel unmounts. Returns the cleanup.
+ */
+function inertWhileClosing(panel: HTMLElement) {
+  const update = () => {
+    panel.inert = panel.getAttribute('data-state') === 'closed';
+  };
+  const observer = new MutationObserver(update);
+  observer.observe(panel, { attributeFilter: ['data-state'] });
+  update();
+  return () => observer.disconnect();
+}
+
+/**
  * The dialog panel. Renders in a portal above an overlay. An Escape that ends
  * an input method's composition neither closes it nor reaches
- * `onEscapeKeyDown`.
+ * `onEscapeKeyDown`. While it closes it is inert, so it takes no input.
  */
 function DialogContent({
   className,
@@ -160,8 +201,22 @@ function DialogContent({
   showCloseButton = true,
   size = 'default',
   onEscapeKeyDown,
+  ref,
   ...props
 }: DialogContentProps) {
+  const panelRef = React.useCallback(
+    (panel: HTMLDivElement) => {
+      enter(panel);
+      const stopWatching = inertWhileClosing(panel);
+      const detach = attachRef(ref, panel);
+      return () => {
+        stopWatching();
+        detach();
+      };
+    },
+    [ref]
+  );
+
   // Radix dismisses on any Escape keydown that is not default-prevented.
   function ignoreComposingEscape(event: KeyboardEvent) {
     if (event.isComposing || event.keyCode === 229) {
@@ -182,10 +237,12 @@ function DialogContent({
       <DialogOverlay />
       <DialogPrimitive.Content
         data-slot="dialog-content"
+        data-entering=""
         data-variant="default"
         data-orientation="horizontal"
         data-size={size}
         className={cn(partClasses.content, sizeClasses[size], className)}
+        ref={panelRef}
         {...props}
         onEscapeKeyDown={ignoreComposingEscape}
       >
@@ -301,10 +358,13 @@ function tabStopWhileOverflowing(body: HTMLElement) {
 }
 
 /** Hands `node` to a caller's ref and returns what takes it back. */
-function attachRef<T>(ref: React.Ref<T> | undefined, node: T) {
+function attachRef<T>(ref: React.Ref<T> | undefined, node: T): () => void {
   if (typeof ref === 'function') {
     const cleanup = ref(node);
-    return () => (typeof cleanup === 'function' ? cleanup() : ref(null));
+    return () => {
+      if (typeof cleanup === 'function') cleanup();
+      else ref(null);
+    };
   }
   if (ref) ref.current = node;
   return () => {

@@ -137,13 +137,21 @@ function closeGlyphInset(dialog: HTMLElement) {
 // frame, so stories that use it run only in the test runner.
 const testOnlyTags = ['!dev', '!autodocs'];
 
-/** Runs `check` in a viewport `width` px wide, then restores the test's own. */
-async function atViewportWidth(width: number, check: () => Promise<void>) {
+/**
+ * Runs `check` in a viewport `width` px wide and `height` px tall, then
+ * restores the test's own.
+ */
+async function atViewportWidth(
+  width: number,
+  check: () => Promise<void>,
+  height = 900
+) {
   const { page } = await import('vitest/browser');
   const { innerWidth, innerHeight } = window;
   try {
-    await page.viewport(width, 900);
+    await page.viewport(width, height);
     await waitFor(() => expect(window.innerWidth).toBe(width));
+    await waitFor(() => expect(window.innerHeight).toBe(height));
     await check();
   } finally {
     await page.viewport(innerWidth, innerHeight);
@@ -997,72 +1005,70 @@ export const TitleToDescriptionGap: Story = {
   },
 };
 
-type PanelMotion = {
+/** A layer's opacity and vertical offset, in px. */
+type Look = { opacity: number; offset: number };
+
+type LayerMotion = {
+  properties: string[];
   duration: string;
   easing: string;
-  properties: string[];
-  /** The panel's vertical offset when the motion starts, in px. */
-  startOffset: number;
+  /** The layer's look where its transitions start and where they end. */
+  from: Look;
+  to: Look;
 };
 
 /**
- * Runs `action` and resolves with the named motion a dialog panel in `portal`
- * starts. The listener lives on the story's own portal element and is removed
- * once the motion starts or the action fails.
+ * Pauses the CSS transitions running on `layer` and reads them: what they
+ * move, over how long, on which curve, and the layer's look at their start
+ * and end. `release` lets them finish.
  */
-async function panelMotion(
-  portal: Element,
-  name: 'nx-dialog-in' | 'nx-dialog-out',
-  action: () => Promise<unknown>
-) {
-  let stopListening = () => {};
-  const started = new Promise<PanelMotion>((resolve) => {
-    function record(event: AnimationEvent) {
-      const panel = event.target as HTMLElement;
-      if (event.animationName !== name) return;
-      if (panel.getAttribute('role') !== 'dialog') return;
-      const style = getComputedStyle(panel);
-      const animations = panel.getAnimations();
-      const frames = animations.flatMap(
-        (animation) =>
-          (animation.effect as KeyframeEffect | null)?.getKeyframes() ?? []
-      );
-      const timing = new Set([
-        'offset',
-        'computedOffset',
-        'easing',
-        'composite',
-      ]);
-      // Read the panel's offset at the motion's first frame, then resume.
-      const [animation] = animations;
-      const time = animation?.currentTime ?? 0;
-      if (animation) animation.currentTime = 0;
-      const startOffset = new DOMMatrix(getComputedStyle(panel).transform).m42;
-      if (animation) animation.currentTime = time;
-      resolve({
-        duration: style.animationDuration,
-        easing: style.animationTimingFunction,
-        properties: [...new Set(frames.flatMap((frame) => Object.keys(frame)))]
-          .filter((key) => !timing.has(key))
-          .sort(),
-        startOffset,
-      });
-    }
-    portal.addEventListener('animationstart', record as EventListener);
-    stopListening = () =>
-      portal.removeEventListener('animationstart', record as EventListener);
-  });
-  try {
-    await action();
-    return await started;
-  } finally {
-    stopListening();
+function heldMotion(layer: Element) {
+  const transitions = layer
+    .getAnimations()
+    .filter((motion) => motion instanceof CSSTransition);
+  for (const transition of transitions) transition.pause();
+  const style = getComputedStyle(layer);
+  function lookAt(time: number): Look {
+    for (const transition of transitions) transition.currentTime = time;
+    return {
+      opacity: Number(style.opacity),
+      offset: new DOMMatrix(style.transform).m42,
+    };
   }
+  const motion: LayerMotion = {
+    properties: transitions
+      .map((transition) => transition.transitionProperty)
+      .sort(),
+    duration: style.transitionDuration,
+    easing: style.transitionTimingFunction,
+    from: lookAt(0),
+    to: lookAt(200),
+  };
+  return {
+    motion,
+    release() {
+      for (const transition of transitions) transition.finish();
+    },
+  };
+}
+
+/** Holds a layer's exit from the moment it starts. Returns the release. */
+function holdExit(layer: Element) {
+  const observer = new MutationObserver(() => {
+    if (layer.getAttribute('data-state') !== 'closed') return;
+    observer.disconnect();
+    for (const animation of layer.getAnimations()) animation.pause();
+  });
+  observer.observe(layer, { attributeFilter: ['data-state'] });
+  return () => {
+    observer.disconnect();
+    for (const animation of layer.getAnimations()) animation.finish();
+  };
 }
 
 /**
  * The panel fades in as it rises 4px over 200ms, and reverses on the way out.
- * It never scales.
+ * The scrim fades with it. Both are transitions, and the panel never scales.
  */
 export const RiseAndFade: Story = {
   render: () => (
@@ -1077,35 +1083,129 @@ export const RiseAndFade: Story = {
     </Dialog>
   ),
   play: async ({ canvasElement }) => {
-    const portal = document.querySelector('[data-nx-portal]') as Element;
-    await expect(portal).not.toBeNull();
-    const opening = await panelMotion(portal, 'nx-dialog-in', () =>
-      userEvent.click(
-        within(canvasElement).getByRole('button', {
-          name: 'Open moving dialog',
-        })
-      )
+    await userEvent.click(
+      within(canvasElement).getByRole('button', {
+        name: 'Open moving dialog',
+      })
     );
-    await expect(opening).toEqual({
-      duration: '0.2s',
-      easing: 'cubic-bezier(0.2, 0, 0, 1)',
-      properties: ['opacity', 'transform'],
-      startOffset: 4,
-    });
-    const dialog = await within(document.body).findByRole('dialog');
-    await expect(getComputedStyle(dialog).scale).toBe('none');
+    const dialog = within(document.body).getByRole('dialog');
     const scrim = dialog.previousElementSibling as Element;
-    await expect(getComputedStyle(scrim).animationName).toBe('nx-fade-in');
-    await expect(getComputedStyle(scrim).animationDuration).toBe('0.2s');
+    await expect(scrim).toHaveAttribute('data-slot', 'dialog-overlay');
+    const curve = 'cubic-bezier(0.2, 0, 0, 1)';
+    const opening = [heldMotion(dialog), heldMotion(scrim)] as const;
+    try {
+      await expect(opening[0].motion).toEqual({
+        properties: ['opacity', 'transform'],
+        duration: '0.2s',
+        easing: curve,
+        from: { opacity: 0, offset: 4 },
+        to: { opacity: 1, offset: 0 },
+      });
+      await expect(opening[1].motion).toEqual({
+        properties: ['opacity'],
+        duration: '0.2s',
+        easing: curve,
+        from: { opacity: 0, offset: 0 },
+        to: { opacity: 1, offset: 0 },
+      });
+    } finally {
+      for (const { release } of opening) release();
+    }
+    await expect(getComputedStyle(dialog).scale).toBe('none');
 
-    const closing = await panelMotion(portal, 'nx-dialog-out', () =>
-      userEvent.keyboard('{Escape}')
+    const release = holdExit(dialog);
+    try {
+      await userEvent.keyboard('{Escape}');
+      await expect(dialog).toHaveAttribute('data-state', 'closed');
+      await expect(heldMotion(dialog).motion).toEqual({
+        properties: ['opacity', 'transform'],
+        duration: '0.2s',
+        easing: curve,
+        from: { opacity: 1, offset: 0 },
+        to: { opacity: 0, offset: 4 },
+      });
+    } finally {
+      release();
+    }
+    await waitFor(() => expect(dialog).not.toBeInTheDocument());
+  },
+};
+
+/** The element's opacity, as the browser computes it now. */
+const opacityOf = (element: Element) =>
+  Number(getComputedStyle(element).opacity);
+
+/**
+ * A dialog closed while it fades in turns around from where it is. Its panel
+ * and scrim never jump back to full opacity first, and fade only down.
+ */
+export const ClosingMidEntryTurnsAround: Story = {
+  render: () => (
+    <Dialog>
+      <DialogTrigger asChild>
+        <Button variant="secondary">Open lesson summary</Button>
+      </DialogTrigger>
+      <DialogContent
+        title="Lesson summary"
+        description="You finished three of five lessons."
+      />
+    </Dialog>
+  ),
+  play: async ({ canvasElement }) => {
+    await userEvent.click(
+      within(canvasElement).getByRole('button', { name: 'Open lesson summary' })
     );
-    await expect(closing).toMatchObject({
-      duration: '0.2s',
-      easing: 'cubic-bezier(0.2, 0, 0, 1)',
-      properties: ['opacity', 'transform'],
+    const dialog = within(document.body).getByRole('dialog', {
+      name: 'Lesson summary',
     });
+    const scrim = dialog.previousElementSibling as HTMLElement;
+    await expect(scrim).toHaveAttribute('data-slot', 'dialog-overlay');
+    const layers = [dialog, scrim];
+
+    // Hold both layers 20ms into their entry.
+    for (const layer of layers) {
+      const entry = layer.getAnimations();
+      await expect(entry.length, `${layer.dataset.slot} entry`).toBeGreaterThan(
+        0
+      );
+      for (const motion of entry) {
+        motion.pause();
+        motion.currentTime = 20;
+      }
+    }
+    const entering = new Map(layers.map((layer) => [layer, opacityOf(layer)]));
+    for (const [layer, opacity] of entering) {
+      await expect(opacity, layer.dataset.slot).toBeGreaterThan(0.05);
+      await expect(opacity, layer.dataset.slot).toBeLessThan(0.95);
+    }
+
+    const releases = layers.map(holdExit);
+    try {
+      await userEvent.keyboard('{Escape}');
+      await expect(dialog).toHaveAttribute('data-state', 'closed');
+      for (const [layer, opacity] of entering) {
+        const name = layer.dataset.slot;
+        await expect(
+          Math.abs(opacityOf(layer) - opacity),
+          `${name} starts its exit where it was`
+        ).toBeLessThan(0.05);
+        // Step the held fade forward: the opacity never rises.
+        const fade = layer
+          .getAnimations()
+          .filter((motion) => motion instanceof CSSTransition);
+        let previous = opacityOf(layer);
+        for (const time of [40, 80, 120, 160, 200]) {
+          for (const motion of fade) motion.currentTime = time;
+          const now = opacityOf(layer);
+          await expect(now, `${name} at ${time}ms`).toBeLessThanOrEqual(
+            previous
+          );
+          previous = now;
+        }
+      }
+    } finally {
+      for (const release of releases) release();
+    }
     await waitFor(() => expect(dialog).not.toBeInTheDocument());
   },
 };
@@ -1268,18 +1368,16 @@ export const NestedDialogDimsParent: Story = {
   },
 };
 
-const exitMotions = new Set(['nx-dialog-out', 'nx-fade-out']);
-
 /**
- * Pauses each layer in `portal` as its exit motion starts, so closing layers
- * stay mounted. A panel exits with `nx-dialog-out`, a scrim with `nx-fade-out`.
- * `layers` lists the held layers. `release` lets them finish. The listener
- * lives on the story's own portal element, so it ends with the story.
+ * Pauses each layer in `portal` as its exit starts, so closing layers stay
+ * mounted. A closing panel or scrim runs `nx-hold` while its transitions
+ * fade it. `layers` lists the held layers. `release` lets them finish. The
+ * listener lives on the story's own portal element, so it ends with the story.
  */
 function holdExits(portal: Element) {
   const layers: Element[] = [];
   function hold(event: AnimationEvent) {
-    if (!exitMotions.has(event.animationName)) return;
+    if (event.animationName !== 'nx-hold') return;
     const layer = event.target as Element;
     for (const animation of layer.getAnimations()) animation.pause();
     layers.push(layer);
@@ -1918,8 +2016,9 @@ function SaveGoalDialog() {
 }
 
 /**
- * A closing panel takes no clicks. While it sinks out after Cancel, a real
- * pointer click at Save's center does not reach Save, so it can't save. The
+ * A closing panel is inert, so it takes no clicks. While it sinks out after
+ * Cancel, a real pointer click at Save's center does not reach Save, so it
+ * can't save. The
  * click skips Playwright's checks, which wait for an element that takes
  * pointer events.
  */
@@ -1945,7 +2044,7 @@ export const ClosingPanelTakesNoClicks: Story = {
 
     await pointer.click(save, { force: true });
     await expect(saveAfterCancel).not.toHaveBeenCalled();
-    await expect(getComputedStyle(dialog).pointerEvents).toBe('none');
+    await expect(dialog.inert).toBe(true);
     const target = box(save);
     const hit = document.elementFromPoint(
       target.left + target.width / 2,
@@ -2583,6 +2682,148 @@ export const BodyScrollsHeaderFooterStay: Story = {
   },
 };
 
+function PlacementSamples() {
+  return (
+    <div className="nx:flex nx:flex-wrap nx:gap-4">
+      <Dialog>
+        <DialogTrigger asChild>
+          <Button variant="secondary">Open short dialog</Button>
+        </DialogTrigger>
+        <DialogContent
+          title="Lesson complete"
+          description="You finished lesson 3."
+        />
+      </Dialog>
+      <Dialog>
+        <DialogTrigger asChild>
+          <Button variant="secondary">Open tall dialog</Button>
+        </DialogTrigger>
+        <DialogContent
+          title="Course notes"
+          description="Notes from every lesson in this course."
+        >
+          <DialogBody>
+            {Array.from({ length: 24 }).map((_, i) => (
+              <p key={i} className="nx:[margin:0]">
+                {`Lesson ${i + 1}. Shade the far side of each form first, then the cast shadow.`}
+              </p>
+            ))}
+          </DialogBody>
+        </DialogContent>
+      </Dialog>
+    </div>
+  );
+}
+
+/**
+ * A panel's top sits at max(32px, 16svh), so content that grows below it
+ * moves nothing above it. A panel too tall for that sits centered, never
+ * lower than centering would put it, so it keeps 32px below.
+ */
+export const TopAnchorsShortPanels: Story = {
+  tags: testOnlyTags,
+  render: () => <PlacementSamples />,
+  play: async ({ canvasElement }) => {
+    async function open(name: string) {
+      await userEvent.click(
+        within(canvasElement).getByRole('button', { name })
+      );
+      return settled(await page.findByRole('dialog'));
+    }
+    async function close(dialog: HTMLElement) {
+      await userEvent.keyboard('{Escape}');
+      await waitFor(() => expect(dialog).not.toBeInTheDocument());
+    }
+    const viewports = [
+      [1280, 800],
+      [390, 844],
+    ] as const;
+    await expect(viewports).toHaveLength(2);
+    for (const [width, height] of viewports) {
+      await atViewportWidth(
+        width,
+        async () => {
+          const anchor = Math.max(32, 0.16 * height);
+          const short = await open('Open short dialog');
+          await expect(
+            Math.abs(box(short).top - anchor),
+            `${width}x${height} short top ${box(short).top}px`
+          ).toBeLessThanOrEqual(1);
+          await close(short);
+
+          const tall = await open('Open tall dialog');
+          const panel = box(tall);
+          await expect(panel.height).toBeGreaterThan(0.68 * height);
+          await expect(
+            Math.abs(panel.top - (height - panel.height) / 2),
+            `${width}x${height} tall top ${panel.top}px`
+          ).toBeLessThanOrEqual(1);
+          await expect(height - panel.bottom).toBeGreaterThanOrEqual(31);
+          await close(tall);
+        },
+        height
+      );
+    }
+  },
+};
+
+function SavingFooter() {
+  const [saving, setSaving] = React.useState(false);
+  return (
+    <Dialog>
+      <DialogTrigger asChild>
+        <Button variant="secondary">Open saving goal</Button>
+      </DialogTrigger>
+      <DialogContent
+        size="sm"
+        title="Weekly goal"
+        description="Lessons to finish this week."
+      >
+        <DialogFooter
+          meta={<span role="status">{saving ? 'Saving your goal…' : ''}</span>}
+        >
+          <DialogClose asChild>
+            <Button variant="secondary">Cancel</Button>
+          </DialogClose>
+          <Button onClick={() => setSaving(true)}>Save goal</Button>
+        </DialogFooter>
+      </DialogContent>
+    </Dialog>
+  );
+}
+
+/**
+ * In a stacked footer the meta keeps one caption line even while empty, so a
+ * status that fills it moves neither action.
+ */
+export const FooterMetaHoldsActions: Story = {
+  render: () => <SavingFooter />,
+  play: async ({ canvasElement }) => {
+    await userEvent.click(
+      within(canvasElement).getByRole('button', { name: 'Open saving goal' })
+    );
+    const dialog = await settled(
+      await page.findByRole('dialog', { name: 'Weekly goal' })
+    );
+    const footer = part(dialog, 'dialog-footer');
+    await expect(getComputedStyle(footer).flexDirection).toBe('column');
+    const status = within(footer).getByRole('status');
+    await expect(status).toHaveTextContent('');
+    const actions = within(footer).getAllByRole('button');
+    await expect(actions).toHaveLength(2);
+    const tops = () => actions.map((action) => box(action).top);
+    const before = tops();
+
+    await userEvent.click(
+      within(footer).getByRole('button', { name: 'Save goal' })
+    );
+    await expect(status).toHaveTextContent('Saving your goal…');
+    await expect(tops()).toEqual(before);
+    await userEvent.keyboard('{Escape}');
+    await waitFor(() => expect(dialog).not.toBeInTheDocument());
+  },
+};
+
 const submitGoal = fn();
 
 function GoalForm() {
@@ -2673,6 +2914,55 @@ export const EscapeDoesNotSubmit: Story = {
     await userEvent.keyboard('{Escape}');
     await waitFor(() => expect(dialog).not.toBeInTheDocument());
     await expect(submitGoal).toHaveBeenCalledTimes(1);
+  },
+};
+
+/**
+ * A closing panel is inert, so it takes no keys. Focus stays in it while it
+ * fades out, so Enter in the field would submit the form, and Enter or Space
+ * on Save would press it. Once the panel is gone, focus returns to the
+ * trigger. Real keys, so it runs only in the test runner.
+ */
+export const ClosingPanelIgnoresKeys: Story = {
+  tags: testOnlyTags,
+  beforeEach: () => {
+    submitGoal.mockClear();
+  },
+  render: () => <GoalForm />,
+  play: async ({ canvasElement }) => {
+    const { userEvent: keyboard } = await import('vitest/browser');
+    const trigger = within(canvasElement).getByRole('button', {
+      name: 'Edit weekly goal',
+    });
+    const focused = ['Lessons per week', 'Save goal'];
+    await expect(focused).toHaveLength(2);
+    for (const name of focused) {
+      await userEvent.click(trigger);
+      const dialog = await settled(
+        await page.findByRole('dialog', { name: 'Weekly goal' })
+      );
+      const target =
+        within(dialog).queryByRole('textbox', { name }) ??
+        within(dialog).getByRole('button', { name });
+      target.focus();
+      const release = holdExit(dialog);
+      try {
+        await keyboard.keyboard('{Escape}');
+        await expect(dialog).toHaveAttribute('data-state', 'closed');
+        await keyboard.keyboard('{Enter}');
+        await keyboard.keyboard(' ');
+        await expect(
+          submitGoal,
+          `${name} during the exit`
+        ).not.toHaveBeenCalled();
+        await expect(dialog.inert, name).toBe(true);
+        await expect(dialog.contains(document.activeElement), name).toBe(false);
+      } finally {
+        release();
+      }
+      await waitFor(() => expect(dialog).not.toBeInTheDocument());
+      await waitFor(() => expect(trigger).toHaveFocus());
+    }
   },
 };
 
@@ -2817,6 +3107,22 @@ export const ExistingDialogUsesScope: Story = {
   },
 };
 
+/**
+ * Resolves with the animation a dialog panel runs as it starts to close, read
+ * before it can end.
+ */
+function closingAnimation(dialog: Element) {
+  return new Promise<{ name: string; duration: string }>((resolve) => {
+    const observer = new MutationObserver(() => {
+      if (dialog.getAttribute('data-state') !== 'closed') return;
+      observer.disconnect();
+      const style = getComputedStyle(dialog);
+      resolve({ name: style.animationName, duration: style.animationDuration });
+    });
+    observer.observe(dialog, { attributeFilter: ['data-state'] });
+  });
+}
+
 // 200% text is 32px, and reduced motion makes every motion instant, the panel's
 // dim layer and the close action's color change included.
 export const DialogPreferences: Story = {
@@ -2843,14 +3149,17 @@ export const DialogPreferences: Story = {
     await expect(
       getComputedStyle(within(dialog).getByRole('heading')).fontSize
     ).toBe('40px');
-    await expect(getComputedStyle(dialog).animationDuration).toBe('0s');
-    await expect(getComputedStyle(overlay).animationDuration).toBe('0s');
+    await expect(getComputedStyle(dialog).transitionDuration).toBe('0s');
+    await expect(getComputedStyle(overlay).transitionDuration).toBe('0s');
     await expect(getComputedStyle(dialog, '::after').transitionDuration).toBe(
       '0s'
     );
     const close = within(dialog).getByRole('button', { name: 'Close' });
     await expect(getComputedStyle(close).transitionDuration).toBe('0s');
+    // The closing hold is zeroed too, so the dialog unmounts at once.
+    const closing = closingAnimation(dialog);
     await userEvent.keyboard('{Escape}');
+    await expect(await closing).toEqual({ name: 'nx-hold', duration: '0s' });
     await waitFor(() => expect(dialog).not.toBeInTheDocument());
   },
 };
@@ -2885,13 +3194,15 @@ export const NestedDialogPreferenceIsolation: Story = {
     await expect(
       getComputedStyle(within(dialog).getByRole('textbox')).fontSize
     ).toBe('16px');
-    await expect(getComputedStyle(dialog).animationDuration).toBe('0.2s');
+    await expect(getComputedStyle(dialog).transitionDuration).toBe('0.2s');
     await expect(getComputedStyle(dialog, '::after').transitionDuration).toBe(
       '0.2s'
     );
     const close = within(dialog).getByRole('button', { name: 'Close' });
     await expect(getComputedStyle(close).transitionDuration).toBe('0.16s');
+    const closing = closingAnimation(dialog);
     await userEvent.keyboard('{Escape}');
+    await expect(await closing).toEqual({ name: 'nx-hold', duration: '0.2s' });
     await waitFor(() => expect(dialog).not.toBeInTheDocument());
   },
 };
