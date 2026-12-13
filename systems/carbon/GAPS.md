@@ -64,8 +64,15 @@ pair, in both modes. See "WCAG AA".
 
 ### Recipe items not met or open
 
-Three items stay open: the visual comparison against the reference lock, the
-real-phone check, and Escape during real IME composition.
+No recipe requirement is unmet. Four checks need a person or a real device, and
+each stays open.
+
+| Open item                 | What is missing                                                                                                        | Needs                      |
+| ------------------------- | ---------------------------------------------------------------------------------------------------------------------- | -------------------------- |
+| Visual comparison         | The five components rendered together, compared with the reference lock (Sourcegraph style record, Braintrust, Plane). | A person                   |
+| Real-phone check          | Focused fields, landscape text size, and the iOS disabled and autofilled field colors, seen on a phone.                | A real phone               |
+| Escape during composition | `ComposingEscapeKeepsDialogOpen` uses synthetic events. A real input method is untested.                               | A real input method (IME)  |
+| Forced colors             | The layout check emulates forced colors in Chromium. Focus on a Windows high-contrast device is unseen.                | A Windows high-contrast PC |
 
 ## Color moves
 
