@@ -9,12 +9,12 @@ gaps under their own headings.
 
 What changes the look, in one screen. Details are in the sections below.
 
-| Group                             | What                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                    | Where                                                                                                                                                                                                                                  |
-| --------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Colors the fixer moved            | Every generated color at least 0.02 (OKLab) from where it started, per brand and mode. Cyan starts at the recipe value, so its rows also show the four rules that land 0.025–0.03 from it: light focus, light link, dark hover and dark link. The other brands start at their rule's value. Generated by `generate.mjs`; `check` fails when it is stale.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                | Block below, [Contrast pairs](#contrast-pairs)                                                                                                                                                                                         |
-| Dropped brand colors              | None. Cyan, navy, blue and violet pass every APCA pair, WCAG AA for every text pair and every state ladder in both modes.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                               | [Brand list](#brand-list), [States](#states)                                                                                                                                                                                           |
-| Invented parts and values         | The brands navy `#1e3a8a`, blue `#2563eb` and violet `#7c3aed` beside the recipe's cyan, and `chosenBrand = 'cyan'`. The new color name `control-border` (the recipe's `control-edge`). The link inks `primary-subtle-foreground-hover` and `-active` and the error fills `error-subtle-hover` and `-active`, which have no recipe value. Dark action fills and the dark link sit at fixed ramp lightness, so every brand gets a light fill with dark text in dark mode. Three values: `--nx-z-index-modal` `50`, `--nx-motion-duration-spin` `900ms`, `--nx-pending-stroke` `2px`. No recipe color is deliberately replaced (`DEVIATIONS` is empty). DM Sans as its Latin subset at 400 and 600, from `@fontsource/dm-sans` 5.3.1. A three-quarter ring for the pending arc, the `not-allowed` and `progress` cursors, and `muted-foreground` placeholders. The link Button keeps its size's height and padding, and its underline thicknesses read the border-width steps. Button labels break long words (`overflow-wrap: anywhere`), and only `icon-sm` carries the 44px hit area. InputGroup's action height (the field less its edge and 4px above and below: 30, 38 and 46px), its `default` variant, a prefix or glyph at the field's text inset, a bare text control in place of Input, and a 6rem input basis that wraps the action to a second row before the input drops under 96px. Dialog's 1px `border-default` panel line in both modes, its 16px body gap, no line under its header, its close action centered on the title row with the glyph on the 24px inset, its header meta under the description below a 480px panel, and Button's default size for footer actions. The proving screen's courses and original art, its 240px sidebar and Course menu Dialog below 768px, a lesson strip that wraps as a row from 480px, the progress markers (success wash for completed, a 2px link-ink ring for the active lesson), a radio-group lesson choice with the current lesson checked, the success and error messages, and a discard choice inside the goal Dialog. | [Color rules](#color-rules), [Token names](#token-names), [Recipe and floor conflicts](#recipe-and-floor-conflicts), [Styles](#styles), [Button](#button), [InputGroup](#inputgroup), [Dialog](#dialog), [Proving flow](#proving-flow) |
-| Recipe items not met or left open | The recipe's own colors miss APCA on 17 pairs (5 light, 12 dark) and pass WCAG AA on all. The fixer repairs them; the block lists what moved. DM Sans glyph coverage and fallback layout (not checked). Visual comparison against the reference lock (not done). The real-phone check (not done). In emulated forced colors a focused grouped field draws two outlines, the group's and the control's. The lab check measures both on all 32 grouped stops and fails if the group's is missing. The control's is kept by R7.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                            | [Contrast pairs](#contrast-pairs), [Open items](#open-items)                                                                                                                                                                           |
+| Group                             | What                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                        | Where                                                                                                                                                                                                                                                                   |
+| --------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Colors the fixer moved            | Every generated color at least 0.02 (OKLab) from where it started, per brand and mode. Cyan starts at the recipe value, so its rows also show the four rules that land 0.025–0.03 from it: light focus, light link, dark hover and dark link. The other brands start at their rule's value. Generated by `generate.mjs`; `check` fails when it is stale.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                    | Block below, [Contrast pairs](#contrast-pairs)                                                                                                                                                                                                                          |
+| Dropped brand colors              | None. Cyan, navy, blue and violet pass every APCA pair, WCAG AA for every text pair and every state ladder in both modes.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                   | [Brand list](#brand-list), [States](#states)                                                                                                                                                                                                                            |
+| Invented parts and values         | The brands navy `#1e3a8a`, blue `#2563eb` and violet `#7c3aed` beside the recipe's cyan, and `chosenBrand = 'cyan'`. The new color name `control-border` (the recipe's `control-edge`). The link inks `primary-subtle-foreground-hover` and `-active` and the error fills `error-subtle-hover` and `-active`, which have no recipe value. Dark action fills and the dark link sit at fixed ramp lightness, so every brand gets a light fill with dark text in dark mode. Three values: `--nx-z-index-modal` `50`, `--nx-motion-duration-spin` `900ms`, `--nx-pending-stroke` `2px`. No recipe color is deliberately replaced (`DEVIATIONS` is empty). DM Sans as its Latin subset at 400 and 600, from `@fontsource/dm-sans` 5.3.1. A three-quarter ring for the pending arc, the `not-allowed` and `progress` cursors, and `muted-foreground` placeholders. The link Button keeps its size's height and padding, and its underline thicknesses read the border-width steps. Button labels break long words (`overflow-wrap: anywhere`), and only `icon-sm` carries the 44px hit area. InputGroup's action height (the field less its edge and 4px above and below: 30, 38 and 46px), its `default` variant, a prefix or glyph at the field's text inset, a bare text control in place of Input, and a 6rem input basis that wraps the action to a second row before the input drops under 96px. Dialog's 1px `border-default` panel line in both modes, its 16px body gap, no line under its header, its close action centered on the title row with the glyph on the 24px inset, its header meta under the description below a 480px panel, and Button's default size for footer actions. The proving screen's courses and original art, its 240px sidebar and Course menu Dialog below 768px, a lesson strip that wraps as a row from 480px, the progress markers (success wash for completed, a 2px link-ink ring for the active lesson), a radio-group lesson choice with the current lesson checked, the success and error messages, and a discard choice inside the goal Dialog. Round 1 polish adds: an 8px (`--nx-spacing-2`) gap from a Card or Dialog title to its description; header actions, the close action and header meta centered on the title's first line, with `CardAction` one title line tall; a Card action pull of 12px from the small icon size; balanced wrapping for titles and the lab's page headings; lesson text that keeps 6em beside its marker or wraps under it; a course list of 20rem columns; the outline variant for the chosen lesson and the lab's pressed toggles; lessons that fill a column list; card actions stacked at full width below 480px; field errors that start with a 16px alert glyph; and the gallery's media stand-in in `background-active`. The title's line height is its own variable, `--nx-typography-line-height-title`. | [Color rules](#color-rules), [Token names](#token-names), [Recipe and floor conflicts](#recipe-and-floor-conflicts), [Styles](#styles), [Button](#button), [InputGroup](#inputgroup), [Dialog](#dialog), [Proving flow](#proving-flow), [Polish rounds](#polish-rounds) |
+| Recipe items not met or left open | The recipe's own colors miss APCA on 17 pairs (5 light, 12 dark) and pass WCAG AA on all. The fixer repairs them; the block lists what moved. Visual comparison against the reference lock (not done). The real-phone check (not done). In emulated forced colors a focused grouped field draws two outlines, the group's and the control's. The lab check measures both on all 32 grouped stops and fails if the group's is missing. The control's is kept by R7. Three questions from round 1: the mono field falls back to Courier in Chromium, the approved 9pt DM Sans cut serves every size up to the 32px title, and the InputGroup action's corners are not concentric with the field's.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                            | [Contrast pairs](#contrast-pairs), [Open items](#open-items)                                                                                                                                                                                                            |
 
 <!-- fixer-moves:start -->
 
@@ -192,7 +192,7 @@ below. Names marked **new** are not existing nxds names.
 | Body and fields 16/24 at 400; mono fields      | `--nx-typography-font-body`, `--nx-typography-font-code`                | **new** |
 | Labels and buttons 16/24 at 600                | `--nx-typography-font-label`                                            | **new** |
 | Metadata 14/20 at 400                          | `--nx-typography-font-caption`                                          | **new** |
-| Card title 20/26 at 600                        | `--nx-typography-font-title`                                            | **new** |
+| Card title 20/26 at 600                        | `--nx-typography-font-title`, `--nx-typography-line-height-title`       | **new** |
 | Page title 32/38 at 600, -0.02em               | `--nx-typography-font-heading`, `--nx-typography-letterspacing-heading` | **new** |
 | Icon glyphs 16 / 20 / 20px, icon-label gap 8px | `--nx-icon-size-sm`, `-md`, `-lg`, `--nx-control-gap`                   | **new** |
 | Spacing 4 / 8 / 12 / 16 / 24 / 32 / 48 / 64px  | `--nx-spacing-1`, `-2`, `-3`, `-4`, `-6`, `-8`, `-12`, `-16`            |         |
@@ -230,9 +230,15 @@ text. The values the recipe lacks are `GAP_VALUES`.
   underline offset, field action inset and pending arc have no nxds family, so
   they take a plain descriptive name.
 - **Type roles.** Each role is a `font` shorthand: weight, then size and line
-  height each times a preference scale, then the family. Sans roles follow
+  height in rem, each times a preference scale, then the family. The recipe
+  gives px at the default text size and asks for rem, so 16px is `1rem` and a
+  reader's browser font size scales every role. Sans roles follow
   `var(--nx-ui-scale)`. The code role is the mono field text and follows
   `var(--nx-code-scale)`. The scope defines both.
+- **Title line height.** The title's line height is also its own variable,
+  `--nx-typography-line-height-title`, and the title's `font` reads it. The
+  Card and Dialog headers size their first row from it. The name follows Lime's
+  `--nx-typography-line-height-*` family.
 - **`--nx-z-index-modal` is `50`.** The recipe gives no layer for the Dialog.
   50 is nxds's own modal layer, as in Sodium.
 - **`--nx-motion-duration-spin` is `900ms`.** The recipe asks for a pending arc
@@ -243,8 +249,8 @@ text. The values the recipe lacks are `GAP_VALUES`.
 
 ## Contrast pairs
 
-Pairs live in `color/pairs.ts`. Light and dark use the same list: 48 text pairs
-and 20 edges. The surfaces are the page (`background`), a frame Card
+Pairs live in `color/pairs.ts`. Light and dark use the same list: 47 text pairs
+and 19 edges. The surfaces are the page (`background`), a frame Card
 (`container`), a Dialog (`popover`) and a panel Card (`muted`). The field fills
 are rest and focus (`control-background`), hover (`background-hover`),
 read-only (`muted`) and invalid (`error-subtle`).
@@ -273,11 +279,15 @@ read-only (`muted`) and invalid (`error-subtle`).
   decorative and not checked.
 - **Proving screen pairs.** The lab's lesson status text ("Completed",
   "Current") is caption-sized body text in a lesson control, so `foreground`
-  is checked as body on the chosen (`secondary-background`) and pressed
-  (`background-active`) fills too; its rest and hover fills were already body
-  pairs. The active lesson's marker ring (`primary-subtle-foreground`) is an
-  edge on a frame Card and on the control's chosen, hover and pressed fills.
-  Every brand passes both modes, and the fixer moves nothing for them.
+  is checked as body on the pressed fill (`background-active`) too; its rest
+  and hover fills were already body pairs. A chosen lesson is outlined, not
+  filled, so it rests on the card. The active lesson's marker ring
+  (`primary-subtle-foreground`) is an edge on a frame Card and on the
+  control's hover and pressed fills. The chosen lesson's edge is the
+  `control-border` on `container` pair, already checked. Every brand passes
+  both modes, and the fixer moves nothing for them. Round 1 dropped the
+  chosen-fill pairs (`foreground` on `secondary-background` as body, and the
+  ring on it), which no lesson paints any more.
 - **Exempt text.** Disabled text is exempt. A pending Button shows the arc in
   place of its label, so the arc's edge pair covers it.
 - **One pair per check.** `muted` is both a surface and the read-only fill, so
@@ -532,8 +542,11 @@ names a place where a block departs from the recipe or from Sodium.
   package's SIL Open Font License 1.1 is `OFL.txt`. `fonts.css` declares both
   weights with `font-display: swap`. `fonts/manifest.json` gives each file's
   source URL, size, hash and license. A page makes no external font request.
-  Text outside the Latin subset falls back to `system-ui`. Mono fields use
-  `ui-monospace`, which needs no file.
+  Text outside the Latin subset falls back to `system-ui`. The lab check
+  proves DM Sans draws every character the lab shows, and checks the
+  `system-ui` layout with the files blocked (see Lab). Mono fields use
+  `ui-monospace`, which needs no file, and Chromium draws Courier for it (see
+  Open items).
 - **New names.** Utilities: `button-base`, `button-state`, `pending-arc`,
   `hit-area`, `field`, `field-input`, `dialog-presence` and `scrim-presence`.
   Keyframes: `nx-arc-spin`, `nx-dialog-in`, `nx-dialog-out`, `nx-fade-in` and
@@ -549,8 +562,15 @@ Three things differ.
   the recipe's body and field size, so the scales are 1 at the default and 2
   at 200% text (32). The clamp stays 8 to 32, so 32 is allowed. Sodium's
   defaults are 14 and 12.
+- **Browser font size.** Every type role is rem, so text also follows the
+  reader's browser font size, and the scale multiplies it. With the browser
+  default at 24px, body text is 24/36px and the title 30/39px, and 200% text
+  doubles both. `FollowsBrowserFontSize` sets that default over CDP and
+  measures every role at 1.5 and 3 times the recipe's px. Geometry in px, such
+  as control heights and the spacing steps, stays put, and controls grow with
+  their text through their `1lh` floors.
 - **Scope text.** The scope carries `foreground` and
-  `--nx-typography-font-body`, which is DM Sans at 16px.
+  `--nx-typography-font-body`, which is DM Sans at 1rem (16px by default).
 - **Stories.** Stories that render a Button, an Input or a Dialog live with
   those components. Button geometry is in the Button stories (`SizeGeometry`,
   `GrowsWithTextSize`), Input geometry in the Input stories (`FixedGeometry`),
@@ -634,7 +654,11 @@ attributes. Its classes change, and `mono` becomes a variant.
   the field stays focusable. The focus edge and outline show once focused.
 - **Label, hint and error.** Input stays a bare field. Stories and the lab
   compose a visible label, a hint and an error around it, linked with
-  `aria-describedby`. The error names the correction.
+  `aria-describedby`. The error names the correction. It starts with the alert
+  glyph the proving screen's failed-save alert uses, 16px
+  (`--nx-icon-size-sm`), centered on the first line and hidden from assistive
+  tech, as the recipe asks danger text to carry an icon. `LabelHintAndError`
+  and `InviteEntry` assert the glyph and the text.
 
 ## InputGroup
 
@@ -773,11 +797,28 @@ both with a 1px `border-default` edge, the 14px panel radius and no shadow.
   was a margin. A body that follows a header starts 16px below it.
   `padding="none"` removes the padding and the gap, as in Sodium.
 - **Header height.** A title-only header is the title's 26px line (52px at 200%
-  text). A description adds its own 24px line (48px at 200%), because the
-  description takes a full row.
+  text). A description adds the 8px gap and its own 24px line, 58px in all
+  (108px at 200%), because the description takes a full row.
+- **First-line alignment.** The recipe places the title and its actions in the
+  header and gives no alignment. The header aligns its items to the start.
+  `CardAction` is one title line tall (`--nx-typography-line-height-title`)
+  and centers its controls in it, so a 40px control centers on the title's
+  first line and reaches 7px past the box above and below without pushing the
+  next row down. A meta in the header pads its line to one title line, so it
+  centers there too. A wrapped title keeps its action beside the first line,
+  not between lines, at 100% and 200% text (`LongTitleWithAction`). The
+  alignment assumes a small control (`sm` or `icon-sm`), the size header
+  actions take.
+- **Title to description.** A description starts 8px (`--nx-spacing-2`, the
+  header's row gap) under the title's last line, with or without an action and
+  after a wrapped title. Before, it sat 7px under a title beside an action and
+  0px under one without. 8px keeps it clear of a centered 40px action, which
+  reaches 7px below a one-line title (6px at 200% text).
+  `TitleToDescriptionGap` measures all three.
 - **Container query.** The card is a size container (`nx:@container`), because
   the recipe's 480px rule is about the card's width. Below 30rem the title takes
-  a full row, so the action wraps under it and aligns to the start. The
+  a full row, so the action wraps under it, 8px down, and aligns to the start.
+  There the action takes its own height and centers with a meta beside it. The
   breakpoint is in rem, so it does not move with the text size preference.
 - **Media is composed.** There is no `CardMedia` part. A 16:9 element
   (`--nx-media-ratio`) sits in a `CardContent padding="none"` above the body.
@@ -798,11 +839,18 @@ both with a 1px `border-default` edge, the 14px panel radius and no shadow.
   a direct child of the header. `TitleInContentHugsItsText` pins a one-line
   title at 26px with the 16px gap on each side. Found while building the
   proving screen; the layout check does not measure heights.
-- **Titles wrap.** Sodium truncates a long title. As Button labels wrap in
-  Current, so do titles. `LongTitleWithAction` asserts it.
-- **Action inset.** As Sodium, the action pulls its end by
-  `(control height - icon size) / 2` (10px), so an icon button's glyph lines up
-  with the text inset.
+- **Titles wrap and balance.** Sodium truncates a long title. As Button
+  labels wrap in Current, so do titles. They wrap with `text-wrap: balance`,
+  so the lines come out about even rather than a full line and a short one.
+  `LongTitleWithAction` asserts the shortest line is at least 60% of the
+  longest.
+- **Action inset.** The action pulls its end by
+  `(small control height - small icon size) / 2` (12px), so a small icon
+  action's 16px glyph, not its button, ends on the 20px text inset, as the
+  Dialog's close glyph does on its 24px inset. Sodium's pull used the 20px
+  icon size (10px), which left the glyph 22px in. `WithAction` measures 20px.
+  The pull is sized for the 40px control, so at 200% text the larger button
+  lands its glyph further in.
 - **Rows and footer.** Rows and the footer take the 20px card inset. Row dividers
   use `border-default`, since Current has no hairline color. The footer's meta
   pushes the actions to the end, as in Sodium.
@@ -843,22 +891,36 @@ unchanged. Only the classes change.
   need a mode selector in the component or a new token. Ratios are WCAG 2. The grays and scrims are fixed, so they hold for every brand.
 - **Header.** The header has the recipe's 24px padding
   (`--nx-overlay-padding`) and no line under it, since the recipe separates
-  only the footer. It stays Sodium's grid: the title takes the free width, the
-  meta and close action follow it in row 1, and a description takes row 2 under
-  the title. The 40px close action sets row 1's height, and the title is
-  centered in it. The title is `--nx-typography-font-title` (20/26px, 600) in
-  `foreground`. The description is body type and the meta caption type, both in
+  only the footer. It stays Sodium's grid: the title takes the free width, and
+  the meta and close action follow it in row 1. The title is
+  `--nx-typography-font-title` (20/26px, 600) in `foreground`. The description is body type and the meta caption type, both in
   `muted-foreground`, as on Card.
+- **First-line alignment.** The recipe gives no alignment for the header.
+  Row 1 is one title line (`--nx-typography-line-height-title`), and the
+  header aligns its items to the start. The title starts in row 1 and runs on
+  through row 2. The close action centers on row 1, so it sits on the title's
+  first line, also when the title wraps and at 200% text, and reaches 7px past
+  the row above and below, into the header's padding, without pushing anything
+  down. The meta pads its line to one title line, so it centers there too.
+  Before, the 40px close set row 1's height and centered the title in it, and a
+  wrapped title left the close between its lines. `LongTitleWraps` checks the
+  close's center against the first line at 100% and 200% text.
+- **Title to description.** A description takes row 3, 8px (`--nx-spacing-2`)
+  under the title's last line, with or without the close action and after a
+  wrapped title. Before, it sat 7px under a title beside the close and 0px
+  under one without. The gap matches Card's. `TitleToDescriptionGap` measures
+  all three.
 - **Header meta below 480px.** Sodium's grid sizes the meta and close columns
   before the title's, so at 200% text a meta in row 1 left the title a few
   characters wide at 390px and 0px wide at 320px (the lab's layout check).
-  Below a 30rem (480px) panel the meta drops to row 3, under the description,
+  Below a 30rem (480px) panel the meta drops to row 4, under the description,
   in reading order, as the footer stacks at the same width. The title then
   keeps the row beside the close action. `HeaderMetaBelow480` measures both
   sides of the breakpoint.
-- **Long titles.** The title wraps, as Card's does, and keeps its full text as
-  the accessible name. Sodium truncates it. `LongTitleWraps` checks a two-line
-  title with the close action still at the end of the first row.
+- **Long titles.** The title wraps, as Card's does, with balanced lines, and
+  keeps its full text as the accessible name. Sodium truncates it.
+  `LongTitleWraps` checks a two-line title whose shorter line is at least 60%
+  of the longer, with the close action still at the end of the first row.
 - **Header to body.** The recipe gives the header and the body 24px padding
   each, and both keep it, so 48px separates the header's last line from the
   body's first. A rule on a body that directly follows the header could close
@@ -866,8 +928,8 @@ unchanged. Only the classes change.
   `EscapeDoesNotSubmit` composes one, breaks the adjacency.
 - **Close placement.** The recipe names a close control and no place. Dialog
   renders Sodium's ghost `icon-sm` Button in the header's first row, at its
-  end: 40px square with a 16px glyph and `hit-area`'s 44px target, named
-  "Close". A relative `inset-inline-end` of -12px puts the glyph, not the
+  end, centered on the title's first line: 40px square with a 16px glyph and
+  `hit-area`'s 44px target, named "Close". A relative `inset-inline-end` of -12px puts the glyph, not the
   button, on the 24px inset, as in Sodium. Card pulls its actions with a
   negative margin, but in a grid that shrinks the column. Alone in a header the
   close action keeps the end of the row. In right-to-left text it moves to the
@@ -932,18 +994,23 @@ The gallery header links to the screen, as Sodium's does.
   Copy action, a mono group with a text prefix and an action, invalid,
   disabled, read-only, a pending action, a long value, the textarea states and
   the invite entry with its error below. Cards with media in both variants, a
-  plain learning step and a long title. Dialogs at every size, without a close
+  plain learning step and a long title. The media stand-in is the pressed wash
+  (`background-active`), which differs from both card fills in both modes. It
+  was the secondary fill, the same as a panel Card's, so the panel's 16:9 slot
+  did not show. Dialogs at every size, without a close
   action, with a long title, a scrolling body and header and footer meta.
 - **Text size.** The 100% and 200% control sets the UI and the code text sizes
   together (16 or 32px), so a mono field grows with the rest. Sodium's sets
-  only the UI size.
+  only the UI size. The pressed option is outlined and the other is ghost, as
+  a chosen lesson is (see Proving flow).
 - **Pages.** The check reads a list of pages: the gallery and the screen. Each
   of the ten runs (320×640, 390×844, 768×1024, 1280×800 and 1440×900, at 100%
   and 200% text) checks both, so each prints one PASS line with each page's
   counts. The gallery's light and dark scopes render side by side. The screen
   is checked in light, then its Dark toggle is pressed and it is checked
   again; the check fails if the scope does not follow the toggle. The floor's
-  1280px width stays beside the recipe's four.
+  1280px width stays beside the recipe's four. Two more runs, at 320×640 and
+  390×844 with 200% text, block the DM Sans files (see Fallback layout).
 - **Dialogs per page.** The gallery's dialogs are the buttons named "Open …
   dialog". The screen's are its visible `[data-screen-dialog]` triggers, as in
   Sodium: the Course menu below 768px and each course's Set learning goal. Each
@@ -970,6 +1037,29 @@ The gallery header links to the screen, as Sodium's does.
   every open dialog, and fails on one with no style rule that names it in the
   built CSS, nested rules and `@layer`, `@media` and `@container` blocks
   included. `nx:group/…` and `nx:peer/…` markers emit nothing and are skipped.
+- **Media slots.** Every rendered `[data-lab-media]` slot, the gallery's two
+  stand-ins and the screen's art and unavailable-image slots, must paint a
+  background unlike its Card's. With the old stand-in the gallery's panel slot
+  failed in both modes.
+- **Fallback layout.** The recipe asks to inspect the fallback layout. Two runs
+  abort every `.woff2` request, at 320×640 and 390×844 with 200% text, the
+  narrowest layouts, so both pages render in the `system-ui` fallback. They
+  apply every rule above to both pages and every dialog. A run fails unless each
+  DM Sans face it used failed to load, and none loaded. Both pass: no overflow,
+  squeezed field, misplaced box or overlapping hit area in either page or any
+  dialog, with 2 DM Sans faces blocked on each page.
+- **Glyph coverage.** The recipe asks to verify glyph coverage. The check
+  collects the text of both pages and every dialog, adds the punctuation that
+  shows only in a state or that copy may use (’ … · – — “ ”), and renders each
+  character at 400 and 600 in the sans family. Chromium names the fonts that
+  drew each one (CDP `CSS.getPlatformFontsForNode`), and any font but DM Sans
+  fails. A canary, Ж, must fall back at both weights, so a probe that cannot see
+  a missing glyph fails. DM Sans draws all 73 characters at both weights: 63
+  from the gallery and its 14 dialogs, 4 more from the screen and its 2, and 6
+  more punctuation marks. Each character sits on its own line, because an fl or
+  fi ligature across two inline spans hid the second letter's font. A canvas
+  width probe was tried first: Chromium's fallbacks for Ж measured the same
+  behind three generic families, and the canary caught it.
 - **Focus sweep.** Once per page and mode at 1280×800 and 100% text, in
   normal and in emulated forced colors, the check tabs through the page, then
   opens each dialog from the keyboard and tabs through it. On the screen,
@@ -986,10 +1076,12 @@ The gallery header links to the screen, as Sodium's does.
   One forced-colors line covers both pages, with a line per page, mode and
   color setting.
 - **No silent passes.** Each run prints, per page, how many elements, fields,
-  dialogs, classes and hit-area pairs it checked, and the screen's navigation
-  checks. Each page declares the counts it must have: the gallery fails on 0
-  elements, fields, dialogs, classes or hit-area pairs, as before; the screen
-  fails on 0 elements, fields, dialogs, classes or navigation checks. The
+  dialogs, classes, hit-area pairs and media slots it checked, and the screen's
+  navigation checks. Each page declares the counts it must have: the gallery
+  fails on 0 elements, fields, dialogs, classes, hit-area pairs or media slots;
+  the screen fails on 0 elements, fields, dialogs, classes, navigation checks
+  or media slots. A fallback run also fails on 0 blocked font faces, and the
+  glyph probe on 0 characters or a canary that does not fall back. The
   screen has no standalone compact icon action outside a dialog, so it
   declares no hit-area pairs; the close action's 44px target is still
   measured. The focus sweep fails on a page with no stops or no dialogs, and
@@ -1015,9 +1107,16 @@ width.
   agent wrote the courses.
 - **Page shell.** A 1120px-wide grid with 16px padding, 24px from 768px. The
   heading "My courses" uses `--nx-typography-font-heading` and its letter
-  spacing, and breaks long words. The shell is the page-shell exception in
-  `.claude/rules/responsive.md`, so it uses the `md` viewport breakpoint
-  (48rem).
+  spacing, balances its lines and breaks long words. The shell is the
+  page-shell exception in `.claude/rules/responsive.md`, so it uses the `md`
+  viewport breakpoint (48rem).
+- **Course list.** The courses fill as many 20rem (320px) columns as fit
+  (`repeat(auto-fill, minmax(min(100%, 20rem), 1fr))`), with no query. At
+  1280 and 1440px two sit side by side, about 392px wide, and below 664px of
+  list width one takes the row. It was one 806px column on desktop, where each
+  course's art was 453px tall and only the first course's next step showed in
+  a 1440×900 screen. `NextStepsInFirstScreen` finds both enrolled courses'
+  Continue lesson inside the first 900px at 1440px.
 - **Navigation.** From 768px a 240px `<nav aria-label="Course navigation">`
   sidebar lists each course as a ghost Button link to its card. Below 768px
   the sidebar is hidden and a secondary "Course menu" Button opens the same
@@ -1067,14 +1166,21 @@ width.
   recipe calls course imagery an asset requirement.
 - **Lesson strip.** An `<ol role="radiogroup" aria-label="Lessons">` inside
   its own query container; each `<li>` is `role="none"`, so the radios belong
-  to the group. Below a 30rem (480px) container it is a column; from 30rem it
-  is a wrapping row, so each lesson takes its content's width and a long title
-  or 200% text wraps onto more rows instead of breaking every word in a narrow
-  column. Each lesson is a default-size Button (48px minimum, so at least
-  44px) with `role="radio"`, holding a 32px marker and the title. The marker
-  grows to one line height when text is larger, so the number never spills.
-  The breakpoint is in rem like Card's, so it does not move with the text
-  preference.
+  to the group. Below a 30rem (480px) container it is a column, and every
+  lesson takes the list's width with its marker at the start, so the chosen
+  edge and the hover fill are one width. From 30rem it is a wrapping row, so
+  each lesson takes its content's width and a long title or 200% text wraps
+  onto more rows instead of breaking every word in a narrow column. Each
+  lesson is a default-size Button (48px minimum, so at least 44px) with
+  `role="radio"`, holding a 32px marker and the title. The marker grows to one
+  line height when text is larger, so the number never spills. The breakpoint
+  is in rem like Card's, so it does not move with the text preference.
+- **Text beside the marker.** The lesson text keeps at least 6em beside its
+  marker. With less room it wraps under the marker and takes the control's
+  full width. At 320px with 200% text the text beside the marker had about
+  144px, narrower than one 32px word, so words such as "Completed" broke
+  mid-word. The basis is in em, so the threshold follows the text size.
+  `LessonWordsStayWhole` finds no word on two lines at 320px with 200% text.
 - **Progress.** Each `<li>` carries `data-progress="completed|active|upcoming"`.
   Completed: the marker's number in `success-subtle-foreground` on
   `success-subtle`, and a check with "Completed" under the title. Active: a
@@ -1086,8 +1192,13 @@ width.
 - **Choosing a lesson.** The recipe says choosing a lesson selects it and does
   not say how that shows. The lessons are one choice of many, so they are a
   radio group, as in the APG radio group pattern: each control has
-  `aria-checked`, the checked one takes the secondary variant (well fill and
-  line edge) and the others are ghost. The current lesson (the first not
+  `aria-checked`, the checked one takes the outline variant and the others are
+  ghost. The outline's `control-border` edge stands 3.87:1 on the light card
+  and 5.12:1 on the dark one, a state indicator past 3:1. The secondary
+  variant's well fill and line edge stood 1.14:1 and 1.39:1, and hover painted
+  a darker fill than the chosen one. Hover now paints a fill and the choice an
+  edge. `ChosenLessonDrivesActions` checks that only the checked lesson draws
+  the edge, before and after the choice moves. The current lesson (the first not
   completed) is checked at first, so the shown choice is always the lesson
   Continue lesson and the goal act on. The group is one Tab stop, the checked
   lesson (the first lesson when none is checked, as in a completed course).
@@ -1097,7 +1208,10 @@ width.
   be chosen, since the recipe rules out inferred locking. `aria-current="step"`
   stays on the active lesson whatever is checked.
 - **Next action.** Continue lesson (default Button with an arrow) and Set
-  learning goal (secondary). A status region under them shows "Goal saved"
+  learning goal (secondary). In a card under 30rem (480px) they stack at full
+  width, Continue lesson first, as the Dialog footer does. They left two
+  ragged buttons in a wrapped row before. The card is the query container.
+  `CardActionsStack` checks the stack at 390px and one row in a 608px card. A status region under them shows "Goal saved"
   (check icon, `success-subtle-foreground` on `success-subtle`, label type)
   and "Resuming lesson <n>: <title>" in body type. The region is always
   rendered, so its changes are announced, and its messages carry their own top
@@ -1134,8 +1248,10 @@ width.
   roles, the radii, border widths, the marker size and media ratio, and color
   roles. The two literal sizes are the shell's 1120px maximum and the 240px
   sidebar, as Sodium's lab uses literal widths. Components get only layout
-  classes (`nx:w-full`, `nx:self-start`).
-- **Contrast.** The screen adds two text pairs and four edges to
+  classes (`nx:w-full`, `nx:self-start`, `nx:justify-start`). The lab's
+  pressed toggles (Light, Dark, 200% text) are outlined and the others ghost,
+  as a chosen lesson is: default and secondary differed by 1.46:1.
+- **Contrast.** The screen adds one text pair and three edges to
   `color/pairs.ts` (see Contrast pairs). Every brand still passes, and the
   fixer moves no color for them.
 - **Storybook.** `.storybook/preview.css` adds `@source '../lab'`, so the
@@ -1152,14 +1268,72 @@ width.
   keys. `DiscardUnsavedGoal`, `NoEnrolledCourses`, `UnavailableCourseImage`,
   `CompletedCourse`, `LongLessonTitles` and `LessonStripStacks` cover the
   recipe's other states, and `CourseNavigation` the sidebar and Course menu at
-  1024 and 390px. `KeyboardFlow`, `LessonGroupKeyboard` and `CourseNavigation`
-  use Vitest's real keyboard or viewport, so they run only in the test runner
+  1024 and 390px. `LessonWordsStayWhole`, `NextStepsInFirstScreen` and
+  `CardActionsStack` cover the round 1 layout. The strip stories size a frame
+  so the course list holds one column, at 400 and 560px strip widths: a
+  single course card is at most about 660px in the grid. `KeyboardFlow`,
+  `LessonGroupKeyboard`, `CourseNavigation` and the three round 1 stories use
+  Vitest's real keyboard or viewport, so they run only in the test runner
   (`!dev`, `!autodocs`).
+
+## Polish rounds
+
+Four rounds apply design-engineering skills to Current. A round audits the
+system against its skills, keeps each finding that no project rule, stated
+recipe value or color floor rules out, and fixes it with a proof: a story
+assertion, a check or a unit test. The skills are guidance. Project rules win,
+then the recipe's stated values, then the color floors. Skills are cited by
+name only.
+
+### Round 1, foundation
+
+Layout, type, color and depth, against `emil-design-foundations`,
+`emil-typography`, `emil-color` and `emil-surfaces`, with `emil-design-eng` as
+the lens.
+
+- **Counts.** 40 found, 13 kept and fixed, 27 rejected. Rejected by rule: the
+  project rules 5, a value the recipe states 12, the color floors 1. Already
+  decided 3, not a defect 6.
+- **Back to the recipe.** Three fixes meet recipe text Current had missed:
+  type in rem (`emil-typography`, see Token names and Scope), the glyph and
+  fallback-layout checks (`emil-typography`, `emil-design-foundations`, see
+  Lab), and an icon beside field error text (`emil-design-foundations`,
+  `emil-color`, see Input). No color value changed.
+- **Chosen lesson outlined** (`emil-color`, `emil-design-foundations`). The
+  chosen lesson and the lab's pressed toggles take the outline variant, whose
+  edge holds 3:1. The recipe says only that choosing selects. See Proving
+  flow, "Choosing a lesson".
+- **Lesson text under the marker** (`emil-typography`,
+  `emil-design-foundations`). Lesson text keeps 6em beside its marker, or
+  wraps under it. See Proving flow, "Text beside the marker".
+- **Header first-line alignment** (`emil-design-foundations`,
+  `emil-surfaces`). Card and Dialog header actions, the close action and the
+  meta center on the title's first line. The recipe gives no alignment. See
+  Card and Dialog, "First-line alignment".
+- **Title to description** (`emil-typography`, `emil-design-foundations`). An
+  8px gap in every Card and Dialog header. The recipe gives none. See Card and
+  Dialog, "Title to description".
+- **Course list grid** (`emil-design-foundations`). 20rem columns, two to a
+  row on desktop. See Proving flow, "Course list".
+- **Card actions stack** (`emil-design-foundations`). Below 480px, at full
+  width, as the recipe stacks Dialog footer actions. See Proving flow, "Next
+  action".
+- **Column lessons fill the list** (`emil-design-foundations`). See Proving
+  flow, "Lesson strip".
+- **Balanced titles** (`emil-typography`). Card and Dialog titles and the
+  lab's page headings use `text-wrap: balance`, Baseline widely available
+  since November 2026, so it needs no fallback. Button labels and body text
+  keep greedy wrapping.
+- **Card action pull** (`emil-surfaces`, `emil-design-foundations`). 12px, so
+  a small icon action's glyph lands on the text inset. See Card, "Action
+  inset".
+- **Gallery media stand-in** (`emil-surfaces`, `emil-color`). The pressed
+  wash, so a panel Card's slot shows. See Lab, "Gallery".
+- **Questions for the user.** Three rejected findings need a decision, not a
+  fix. They are under Open items.
 
 ## Open items
 
-- **DM Sans glyph coverage and fallback layout.** Not checked. The recipe asks
-  for both. Only the Latin subset is bundled.
 - **Visual comparison against the reference lock.** Not done. The recipe's
   status is "not implemented or visually accepted", and no screenshot has been
   compared with the Goodnotes, Canva or Headspace references.
@@ -1174,3 +1348,21 @@ width.
   Removing the second needs an authored forced-colors query, which the pilot
   forbids, or no `outline-hidden` on the control, which R7 rules out. Windows
   High Contrast on a real machine is not checked.
+- **Question: bundle a mono?** Round 1 measured the mono field in Chromium:
+  the recipe's `ui-monospace, monospace` resolves to Courier, the browser's
+  default monospace, a light slab serif beside DM Sans. `ui-monospace` names a
+  face only Safari has, so the mono field looks different by browser. The
+  stack stays as the recipe states it, and a bundled mono needs a download the
+  user has not approved. Should Current bundle one?
+- **Question: DM Sans optical sizes?** The approved files are DM Sans's 9pt
+  static cut ("DM Sans 9pt" and "DM Sans 9pt SemiBold" in Chromium), used for
+  every role up to the 32px page title. Larger text would draw better in a
+  larger optical size, which needs the variable file with the optical-size
+  axis, another download. The approved files stay. Should Current bundle the
+  axis?
+- **Question: a concentric InputGroup action?** The action keeps the recipe's
+  10px control radius inside the 10px field, 5px in from its outer edge, so
+  the corners are not concentric: about 7px apart on the diagonal against 5px
+  on the sides. A concentric action would take 5px, the field's radius less
+  the 5px between the two edges. The recipe states the control radius, and the action is a
+  Button, so it stays. Should the action take the derived radius?
