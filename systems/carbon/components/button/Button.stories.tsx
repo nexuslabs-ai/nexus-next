@@ -534,7 +534,8 @@ export const LoadingWithVariants: Story = {
 };
 
 // A pending button takes the disabled look, hides its label and draws a 16px
-// ring centred over it.
+// ring centred over it. The ring is whole in the label color, and a mask cuts
+// its gap.
 export const PendingArc: Story = {
   render: () => (
     <div className="nx:flex nx:items-center nx:gap-2">
@@ -567,10 +568,14 @@ export const PendingArc: Story = {
     );
     const turn = animationNamed(arc, 'nx-arc');
     await expect(turn?.effect?.getTiming().easing).toBe('linear');
-    await expect(arcStyle.borderTopColor).toBe('rgba(0, 0, 0, 0)');
-    await expect(arcStyle.borderRightColor).toBe(
-      getComputedStyle(pending).color
-    );
+    const ink = getComputedStyle(pending).color;
+    await expect([
+      arcStyle.borderTopColor,
+      arcStyle.borderRightColor,
+      arcStyle.borderBottomColor,
+      arcStyle.borderLeftColor,
+    ]).toEqual([ink, ink, ink, ink]);
+    await expect(arcStyle.maskImage).toMatch(/^conic-gradient\(/);
     // After one state duration the arc has replaced the label.
     await waitFor(() => {
       expect(getComputedStyle(label).opacity).toBe('0');
@@ -579,6 +584,52 @@ export const PendingArc: Story = {
     await expect(pending.getBoundingClientRect().width).toBe(
       rest.getBoundingClientRect().width
     );
+  },
+};
+
+/**
+ * Runs `check` with forced colors emulated through the test browser's
+ * DevTools session, then turns the emulation off.
+ */
+async function withForcedColors(check: () => Promise<void>) {
+  const { cdp } = await import('vitest/browser');
+  const session = cdp();
+  const emulate = (value: string) =>
+    session.send('Emulation.setEmulatedMedia', {
+      features: [{ name: 'forced-colors', value }],
+    });
+  await emulate('active');
+  try {
+    await expect(matchMedia('(forced-colors: active)').matches).toBe(true);
+    await check();
+  } finally {
+    await emulate('');
+  }
+}
+
+// Forced colors repaint every border side in one system color, so a border
+// side cannot hold the arc's gap. The mask's clear top quarter holds it.
+export const PendingArcUnderForcedColors: Story = {
+  render: () => <Button loading>Save changes</Button>,
+  play: async ({ canvasElement }) => {
+    const arc = within(canvasElement)
+      .getByRole('button', { name: 'Save changes' })
+      .querySelector('[data-slot="button-loading-indicator"]') as HTMLElement;
+
+    await withForcedColors(async () => {
+      const style = getComputedStyle(arc);
+      const sides = new Set([
+        style.borderTopColor,
+        style.borderRightColor,
+        style.borderBottomColor,
+        style.borderLeftColor,
+      ]);
+      await expect(sides.size).toBe(1);
+      // Clear from 0deg to 45deg and from 315deg on: the top quarter.
+      await expect(style.maskImage).toMatch(
+        /^conic-gradient\(rgba\(0, 0, 0, 0\) 0deg, rgba\(0, 0, 0, 0\) 45deg, .+ 315deg, rgba\(0, 0, 0, 0\) 0deg\)$/
+      );
+    });
   },
 };
 

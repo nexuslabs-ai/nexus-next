@@ -573,7 +573,14 @@ the recipe leaves.
   layout does not change. It cannot stop a neighbour overlapping it. The
   component's spacing does that.
 - **Pending arc.** `pending-arc` draws a 16px ring with a 2px `currentColor`
-  stroke. Its top quarter is clear. It turns once per
+  stroke. Its top quarter is clear. A `conic-gradient` `mask-image` cuts that
+  quarter from a whole ring. A transparent top border side closed the gap under
+  forced colors, which repaint every border side, so the turning ring looked
+  still. The mask paints nothing, so no variant gains a gradient. `mask-image`
+  is Baseline widely available since June 2026. `PendingArcUnderForcedColors`
+  emulates forced colors. It checks that all four border sides take one color
+  and that the mask clears the top quarter. Behavior parity with Ledger. It
+  turns once per
   `--nx-motion-duration-pending`, at a linear pace. It is centred in the
   nearest positioned box, so the label keeps its place at opacity 0. The
   component hides the label with `hide-after-state`, because a block never

@@ -95,10 +95,12 @@
   }
 }
 
-/* A ring with its top quarter clear, centred in the nearest positioned box. It
-   shows one state duration after it appears, as `show-after-state` does, so a
-   pending state that ends sooner never flashes it. The reduced motion
-   preference stops the turn but not the wait, which is not motion. */
+/* A ring with its top quarter clear, centred in the nearest positioned box. The
+   ring is whole and a conic mask cuts the quarter, because forced colors
+   repaint every border side and would close a gap drawn in a transparent
+   side. It shows one state duration after it appears, as `show-after-state`
+   does, so a pending state that ends sooner never flashes it. The reduced
+   motion preference stops the turn but not the wait, which is not motion. */
 @utility pending-arc {
   position: absolute;
   inset: 0;
@@ -107,8 +109,12 @@
   height: var(--nx-pending-size);
   margin: auto;
   border: 2px solid currentColor;
-  border-top-color: transparent;
   border-radius: 50%;
+  mask-image: conic-gradient(
+    transparent 0 45deg,
+    currentColor 0 315deg,
+    transparent 0
+  );
   animation:
     nx-fade-in 0s var(--nx-motion-duration-state) backwards,
     nx-arc var(--nx-motion-duration-pending) linear infinite;
