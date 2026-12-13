@@ -6,6 +6,7 @@ import { expect, fn, userEvent, waitFor, within } from 'storybook/test';
 
 import { pressKeys } from '../../.storybook/keyboard.ts';
 import { clickAtCentre } from '../../.storybook/pointer.ts';
+import { resolvedColor } from '../../.storybook/scope-colors.tsx';
 import { chWidth, lineWidths } from '../../.storybook/text-metrics.ts';
 import { SystemScope } from '../../scope/scope.tsx';
 import tokensCss from '../../styles/tokens.css?raw';
@@ -86,16 +87,6 @@ const narrowViewport = {
     },
   },
 };
-
-/** `value` resolved as a color inside `parent`, which supplies its tokens. */
-function resolvedColor(parent: Element, value: string) {
-  const probe = document.createElement('span');
-  probe.style.color = value;
-  parent.append(probe);
-  const color = getComputedStyle(probe).color;
-  probe.remove();
-  return color;
-}
 
 /** The named slot inside `root`. */
 const part = (root: ParentNode, slot: string) =>
@@ -496,11 +487,10 @@ export const PropDrivenContent: Story = {
     const dialog = await within(document.body).findByRole('dialog', {
       name: 'Invite teammate',
     });
-    await expect(dialog).toHaveAttribute('data-variant', 'default');
-    await expect(dialog).toHaveAttribute('data-orientation', 'horizontal');
+    await expect(dialog).not.toHaveAttribute('data-variant');
+    await expect(dialog).not.toHaveAttribute('data-orientation');
 
     const header = part(dialog, 'dialog-header');
-    await expect(header).toHaveAttribute('data-variant', 'default');
     await expect(part(dialog, 'dialog-title')).toHaveTextContent(
       'Invite teammate'
     );
@@ -1373,8 +1363,6 @@ export const WithDataAttributes: Story = {
     });
 
     const content = part(document, 'dialog-content');
-    await expect(content).toHaveAttribute('data-variant', 'default');
-    await expect(content).toHaveAttribute('data-orientation', 'horizontal');
     await expect(content).toHaveAttribute('data-size', 'default');
     await expect(getComputedStyle(content).width).toBe('560px');
 

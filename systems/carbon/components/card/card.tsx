@@ -7,21 +7,14 @@ import { cva } from 'class-variance-authority';
 
 import { cn } from '../../lib/cn.ts';
 
-const cardVariants = cva(
-  'nx:group/card nx:flex nx:flex-col nx:box-border nx:[min-width:0] nx:[--nx-card-inner-radius:calc(var(--nx-radius-card)_-_var(--nx-borderwidth-default))] nx:[&>:first-child]:[border-top-left-radius:var(--nx-card-inner-radius)] nx:[&>:first-child]:[border-top-right-radius:var(--nx-card-inner-radius)] nx:[&>:last-child]:[border-bottom-left-radius:var(--nx-card-inner-radius)] nx:[&>:last-child]:[border-bottom-right-radius:var(--nx-card-inner-radius)] nx:[background:var(--nx-color-container)] nx:[border:var(--nx-borderwidth-default)_solid_var(--nx-color-border-default)] nx:[border-radius:var(--nx-radius-card)] nx:[box-shadow:none] nx:[color:var(--nx-color-foreground)] nx:[font:var(--nx-typography-font-body)]',
-  {
-    variants: {
-      variant: { frame: '', panel: '' },
-    },
-    defaultVariants: { variant: 'frame' },
-  }
-);
+const cardClasses =
+  'nx:group/card nx:flex nx:flex-col nx:box-border nx:[min-width:0] nx:[--nx-card-inner-radius:calc(var(--nx-radius-card)_-_var(--nx-borderwidth-default))] nx:[&>:first-child]:[border-top-left-radius:var(--nx-card-inner-radius)] nx:[&>:first-child]:[border-top-right-radius:var(--nx-card-inner-radius)] nx:[&>:last-child]:[border-bottom-left-radius:var(--nx-card-inner-radius)] nx:[&>:last-child]:[border-bottom-right-radius:var(--nx-card-inner-radius)] nx:[background:var(--nx-color-container)] nx:[border:var(--nx-borderwidth-default)_solid_var(--nx-color-border-default)] nx:[border-radius:var(--nx-radius-card)] nx:[box-shadow:none] nx:[color:var(--nx-color-foreground)] nx:[font:var(--nx-typography-font-body)]';
 
 type CardProps = React.ComponentProps<'div'> & {
   asChild?: boolean;
   variant?: 'frame' | 'panel';
 };
-/** A div by default; opt into a named section with asChild and aria-labelledby. */
+/** A div by default. Opt into a named section with asChild and aria-labelledby. */
 function Card({
   className,
   asChild = false,
@@ -33,7 +26,7 @@ function Card({
     <Comp
       data-slot="card"
       data-variant={variant}
-      className={cn(cardVariants({ variant }), className)}
+      className={cn(cardClasses, className)}
       {...props}
     />
   );

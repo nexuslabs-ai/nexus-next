@@ -43,9 +43,9 @@ describe('generatePalette', () => {
     );
   });
 
-  it('checks all 45 pairs in each mode', () => {
-    expect(pairs.light).toHaveLength(45);
-    expect(pairs.dark).toHaveLength(45);
+  it('checks all 47 pairs in each mode', () => {
+    expect(pairs.light).toHaveLength(47);
+    expect(pairs.dark).toHaveLength(47);
   });
 
   it('refuses a translucent text color or stop', () => {

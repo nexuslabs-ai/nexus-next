@@ -604,17 +604,6 @@ export function RunsScreen({
   );
 }
 
-/** The `?mode=` and `?text=` queries set the starting options, so a script needs no clicks. */
-function initialMode(): 'light' | 'dark' {
-  const mode = new URLSearchParams(window.location.search).get('mode');
-  return mode === 'light' ? 'light' : 'dark';
-}
-
-function initialFontSize() {
-  const text = new URLSearchParams(window.location.search).get('text');
-  return text === '200' ? LARGE_FONT_SIZE : DEFAULT_FONT_SIZE;
-}
-
 /** The lab's save. It always succeeds, after 600ms. */
 function fakeSave() {
   return new Promise<void>((resolve) => window.setTimeout(resolve, 600));
@@ -642,9 +631,17 @@ function ToolbarToggle({
 }
 
 /** The proving screen with the fixture runs, dark first. */
-export function Screen() {
-  const [mode, setMode] = useState(initialMode);
-  const [fontSize, setFontSize] = useState(initialFontSize);
+export function Screen({
+  mode: startingMode = 'dark',
+  textSize = '100',
+}: {
+  mode?: 'light' | 'dark';
+  textSize?: '100' | '200';
+}) {
+  const [mode, setMode] = useState(startingMode);
+  const [fontSize, setFontSize] = useState(
+    textSize === '200' ? LARGE_FONT_SIZE : DEFAULT_FONT_SIZE
+  );
 
   function toggleMode() {
     setMode((current) => (current === 'dark' ? 'light' : 'dark'));

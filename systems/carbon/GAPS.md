@@ -65,14 +65,15 @@ pair, in both modes. See "WCAG AA".
 ### Recipe items not met or open
 
 No recipe requirement is unmet. Four checks need a person or a real device, and
-each stays open.
+each stays open. One behavior from Ledger is not adopted yet.
 
-| Open item                 | What is missing                                                                                                        | Needs                      |
-| ------------------------- | ---------------------------------------------------------------------------------------------------------------------- | -------------------------- |
-| Visual comparison         | The five components rendered together, compared with the reference lock (Sourcegraph style record, Braintrust, Plane). | A person                   |
-| Real-phone check          | Focused fields, landscape text size, and the iOS disabled and autofilled field colors, seen on a phone.                | A real phone               |
-| Escape during composition | `ComposingEscapeKeepsDialogOpen` uses synthetic events. A real input method is untested.                               | A real input method (IME)  |
-| Forced colors             | The layout check emulates forced colors in Chromium. Focus on a Windows high-contrast device is unseen.                | A Windows high-contrast PC |
+| Open item                  | What is missing                                                                                                        | Needs                      |
+| -------------------------- | ---------------------------------------------------------------------------------------------------------------------- | -------------------------- |
+| Visual comparison          | The five components rendered together, compared with the reference lock (Sourcegraph style record, Braintrust, Plane). | A person                   |
+| Real-phone check           | Focused fields, landscape text size, and the iOS disabled and autofilled field colors, seen on a phone.                | A real phone               |
+| Escape during composition  | `ComposingEscapeKeepsDialogOpen` uses synthetic events. A real input method is untested.                               | A real input method (IME)  |
+| Forced colors              | The layout check emulates forced colors in Chromium. Focus on a Windows high-contrast device is unseen.                | A Windows high-contrast PC |
+| In-group button press area | In-group button press area across the field's full height (behavior parity with Ledger `e0754f7d`): not adopted yet.   | A decision on hit areas    |
 
 ## Color moves
 
@@ -298,6 +299,7 @@ from `packages/tailwind/`.
 | Dialog widths                                  | `--nx-overlay-width-sm`, `-md`, `-lg`                                                          | **new** |
 | Dialog header, body and footer padding         | `--nx-overlay-padding`                                                                         | **new** |
 | Dialog side gutters and height cap             | `--nx-overlay-gutter`, `--nx-overlay-max-height`                                               | **new** |
+| (none; Dialog top edge)                        | `--nx-overlay-top`                                                                             | **new** |
 | Dialog shadow                                  | `--nx-shadow-overlay`                                                                          | **new** |
 | 1px edge                                       | `--nx-borderwidth-default`                                                                     |         |
 | focus outline width and offset                 | `--nx-borderwidth-focus`, `--nx-focus-offset`                                                  | **new** |
@@ -366,7 +368,7 @@ gap values appears.
 
 ## Contrast pairs
 
-Pairs live in `color/pairs.ts`. Light and dark use the same 45 pairs.
+Pairs live in `color/pairs.ts`. Light and dark use the same 47 pairs.
 
 - **Surfaces.** Text and edges are checked on `background`, `container` and
   `muted`: the page, a frame Card or Dialog, and a panel Card.
@@ -730,6 +732,11 @@ data attributes and slots match Sodium's Button. Each variant sets only the
   fill change. The linked error message carries the error text color.
 - **Used scans.** Every class in the component is written whole, and the
   used-classes and spacing scans read the file.
+- **Mono text help.** A mono Input sets `spellCheck={false}`,
+  `autoCapitalize="off"` and `autoCorrect="off"` as defaults, and so does a
+  mono InputGroup's input and textarea. A caller's own prop wins. The recipe
+  says nothing about it. Reason: behavior parity with Ledger (`4f2bba0f`), Main
+  session decision. `MonoTurnsOffTextHelp` covers it.
 
 ## InputGroup
 

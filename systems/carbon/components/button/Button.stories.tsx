@@ -7,6 +7,7 @@ import { animationNamed } from '../../.storybook/animations.ts';
 import { pressKeys } from '../../.storybook/keyboard.ts';
 import {
   holdPress,
+  pointAt,
   pointerAway,
   pointerOver,
 } from '../../.storybook/pointer.ts';
@@ -705,15 +706,14 @@ export const PendingBlocksImplicitSubmission: Story = {
   ),
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
-    const { userEvent: realInput } = await import('vitest/browser');
 
     canvas.getByRole('textbox', { name: 'Ready label' }).focus();
-    await realInput.keyboard('{Enter}');
+    await pressKeys('{Enter}');
     await expect(submitForm).toHaveBeenCalledTimes(1);
     await expect(submitForm).toHaveBeenCalledWith('ready');
 
     canvas.getByRole('textbox', { name: 'Pending label' }).focus();
-    await realInput.keyboard('{Enter}');
+    await pressKeys('{Enter}');
     await expect(submitForm).toHaveBeenCalledTimes(1);
   },
 };
@@ -895,13 +895,7 @@ export const BlockedButtonsIgnorePointer: Story = {
       await wait();
       await expect(look(button), `${name} on hover`).toEqual(rest);
 
-      const box = button.getBoundingClientRect();
-      const frame = window.frameElement?.getBoundingClientRect();
-      const scale = frame ? frame.width / window.innerWidth : 1;
-      const point = {
-        x: (frame?.left ?? 0) + (box.left + box.width / 2) * scale,
-        y: (frame?.top ?? 0) + (box.top + box.height / 2) * scale,
-      };
+      const point = pointAt(button);
       const input = (type: 'mousePressed' | 'mouseReleased') =>
         cdp().send('Input.dispatchMouseEvent', {
           type,
@@ -1276,6 +1270,40 @@ export const DisabledChildHandler: Story = {
     await expect(canvas.getByLabelText('Child activations')).toHaveTextContent(
       '0'
     );
+  },
+};
+
+// A pending link Button stays in the tab order, as a pending native Button
+// does, and its press does nothing.
+export const PendingAsChildStaysFocusable: Story = {
+  render: function PendingAsChildExample() {
+    const [count, setCount] = React.useState(0);
+    return (
+      <>
+        <Button asChild loading>
+          <a
+            href="#pending"
+            onClick={() => setCount((value) => value + 1)}
+            onKeyDown={() => setCount((value) => value + 1)}
+          >
+            Saving
+          </a>
+        </Button>
+        <output aria-label="Activations">{count}</output>
+      </>
+    );
+  },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const link = canvas.getByRole('link');
+    await expect(link).toHaveAttribute('aria-disabled', 'true');
+    await expect(link).not.toHaveAttribute('tabindex', '-1');
+    await userEvent.tab();
+    await expect(link).toHaveFocus();
+    await pressKeys('{Enter}');
+    await userEvent.click(link);
+    await expect(link).toHaveFocus();
+    await expect(canvas.getByLabelText('Activations')).toHaveTextContent('0');
   },
 };
 

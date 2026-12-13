@@ -6,7 +6,7 @@ import { cva, type VariantProps } from 'class-variance-authority';
 
 import { cn } from '../../lib/cn.ts';
 import { Button, type ButtonProps } from '../button/button.tsx';
-import { Input, type InputProps } from '../input/input.tsx';
+import { Input, type InputProps, monoTextProps } from '../input/input.tsx';
 
 type InputGroupVariant = NonNullable<InputProps['variant']>;
 type InputGroupSize = NonNullable<InputProps['size']>;
@@ -28,6 +28,8 @@ const controlClasses =
 // The first line of a textarea centres in a field-height row, like an input.
 const textareaClasses =
   'nx:field-input nx:[flex:1_1_96px] nx:[min-width:96px] nx:[min-height:64px] nx:[margin:0] nx:[padding-inline:0] nx:[padding-block:calc((var(--nx-field-height)-2*var(--nx-borderwidth-default)-1lh)/2)] nx:[border:0] nx:[background:transparent] nx:[color:inherit] nx:[font:inherit] nx:[cursor:inherit] nx:resize-y';
+
+const textClasses = 'nx:flex nx:items-center nx:[gap:8px]';
 
 // A press anywhere on the group focuses its control, so it shows the text
 // cursor.
@@ -191,7 +193,7 @@ function InputGroupText({ className, ...props }: InputGroupTextProps) {
   return (
     <span
       data-slot="input-group-text"
-      className={cn('nx:flex nx:items-center nx:[gap:8px]', className)}
+      className={cn(textClasses, className)}
       {...props}
     />
   );
@@ -264,6 +266,7 @@ function InputGroupTextarea({
       data-size={size}
       className={cn(textareaClasses, className)}
       onKeyDown={submitOnModifierEnter}
+      {...(variant === 'mono' && monoTextProps)}
       {...props}
     />
   );

@@ -29,6 +29,13 @@ const inputVariants = cva(`nx:field nx:field-input ${fileClasses}`, {
   defaultVariants: { variant: 'bordered', size: 'default' },
 });
 
+// A mono field holds identifiers, so the browser's text help stays off.
+const monoTextProps = {
+  spellCheck: false,
+  autoCapitalize: 'off',
+  autoCorrect: 'off',
+} as const;
+
 type InputProps = Omit<React.ComponentProps<'input'>, 'size'> & {
   variant?: 'bordered' | 'borderless' | 'ghost' | 'mono';
   size?: 'sm' | 'default' | 'lg';
@@ -56,9 +63,10 @@ function Input({
       data-size={size}
       className={cn(inputVariants({ variant, size }), className)}
       onKeyDown={submitOnce}
+      {...(variant === 'mono' && monoTextProps)}
       {...props}
     />
   );
 }
 
-export { Input, type InputProps, inputVariants };
+export { Input, type InputProps, inputVariants, monoTextProps };

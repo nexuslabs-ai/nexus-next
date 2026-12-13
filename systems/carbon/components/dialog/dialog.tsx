@@ -233,8 +233,6 @@ function DialogContent({
       <DialogPrimitive.Content
         data-slot="dialog-content"
         data-entering=""
-        data-variant="default"
-        data-orientation="horizontal"
         data-size={size}
         className={cn(partClasses.content, sizeClasses[size], className)}
         ref={panelRef}
@@ -279,7 +277,6 @@ function DialogHeader({
   return (
     <div
       data-slot="dialog-header"
-      data-variant="default"
       className={cn(partClasses.header, className)}
       {...props}
     >
@@ -401,7 +398,6 @@ function DialogFooter({
   return (
     <div
       data-slot="dialog-footer"
-      data-orientation="horizontal"
       className={cn(partClasses.footer, className)}
       {...props}
     >

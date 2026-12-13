@@ -1,10 +1,11 @@
 import * as React from 'react';
 
-import type { Decorator, Meta, StoryObj } from '@storybook/react-vite';
+import type { Meta, StoryObj } from '@storybook/react-vite';
 import { expect, fn, userEvent, waitFor, within } from 'storybook/test';
 
 import { pressKeys } from '../../.storybook/keyboard.ts';
 import { pointerAway, pointerOver } from '../../.storybook/pointer.ts';
+import { scopeColor, settledScope } from '../../.storybook/scope-colors.tsx';
 import { SystemScope } from '../../scope/scope.tsx';
 
 import { Input } from './input.tsx';
@@ -55,17 +56,6 @@ const errorMessageClasses =
   'nx:m-0 nx:[font:var(--nx-typography-font-caption)] nx:[letter-spacing:var(--nx-typography-letterspacing-caption)] nx:[color:var(--nx-color-error-subtle-foreground)]';
 const labelClasses = 'nx:[font:var(--nx-typography-font-label)]';
 
-/** Reduce motion settles each state at once, so a play reads its final look. */
-const settledScope: Decorator = (Story) => (
-  <SystemScope
-    mode="dark"
-    preferences={{ reduceMotion: true }}
-    className="nx:p-6"
-  >
-    <Story />
-  </SystemScope>
-);
-
 /** The painted field: what a state changes. */
 function fieldLook(element: Element) {
   const style = getComputedStyle(element);
@@ -74,17 +64,6 @@ function fieldLook(element: Element) {
     edge: style.borderTopColor,
     text: style.color,
   };
-}
-
-/** A color token from the element's scope, as the browser computes it. */
-function scopeColor(element: Element, name: string) {
-  const scope = element.closest('[data-nx-scope]') as HTMLElement;
-  const probe = document.createElement('span');
-  probe.style.color = getComputedStyle(scope).getPropertyValue(name);
-  scope.append(probe);
-  const color = getComputedStyle(probe).color;
-  probe.remove();
-  return color;
 }
 
 const transparent = 'rgba(0, 0, 0, 0)';
@@ -179,6 +158,33 @@ export const Mono: Story = {
     await expect(style.borderTopColor).toBe(
       scopeColor(input, '--nx-color-control-border')
     );
+  },
+};
+
+// A mono field holds identifiers, so the browser's spelling help stays off.
+// A caller's own prop wins.
+export const MonoTurnsOffTextHelp: Story = {
+  render: () => (
+    <div className="nx:grid nx:gap-2">
+      <Input variant="mono" aria-label="Mono" />
+      <Input variant="bordered" aria-label="Bordered" />
+      <Input variant="mono" spellCheck aria-label="Mono checked" />
+    </div>
+  ),
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const mono = canvas.getByRole('textbox', { name: 'Mono' });
+    await expect(mono).toHaveAttribute('spellcheck', 'false');
+    await expect(mono).toHaveAttribute('autocapitalize', 'off');
+    await expect(mono).toHaveAttribute('autocorrect', 'off');
+
+    const bordered = canvas.getByRole('textbox', { name: 'Bordered' });
+    for (const name of ['spellcheck', 'autocapitalize', 'autocorrect']) {
+      await expect(bordered).not.toHaveAttribute(name);
+    }
+
+    const checked = canvas.getByRole('textbox', { name: 'Mono checked' });
+    await expect(checked).toHaveAttribute('spellcheck', 'true');
   },
 };
 

@@ -156,7 +156,7 @@ function ButtonContent({
 /**
  * Triggers an action. Renders a native `<button>`, or the child element with `asChild`.
  * A non-button child ignores `disabled`, so Button sets `aria-disabled` and removes it from the tab order.
- * A pending button stays focusable with `aria-disabled`, so a focused Save keeps focus.
+ * A pending button, slotted or not, stays focusable with `aria-disabled`, so a focused Save keeps focus.
  */
 function Button({
   asChild = false,
@@ -177,8 +177,9 @@ function Button({
   ...props
 }: ButtonProps) {
   const iconOnly = isIconButtonSize(size);
-  const blocked =
-    disabled || loading || ariaDisabled === true || ariaDisabled === 'true';
+  const disabledByCaller =
+    disabled || ariaDisabled === true || ariaDisabled === 'true';
+  const blocked = disabledByCaller || loading;
 
   // Capture guards also protect slotted anchors and child handlers without CSS.
   function handleClickCapture(event: React.MouseEvent<HTMLButtonElement>) {
@@ -231,7 +232,7 @@ function Button({
         {...props}
         onClickCapture={handleClickCapture}
         onKeyDownCapture={handleKeyDownCapture}
-        tabIndex={blocked ? -1 : tabIndex}
+        tabIndex={disabledByCaller ? -1 : tabIndex}
       >
         {child}
       </Slot>

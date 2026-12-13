@@ -2,6 +2,7 @@ import type { Meta, StoryObj } from '@storybook/react-vite';
 import { expect, fn, userEvent, waitFor, within } from 'storybook/test';
 
 import { animationNamed } from '../.storybook/animations.ts';
+import { clickAtCentre } from '../.storybook/pointer.ts';
 
 import { Gallery } from './gallery.tsx';
 import { fixtureRuns, type Run } from './runs.ts';
@@ -515,6 +516,45 @@ export const DiscardNeedsDecision: Story = {
   },
 };
 
+/**
+ * The footer swaps between Cancel and Save and Keep editing and Discard. A real
+ * press on each swapped button does what its own label says, and nothing else.
+ */
+export const DiscardPromptTakesRealPresses: Story = {
+  play: async ({ canvasElement }) => {
+    await expect(runRows(canvasElement)).toHaveLength(6);
+    const { open, dialog, field } = await editLabel(
+      canvasElement,
+      'run-e1f272',
+      'Cache warm-up v3'
+    );
+    const prompt = () =>
+      within(dialog).queryByRole('group', { name: 'Discard your changes?' });
+
+    await userEvent.keyboard('{Escape}');
+    await expect(prompt()).toBeVisible();
+    await clickAtCentre(
+      within(dialog).getByRole('button', { name: 'Keep editing' })
+    );
+    await waitFor(() => expect(prompt()).toBeNull());
+    await expect(dialog).toHaveAttribute('data-state', 'open');
+    await expect(field).toHaveValue('Cache warm-up v3');
+    await expect(onSaveLabel).not.toHaveBeenCalled();
+
+    await userEvent.keyboard('{Escape}');
+    await expect(prompt()).toBeVisible();
+    await clickAtCentre(
+      within(dialog).getByRole('button', { name: 'Discard' })
+    );
+    await waitFor(() => expect(dialog).not.toBeInTheDocument());
+    await expect(onSaveLabel).not.toHaveBeenCalled();
+    await expect(runRows(canvasElement)[5]).not.toHaveTextContent(
+      'Cache warm-up v3'
+    );
+    await waitFor(() => expect(open).toHaveFocus());
+  },
+};
+
 /** Enter in the field while the discard prompt shows saves, and the same status line announces it. */
 export const SaveFromDiscardPrompt: Story = {
   play: async ({ canvasElement }) => {
@@ -839,7 +879,7 @@ export const ScreenOptionsToggle: Story = {
 /** The gallery's one text option doubles the text, and a second press restores it. */
 export const GalleryTextSizeToggle: Story = {
   parameters: { systemScope: false },
-  render: () => <Gallery mode="dark" />,
+  render: () => <Gallery mode="dark" textSize="100" />,
   play: async ({ canvasElement }) => {
     const header = within(
       within(canvasElement).getByRole('heading', { level: 1 })

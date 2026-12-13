@@ -1,9 +1,14 @@
 import * as React from 'react';
 
-import type { Decorator, Meta, StoryObj } from '@storybook/react-vite';
+import type { Meta, StoryObj } from '@storybook/react-vite';
 import { expect, fn, userEvent, waitFor, within } from 'storybook/test';
 
-import { pointerAway, pointerOver } from '../../.storybook/pointer.ts';
+import {
+  pointerAway,
+  pointerClick,
+  pointerOver,
+} from '../../.storybook/pointer.ts';
+import { scopeColor, settledScope } from '../../.storybook/scope-colors.tsx';
 import { SystemScope } from '../../scope/scope.tsx';
 import { Dialog, DialogBody, DialogContent } from '../dialog/dialog.tsx';
 
@@ -85,17 +90,6 @@ type Story = StoryObj<typeof meta>;
 const captionClasses =
   'nx:m-0 nx:[font:var(--nx-typography-font-caption)] nx:[letter-spacing:var(--nx-typography-letterspacing-caption)] nx:[color:var(--nx-color-muted-foreground)]';
 
-/** Reduce motion settles each state at once, so a play reads its final look. */
-const settledScope: Decorator = (Story) => (
-  <SystemScope
-    mode="dark"
-    preferences={{ reduceMotion: true }}
-    className="nx:p-6"
-  >
-    <Story />
-  </SystemScope>
-);
-
 /** The painted shell: what a state changes. */
 function shellLook(element: Element) {
   const style = getComputedStyle(element);
@@ -104,17 +98,6 @@ function shellLook(element: Element) {
     edge: style.borderTopColor,
     text: style.color,
   };
-}
-
-/** A color token from the element's scope, as the browser computes it. */
-function scopeColor(element: Element, name: string) {
-  const scope = element.closest('[data-nx-scope]') as HTMLElement;
-  const probe = document.createElement('span');
-  probe.style.color = getComputedStyle(scope).getPropertyValue(name);
-  scope.append(probe);
-  const color = getComputedStyle(probe).color;
-  probe.remove();
-  return color;
 }
 
 function groupOf(element: Element) {
@@ -706,6 +689,37 @@ export const ClickInteraction: Story = {
   },
 };
 
+// A mono group holds identifiers, so its text controls turn the browser's
+// spelling help off. A bordered group leaves it alone.
+export const MonoTurnsOffTextHelp: Story = {
+  render: () => (
+    <div className="nx:grid nx:gap-2">
+      <InputGroup variant="mono">
+        <InputGroupInput aria-label="Mono input" />
+      </InputGroup>
+      <InputGroup variant="mono">
+        <InputGroupTextarea aria-label="Mono area" />
+      </InputGroup>
+      <InputGroup>
+        <InputGroupInput aria-label="Bordered input" />
+      </InputGroup>
+    </div>
+  ),
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    for (const name of ['Mono input', 'Mono area']) {
+      const control = canvas.getByRole('textbox', { name });
+      await expect(control, name).toHaveAttribute('spellcheck', 'false');
+      await expect(control, name).toHaveAttribute('autocapitalize', 'off');
+      await expect(control, name).toHaveAttribute('autocorrect', 'off');
+    }
+    const bordered = canvas.getByRole('textbox', { name: 'Bordered input' });
+    for (const name of ['spellcheck', 'autocapitalize', 'autocorrect']) {
+      await expect(bordered).not.toHaveAttribute(name);
+    }
+  },
+};
+
 export const KeyboardInteraction: Story = {
   render: () => (
     <InputGroup>
@@ -719,8 +733,10 @@ export const KeyboardInteraction: Story = {
     const input = within(canvasElement).getByRole('textbox', {
       name: 'Search',
     });
-    await userEvent.type(input, 'carbon');
-    await expect(input).toHaveValue('carbon');
+    await userEvent.tab();
+    await expect(input).toHaveFocus();
+    await userEvent.keyboard('warehouse');
+    await expect(input).toHaveValue('warehouse');
   },
 };
 
@@ -770,7 +786,6 @@ export const PressingAddonFocusesControl: Story = {
     const canvas = within(canvasElement);
     const input = canvas.getByRole('textbox', { name: 'Host' });
     const group = groupOf(input) as HTMLElement;
-    const { userEvent: realInput } = await import('vitest/browser');
     // Real presses: the prefix, the icon, and the group's padding at its
     // corner, clear of the input.
     const presses = [
@@ -780,7 +795,7 @@ export const PressingAddonFocusesControl: Story = {
     ];
     for (const { part, position } of presses) {
       input.blur();
-      await realInput.click(part, { position });
+      await pointerClick(part, position);
       await expect(input, part.tagName).toHaveFocus();
     }
     await expect(getComputedStyle(group).cursor).toBe('text');
@@ -825,14 +840,13 @@ export const AddonFocusesControlInDialog: Story = {
     await waitFor(() => expect(body).toHaveAttribute('tabindex', '0'));
     const input = within(dialog).getByRole('textbox', { name: 'Host' });
     const group = groupOf(input) as HTMLElement;
-    const { userEvent: realInput } = await import('vitest/browser');
     const presses = [
       { part: within(dialog).getByText('https://'), position: undefined },
       { part: group, position: { x: 2, y: 2 } },
     ];
     for (const { part, position } of presses) {
       input.blur();
-      await realInput.click(part, { position });
+      await pointerClick(part, position);
       await expect(input, part.tagName).toHaveFocus();
     }
   },
@@ -1065,7 +1079,7 @@ function DisabledReplyForm() {
 
 // Ctrl or Meta plus Enter presses the form's submit Button. A natively
 // disabled one ignores the press, so the form does not submit.
-export const ModifierEnterSkipsDisabledSubmit: Story = {
+export const ModifierEnterWithDisabledSubmitSendsNothing: Story = {
   beforeEach: () => {
     postReply.mockClear();
   },

@@ -73,9 +73,13 @@ const pairList: readonly Pair<ColorToken>[] = [
     edge('focus-default', bg),
     edge('error-border', bg),
   ]),
-  // An InputGroup button's outline inside the shell, the invalid edge on the
-  // invalid field's own fill, and the pending arc on the pending fill.
+  // An InputGroup button's outline inside the shell, which rests on the field
+  // fill, turns to the hover fill on hover and to the invalid fill when invalid.
+  // Then the invalid edge on the invalid field's own fill, and the pending arc
+  // on the pending fill.
   edge('focus-default', 'control-background'),
+  edge('focus-default', 'background-hover'),
+  edge('focus-default', 'error-subtle'),
   edge('error-border', 'error-subtle'),
   edge('muted-foreground', 'muted'),
 ];

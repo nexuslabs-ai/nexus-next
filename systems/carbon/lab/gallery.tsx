@@ -65,12 +65,6 @@ const modeTitleClass =
 const sectionTitleClass =
   'nx:[margin:0] nx:[font:var(--nx-typography-font-label)]';
 
-/** The `?text=200` query sets the starting text size so a script needs no clicks. */
-function initialTextSize(): TextSize {
-  const value = new URLSearchParams(window.location.search).get('text');
-  return value === '200' ? '200' : '100';
-}
-
 function Section({
   title,
   children,
@@ -467,8 +461,14 @@ function ModePanel({
 }
 
 /** Every component, variant, size and state, dark first and light second. */
-export function Gallery({ mode }: { mode: 'light' | 'dark' }) {
-  const [textSize, setTextSize] = useState<TextSize>(initialTextSize);
+export function Gallery({
+  mode,
+  textSize: startingTextSize,
+}: {
+  mode: 'light' | 'dark';
+  textSize: TextSize;
+}) {
+  const [textSize, setTextSize] = useState<TextSize>(startingTextSize);
 
   function toggleTextSize() {
     setTextSize((size) => (size === '200' ? '100' : '200'));

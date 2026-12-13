@@ -3,6 +3,7 @@ import * as React from 'react';
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import { expect, userEvent, within } from 'storybook/test';
 
+import { resolvedColor } from '../../.storybook/scope-colors.tsx';
 import { chWidth, lineWidths } from '../../.storybook/text-metrics.ts';
 import { Button } from '../button/button.tsx';
 import { Input } from '../input/input.tsx';
@@ -623,11 +624,7 @@ export const PanelHeaderUsesSurface: Story = {
     await expect(fillOf(slot(panel, 'card-footer'))).toBe(container);
 
     const scope = panel.closest('[data-nx-scope]') as HTMLElement;
-    const probe = document.createElement('div');
-    probe.style.background = 'var(--nx-color-muted)';
-    scope.appendChild(probe);
-    const muted = fillOf(probe);
-    probe.remove();
+    const muted = resolvedColor(scope, 'var(--nx-color-muted)');
     await expect(fillOf(slot(panel, 'card-content'))).toBe(muted);
     await expect(muted).not.toBe(container);
   },
