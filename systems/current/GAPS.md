@@ -9,12 +9,12 @@ gaps under their own headings.
 
 What changes the look, in one screen. Details are in the sections below.
 
-| Group                             | What                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                        | Where                                                                                                                                                                                                                                                                   |
-| --------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Colors the fixer moved            | Every generated color at least 0.02 (OKLab) from where it started, per brand and mode. Cyan starts at the recipe value, so its rows also show the four rules that land 0.025–0.03 from it: light focus, light link, dark hover and dark link. The other brands start at their rule's value. Generated by `generate.mjs`; `check` fails when it is stale.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                    | Block below, [Contrast pairs](#contrast-pairs)                                                                                                                                                                                                                          |
-| Dropped brand colors              | None. Cyan, navy, blue and violet pass every APCA pair, WCAG AA for every text pair and every state ladder in both modes.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                   | [Brand list](#brand-list), [States](#states)                                                                                                                                                                                                                            |
-| Invented parts and values         | The brands navy `#1e3a8a`, blue `#2563eb` and violet `#7c3aed` beside the recipe's cyan, and `chosenBrand = 'cyan'`. The new color name `control-border` (the recipe's `control-edge`). The link inks `primary-subtle-foreground-hover` and `-active` and the error fills `error-subtle-hover` and `-active`, which have no recipe value. Dark action fills and the dark link sit at fixed ramp lightness, so every brand gets a light fill with dark text in dark mode. Three values: `--nx-z-index-modal` `50`, `--nx-motion-duration-spin` `900ms`, `--nx-pending-stroke` `2px`. No recipe color is deliberately replaced (`DEVIATIONS` is empty). DM Sans as its Latin subset at 400 and 600, from `@fontsource/dm-sans` 5.3.1. A three-quarter ring for the pending arc, the `not-allowed` and `progress` cursors, and `muted-foreground` placeholders. The link Button keeps its size's height and padding, and its underline thicknesses read the border-width steps. Button labels break long words (`overflow-wrap: anywhere`), and only `icon-sm` carries the 44px hit area. InputGroup's action height (the field less its edge and 4px above and below: 30, 38 and 46px), its `default` variant, a prefix or glyph at the field's text inset, a bare text control in place of Input, and a 6rem input basis that wraps the action to a second row before the input drops under 96px. Dialog's 1px `border-default` panel line in both modes, its 16px body gap, no line under its header, its close action centered on the title row with the glyph on the 24px inset, its header meta under the description below a 480px panel, and Button's default size for footer actions. The proving screen's courses and original art, its 240px sidebar and Course menu Dialog below 768px, a lesson strip that wraps as a row from 480px, the progress markers (success wash for completed, a 2px link-ink ring for the active lesson), a radio-group lesson choice with the current lesson checked, the success and error messages, and a discard choice inside the goal Dialog. Round 1 polish adds: an 8px (`--nx-spacing-2`) gap from a Card or Dialog title to its description; header actions, the close action and header meta centered on the title's first line, with `CardAction` one title line tall; a Card action pull of 12px from the small icon size; balanced wrapping for titles and the lab's page headings; lesson text that keeps 6em beside its marker or wraps under it; a course list of 20rem columns; the outline variant for the chosen lesson and the lab's pressed toggles; lessons that fill a column list; card actions stacked at full width below 480px; field errors that start with a 16px alert glyph; and the gallery's media stand-in in `background-active`. The title's line height is its own variable, `--nx-typography-line-height-title`. | [Color rules](#color-rules), [Token names](#token-names), [Recipe and floor conflicts](#recipe-and-floor-conflicts), [Styles](#styles), [Button](#button), [InputGroup](#inputgroup), [Dialog](#dialog), [Proving flow](#proving-flow), [Polish rounds](#polish-rounds) |
-| Recipe items not met or left open | The recipe's own colors miss APCA on 17 pairs (5 light, 12 dark) and pass WCAG AA on all. The fixer repairs them; the block lists what moved. Visual comparison against the reference lock (not done). The real-phone check (not done). In emulated forced colors a focused grouped field draws two outlines, the group's and the control's. The lab check measures both on all 32 grouped stops and fails if the group's is missing. The control's is kept by R7. Three questions from round 1: the mono field falls back to Courier in Chromium, the approved 9pt DM Sans cut serves every size up to the 32px title, and the InputGroup action's corners are not concentric with the field's.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                            | [Contrast pairs](#contrast-pairs), [Open items](#open-items)                                                                                                                                                                                                            |
+| Group                             | What                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                               | Where                                                                                                                                                                                                                                                                   |
+| --------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Colors the fixer moved            | Every generated color at least 0.02 (OKLab) from where it started, per brand and mode. Cyan starts at the recipe value, so its rows also show the four rules that land 0.025–0.03 from it: light focus, light link, dark hover and dark link. The other brands start at their rule's value. Generated by `generate.mjs`; `check` fails when it is stale.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                           | Block below, [Contrast pairs](#contrast-pairs)                                                                                                                                                                                                                          |
+| Dropped brand colors              | None. Cyan, navy, blue and violet pass every APCA pair, WCAG AA for every text pair and every state ladder in both modes.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                          | [Brand list](#brand-list), [States](#states)                                                                                                                                                                                                                            |
+| Invented parts and values         | The brands navy `#1e3a8a`, blue `#2563eb` and violet `#7c3aed` beside the recipe's cyan, and `chosenBrand = 'cyan'`. The new color name `control-border` (the recipe's `control-edge`). The link inks `primary-subtle-foreground-hover` and `-active` and the error fills `error-subtle-hover` and `-active`, which have no recipe value. Dark action fills and the dark link sit at fixed ramp lightness, so every brand gets a light fill with dark text in dark mode. Three values: `--nx-z-index-modal` `50`, `--nx-motion-duration-spin` `900ms`, `--nx-pending-stroke` `2px`. No recipe color is deliberately replaced (`DEVIATIONS` is empty). DM Sans as its Latin subset at 400 and 600, from `@fontsource/dm-sans` 5.3.1. A three-quarter ring for the pending arc, the `not-allowed` and `progress` cursors, and `muted-foreground` placeholders. The link Button keeps its size's height and padding, and its underline thicknesses read the border-width steps. Button labels break long words (`overflow-wrap: anywhere`), and only `icon-sm` carries the 44px hit area. InputGroup's action height (the field less its edge and 4px above and below: 30, 38 and 46px), its `default` variant, a prefix or glyph at the field's text inset, a bare text control in place of Input, and a 6rem input basis that wraps the action to a second row before the input drops under 96px. Dialog's 1px `border-default` panel line in both modes, its 16px body gap, no line under its header, its close action centered on the title row with the glyph on the 24px inset, its header meta under the description below a 480px panel, and Button's default size for footer actions. The proving screen's courses and original art, its 240px sidebar and Course menu Dialog below 768px, a lesson strip that wraps as a row from 480px, the progress markers (success wash for completed, a 2px link-ink ring for the active lesson), a radio-group lesson choice with the current lesson checked, the success and error messages, and a discard choice inside the goal Dialog. Round 1 polish adds: an 8px (`--nx-spacing-2`) gap from a Card or Dialog title to its description; header actions, the close action and header meta centered on the title's first line, with `CardAction` one title line tall; a Card action pull of 12px from the small icon size; balanced wrapping for titles and the lab's page headings; lesson text that keeps 6em beside its marker or wraps under it; a course list of 20rem columns; the outline variant for the chosen lesson and the lab's pressed toggles; lessons that fill a column list; card actions stacked at full width below 480px; field errors that start with a 16px alert glyph; and the gallery's media stand-in in `background-active`. The title's line height is its own variable, `--nx-typography-line-height-title`. Round 2 polish adds: a 160ms hold (the state duration, no new value) before the pending arc and the screen's saving status show; Card actions that grow the header when taller than a small control; a Dialog header of three columns whose title keeps 12ch and whose description spans the header; jobs for every Button and Card variant, with `error` and `dashed` invented; product copy, size cells and pending twins in the gallery; and single Dark and 200% text lab toggles. | [Color rules](#color-rules), [Token names](#token-names), [Recipe and floor conflicts](#recipe-and-floor-conflicts), [Styles](#styles), [Button](#button), [InputGroup](#inputgroup), [Dialog](#dialog), [Proving flow](#proving-flow), [Polish rounds](#polish-rounds) |
+| Recipe items not met or left open | The recipe's own colors miss APCA on 17 pairs (5 light, 12 dark) and pass WCAG AA on all. The fixer repairs them; the block lists what moved. Visual comparison against the reference lock (not done). The real-phone check (not done). In emulated forced colors a focused grouped field draws two outlines, the group's and the control's. The lab check measures both on all 32 grouped stops and fails if the group's is missing. The control's is kept by R7. Three questions from round 1: the mono field falls back to Courier in Chromium, the approved 9pt DM Sans cut serves every size up to the 32px title, and the InputGroup action's corners are not concentric with the field's. Round 2: a composing Escape and Ctrl or Meta with Enter are checked with synthetic events only, not a real IME.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                   | [Contrast pairs](#contrast-pairs), [Open items](#open-items)                                                                                                                                                                                                            |
 
 <!-- fixer-moves:start -->
 
@@ -441,7 +441,8 @@ names a place where a block departs from the recipe or from Sodium.
   a disabled link keeps its 1px underline. The recipe gives one disabled
   treatment, so Sodium's `-fill-disabled` and `-edge-disabled` slots are gone.
 - **Cursors.** The recipe names no cursor. The disabled-or-pending rule sets
-  `not-allowed`, and `progress` while pending, as Sodium does.
+  `not-allowed`, and `progress` while pending, as Sodium does. The
+  pointer-cursor preference leaves both alone (see Scope, "Pointer cursors").
 - **No light, wash or press scale.** The recipe rejects gradients, glows and a
   press scale. Sodium's `light` utility, `--nx-light`, `--nx-wash` and the
   registered `@property` are gone, and nothing moves on press.
@@ -466,9 +467,25 @@ names a place where a block departs from the recipe or from Sodium.
 - **Pending arc.** The recipe asks for a centered 16px arc and gives no shape.
   `pending-arc` is a three-quarter ring: a `--nx-pending-stroke` (2px) border in
   the text color with its inline-end side transparent. It turns once per
-  `--nx-motion-duration-spin` (900ms) on a linear curve. Its play state reads
-  `--nx-preference-animation-play-state`, so the reduced-motion preference stops
-  it. The ring does not center itself. The Button places it.
+  `--nx-motion-duration-spin` (900ms) on a linear curve. Its turn's play state
+  reads `--nx-preference-animation-play-state`, so the reduced-motion
+  preference stops it. The ring does not center itself. The Button places it.
+- **Pending hold.** The recipe says pending replaces the content and gives no
+  timing. Showing the arc in the same frame made a save that answered in under
+  160ms blink it. Pending now holds the label for the state duration
+  (`--nx-motion-duration-fast`, 160ms) before the arc replaces it. The arc and
+  the new `pending-label` utility each take a 0ms step after that delay,
+  filled both ways, with `nx-fade-in` and `nx-fade-out` from `dialog.css`. No
+  new duration. The disabled look and the click block apply at once. The
+  reduced-motion preference zeroes durations, not delays, so the hold stays,
+  as R14 decides for every system: it guards against a flash, it is not
+  motion. The arc's play state is two values, the preference's for the turn
+  and `running` for the step. One value would pause the step too, and under
+  reduced motion the arc would never appear. `PendingHoldsLabelFirst` steps the
+  paused motions to 100ms and 200ms. `ReducedMotionStopsArc` checks the two
+  play states, lets the steps finish on their own, then steps them and finds
+  the arc hidden, then shown and not turning. From the round 2 audit
+  (emil-interaction-details, emil-animate), Ledger `9b655d91` and `3d20478b`.
 - **Hit area.** The recipe asks for 44px hit areas on compact icon actions.
   `hit-area` adds a `::after` centered on the control, as large as the control
   and at least `--nx-target-size-min` (44px) each way. The control must be
@@ -485,7 +502,9 @@ names a place where a block departs from the recipe or from Sodium.
 - **Field precedence.** Hover, focus, invalid, read-only, disabled: each later
   rule wins. The focus, invalid, read-only and disabled rules share one
   specificity, so their order decides. Hover skips a field that is focused,
-  read-only, invalid or disabled, or holds a text control that is. Invalid with
+  read-only, invalid or disabled, or holds a text control that is. It also
+  skips a field that holds a hovered button, so an InputGroup action shows its
+  own hover on the resting field (see InputGroup, "Action hover"). Invalid with
   focus needs no rule of its own. Invalid replaces the fill and edge, and the
   focus outline stays, because only the focus rule sets it. Read-only sets only
   the fill. So a focused read-only field keeps the focus edge and outline, and
@@ -527,6 +546,16 @@ names a place where a block departs from the recipe or from Sodium.
   duration, so the exit takes 200ms like the entry. Sodium's exit was faster.
   The keyframes move the panel with `transform`, which composes with a
   `translate` that centers it.
+- **A closing panel takes no clicks.** A closed panel stays mounted for its
+  200ms exit, and Radix sets an inline `pointer-events: auto` on it. A click on
+  Save during that exit still ran it after Cancel, though the recipe says
+  ordinary dismissal must not submit. `dialog-presence` sets
+  `pointer-events: none` on a closed panel, marked important to win over the
+  inline style, so the click passes through. `ClosingPanelTakesNoClicks` holds
+  the exit after Cancel and clicks Save's center with the real pointer. Keys
+  during the exit are round 3's. From the round 2 audit
+  (emil-interaction-details, emil-forms-and-inputs), Ledger `d1128b72` and
+  `26e9b1b2`.
 - **Dialog handoff and nested stack.** Sodium's rules, as written: a panel that
   a modal above hides dims under a scrim-colored layer, and the scrim behind it
   draws nothing. A closing panel hidden by an opening one does not dim. Only the
@@ -548,7 +577,9 @@ names a place where a block departs from the recipe or from Sodium.
   `ui-monospace`, which needs no file, and Chromium draws Courier for it (see
   Open items).
 - **New names.** Utilities: `button-base`, `button-state`, `pending-arc`,
-  `hit-area`, `field`, `field-input`, `dialog-presence` and `scrim-presence`.
+  `pending-label`, `show-after-state`, `hit-area`, `field`, `field-input`,
+  `dialog-presence` and `scrim-presence`. Round 2 adds `pending-label` (Ledger's
+  name) and `show-after-state` (Carbon's).
   Keyframes: `nx-arc-spin`, `nx-dialog-in`, `nx-dialog-out`, `nx-fade-in` and
   `nx-fade-out`. Variables: the thirteen `--nx-button-*` slots, the four
   `--nx-field-*` slots, and `--nx-field-text` and `--nx-field-text-subtle`.
@@ -571,6 +602,16 @@ Three things differ.
   their text through their `1lh` floors.
 - **Scope text.** The scope carries `foreground` and
   `--nx-typography-font-body`, which is DM Sans at 1rem (16px by default).
+- **Pointer cursors.** The pointer-cursor preference matched every
+  `button:not(:disabled)` and every `a[href]`, and its layer wins over
+  `button-state`. A pending Button is no longer natively disabled (see Button,
+  "Pending focus"), so it showed the pointer, as did an `aria-disabled` Button
+  and a disabled link Button. The clauses now skip `[aria-disabled='true']`,
+  as the `role=button` clause already did. A pending Button keeps `progress`
+  and a disabled one, link or button, keeps `not-allowed`. The rule stays a
+  `:where([data-nx-scope] …)` preference rule. `PointerPreferenceSkipsBlocked`
+  checks each. From the round 2 audit (emil-interaction-details), Ledger
+  `04e1d265` and `8bd55628`, Carbon `8b911bb1`.
 - **Stories.** Stories that render a Button, an Input or a Dialog live with
   those components. Button geometry is in the Button stories (`SizeGeometry`,
   `GrowsWithTextSize`), Input geometry in the Input stories (`FixedGeometry`),
@@ -618,10 +659,45 @@ attributes and capture guards. Only its classes change. Each variant sets the
   and 56px sizes already meet the target. The recipe's "without overlap" is
   left to the layout: Buttons placed closer than 4px apart overlap their hit
   areas.
-- **Pending layout.** As Sodium: the label and icons stay in place at opacity
-  0, so the Button keeps its width and name, and the 16px arc sits centered
-  over them. `PendingWithStatus` shows the status text beside the Button. The
-  Button itself announces nothing.
+- **Pending layout.** As Sodium: the label and icons stay in place, so the
+  Button keeps its width and name. After the 160ms hold (see Styles, "Pending
+  hold") they turn to opacity 0 and the 16px arc shows centered over them.
+  `PendingWithStatus` shows the status text beside the Button. The Button
+  itself announces nothing.
+- **Pending focus.** The recipe asks for "native disabled semantics" and "an
+  explicit busy state". Sodium's `loading` set native `disabled`, so the
+  browser blurred a focused Save as it went pending. In the goal Dialog focus
+  fell to the page, and the next Tab left the dialog through a Radix focus
+  guard. `disabled` keeps native `disabled`. `loading` now sets
+  `aria-disabled` and `aria-busy` only, the explicit busy state. A pending
+  Button keeps focus and its place in the tab order. The capture guards
+  cancel its click, Enter and Space, and the click a form's implicit
+  submission sends it. The look is unchanged: the disabled-or-pending rule
+  matches `aria-disabled` and `aria-busy`. `PendingTransition` and Lab/Screen
+  `KeyboardFlow` check focus two frames after the press, once the browser has
+  run its focus fixup, and that Tab stays in the dialog.
+  `PendingBlocksImplicitSubmit` presses Enter in a field whose form's submit
+  Button is pending, and nothing submits. From the round 2 audit
+  (emil-forms-and-inputs, emil-interaction-details), Ledger `04e1d265` and
+  `925e4709`.
+- **A held Enter activates once.** A held key repeats its keydown. Holding
+  Enter on Set learning goal opened the Dialog, and a repeat then submitted
+  the goal field. Holding it on the Course menu opened the menu, and a repeat
+  closed it from its close action. The capture guard cancels a repeated Enter
+  before any handler runs (R17). Space activates on release, so its repeats
+  already did nothing. `HeldEnterActivatesOnce` holds Enter for two repeats
+  and counts one click. Lab/Screen `HeldEnterOnTriggers` holds it on both
+  triggers. From the round 2 audit (emil-interaction-details,
+  emil-forms-and-inputs).
+- **Variant jobs.** The recipe lists eight variants and says what each looks
+  like, not when to use it. `destructive` and `error` both paint danger, and
+  `outline` and `dashed` differ only in edge style. The `variant` prop's
+  description gives each a line: its job, an example and when not to use it.
+  The recipe gives `error` and `dashed` no job, so these are invented: `error`
+  fixes or retries something already in error and never deletes, and `dashed`
+  adds an item to a list or fills an empty slot. `styles.test.ts` fails when a
+  variant has no line. From the round 2 audit (emil-design-system-review,
+  emil-component-design), Ledger `38e4c062`.
 - **Real pointer in stories.** Storybook's `userEvent` dispatches synthetic
   events, which never set `:hover` or `:active`. The state stories drive
   Vitest's real pointer and keyboard instead, so they run only in the test
@@ -652,6 +728,19 @@ attributes. Its classes change, and `mono` becomes a variant.
   Only height (40, 48, 56) and inset (14, 20, 24) change with size.
 - **Read-only.** `muted` fill with the normal text color, no hover change, and
   the field stays focusable. The focus edge and outline show once focused.
+- **Mono editing.** The recipe says mono changes only the editable text
+  family, which is about appearance. Mono is for IDs, but spellcheck stayed on,
+  so the browser could underline an ID, and a phone could capitalize or
+  correct it. A mono Input defaults `spellCheck` false, `autoCapitalize`
+  `none` and `autoCorrect` `off`, spread before the caller's props so a value
+  the caller passes wins. `Mono` checks the three, an override, and that
+  another variant keeps the browser's defaults. From the round 2 audit
+  (emil-forms-and-inputs), Ledger `4f2bba0f`.
+- **A held Enter submits once.** A held Enter repeats its keydown, and each
+  repeat submitted the form again. Input cancels a repeated Enter, then calls
+  the caller's `onKeyDown` (R17). `HeldEnterSubmitsOnce` holds Enter for two
+  repeats and counts one submit. From the round 2 audit
+  (emil-interaction-details, emil-forms-and-inputs).
 - **Label, hint and error.** Input stays a bare field. Stories and the lab
   compose a visible label, a hint and an error around it, linked with
   `aria-describedby`. The error names the correction. It starts with the alert
@@ -724,11 +813,66 @@ optional named action with a 4px inset) and the behavior, and no component.
   asks for 44px on standalone compact icon actions, and an action inside a field
   is not standalone. In a 40px field that area would reach past the edge.
 - **Action variant.** `InputGroupButton` takes Button's default, `default`
-  (cyan). Sodium's defaults to `ghost`. The field paints `background-hover`
-  whenever the pointer is over the group, its action included. That is also the
-  hover fill of the ghost, outline, dashed and secondary Buttons, so one of
-  those inside a hovered field shows no hover of its own. A ghost action still
-  suits quiet icon actions, such as Clear. Its hover is the field's.
+  (cyan). Sodium's defaults to `ghost`. A ghost action suits quiet icon
+  actions, such as Clear.
+- **Action hover.** The field painted `background-hover` whenever the pointer
+  was over the group, its action included. That is also the hover fill of the
+  ghost, outline, dashed and secondary Buttons, so one of those in a hovered
+  field showed no hover of its own. The field's hover rule now skips a field
+  that holds a hovered button. The action moves to `background-hover` on the
+  field's resting fill, and the field still lifts when the pointer is on the
+  input or an addon. `InGroupActionHover` hovers a ghost and a secondary
+  action in a light and a dark scope. From the round 2 audit
+  (emil-interaction-details), Ledger `7b7c8465`.
+- **A press focuses the control.** The recipe says text adornments are not
+  focusable. Only the inner control took a click, so a press on the
+  `https://` prefix, a glyph or the inset left focus on the page while the
+  hovered field looked ready. `InputGroup`'s `focusControl` `onMouseDown`
+  hands a press on decoration or the inset to the control and cancels it, so
+  focus never passes through the page. Then the caller's handler runs. A
+  press on an interactive element inside the group (a link, button, input,
+  select, textarea or `[tabindex]` element) stays with it. Ledger looks that
+  element up with `closest()` alone. Current also checks it is inside the
+  group, because a Dialog panel carries `tabindex="-1"`, and the bare lookup
+  found the panel and skipped every press in a Dialog. `AddonFocusesControl`
+  runs inside a `tabindex="-1"` element and fails with the bare lookup. A
+  disabled control ignores `focus()`, so a disabled group stays inert. The
+  group shows the text cursor and an action the arrow, and the disabled
+  `not-allowed` rules still win. jsx-a11y's
+  `no-noninteractive-element-interactions` is disabled inline for the one
+  handler, with the reason. `AddonControlKeepsItsPress` checks a select in an
+  addon keeps its press. From the round 2 audit (emil-forms-and-inputs),
+  Ledger `64c56a7d` and `cd228378`.
+- **A press keeps the field's focus.** The recipe gives actions their own
+  focus indication and says nothing of pointer presses. Pressing Copy moved
+  focus to it, so the field dropped its focus edge, outline and caret.
+  `InputGroupButton` cancels its `mousedown`, then calls the caller's handler.
+  The click still runs, and Tab still reaches the action.
+  `PressKeepsFieldFocus` clicks Copy with the real pointer. From the round 2
+  audit (emil-interaction-details), Ledger `64c56a7d`.
+- **Ctrl or Meta with Enter.** The recipe is silent. Enter in a textarea adds a
+  line, so nothing submitted its form without the pointer or tabbing to the
+  button. `InputGroupTextarea` submits on Enter with Ctrl or Meta held, with
+  no platform check. It submits as Enter in a one-line field does: it clicks
+  the form's first submit button. A disabled button ignores the click, and a
+  pending one's capture guard cancels it, so neither submits. A form with no
+  submit button submits through `requestSubmit()`. A bare `requestSubmit()`
+  never clicks a button, so it would submit past a pending or disabled Save.
+  An Enter that ends an input method's composition (`isComposing` or keyCode 229) is left alone. A held key repeats its keydown, and only the first press
+  submits. A repeat is still cancelled, so it adds no line. Then the caller's
+  `onKeyDown` runs. `TextareaSubmitsWithModEnter` checks both modifiers, a
+  plain Enter's new line, two repeats that submit once, a synthetic composing
+  keydown, and a pending, a disabled and a missing submit button. A real IME
+  is not checked (see Open items). From the round 2 audit
+  (emil-forms-and-inputs, emil-interaction-details), Ledger `64c56a7d`,
+  `745b8ce7` and `96bdc180`, Carbon `8b911bb1`.
+- **Mono editing and held Enter.** The group passes its variant to its bare
+  controls through a small context, `InputGroupVariantContext`, as Ledger's
+  does. In a mono group both controls take Input's mono editing attributes
+  (see Input). `InputGroupInput` cancels a repeated Enter, as Input does.
+  `Mono`, `MonoTextarea` and `HeldEnterSubmitsOnce` check them. From the round
+  2 audit (emil-forms-and-inputs, emil-interaction-details), Ledger
+  `4f2bba0f`.
 - **Glyphs.** The recipe's 16, 20 and 20px glyphs follow the field's size.
   `--nx-field-glyph` is `--nx-icon-size-sm`, `-md` or `-lg`, for glyphs in
   addons and in actions.
@@ -801,14 +945,27 @@ both with a 1px `border-default` edge, the 14px panel radius and no shadow.
   (108px at 200%), because the description takes a full row.
 - **First-line alignment.** The recipe places the title and its actions in the
   header and gives no alignment. The header aligns its items to the start.
-  `CardAction` is one title line tall (`--nx-typography-line-height-title`)
-  and centers its controls in it, so a 40px control centers on the title's
-  first line and reaches 7px past the box above and below without pushing the
-  next row down. A meta in the header pads its line to one title line, so it
-  centers there too. A wrapped title keeps its action beside the first line,
-  not between lines, at 100% and 200% text (`LongTitleWithAction`). The
-  alignment assumes a small control (`sm` or `icon-sm`), the size header
-  actions take.
+  `CardAction` takes negative block margins of half the difference between a
+  title line (`--nx-typography-line-height-title`) and a small control
+  (`max(--nx-control-height-sm, 1lh + 16px)`). A row of small controls then
+  takes one title line, so a 40px control centers on the title's first line
+  and reaches 7px past it above and below without pushing the next row down.
+  A meta in the header pads its line to one title line, so it centers there
+  too. A wrapped title keeps its action beside the first line, not between
+  lines, at 100% and 200% text (`LongTitleWithAction`).
+- **A taller action grows the header.** `CardAction` was one title line tall,
+  so a default-size action reached 3px into the description, and an action
+  that wrapped to two rows spilled both ways. Its height is now its content's.
+  A taller action keeps the small control's top and grows the header by what
+  it adds. Below 30rem it takes its own row with no negative margins, as
+  before. `TallHeaderActionGrows` checks a default-size action and a
+  two-row action at 100% and 200% text: no control meets the title, the
+  description or the card's edge. `HeaderHeight` is unchanged. From the round
+  2 audit (emil-component-design, emil-interaction-details).
+- **Variant jobs.** The `variant` prop's description gives `frame` and `panel`
+  each a job and says when not to use it. `styles.test.ts` checks both have a
+  line. From the round 2 audit (emil-design-system-review), Ledger
+  `38e4c062`.
 - **Title to description.** A description starts 8px (`--nx-spacing-2`, the
   header's row gap) under the title's last line, with or without an action and
   after a wrapped title. Before, it sat 7px under a title beside an action and
@@ -866,9 +1023,10 @@ both with a 1px `border-default` edge, the 14px panel radius and no shadow.
 
 `components/dialog/dialog.tsx` keeps Sodium's exports, parts, props, data
 attributes and behavior: the Radix primitives, the scoped portal, the generated
-header and body, `showCloseButton`, the `meta` slots on the header and footer,
-and the focusable body. `close-icon.tsx` and `overlay-layout.ts` are Sodium's,
-unchanged. Only the classes change.
+header and body, `showCloseButton` and the `meta` slots on the header and
+footer. `close-icon.tsx` and `overlay-layout.ts` are Sodium's, unchanged. The
+classes change, and round 2 changes three behaviors: the body's tab stop, a
+composing Escape and a closing panel's clicks.
 
 - **Sizes.** `size` is `sm`, `default` or `lg`, 400, 560 and 720px
   (`--nx-overlay-width-*`). The width is
@@ -891,20 +1049,40 @@ unchanged. Only the classes change.
   need a mode selector in the component or a new token. Ratios are WCAG 2. The grays and scrims are fixed, so they hold for every brand.
 - **Header.** The header has the recipe's 24px padding
   (`--nx-overlay-padding`) and no line under it, since the recipe separates
-  only the footer. It stays Sodium's grid: the title takes the free width, and
-  the meta and close action follow it in row 1. The title is
+  only the footer. It is a grid of three columns: the title, the meta and the
+  close action. The title takes the free width, and the meta and close action
+  follow it in row 1. The title is
   `--nx-typography-font-title` (20/26px, 600) in `foreground`. The description is body type and the meta caption type, both in
   `muted-foreground`, as on Card.
 - **First-line alignment.** The recipe gives no alignment for the header.
-  Row 1 is one title line (`--nx-typography-line-height-title`), and the
-  header aligns its items to the start. The title starts in row 1 and runs on
-  through row 2. The close action centers on row 1, so it sits on the title's
-  first line, also when the title wraps and at 200% text, and reaches 7px past
-  the row above and below, into the header's padding, without pushing anything
-  down. The meta pads its line to one title line, so it centers there too.
-  Before, the 40px close set row 1's height and centered the title in it, and a
-  wrapped title left the close between its lines. `LongTitleWraps` checks the
-  close's center against the first line at 100% and 200% text.
+  Row 1 is at least one title line (`--nx-typography-line-height-title`), and
+  the header aligns its items to the start. The title starts in row 1 and runs
+  on through row 2. The close action sits at row 1's top with negative block
+  margins of half the difference between a title line and its own height, as
+  Card's action does, so it centers on the title's first line, also when the
+  title wraps and at 200% text, and reaches 7px past the line, into the
+  header's padding, without pushing anything down. The meta pads its line to
+  one title line, so it centers there too. Before, the 40px close set row 1's
+  height and centered the title in it, and a wrapped title left the close
+  between its lines. `LongTitleWraps` checks the close's center against the
+  first line at 100% and 200% text.
+- **Long header meta.** Row 1 was a fixed title line, and the meta's column
+  took its full one-line width before the title's. In a 560px panel a
+  62-character meta left the title and the description 16px wide. The title's
+  column now keeps at least 12ch of the header's type (about 131px), and the
+  meta wraps in what is left. 12ch is Card's title basis, read here in the
+  header's body type, because the grid's columns resolve it. In a narrow
+  header the floor gives way to the close action's column: it is
+  `min(12ch, 100% - 12px - the close action's width)`. A plain 12ch floor
+  pushed the close action out of a 288px panel at 200% text, which the lab's
+  layout check caught at 320 and 390px. Row 1 grows with a taller meta, and
+  the close action stays on the title's first line. The 12px gaps are the
+  meta's and the close action's start margins, so a column with nothing in it
+  takes no width. The description spans all three columns, 8px under the
+  title or the meta, whichever ends lower. It sat only in the title's column
+  before. `LongHeaderMeta` measures each at 1440px, and
+  `HeaderFitsNarrowLargeText` fits the header at 320px with 200% text. From
+  the round 2 audit (emil-component-design, emil-interaction-details).
 - **Title to description.** A description takes row 3, 8px (`--nx-spacing-2`)
   under the title's last line, with or without the close action and after a
   wrapped title. Before, it sat 7px under a title beside the close and 0px
@@ -914,9 +1092,9 @@ unchanged. Only the classes change.
   before the title's, so at 200% text a meta in row 1 left the title a few
   characters wide at 390px and 0px wide at 320px (the lab's layout check).
   Below a 30rem (480px) panel the meta drops to row 4, under the description,
-  in reading order, as the footer stacks at the same width. The title then
-  keeps the row beside the close action. `HeaderMetaBelow480` measures both
-  sides of the breakpoint.
+  across the header, in reading order, as the footer stacks at the same width.
+  The title then keeps the row beside the close action. `HeaderMetaBelow480`
+  measures both sides of the breakpoint.
 - **Long titles.** The title wraps, as Card's does, with balanced lines, and
   keeps its full text as the accessible name. Sodium truncates it.
   `LongTitleWraps` checks a two-line title whose shorter line is at least 60%
@@ -936,10 +1114,28 @@ unchanged. Only the classes change.
   left.
 - **Body.** 24px padding and 24px scroll padding, so a field scrolled into view
   keeps clear of the edges. The recipe gives no gap between body parts, so the
-  body uses 16px (`--nx-spacing-4`), the Card's row gap. As in Sodium, it takes
-  `tabIndex={0}` and draws the focus outline inside its edge. The outline stays
-  in the body's classes, as in Sodium: it is the body's only state, so it is
-  written once there, and `dialog.css` gains no utility that one part uses.
+  body uses 16px (`--nx-spacing-4`), the Card's row gap. It draws its focus
+  outline inside its edge. The outline stays in the body's classes, as in
+  Sodium: it is the body's only state, so it is written once there, and
+  `dialog.css` gains no utility that one part uses.
+- **Body tab stop.** Sodium's body takes `tabIndex={0}` always, so Tab stopped
+  on an unnamed region and drew a ring around the whole body even when
+  nothing scrolled, as in the goal Dialog. The body is now a tab stop only
+  while its content overflows, so keyboard users can still scroll it. A ref
+  callback sets `tabindex="0"` while `scrollHeight` exceeds `clientHeight` and
+  removes it otherwise. A `ResizeObserver` on the body and each child repeats
+  that when one resizes, and a `MutationObserver` on the body's subtree when
+  content is added, removed or edited. Rows added while the body keeps its
+  size, as at the height cap, change the stop too. A focused body keeps its
+  stop until it blurs, so focus never falls out of the trap. The cleanup
+  disconnects both observers and the blur listener, and a caller's `ref`
+  still reaches the body. `ScrollableContent` tabs to an overflowing body and
+  checks its outline. `FocusTrapAndReturn` tabs Close, the field, then Done.
+  `BodyTabStopFollowsContent` adds and removes rows in a fixed-height body,
+  `FocusedBodyKeepsItsStop` shrinks the content under a focused body, and
+  `ComposedSlotsAndNativeProps` checks the caller's ref. From the round 2 audit
+  (emil-component-design, emil-interaction-details), Ledger `4d83bc48` and
+  `cbbebded`.
 - **Footer.** 24px padding, a 1px `border-default` top line and 8px
   (`--nx-control-gap`) between its parts. The meta sits at the start and the
   actions at the end. `DialogFooter` sets no Button size, so footer actions
@@ -969,7 +1165,19 @@ unchanged. Only the classes change.
   because Button defaults to `type="button"` and Radix submits nothing.
   `EscapeDoesNotSubmit` checks all four, and that Enter in the field does
   submit. The recipe's explicit discard decision for unsaved edits is the
-  caller's to compose, as `NestedStackClosesTogether` does.
+  caller's to compose, as `NestedStackClosesTogether` does. A click during the
+  exit no longer reaches the panel (see Styles, "A closing panel takes no
+  clicks").
+- **A composing Escape.** Radix dismisses on any Escape keydown. An Escape
+  that only cancels an input method's composition in the goal field opened
+  "Discard your goal?". `DialogContent` wraps `onEscapeKeyDown`: when the event
+  is composing (`isComposing`, or keyCode 229) it prevents the default, so
+  Radix does not dismiss, and does not call the caller's handler. Otherwise
+  the caller's handler runs (R18). `ComposingEscapeKeepsDialog` dispatches
+  both forms, then a plain Escape that still closes. Lab/Screen
+  `ComposingEscapeKeepsGoal` checks no discard question shows. The events are
+  synthetic. A real IME is not checked (see Open items). From the round 2
+  audit (emil-interaction-details).
 - **Scope stories.** The six Dialog stories from the scope stories live here
   with Current's values: 200% text is 32px and the title 40px, a nested scope
   returns to 16px, the dim layer takes 200ms and the close action's color
@@ -986,11 +1194,14 @@ the proving screen at `?view=screen` (see [Proving flow](#proving-flow)), and
 The gallery header links to the screen, as Sodium's does.
 
 - **Gallery.** Light and dark scopes at `chosenBrand`. Every Button variant at
-  every size, with start and end icons, disabled and pending. Long labels,
+  every size, labelled with product copy (Save goal, Continue lesson, Start
+  course), with start and end icons, disabled, and an idle and a pending Save
+  goal side by side. Long labels,
   including one unbroken word. A row of four standalone `icon-sm` actions at the
   8px control gap. Every Input variant at every size, with placeholder,
   invalid, disabled and read-only, a long value and a composed label, hint and
-  error. InputGroup in every variant, every size with a `https://` prefix and a
+  error. An Input beside a Save Button at each size, captioned with the size.
+  InputGroup in every variant, every size with a `https://` prefix and a
   Copy action, a mono group with a text prefix and an action, invalid,
   disabled, read-only, a pending action, a long value, the textarea states and
   the invite entry with its error below. Cards with media in both variants, a
@@ -999,16 +1210,25 @@ The gallery header links to the screen, as Sodium's does.
   was the secondary fill, the same as a panel Card's, so the panel's 16:9 slot
   did not show. Dialogs at every size, without a close
   action, with a long title, a scrolling body and header and footer meta.
-- **Text size.** The 100% and 200% control sets the UI and the code text sizes
+- **Text size.** One "200% text" toggle sets the UI and the code text sizes
   together (16 or 32px), so a mono field grows with the rest. Sodium's sets
-  only the UI size. The pressed option is outlined and the other is ghost, as
-  a chosen lesson is (see Proving flow).
+  only the UI size. Pressed, it is outlined, and ghost when not, as a chosen
+  lesson is (see Proving flow). It was a pair of 100% and 200% options whose
+  pressed one stayed pressed when pressed again, so the announced toggle
+  state did not match what a press did (R16).
+- **Size cells and pending twins.** The gallery never set an Input beside a
+  Button of the same size, and its pending Button had no idle twin, so neither
+  the shared 40, 48 and 56px heights nor the pending Button's steady width
+  could be judged by eye. Each size now has a cell with an Input and a Button,
+  and each variant an idle and a pending Save goal. The check measures both
+  (see "No silent passes"). From the round 2 audit (emil-kitchen-sink).
 - **Pages.** The check reads a list of pages: the gallery and the screen. Each
   of the ten runs (320×640, 390×844, 768×1024, 1280×800 and 1440×900, at 100%
   and 200% text) checks both, so each prints one PASS line with each page's
   counts. The gallery's light and dark scopes render side by side. The screen
-  is checked in light, then its Dark toggle is pressed and it is checked
-  again; the check fails if the scope does not follow the toggle. The floor's
+  is checked in light, then its one Dark toggle is pressed and it is checked
+  again; the check fails if the scope does not follow the toggle or the toggle
+  does not read pressed. The floor's
   1280px width stays beside the recipe's four. Two more runs, at 320×640 and
   390×844 with 200% text, block the DM Sans files (see Fallback layout).
 - **Dialogs per page.** The gallery's dialogs are the buttons named "Open …
@@ -1075,12 +1295,25 @@ The gallery header links to the screen, as Sodium's does.
   removed under forced colors only, the sweep fails on all 32 grouped stops.
   One forced-colors line covers both pages, with a line per page, mode and
   color setting.
+- **Size pairs.** In each size cell the Input and the Button must be the same
+  height, and in each twin pair the pending Button as wide as the idle one, at
+  every width and text size.
+- **Toggles.** After the runs, each lab toggle (the gallery's 200% text, the
+  screen's Dark and 200% text) is pressed twice from off. Each press must flip
+  its `aria-pressed` and its scope: the dark scope, or a text scale of 2. The
+  Screen story `ScreenToggles` checks the screen's two as well.
+- **Gallery imports.** Before any run, the check reads the folders in
+  `components/` and fails unless `gallery.tsx` imports each one's component
+  file, or when it finds no folder. It prints "PASS gallery imports 5 of 5
+  components". From the round 2 audit (emil-kitchen-sink,
+  emil-design-system-review), Carbon `8b911bb1`.
 - **No silent passes.** Each run prints, per page, how many elements, fields,
-  dialogs, classes, hit-area pairs and media slots it checked, and the screen's
-  navigation checks. Each page declares the counts it must have: the gallery
-  fails on 0 elements, fields, dialogs, classes, hit-area pairs or media slots;
+  dialogs, classes, hit-area pairs and media slots it checked, the gallery's
+  size cells and pending twins, and the screen's navigation checks. Each page
+  declares the counts it must have: the gallery fails on 0 elements, fields,
+  dialogs, classes, hit-area pairs, media slots, size cells or pending twins;
   the screen fails on 0 elements, fields, dialogs, classes, navigation checks
-  or media slots. A fallback run also fails on 0 blocked font faces, and the
+  or media slots. The toggle step fails on 0 presses. A fallback run also fails on 0 blocked font faces, and the
   glyph probe on 0 characters or a canary that does not fall back. The
   screen has no standalone compact icon action outside a dialog, so it
   declares no hit-area pairs; the close action's 44px target is still
@@ -1092,8 +1325,8 @@ The gallery header links to the screen, as Sodium's does.
 `lab/screen.tsx` is the recipe's proving screen, a test fixture rather than a
 product screen. It exports `CourseOverview({ courses, saveGoal })`, which the
 stories in `lab/Screen.stories.tsx` render, and `Screen`, the lab page at
-`?view=screen`: a "Screen options" group with Light, Dark and 200% text
-toggles around one `SystemScope`, the fixture, and a lab save that fails its
+`?view=screen`: a "Screen options" group with Dark and 200% text toggles
+around one `SystemScope`, the fixture, and a lab save that fails its
 first call and succeeds after, each 900ms later. `lab/course-fixture.ts` holds
 `enrolledCourses`, `completedCourse` and `noCourses`; the screen shows the two
 enrolled courses and the completed one, so the layout check covers the
@@ -1211,9 +1444,13 @@ width.
   learning goal (secondary). In a card under 30rem (480px) they stack at full
   width, Continue lesson first, as the Dialog footer does. They left two
   ragged buttons in a wrapped row before. The card is the query container.
-  `CardActionsStack` checks the stack at 390px and one row in a 608px card. A status region under them shows "Goal saved"
-  (check icon, `success-subtle-foreground` on `success-subtle`, label type)
-  and "Resuming lesson <n>: <title>" in body type. The region is always
+  `CardActionsStack` checks the stack at 390px and one row in a 608px card. A status region under them shows "Goal saved for
+  lesson <n>" (check icon, `success-subtle-foreground` on `success-subtle`,
+  label type) and "Resuming lesson <n>: <title>" in body type. The message
+  names the lesson whose goal was saved and keeps naming it after the choice
+  moves. It said only "Goal saved", which could describe a lesson the card no
+  longer pointed at. `ChosenLessonDrivesActions` saves lesson 4, then chooses
+  lesson 3. From the round 2 audit (emil-forms-and-inputs). The region is always
   rendered, so its changes are announced, and its messages carry their own top
   margin, so the empty region adds no space. A completed course shows "Course
   completed" in the same success style and no actions.
@@ -1221,8 +1458,18 @@ width.
   <title>.", a labelled Input ("Learning goal") with a hint, and Cancel and
   Save in a form, so Enter in the field saves. Opening it focuses the field.
   Save shows the pending Button and "Saving your goal…" in a status region in
-  the footer meta, outside the button. Cancel is disabled while saving, and
-  Escape, the close control and the scrim do nothing then.
+  the footer meta, outside the button. The status text shows on the arc's
+  beat: `show-after-state` holds it at opacity 0 for the state duration, so a
+  fast save flashes neither (from the round 2 audit, emil-interaction-details,
+  emil-choreograph, Carbon `8b911bb1`). The live region's text changes at once.
+  Cancel is disabled while saving, and Escape, the close control and the scrim
+  do nothing then. The field is read-only while saving. It kept taking typing,
+  and the save sent the text from the moment Save was pressed, so later typing
+  was lost without a discard question. Read-only keeps focus and Enter in the
+  field, and the sent value cannot change under the request (from the round 2
+  audit, emil-forms-and-inputs, as Ledger's and Carbon's screens).
+  `ProvingFlow` types while saving, presses Escape, the close control and the
+  scrim, and reopens the saved goal.
 - **Failed save.** The text stays, an alert (alert icon, body type,
   `error-subtle-foreground` on `error-subtle`) reads "Your goal wasn’t saved.
   Check your connection, then select Save again." and is linked to the field
@@ -1249,8 +1496,10 @@ width.
   roles. The two literal sizes are the shell's 1120px maximum and the 240px
   sidebar, as Sodium's lab uses literal widths. Components get only layout
   classes (`nx:w-full`, `nx:self-start`, `nx:justify-start`). The lab's
-  pressed toggles (Light, Dark, 200% text) are outlined and the others ghost,
-  as a chosen lesson is: default and secondary differed by 1.46:1.
+  toggles (Dark, 200% text) are outlined when pressed and ghost when not, as a
+  chosen lesson is: default and secondary differed by 1.46:1. Each is one
+  toggle whose `aria-pressed` flips on every press. The Light and Dark pair it
+  replaces stayed pressed when pressed again (R16).
 - **Contrast.** The screen adds one text pair and three edges to
   `color/pairs.ts` (see Contrast pairs). Every brand still passes, and the
   fixer moves no color for them.
@@ -1274,7 +1523,9 @@ width.
   single course card is at most about 660px in the grid. `KeyboardFlow`,
   `LessonGroupKeyboard`, `CourseNavigation` and the three round 1 stories use
   Vitest's real keyboard or viewport, so they run only in the test runner
-  (`!dev`, `!autodocs`).
+  (`!dev`, `!autodocs`). Round 2 adds `HeldEnterOnTriggers` (test runner
+  only), `ComposingEscapeKeepsGoal` and `ScreenToggles`, which renders the lab
+  page itself.
 
 ## Polish rounds
 
@@ -1332,6 +1583,82 @@ the lens.
 - **Questions for the user.** Three rejected findings need a decision, not a
   fix. They are under Open items.
 
+### Round 2, building the interface
+
+Components, forms, motion and the system, against `emil-component-design`,
+`emil-forms-and-inputs`, `emil-interaction-details`, `emil-animate`,
+`emil-choreograph`, `emil-find-animation-opportunities`,
+`emil-remove-animations`, `emil-improve-animations`, `emil-review-animations`,
+`emil-design-system-review` and `emil-kitchen-sink`, with `emil-design-eng` as
+the lens.
+
+- **Counts.** 40 found. 21 kept: 20 fixed here, and one, F03, deferred to
+  round 3. 19 rejected: the project rules 2, a value the recipe states 6,
+  already decided 4, not a defect 7. No color changed.
+- **Behavior parity.** These change behavior that every system shares, so
+  each follows a reference commit in Ledger or Carbon, or a controller ruling.
+
+  | Item | Change                                                                                                                     | Reference                                        | Proof                                                                                                                |
+  | ---- | -------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------ | -------------------------------------------------------------------------------------------------------------------- |
+  | P1   | A pending Button is busy, not natively disabled, so it keeps focus                                                         | Ledger `04e1d265`, `925e4709`                    | Button `PendingTransition`, `PendingBlocksImplicitSubmit`, Lab/Screen `KeyboardFlow`                                 |
+  | P2   | A closing Dialog panel takes no clicks                                                                                     | Ledger `d1128b72`, `26e9b1b2`                    | Dialog `ClosingPanelTakesNoClicks`                                                                                   |
+  | P3   | The Dialog body is a tab stop only while it overflows                                                                      | Ledger `4d83bc48`, `cbbebded`                    | Dialog `ScrollableContent`, `FocusTrapAndReturn`, `BodyTabStopFollowsContent`, `FocusedBodyKeepsItsStop`             |
+  | P4   | An InputGroup press focuses the control, an action keeps field focus, and Ctrl or Meta with Enter clicks the submit button | Ledger `64c56a7d`, `cd228378`, `96bdc180`        | InputGroup `AddonFocusesControl`, `AddonControlKeepsItsPress`, `PressKeepsFieldFocus`, `TextareaSubmitsWithModEnter` |
+  | P5   | Pending holds the label for the state duration before the arc shows                                                        | Ledger `9b655d91`, `3d20478b`, R14               | Button `PendingHoldsLabelFirst`, `ReducedMotionStopsArc`                                                             |
+  | P6   | Ctrl or Meta with Enter submits once and skips IME composition                                                             | Ledger `745b8ce7`, Carbon `8b911bb1`             | InputGroup `TextareaSubmitsWithModEnter`                                                                             |
+  | P7   | The pointer-cursor preference skips pending and aria-disabled buttons and links                                            | Ledger `04e1d265`, `8bd55628`, Carbon `8b911bb1` | Button `PointerPreferenceSkipsBlocked`                                                                               |
+  | R16  | The lab's Light/Dark and 100%/200% pairs are single Dark and 200% text toggles                                             | Ruling R16 (K4)                                  | Lab/Screen `ScreenToggles`, the layout check's toggle step                                                           |
+  | R17  | Button ignores a repeated Enter, and fields ignore it for submission                                                       | Ruling R17 (F01)                                 | Button `HeldEnterActivatesOnce`, Input and InputGroup `HeldEnterSubmitsOnce`, Lab/Screen `HeldEnterOnTriggers`       |
+  | R18  | DialogContent ignores a composing Escape                                                                                   | Ruling R18 (F02)                                 | Dialog `ComposingEscapeKeepsDialog`, Lab/Screen `ComposingEscapeKeepsGoal`                                           |
+
+  Differences from the references: the InputGroup press check also requires
+  the interactive element to sit inside the group, because Ledger's bare
+  `closest()` finds a Dialog panel's `tabindex="-1"` (see InputGroup, "A
+  press focuses the control"). Carbon's reduced motion zeroes delays, so its
+  arc shows at once. Current keeps the hold under reduced motion, as R14
+  decides. The screen's saving status fills both ways, where Carbon's fills
+  backwards. The result is the same, and the step stays listed for the story
+  that seeks it.
+
+- **Pending Button keeps focus** (emil-forms-and-inputs,
+  emil-interaction-details). See Button, "Pending focus".
+- **Closing panel takes no clicks** (emil-interaction-details,
+  emil-forms-and-inputs). See Styles.
+- **Body tab stop** (emil-component-design, emil-interaction-details). See
+  Dialog, "Body tab stop".
+- **InputGroup presses and keys** (emil-forms-and-inputs,
+  emil-interaction-details). See InputGroup.
+- **Pending hold** (emil-interaction-details, emil-animate). See Styles,
+  "Pending hold".
+- **Pointer cursors** (emil-interaction-details). See Scope.
+- **Header rows grow** (emil-component-design, emil-interaction-details).
+  See Card, "A taller action grows the header", and Dialog, "Long header
+  meta".
+- **Read-only while saving** (emil-forms-and-inputs). See Proving flow, "Goal
+  Dialog".
+- **Action hover** (emil-interaction-details, emil-design-eng). See
+  InputGroup, "Action hover".
+- **Honest lab toggles** (emil-component-design, emil-interaction-details,
+  R16). See Lab, "Text size", and Proving flow, "Lab styling".
+- **A held Enter** (emil-interaction-details, emil-forms-and-inputs, R17).
+  See Button, Input and InputGroup.
+- **A composing Escape** (emil-interaction-details, R18). See Dialog.
+- **Mono editing attributes** (emil-forms-and-inputs). See Input, "Mono
+  editing".
+- **Saving status on the arc's beat** (emil-interaction-details,
+  emil-choreograph). See Proving flow, "Goal Dialog".
+- **Goal saved names its lesson** (emil-forms-and-inputs). See Proving flow,
+  "Next action".
+- **Variant jobs** (emil-design-system-review, emil-component-design). See
+  Button and Card, "Variant jobs".
+- **Gallery cells and twins** (emil-kitchen-sink). See Lab, "Size cells and
+  pending twins".
+- **Gallery completeness** (emil-kitchen-sink, emil-design-system-review).
+  See Lab, "Gallery imports".
+- **Deferred.** F03: the goal field jumps 44 to 56px when the failed-save
+  alert grows a centered panel. The fix moves every dialog's open position, so
+  it goes to round 3.
+
 ## Open items
 
 - **Visual comparison against the reference lock.** Not done. The recipe's
@@ -1339,6 +1666,11 @@ the lens.
   compared with the Goodnotes, Canva or Headspace references.
 - **Real-phone check.** Not done. Phone zoom and focused-field visibility on a
   real phone stay open, as in the other systems.
+- **A real IME.** Not done. Dialog ignores an Escape, and the InputGroup
+  textarea a Ctrl or Meta with Enter, while an input method composes. The
+  stories dispatch synthetic keydowns with `isComposing` or keyCode 229.
+  Whether a given IME reports the key that way varies by browser, so verify
+  both with a real Japanese IME.
 - **Forced-colors focus: a doubled ring on grouped fields.** The lab check
   tabs through the gallery and its dialogs in emulated Chromium forced colors.
   Every stop keeps a 2px solid outline at a 2px offset (the Dialog body's sits
