@@ -225,6 +225,34 @@ export const HeaderOnly: Story = {
   },
 };
 
+// A footer straight after a header starts 20px below it, the card's padding,
+// as the card's edge does below a header that comes last. Its line never
+// touches the header's text.
+export const HeaderThenFooter: Story = {
+  render: () => (
+    <Card className="nx:w-[400px]">
+      <CardHeader>
+        <CardTitle>Delete this course?</CardTitle>
+        <CardDescription>Your lesson notes go with it.</CardDescription>
+      </CardHeader>
+      <CardFooter>
+        <Button variant="secondary">Keep course</Button>
+        <Button variant="destructive">Delete course</Button>
+      </CardFooter>
+    </Card>
+  ),
+  play: async ({ canvasElement }) => {
+    const header = canvasElement.querySelector(
+      '[data-slot="card-header"]'
+    ) as HTMLElement;
+    const footer = canvasElement.querySelector(
+      '[data-slot="card-footer"]'
+    ) as HTMLElement;
+    await expect(box(footer).top - box(header).bottom).toBe(20);
+    await expect(getComputedStyle(footer).borderTopWidth).toBe('1px');
+  },
+};
+
 export const LongContent: Story = {
   render: () => (
     <Card className="nx:w-[400px]">
@@ -1188,6 +1216,11 @@ export const MetaAndRows: Story = {
     const content = canvasElement.querySelector('[data-slot="card-content"]');
     await expect(content).toHaveAttribute('data-padding', 'none');
     await expect(getComputedStyle(content as Element).paddingTop).toBe('0px');
+    // Edge-to-edge content straight after a header starts 20px below it.
+    const header = canvasElement.querySelector('[data-slot="card-header"]');
+    await expect(
+      box(content as Element).top - box(header as Element).bottom
+    ).toBe(20);
     const rows = canvasElement.querySelectorAll('[data-slot="card-row"]');
     await expect(rows).toHaveLength(2);
     await expect(getComputedStyle(rows[0] as Element).borderBottomWidth).toBe(

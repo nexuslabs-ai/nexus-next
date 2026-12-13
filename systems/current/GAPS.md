@@ -80,10 +80,11 @@ generator without a second copy.
 - **Brand colors.** The recipe gives one action color and no list.
   `color/brands.ts` lists cyan `#66d8ee` (the recipe's action color, first),
   navy `#1e3a8a`, blue `#2563eb` and violet `#7c3aed`. Navy is the dark color.
-  Blue and violet are mid-tones. None is red. The generator's check swaps a
-  color that fails it, and records the swap here. No color was swapped: all four
-  pass every pair, WCAG AA and every state ladder in both modes once the dark
-  action and link rules use ramp steps (see "Dark action and link" below).
+  Blue and violet are mid-tones. None is red. If a color fails, the
+  generator's check fails. A person then swaps the color for one that passes
+  and records the swap here. No color was swapped: all four pass every pair,
+  WCAG AA and every state ladder in both modes once the dark action and link
+  rules use ramp steps (see "Dark action and link" below).
 - **Choosing a color.** The recipe has no setting for it. `brand.config.ts`
   exports `chosenBrand = 'cyan'`, and `generate.mjs` writes `styles/tokens.css`
   for it. One exported constant is the smallest setting that a build can read.
@@ -805,6 +806,13 @@ and capture guards. Only its classes change. Each variant sets the
   field whose form's submit Button is pending, and nothing submits. Skills:
   emil-forms-and-inputs, emil-interaction-details. Parity: Ledger `04e1d265` and
   `925e4709`.
+- **A caller's `aria-busy`.** The look rule matches `aria-busy`, so a Button
+  given `aria-busy="true"` by its caller looked pending, but the capture guards
+  read only `disabled`, `loading` and `aria-disabled`, and it still took a
+  click, Enter and Space. The recipe asks for disabled semantics, not color
+  alone. A caller's `aria-busy` now blocks the Button as `loading` does and sets
+  `aria-disabled`. `CallerBusyBlocks` clicks it and presses Enter and Space,
+  and nothing runs.
 - **A held Enter activates once.** A held key repeats its keydown. Without a
   guard, holding Enter on Set learning goal opens the Dialog and a repeat
   submits the goal field. On the Course menu a repeat closes the menu it opened,
@@ -1117,6 +1125,13 @@ both with a 1px `border-default` edge, the 14px panel radius and no shadow.
   margin inset the action sits 10px outside the header, which the lab's layout
   check fails. A body that follows a header starts 16px below it.
   `padding="none"` removes the padding and the gap, as in Sodium.
+- **After a header.** A header has no bottom margin unless it comes last, so a
+  footer straight after it drew its line flush against the header's text, 0px
+  below, and edge-to-edge content started there too. A footer or `padding="none"`
+  content straight after a header now starts 20px (`--nx-card-padding`) below
+  it, as the card's edge does below a header that comes last. In the gallery's
+  learning step, the rows start 20px under the description. `HeaderThenFooter`
+  and `MetaAndRows` measure 20px.
 - **Header height.** A title-only header is the title's 26px line (52px at 200%
   text). A description adds the 8px gap and its own 24px line, 58px in all
   (108px at 200%), because the description takes a full row.

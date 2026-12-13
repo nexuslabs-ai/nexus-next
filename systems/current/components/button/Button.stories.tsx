@@ -832,6 +832,28 @@ export const Loading: Story = {
   },
 };
 
+// A caller's aria-busy gives the pending look, so it blocks the Button as
+// `loading` does: a click, Enter and Space do nothing, and it reads disabled.
+export const CallerBusyBlocks: Story = {
+  args: {
+    'aria-busy': true,
+    children: 'Checking goal',
+  },
+  play: async ({ canvasElement, args }) => {
+    const button = within(canvasElement).getByRole('button', {
+      name: 'Checking goal',
+    });
+    await userEvent.click(button);
+    button.focus();
+    await userEvent.keyboard('{Enter}');
+    await userEvent.keyboard(' ');
+    await expect(args.onClick).not.toHaveBeenCalled();
+    await expect(button).toHaveAttribute('aria-busy', 'true');
+    await expect(button).toHaveAttribute('aria-disabled', 'true');
+    await expect(button).not.toBeDisabled();
+  },
+};
+
 // A pending button keeps its width and height. Its content stays in place at
 // opacity 0, and a 16px arc turns at its center.
 export const PendingKeepsWidth: Story = {

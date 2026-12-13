@@ -71,8 +71,11 @@ const descriptionClasses =
 // puts a small icon action's glyph, not its button, on the text inset.
 const actionClasses =
   'nx:flex nx:flex-wrap nx:items-center nx:content-center nx:[gap:var(--nx-control-gap)] nx:[min-width:0] nx:[max-width:100%] nx:[margin-block:calc((var(--nx-typography-line-height-title)-max(var(--nx-control-height-sm),calc(1lh+2*var(--nx-spacing-2))))/2)] nx:@max-[30rem]:[margin-block:0] nx:[margin-inline-start:auto] nx:@max-[30rem]:[margin-inline-start:0] nx:[margin-inline-end:calc((var(--nx-control-height-sm)-var(--nx-icon-size-sm))/-2)]';
+// Straight after a header, the footer and edge-to-edge content start the
+// card's padding below it, as the card's edge does below a header that comes
+// last.
 const footerClasses =
-  'nx:flex nx:flex-wrap nx:items-center nx:justify-end nx:box-border nx:[min-width:0] nx:[gap:var(--nx-control-gap)] nx:[padding:var(--nx-card-padding)] nx:[border-block-start:var(--nx-borderwidth-default)_solid_var(--nx-color-border-default)]';
+  'nx:flex nx:flex-wrap nx:items-center nx:justify-end nx:box-border nx:[min-width:0] nx:[gap:var(--nx-control-gap)] nx:[padding:var(--nx-card-padding)] nx:[border-block-start:var(--nx-borderwidth-default)_solid_var(--nx-color-border-default)] nx:[[data-slot=card-header]+&]:[margin-block-start:var(--nx-card-padding)]';
 const metaClasses =
   'nx:[min-width:0] nx:[font:var(--nx-typography-font-caption)] nx:[color:var(--nx-color-muted-foreground)] nx:[overflow-wrap:anywhere] nx:[[data-slot=card-header]>&]:[padding-block:calc((var(--nx-typography-line-height-title)-1lh)/2)] nx:[[data-slot=card-footer]>&]:[margin-inline-end:auto]';
 const rowClasses =
@@ -100,7 +103,7 @@ const cardContentVariants = cva(
       padding: {
         default:
           'nx:[padding:var(--nx-card-padding)] nx:[gap:var(--nx-card-gap)] nx:[[data-slot=card-header]+&]:[padding-block-start:var(--nx-card-gap)] nx:[[data-padding=default]+&]:[border-block-start:var(--nx-borderwidth-default)_solid_var(--nx-color-border-default)]',
-        none: 'nx:[padding:0] nx:[gap:0] nx:first:[border-start-start-radius:calc(var(--nx-radius-panel)-var(--nx-borderwidth-default))] nx:first:[border-start-end-radius:calc(var(--nx-radius-panel)-var(--nx-borderwidth-default))] nx:last:[border-end-start-radius:calc(var(--nx-radius-panel)-var(--nx-borderwidth-default))] nx:last:[border-end-end-radius:calc(var(--nx-radius-panel)-var(--nx-borderwidth-default))] nx:[&>:first-child]:[border-start-start-radius:inherit] nx:[&>:first-child]:[border-start-end-radius:inherit] nx:[&>:last-child]:[border-end-start-radius:inherit] nx:[&>:last-child]:[border-end-end-radius:inherit]',
+        none: 'nx:[padding:0] nx:[gap:0] nx:[[data-slot=card-header]+&]:[margin-block-start:var(--nx-card-padding)] nx:first:[border-start-start-radius:calc(var(--nx-radius-panel)-var(--nx-borderwidth-default))] nx:first:[border-start-end-radius:calc(var(--nx-radius-panel)-var(--nx-borderwidth-default))] nx:last:[border-end-start-radius:calc(var(--nx-radius-panel)-var(--nx-borderwidth-default))] nx:last:[border-end-end-radius:calc(var(--nx-radius-panel)-var(--nx-borderwidth-default))] nx:[&>:first-child]:[border-start-start-radius:inherit] nx:[&>:first-child]:[border-start-end-radius:inherit] nx:[&>:last-child]:[border-end-start-radius:inherit] nx:[&>:last-child]:[border-end-end-radius:inherit]',
       },
     },
     defaultVariants: { padding: 'default' },

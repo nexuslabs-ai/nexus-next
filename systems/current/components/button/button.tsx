@@ -175,6 +175,7 @@ function ButtonContent({
 /**
  * Triggers an action. Renders a native `<button>`, or the child element with `asChild`.
  * `disabled` sets native `disabled`. `loading` sets `aria-disabled` and `aria-busy`, so focus stays.
+ * Your own `aria-busy` blocks it as `loading` does, and sets `aria-disabled`.
  * A non-button child ignores `disabled`, so Button sets `aria-disabled` and removes it from the tab order.
  * A held Enter activates once. Its repeated keydowns are default-prevented and still reach your
  * key handlers, so check `event.repeat` or `event.defaultPrevented` before acting on Enter.
@@ -199,7 +200,12 @@ function Button({
 }: ButtonProps) {
   const iconOnly = isIconButtonSize(size);
   const blocked =
-    disabled || loading || ariaDisabled === true || ariaDisabled === 'true';
+    disabled ||
+    loading ||
+    ariaDisabled === true ||
+    ariaDisabled === 'true' ||
+    ariaBusy === true ||
+    ariaBusy === 'true';
 
   // Capture guards also protect slotted anchors and child handlers without CSS.
   function handleClickCapture(event: React.MouseEvent<HTMLButtonElement>) {
@@ -230,7 +236,7 @@ function Button({
     'data-end-icon': hasIconSlot(endIcon) || undefined,
     className: cn(buttonVariants({ variant, size }), className),
     'aria-busy': loading || ariaBusy || undefined,
-    'aria-disabled': disabled || loading || ariaDisabled || undefined,
+    'aria-disabled': blocked || undefined,
   };
 
   if (asChild && React.isValidElement(children)) {
