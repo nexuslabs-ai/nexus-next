@@ -6,9 +6,10 @@ import { cva } from 'class-variance-authority';
 
 import { cn } from '../../lib/cn.ts';
 
-// Field text keeps 16/24px under a smaller text-size preference, so a phone
-// does not zoom in on focus. Larger, it follows the preference.
-const inputVariants = cva('nx:field nx:field-input', {
+// The field box, which InputGroup shares. Field text keeps 16/24px under a
+// smaller text-size preference, so a phone does not zoom in on focus. Larger,
+// it follows the preference.
+const inputVariants = cva('nx:field', {
   variants: {
     variant: {
       bordered:
@@ -28,6 +29,10 @@ const inputVariants = cva('nx:field nx:field-input', {
   },
   defaultVariants: { variant: 'bordered', size: 'default' },
 });
+
+// The text control's placeholder, autofill and outline. Input is its own
+// control, so it takes these as well as the box.
+const inputControlClasses = 'nx:field-input';
 
 // A mono value is an ID or a reference, not prose, so the browser must not
 // mark, capitalize or correct it. Spread before the caller's props, so theirs
@@ -74,7 +79,11 @@ function Input({
       data-slot="input"
       data-variant={variant}
       data-size={size}
-      className={cn(inputVariants({ variant, size }), className)}
+      className={cn(
+        inputVariants({ variant, size }),
+        inputControlClasses,
+        className
+      )}
       {...(variant === 'mono' ? inputMonoProps : undefined)}
       {...props}
       onKeyDown={handleKeyDown}

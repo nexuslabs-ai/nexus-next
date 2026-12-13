@@ -937,9 +937,11 @@ optional named action with a 4px inset) and the behavior, and no component.
 - **Variant.** Sodium's `mono` boolean is `variant` (`bordered`, `borderless`,
   `ghost`, `mono`), as on Input, and the group sets `data-variant`. The group
   takes Input's own `inputVariants` classes, so a grouped field paints and sizes
-  as a standalone Input and the two cannot drift. Those classes include
-  `field-input`, which has nothing to style on a `div`. Mono sets the code font
-  on the group, and the text control inherits it.
+  as a standalone Input and the two cannot drift. Those classes are the field
+  box only. Input adds `field-input`, the text control's placeholder, autofill
+  and outline rules, for itself, so the group's `div` carries no rule it cannot
+  use. `WithDataAttributes` checks the group has `field` and not `field-input`.
+  Mono sets the code font on the group, and the text control inherits it.
 - **Bare text control.** `InputGroupInput` and `InputGroupTextarea` render a
   bare `input` and `textarea` with `field-input`, not Current's Input. Input is
   a `field` itself, with its own fill, edge, padding, height and focus outline,

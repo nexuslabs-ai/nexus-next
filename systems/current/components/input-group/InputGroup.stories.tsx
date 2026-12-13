@@ -690,6 +690,12 @@ export const WithDataAttributes: Story = {
     await expect(control).toBeInTheDocument();
     await expect(control).toHaveAttribute('data-size', 'default');
 
+    // The group is the field box. The text control's own rules, for its
+    // placeholder, autofill and outline, sit on the control alone.
+    await expect(group).toHaveClass('nx:field');
+    await expect(group).not.toHaveClass('nx:field-input');
+    await expect(control).toHaveClass('nx:field-input');
+
     const button = canvasElement.querySelector(
       '[data-slot="input-group-button"]'
     );
