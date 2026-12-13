@@ -1,6 +1,7 @@
-/* The panel fades and moves with transitions, so a dialog closed while it
-   enters turns around from where it is. It mounts with `data-entering`, the
-   closed look, which gives the entry a start. Radix keeps a closing element
+/* The panel fades and moves with transitions. Closing a dialog partway into
+   its entry starts the exit at the opacity and offset the panel has reached.
+   It mounts with `data-entering`, the closed look, which gives the entry a
+   start. Radix keeps a closing element
    mounted only while a CSS animation runs, so the closed state runs `nx-hold`
    for the same time. The panel moves with `transform`, which composes with
    the `translate` that places it.

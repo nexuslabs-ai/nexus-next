@@ -1414,12 +1414,13 @@ export const ClosingGoalIgnoresEnter: Story = {
 export const GoalFieldHoldsStill: Story = {
   tags: testOnlyTags,
   play: async ({ canvasElement, args }) => {
+    // Width, height, and whether the footer stacks there.
     const viewports = [
-      [1280, 800],
-      [390, 844],
+      [1280, 800, false],
+      [390, 844, true],
     ] as const;
     await expect(viewports).toHaveLength(2);
-    for (const [width, height] of viewports) {
+    for (const [width, height, stacks] of viewports) {
       await atViewportWidth(
         width,
         async () => {
@@ -1446,16 +1447,24 @@ export const GoalFieldHoldsStill: Story = {
             Math.abs(box(field).top - fieldTop),
             `${name} field moved from ${fieldTop}px to ${box(field).top}px`
           ).toBeLessThanOrEqual(1);
-          const x = saveBox.left + saveBox.width / 2;
-          const y = saveBox.top + saveBox.height / 2;
-          const onCancel = box(cancel);
+          // Only a stacked footer puts Cancel where Save was, one row up.
+          const footer = save.closest('[data-slot="dialog-footer"]') as Element;
           await expect(
-            x >= onCancel.left &&
-              x <= onCancel.right &&
-              y >= onCancel.top &&
-              y <= onCancel.bottom,
-            `${name} Save's old center lands on Cancel`
-          ).toBe(false);
+            getComputedStyle(footer).flexDirection,
+            `${name} footer`
+          ).toBe(stacks ? 'column' : 'row');
+          if (stacks) {
+            const x = saveBox.left + saveBox.width / 2;
+            const y = saveBox.top + saveBox.height / 2;
+            const onCancel = box(cancel);
+            await expect(
+              x >= onCancel.left &&
+                x <= onCancel.right &&
+                y >= onCancel.top &&
+                y <= onCancel.bottom,
+              `${name} Save's old center lands on Cancel`
+            ).toBe(false);
+          }
           await discardGoal(dialog);
         },
         height
@@ -1467,7 +1476,9 @@ export const GoalFieldHoldsStill: Story = {
 /**
  * At 200% text on a 390 by 844 screen the alert takes the goal Dialog to its
  * height cap, so the panel must move. It moves no further than centering
- * would: half of what the panel grew.
+ * would: half of what the panel grew. The story first checks that it measures
+ * a case where an anchor pushed up at the bottom margin would move further,
+ * so the bound tells the two apart.
  */
 export const GoalFieldNearHeightCap: Story = {
   tags: testOnlyTags,
@@ -1492,6 +1503,21 @@ export const GoalFieldNearHeightCap: Story = {
         await waitFor(() => expect(field).toHaveFocus());
         const grew = box(dialog).height - panelHeight;
         await expect(grew, 'the panel grows').toBeGreaterThan(0);
+        // The grown panel sits where centering puts it, above the anchor, and
+        // an anchor pushed up at the 32px bottom margin would move it by more
+        // than the bound.
+        const viewport = window.innerHeight;
+        const anchor = Math.max(32, 0.16 * viewport);
+        const grown = box(dialog).height;
+        await expect((viewport - grown) / 2, 'centered top').toBeLessThan(
+          anchor
+        );
+        const pushedTop = (height: number) =>
+          Math.min(anchor, viewport - 32 - height);
+        await expect(
+          Math.abs(pushedTop(grown) - pushedTop(panelHeight)),
+          'a pushed-up anchor would move it'
+        ).toBeGreaterThan(grew / 2 + 1);
         await expect(
           Math.abs(box(field).top - fieldTop),
           `field moved from ${fieldTop}px to ${box(field).top}px; the panel grew ${grew}px`

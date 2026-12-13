@@ -167,11 +167,11 @@ export const Default: Story = {
   render: () => (
     <Dialog>
       <DialogTrigger asChild>
-        <Button variant="secondary">Open Dialog</Button>
+        <Button variant="secondary">Open dialog</Button>
       </DialogTrigger>
       <DialogContent>
         <DialogHeader>
-          <DialogTitle>Dialog Title</DialogTitle>
+          <DialogTitle>Dialog title</DialogTitle>
           <DialogDescription>
             This is a basic dialog with a title and description.
           </DialogDescription>
@@ -208,11 +208,11 @@ export const WithDescription: Story = {
     return (
       <Dialog>
         <DialogTrigger asChild>
-          <Button>Edit Profile</Button>
+          <Button>Edit profile</Button>
         </DialogTrigger>
         <DialogContent>
           <DialogHeader>
-            <DialogTitle>Edit Profile</DialogTitle>
+            <DialogTitle>Edit profile</DialogTitle>
             <DialogDescription>
               Make changes to your profile here. Click save when you&apos;re
               done.
@@ -240,7 +240,7 @@ export const WithDescription: Story = {
 export const NoCloseButton: Story = {
   play: async ({ canvasElement }) => {
     const trigger = within(canvasElement).getByRole('button', {
-      name: 'Open Dialog',
+      name: 'Open dialog',
     });
     await userEvent.click(trigger);
     const dialog = await within(document.body).findByRole('dialog');
@@ -256,11 +256,11 @@ export const NoCloseButton: Story = {
   render: () => (
     <Dialog>
       <DialogTrigger asChild>
-        <Button variant="secondary">Open Dialog</Button>
+        <Button variant="secondary">Open dialog</Button>
       </DialogTrigger>
       <DialogContent showCloseButton={false}>
         <DialogHeader>
-          <DialogTitle>No Close Button</DialogTitle>
+          <DialogTitle>No close button</DialogTitle>
           <DialogDescription>
             This dialog has no close button in the header. Use the buttons below
             to close.
@@ -518,11 +518,11 @@ export const OpenCloseInteraction: Story = {
   render: () => (
     <Dialog>
       <DialogTrigger asChild>
-        <Button variant="secondary">Open Dialog</Button>
+        <Button variant="secondary">Open dialog</Button>
       </DialogTrigger>
       <DialogContent>
         <DialogHeader>
-          <DialogTitle>Interaction Test</DialogTitle>
+          <DialogTitle>Interaction test</DialogTitle>
           <DialogDescription>
             Testing open and close behavior.
           </DialogDescription>
@@ -538,7 +538,7 @@ export const OpenCloseInteraction: Story = {
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
 
-    const trigger = canvas.getByRole('button', { name: 'Open Dialog' });
+    const trigger = canvas.getByRole('button', { name: 'Open dialog' });
     await expect(trigger).toBeInTheDocument();
 
     await userEvent.click(trigger);
@@ -548,7 +548,7 @@ export const OpenCloseInteraction: Story = {
     await expect(dialog).toBeInTheDocument();
     await expect(dialog).toHaveAttribute('data-slot', 'dialog-content');
 
-    const title = within(dialog).getByText('Interaction Test');
+    const title = within(dialog).getByText('Interaction test');
     await expect(title).toBeInTheDocument();
 
     const dismissButton = within(dialog).getByRole('button', {
@@ -574,11 +574,11 @@ export const KeyboardInteraction: Story = {
   render: () => (
     <Dialog>
       <DialogTrigger asChild>
-        <Button variant="secondary">Open Dialog</Button>
+        <Button variant="secondary">Open dialog</Button>
       </DialogTrigger>
       <DialogContent>
         <DialogHeader>
-          <DialogTitle>Keyboard Test</DialogTitle>
+          <DialogTitle>Keyboard test</DialogTitle>
           <DialogDescription>Testing keyboard interactions.</DialogDescription>
         </DialogHeader>
         <DialogFooter>
@@ -592,7 +592,7 @@ export const KeyboardInteraction: Story = {
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
 
-    const trigger = canvas.getByRole('button', { name: 'Open Dialog' });
+    const trigger = canvas.getByRole('button', { name: 'Open dialog' });
     await userEvent.click(trigger);
 
     const dialog = await within(document.body).findByRole('dialog');
@@ -611,11 +611,11 @@ export const WithDataAttributes: Story = {
   render: () => (
     <Dialog>
       <DialogTrigger asChild>
-        <Button variant="secondary">Open Dialog</Button>
+        <Button variant="secondary">Open dialog</Button>
       </DialogTrigger>
       <DialogContent>
         <DialogHeader>
-          <DialogTitle>Data Attributes</DialogTitle>
+          <DialogTitle>Data attributes</DialogTitle>
           <DialogDescription>Testing data-slot attributes.</DialogDescription>
         </DialogHeader>
         <DialogBody>
@@ -632,7 +632,7 @@ export const WithDataAttributes: Story = {
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
 
-    const trigger = canvas.getByRole('button', { name: 'Open Dialog' });
+    const trigger = canvas.getByRole('button', { name: 'Open dialog' });
     await userEvent.click(trigger);
 
     await within(document.body).findByRole('dialog');
@@ -1136,8 +1136,9 @@ const opacityOf = (element: Element) =>
   Number(getComputedStyle(element).opacity);
 
 /**
- * A dialog closed while it fades in turns around from where it is. Its panel
- * and scrim never jump back to full opacity first, and fade only down.
+ * Closing a dialog partway into its fade-in starts the fade-out at the
+ * opacity each layer has reached. The panel and the scrim never jump back to
+ * full opacity, and only grow fainter from there.
  */
 export const ClosingMidEntryTurnsAround: Story = {
   render: () => (
@@ -1571,33 +1572,33 @@ export const AllVariants: Story = {
         <div className="nx:flex nx:flex-wrap nx:gap-4">
           <Dialog>
             <DialogTrigger asChild>
-              <Button>Default Trigger</Button>
+              <Button>Default trigger</Button>
             </DialogTrigger>
             <DialogContent>
               <DialogHeader>
-                <DialogTitle>Default Button Trigger</DialogTitle>
+                <DialogTitle>Default button trigger</DialogTitle>
               </DialogHeader>
             </DialogContent>
           </Dialog>
 
           <Dialog>
             <DialogTrigger asChild>
-              <Button variant="secondary">Secondary Trigger</Button>
+              <Button variant="secondary">Secondary trigger</Button>
             </DialogTrigger>
             <DialogContent>
               <DialogHeader>
-                <DialogTitle>Secondary Button Trigger</DialogTitle>
+                <DialogTitle>Secondary button trigger</DialogTitle>
               </DialogHeader>
             </DialogContent>
           </Dialog>
 
           <Dialog>
             <DialogTrigger asChild>
-              <Button variant="ghost">Ghost Trigger</Button>
+              <Button variant="ghost">Ghost trigger</Button>
             </DialogTrigger>
             <DialogContent>
               <DialogHeader>
-                <DialogTitle>Ghost Button Trigger</DialogTitle>
+                <DialogTitle>Ghost button trigger</DialogTitle>
               </DialogHeader>
             </DialogContent>
           </Dialog>
@@ -1610,11 +1611,11 @@ export const AllVariants: Story = {
         </h3>
         <Dialog>
           <DialogTrigger asChild>
-            <Button variant="secondary">Open with Actions</Button>
+            <Button variant="secondary">Open with actions</Button>
           </DialogTrigger>
           <DialogContent>
             <DialogHeader>
-              <DialogTitle>Confirm Action</DialogTitle>
+              <DialogTitle>Confirm action</DialogTitle>
               <DialogDescription>
                 Are you sure you want to proceed with this action?
               </DialogDescription>
@@ -1635,11 +1636,11 @@ export const AllVariants: Story = {
         </h3>
         <Dialog>
           <DialogTrigger asChild>
-            <Button variant="secondary">Open without X</Button>
+            <Button variant="secondary">Open without a close button</Button>
           </DialogTrigger>
           <DialogContent showCloseButton={false}>
             <DialogHeader>
-              <DialogTitle>No Close Button</DialogTitle>
+              <DialogTitle>No close button</DialogTitle>
               <DialogDescription>
                 Close this dialog using the button below.
               </DialogDescription>
@@ -3135,7 +3136,7 @@ export const ExistingDialogUsesScope: Story = {
         <Dialog defaultOpen>
           <DialogContent
             ref={recordPanelPlacement}
-            title="Inherited Dialog"
+            title="Inherited dialog"
             description="An initially open dialog renders in the scope's portal."
           />
         </Dialog>
@@ -3144,7 +3145,7 @@ export const ExistingDialogUsesScope: Story = {
   ),
   play: async ({ canvasElement }) => {
     const dialog = await within(document.body).findByRole('dialog', {
-      name: 'Inherited Dialog',
+      name: 'Inherited dialog',
     });
     const scope = canvasElement.querySelector('[data-nx-scope]') as Element;
     // The panel never mounts in document.body before the scope portal exists.

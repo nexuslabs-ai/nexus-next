@@ -120,7 +120,7 @@ export const Default: Story = {
   render: () => (
     <Card className="nx:w-[350px]">
       <CardHeader>
-        <CardTitle>Card Title</CardTitle>
+        <CardTitle>Card title</CardTitle>
       </CardHeader>
       <CardContent>
         <CardDescription>Card description goes here.</CardDescription>
@@ -137,7 +137,7 @@ export const Default: Story = {
     const card = canvasElement.querySelector('[data-slot="card"]');
     await expect(card).toHaveAttribute('data-variant', 'frame');
     await expect(
-      canvas.getByRole('heading', { level: 3, name: 'Card Title' })
+      canvas.getByRole('heading', { level: 3, name: 'Card title' })
     ).toBeInTheDocument();
     await expect(
       canvas.getByText('Card description goes here.')
@@ -212,14 +212,14 @@ export const WithFooter: Story = {
   render: () => (
     <Card className="nx:w-[350px]">
       <CardHeader>
-        <CardTitle>Card with Footer</CardTitle>
+        <CardTitle>Card with footer</CardTitle>
       </CardHeader>
       <CardContent>
         <p className="nx:m-0">The footer is useful for action buttons.</p>
       </CardContent>
       <CardFooter>
         <Button variant="secondary">Cancel</Button>
-        <Button>Save Changes</Button>
+        <Button>Save changes</Button>
       </CardFooter>
     </Card>
   ),
@@ -258,14 +258,14 @@ export const HeaderOnly: Story = {
   render: () => (
     <Card className="nx:w-[350px]">
       <CardHeader>
-        <CardTitle>Header Only Card</CardTitle>
+        <CardTitle>Header-only card</CardTitle>
       </CardHeader>
     </Card>
   ),
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
     await expect(
-      canvas.getByRole('heading', { name: 'Header Only Card' })
+      canvas.getByRole('heading', { name: 'Header-only card' })
     ).toBeInTheDocument();
     await expect(
       canvasElement.querySelector('[data-slot="card-content"]')
@@ -277,7 +277,7 @@ export const LongContent: Story = {
   render: () => (
     <Card className="nx:w-[400px]">
       <CardHeader>
-        <CardTitle>Article Title</CardTitle>
+        <CardTitle>Article title</CardTitle>
         <CardMeta>Jan 23, 2026</CardMeta>
       </CardHeader>
       <CardContent>
@@ -439,19 +439,19 @@ export const StatsCard: Story = {
   render: () => (
     <Card className="nx:w-[200px]">
       <CardContent>
-        <CardDescription>Total Revenue</CardDescription>
-        <p className={figure}>$45,231</p>
-        <p className={caption}>+20.1% from last month</p>
+        <CardDescription>Lessons finished</CardDescription>
+        <p className={figure}>12</p>
+        <p className={caption}>3 more than last week</p>
       </CardContent>
     </Card>
   ),
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
-    await expect(canvas.getByText('Total Revenue')).toHaveAttribute(
+    await expect(canvas.getByText('Lessons finished')).toHaveAttribute(
       'data-slot',
       'card-description'
     );
-    await expect(canvas.getByText('$45,231')).toBeVisible();
+    await expect(canvas.getByText('12')).toBeVisible();
   },
 };
 
@@ -522,7 +522,7 @@ export const WithDataAttributes: Story = {
   render: () => (
     <Card className="nx:w-[350px]">
       <CardHeader>
-        <CardTitle>Data Attributes Test</CardTitle>
+        <CardTitle>Data attributes test</CardTitle>
         <CardAction>
           <EditButton />
         </CardAction>
@@ -559,7 +559,7 @@ export const WithDataAttributes: Story = {
       canvasElement.querySelector('[data-slot="card-content"]')
     ).toHaveAttribute('data-padding', 'default');
     await expect(
-      canvas.getByRole('heading', { level: 3, name: 'Data Attributes Test' })
+      canvas.getByRole('heading', { level: 3, name: 'Data attributes test' })
     ).toHaveAttribute('data-slot', 'card-title');
   },
 };
@@ -1138,7 +1138,7 @@ export const FocusedTitleOutline: Story = {
 const allVariantsParts = (
   <>
     <CardHeader>
-      <CardTitle>Card Title</CardTitle>
+      <CardTitle>Card title</CardTitle>
     </CardHeader>
     <CardContent>
       <CardDescription>Card description text.</CardDescription>
@@ -1160,7 +1160,7 @@ export const AllVariants: Story = {
           </Card>
           <Card variant={variant} className="nx:w-[350px]">
             <CardHeader>
-              <CardTitle>Card with Footer</CardTitle>
+              <CardTitle>Card with footer</CardTitle>
             </CardHeader>
             <CardContent>
               <p className="nx:m-0">Main content area.</p>
@@ -1184,16 +1184,16 @@ export const AllVariants: Story = {
           <div className="nx:flex nx:gap-4">
             <Card variant={variant} className="nx:w-[180px]">
               <CardContent>
-                <CardDescription>Revenue</CardDescription>
-                <p className={figure}>$12,345</p>
-                <p className={caption}>+12% growth</p>
+                <CardDescription>Lessons</CardDescription>
+                <p className={figure}>48</p>
+                <p className={caption}>6 this week</p>
               </CardContent>
             </Card>
             <Card variant={variant} className="nx:w-[180px]">
               <CardContent>
-                <CardDescription>Users</CardDescription>
-                <p className={figure}>1,234</p>
-                <p className={caption}>+5% growth</p>
+                <CardDescription>Classmates</CardDescription>
+                <p className={figure}>24</p>
+                <p className={caption}>2 joined this week</p>
               </CardContent>
             </Card>
           </div>

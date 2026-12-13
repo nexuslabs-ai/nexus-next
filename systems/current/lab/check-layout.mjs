@@ -96,7 +96,8 @@ const PHONE_VIEWPORT = { width: 390, height: 844 };
  * its modes. `enter` reaches a mode on a loaded page. `dialogTriggers` finds the
  * page's visible dialog triggers. `requires` names the run counts and
  * `focusRequires` the focus-sweep counts that must not be 0 on this page.
- * `focusViewports` lists the sizes the focus sweep runs at.
+ * `focusViewports` lists the sizes the focus sweep runs at, each with the
+ * dialogs, by accessible name, that must take focus stops there.
  */
 const pages = [
   {
@@ -118,7 +119,7 @@ const pages = [
       'pending twins',
     ],
     focusRequires: ['stops', 'dialogs', 'grouped fields'],
-    focusViewports: [DESKTOP_VIEWPORT],
+    focusViewports: [{ viewport: DESKTOP_VIEWPORT, dialogs: [] }],
     navigation: false,
     hitAreaPairs: true,
     sizePairs: true,
@@ -142,7 +143,10 @@ const pages = [
     ],
     focusRequires: ['stops', 'dialogs'],
     // Below 768px the Course menu opens the Courses Dialog.
-    focusViewports: [DESKTOP_VIEWPORT, PHONE_VIEWPORT],
+    focusViewports: [
+      { viewport: DESKTOP_VIEWPORT, dialogs: [] },
+      { viewport: PHONE_VIEWPORT, dialogs: ['Courses'] },
+    ],
     navigation: true,
     hitAreaPairs: false,
     sizePairs: false,
@@ -1032,16 +1036,17 @@ async function tabStops(page) {
 async function checkFocus(browser, target) {
   const failures = [];
   const summary = {};
-  const sweeps = target.focusViewports.flatMap((viewport) =>
+  const sweeps = target.focusViewports.flatMap(({ viewport, dialogs }) =>
     target.modes.flatMap((mode) =>
       ['none', 'active'].map((forcedColors) => ({
         viewport,
+        dialogs,
         mode,
         forcedColors,
       }))
     )
   );
-  for (const { viewport, mode, forcedColors } of sweeps) {
+  for (const { viewport, dialogs, mode, forcedColors } of sweeps) {
     const colors = forcedColors === 'active' ? 'forced' : 'normal';
     const label = `${mode.name} at ${viewport.width}x${viewport.height}, ${colors} colors`;
     const page = await browser.newPage({ viewport });
@@ -1072,6 +1077,8 @@ async function checkFocus(browser, target) {
       const triggers = target.dialogTriggers(page);
       const triggerCount = await triggers.count();
       let dialogStops = 0;
+      /** Each swept dialog's accessible name, with its stop count. */
+      const swept = new Map();
       for (let i = 0; i < triggerCount; i++) {
         const trigger = triggers.nth(i);
         await trigger.focus();
@@ -1082,9 +1089,14 @@ async function checkFocus(browser, target) {
           Promise.all(el.getAnimations().map((a) => a.finished))
         );
         const inside = await tabStops(page);
+        const name = await dialog.evaluate(
+          (el) =>
+            document.getElementById(el.getAttribute('aria-labelledby') ?? '')
+              ?.textContent ?? ''
+        );
+        swept.set(name, inside.length);
         if (inside.length === 0) {
-          const name = await dialog.getAttribute('aria-labelledby');
-          failures.push(`${label}: dialog ${i} (${name}) has no focus stops`);
+          failures.push(`${label}: the ${name} dialog has no focus stops`);
         }
         dialogStops += inside.length;
         stops.push(...inside);
@@ -1106,11 +1118,17 @@ async function checkFocus(browser, target) {
       for (const name of target.focusRequires) {
         if (found[name] === 0) failures.push(`${label}: no ${name}`);
       }
+      for (const name of dialogs) {
+        if (!swept.get(name)) {
+          failures.push(`${label}: swept no stops in the ${name} dialog`);
+        }
+      }
       summary[label] = {
         colors,
         stops: stops.length,
         dialogs: triggerCount,
         dialogStops,
+        required: dialogs.map((name) => `${name} ${swept.get(name) ?? 0}`),
         grouped: grouped.length,
         ringed: ringed.length,
         ownOutline: grouped.filter((stop) => draws(stop.own)).length,
@@ -1232,8 +1250,12 @@ try {
     stopTotals.push(`${target.name} ${total} stops`);
     for (const [label, mode] of Object.entries(focus.summary)) {
       const grouped = mode.grouped > 0 ? `; ${outlines(mode)}` : '';
+      const required =
+        mode.required.length > 0
+          ? ` (stops in ${mode.required.join(', ')})`
+          : '';
       focusLines.push(
-        `  ${target.name} ${label}: ${mode.stops} stops, ${mode.dialogStops} in ${mode.dialogs} dialogs${grouped}`
+        `  ${target.name} ${label}: ${mode.stops} stops, ${mode.dialogStops} in ${mode.dialogs} dialogs${required}${grouped}`
       );
     }
     focusFailures.push(
