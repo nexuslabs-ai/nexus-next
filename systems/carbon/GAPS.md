@@ -1316,7 +1316,13 @@ rulings sit in the plan workspace, outside the repository.
   group keeps `role="group"`, so the handler carries an inline exemption from
   `jsx-a11y/no-noninteractive-element-interactions`, as Ledger's does. The
   press only hands focus to the control, which keyboard users reach with Tab.
-  Reason: behavior parity.
+  Reason: behavior parity. Round 3 fixed a gap. The check for a control of its
+  own used `closest`, which also reaches the group's ancestors. Radix gives a
+  Dialog panel `tabindex="-1"`, and an overflowing Dialog body has
+  `tabindex="0"`. So inside any Dialog, a press on the prefix focused the body,
+  not the control. A match now counts only inside the group and never as the
+  group itself, as in Ledger and Current. `AddonFocusesControlInDialog` covers
+  it.
 - **In-group Button hover.** Hovering an in-group Button also hovers its
   group, and the field took `background-hover`, the ghost Button's own hover
   fill. The Button showed no change. The field's hover now skips a field that

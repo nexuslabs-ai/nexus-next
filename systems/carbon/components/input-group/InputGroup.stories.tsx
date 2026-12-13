@@ -1,10 +1,11 @@
 import * as React from 'react';
 
 import type { Decorator, Meta, StoryObj } from '@storybook/react-vite';
-import { expect, fn, userEvent, within } from 'storybook/test';
+import { expect, fn, userEvent, waitFor, within } from 'storybook/test';
 
 import { pointerAway, pointerOver } from '../../.storybook/pointer.ts';
 import { SystemScope } from '../../scope/scope.tsx';
+import { Dialog, DialogBody, DialogContent } from '../dialog/dialog.tsx';
 
 import {
   InputGroup,
@@ -783,6 +784,54 @@ export const PressingAddonFocusesControl: Story = {
     await expect(
       getComputedStyle(canvas.getByRole('button', { name: 'Check' })).cursor
     ).toBe('default');
+  },
+};
+
+// Inside a Dialog, Radix gives the panel tabindex="-1", and an overflowing body
+// takes tabindex="0". A press on the prefix or the group's padding still
+// focuses the control. Only a control inside the group keeps its own press.
+export const AddonFocusesControlInDialog: Story = {
+  render: () => (
+    <Dialog defaultOpen>
+      <DialogContent title="Edit endpoint" className="nx:[max-height:320px]">
+        <DialogBody>
+          {Array.from({ length: 6 }, (_, line) => (
+            <p key={line} className="nx:[margin:0]">
+              {`Step ${line + 1}: the export posts each batch to this host.`}
+            </p>
+          ))}
+          <InputGroup>
+            <InputGroupAddon>
+              <InputGroupText>https://</InputGroupText>
+            </InputGroupAddon>
+            <InputGroupInput
+              aria-label="Host"
+              defaultValue="warehouse.example"
+            />
+          </InputGroup>
+        </DialogBody>
+      </DialogContent>
+    </Dialog>
+  ),
+  play: async () => {
+    const dialog = await within(document.body).findByRole('dialog', {
+      name: 'Edit endpoint',
+    });
+    const body = dialog.querySelector('[data-slot="dialog-body"]');
+    await expect(dialog).toHaveAttribute('tabindex', '-1');
+    await waitFor(() => expect(body).toHaveAttribute('tabindex', '0'));
+    const input = within(dialog).getByRole('textbox', { name: 'Host' });
+    const group = groupOf(input) as HTMLElement;
+    const { userEvent: realInput } = await import('vitest/browser');
+    const presses = [
+      { part: within(dialog).getByText('https://'), position: undefined },
+      { part: group, position: { x: 2, y: 2 } },
+    ];
+    for (const { part, position } of presses) {
+      input.blur();
+      await realInput.click(part, { position });
+      await expect(input, part.tagName).toHaveFocus();
+    }
   },
 };
 

@@ -73,13 +73,19 @@ function InputGroup({
   onMouseDown,
   ...props
 }: InputGroupProps) {
-  // Cancelling the press keeps focus off the page body.
+  // Cancelling the press keeps focus off the page body. `closest` also
+  // reaches the group's ancestors, such as a Dialog panel with a tabindex, so
+  // a match outside the group, or the group itself, does not count.
   function focusControl(event: React.MouseEvent<HTMLDivElement>) {
     onMouseDown?.(event);
     if (event.defaultPrevented || event.button !== 0 || event.ctrlKey) return;
-    if ((event.target as Element).closest(OWN_PRESS)) return;
+    const group = event.currentTarget;
+    const interactive = (event.target as Element).closest(OWN_PRESS);
+    if (interactive && interactive !== group && group.contains(interactive)) {
+      return;
+    }
     event.preventDefault();
-    event.currentTarget
+    group
       .querySelector<HTMLElement>('[data-slot="input-group-control"]')
       ?.focus();
   }
