@@ -12,6 +12,8 @@
     border-color var(--nx-motion-duration-faster) var(--nx-motion-ease-enter),
     background-color var(--nx-motion-duration-faster)
       var(--nx-motion-ease-enter);
+  /* A tap acts at once, with no wait for a double-tap zoom. */
+  touch-action: manipulation;
   @variant hover {
     &:not(:disabled):not([readonly]):not([aria-invalid='true']):not(
         :has(

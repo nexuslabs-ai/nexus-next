@@ -1,6 +1,6 @@
 // Opens the built lab's gallery and screen at 320px, phone and desktop widths,
 // at 100% and 200% text, and fails on horizontal page scroll or text that
-// overflows its control.
+// overflows its control. It also checks that each lab option is one toggle.
 // The lab's layout script builds the lab, then runs this check.
 import { createReadStream, existsSync, statSync } from 'node:fs';
 import { createServer } from 'node:http';
@@ -221,10 +221,86 @@ async function checkRun(browser, viewport, text) {
   return failures;
 }
 
+/**
+ * Each lab option is one toggle whose pressed state says what is on: the
+ * gallery's "200% text", and the screen's "Dark" and "200% text". A second
+ * press turns the option off again.
+ */
+async function checkToggles(browser) {
+  const page = await browser.newPage({
+    viewport: { width: 1280, height: 800 },
+  });
+  const failures = [];
+  async function pressTwice(toggle, label, isOn) {
+    for (const pressed of ['false', 'true', 'false']) {
+      const state = await toggle.getAttribute('aria-pressed');
+      if (state !== pressed) {
+        failures.push(`${label}: aria-pressed ${state}, expected ${pressed}`);
+      }
+      if ((await isOn()) !== (pressed === 'true')) {
+        failures.push(`${label}: pressed ${pressed}, but the option disagrees`);
+      }
+      await toggle.click();
+    }
+  }
+  const rootFontSize = () =>
+    page.evaluate(() =>
+      getComputedStyle(document.querySelector('[data-nx-scope]'))
+        .getPropertyValue('--nx-ui-scale')
+        .trim()
+    );
+  try {
+    await page.goto(`${origin}/`);
+    const textToggles = page.getByRole('button', { name: /% text$/ });
+    const count = await textToggles.count();
+    if (count !== 1)
+      failures.push(`gallery: ${count} text-size toggles, expected 1`);
+    await pressTwice(
+      page.getByRole('button', { name: '200% text' }),
+      'gallery 200% text',
+      async () => (await rootFontSize()) === '2'
+    );
+
+    await page.goto(`${origin}/?view=screen`);
+    const group = page.getByRole('group', { name: 'Screen options' });
+    const options = group.getByRole('button');
+    const names = await options.allTextContents();
+    if (names.join(', ') !== 'Dark, 200% text') {
+      failures.push(
+        `screen options: ${names.join(', ')}, expected Dark, 200% text`
+      );
+    }
+    await pressTwice(
+      group.getByRole('button', { name: 'Dark', exact: true }),
+      'screen Dark',
+      () =>
+        page.evaluate(() =>
+          document.querySelector('[data-nx-scope]').classList.contains('dark')
+        )
+    );
+    await pressTwice(
+      group.getByRole('button', { name: '200% text', exact: true }),
+      'screen 200% text',
+      async () => (await rootFontSize()) === '2'
+    );
+  } finally {
+    await page.close();
+  }
+  return failures;
+}
+
 let failed = false;
 let browser;
 try {
   browser = await chromium.launch({ headless: true });
+  const toggleFailures = await checkToggles(browser);
+  if (toggleFailures.length === 0) {
+    console.log('PASS lab toggles');
+  } else {
+    failed = true;
+    console.log('FAIL lab toggles');
+    for (const failure of toggleFailures) console.log(`  ${failure}`);
+  }
   for (const viewport of viewports) {
     for (const text of textSizes) {
       const label = `${viewport.width}x${viewport.height} at ${text}% text`;

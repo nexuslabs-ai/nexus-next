@@ -393,19 +393,14 @@ export function Gallery() {
           <Button asChild variant="ghost" size="sm">
             <a href="?view=screen">Screen</a>
           </Button>
-          <div role="group" aria-label="Text size" className={rowClass}>
-            {(Object.keys(textSizes) as TextSize[]).map((value) => (
-              <Button
-                key={value}
-                size="sm"
-                variant={value === textSize ? 'default' : 'outline'}
-                aria-pressed={value === textSize}
-                onClick={() => setTextSize(value)}
-              >
-                {value}% text
-              </Button>
-            ))}
-          </div>
+          <Button
+            size="sm"
+            variant={textSize === '200' ? 'default' : 'outline'}
+            aria-pressed={textSize === '200'}
+            onClick={() => setTextSize(textSize === '200' ? '100' : '200')}
+          >
+            200% text
+          </Button>
         </header>
       </SystemScope>
       <div className="nx:grid nx:grid-cols-1 nx:xl:grid-cols-2">

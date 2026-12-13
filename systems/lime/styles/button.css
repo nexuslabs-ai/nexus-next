@@ -18,6 +18,8 @@
   white-space: normal;
   user-select: none;
   -webkit-tap-highlight-color: transparent;
+  /* A tap acts at once, with no wait for a double-tap zoom. */
+  touch-action: manipulation;
   transition-property: background-color, color, border-color, scale;
   transition-duration: var(--nx-motion-duration-faster);
   transition-timing-function: var(--nx-motion-ease-enter);
@@ -40,6 +42,11 @@
   }
 }
 
+/* Pending holds the label for the state duration before the ring replaces it,
+   so a fast answer never flashes the ring. The ring and `pending-label` each
+   take a 0ms step after that delay, filled both ways. The reduced-motion
+   preference pauses the turn but not the step, because the hold is a flash
+   guard, not motion. `nx-fade-in` and `nx-fade-out` live in dialog.css. */
 @utility spinner {
   display: block;
   width: 16px;
@@ -48,8 +55,13 @@
   border: 2px solid currentColor;
   border-inline-end-color: transparent;
   border-radius: 50%;
-  animation: nx-spin var(--nx-motion-duration-spin) linear infinite;
-  animation-play-state: var(--nx-preference-animation-play-state);
+  animation:
+    nx-spin var(--nx-motion-duration-spin) linear infinite,
+    nx-fade-in 0ms var(--nx-motion-duration-faster) both;
+  animation-play-state: var(--nx-preference-animation-play-state), running;
+}
+@utility pending-label {
+  animation: nx-fade-out 0ms var(--nx-motion-duration-faster) both;
 }
 @keyframes nx-spin {
   to {

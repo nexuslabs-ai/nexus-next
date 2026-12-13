@@ -303,8 +303,9 @@ Pairs live in `color/pairs.ts`. Light and dark use the same list.
   wants a different size passes it explicitly.
 - **Slot wrapper structure.** The source rendered the label, icons and pending
   mark through a recipe's parts. Lime keeps that anatomy and the centered
-  pending mark (the label stays in place at opacity 0, so the button keeps its
-  width and its name). The spec's spinner-plus-label layout is not used.
+  pending mark (the label stays in place, at opacity 0 once the pending hold
+  ends, so the button keeps its width and its name). The spec's
+  spinner-plus-label layout is not used.
 - **Long labels wrap.** The spec gives no rule for a label longer than its
   button's room, and its controls grow with enlarged text instead of clipping.
   Such a label wraps onto more lines, centered, and the button grows taller.
@@ -407,8 +408,9 @@ Pairs live in `color/pairs.ts`. Light and dark use the same list.
   generated header. Lime keeps the source's `DialogBody`, the `meta` slot on
   `DialogHeader` and `DialogFooter`, `DialogOverlay`, `DialogPortal`, and the
   `title`, `description` and `body` props on `DialogContent`. The body is a
-  column with a 16px gap that scrolls. It takes `tabIndex={0}` so keyboard users
-  can scroll it, and shows a `focus-default` outline at `--nx-borderwidth-focus`.
+  column with a 16px gap that scrolls. It is a tab stop only while its content
+  overflows, so keyboard users can scroll it, and shows a `focus-default`
+  outline at `--nx-borderwidth-focus`.
   Metadata uses `muted-foreground-subtle`, the incidental pair the generator
   checks on `popover`.
 - **Height cap.** The spec caps the panel at `100dvh` minus 2rem and scrolls the
@@ -464,3 +466,64 @@ Pairs live in `color/pairs.ts`. Light and dark use the same list.
   `Preferences` keeps `codeFontSize` and the scope still writes
   `--nx-code-scale`, so one preferences object has the same type in every
   system and a caller can switch systems without changing it.
+
+## Behavior ported from Ledger and Carbon
+
+Every system adopts these behavior changes (Main session decision). Each row
+names the source commits, with any review fix commit, and the stories that
+fail without the change. Ledger's commits are on `claude/ledger-system-76131b`
+and Carbon's on `claude/carbon-system-a76314`.
+
+| Change                                                                                                                                                | Source                                                          | Proof                                                                                                                                                         |
+| ----------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| A pending Button is busy (`aria-disabled`, `aria-busy`), not natively disabled, so a focused Save keeps focus and a modal Dialog keeps its focus trap | Ledger `04e1d265`, `925e4709`                                   | Button `Loading`, `PendingTransition`, `PendingBlocksImplicitSubmit`; InputGroup `DisabledButtonOnly`                                                         |
+| A closing Dialog panel takes no clicks                                                                                                                | Ledger `d1128b72`, `26e9b1b2`; mechanism from Carbon `f94d1a9e` | Dialog `ClosingPanelTakesNoClicks`                                                                                                                            |
+| The Dialog body is a tab stop only while it overflows                                                                                                 | Ledger `4d83bc48`, `cbbebded`                                   | Dialog `FocusTrapAndReturn`, `ScrollableContent`, `WithDataAttributes`, `ComposedSlotsAndNativeProps`, `BodyTabStopFollowsContent`, `FocusedBodyKeepsItsStop` |
+| A press on an InputGroup addon or inset focuses the control. A press on an addon's own control stays with it                                          | Ledger `64c56a7d`, `cd228378`, `ebd238cc`                       | InputGroup `AddonFocusesControl`, `AddonControlKeepsItsPress`, `AddonFocusesControlInDialog`                                                                  |
+| A press on an in-group button keeps the field's focus                                                                                                 | Ledger `64c56a7d`                                               | InputGroup `PressKeepsFieldFocus`                                                                                                                             |
+| Ctrl or Meta with Enter submits an InputGroup textarea's form, unless its Save is pending or disabled                                                 | Ledger `64c56a7d`, `96bdc180`                                   | InputGroup `TextareaSubmitsWithModEnter`                                                                                                                      |
+| Pending holds the label for the state duration before the ring shows, under reduced motion too                                                        | Ledger `9b655d91`, `3d20478b`, `2c164ca1`                       | Button `PendingHoldsLabelFirst`, `ReducedMotionStopsSpinner`                                                                                                  |
+| A held Ctrl or Meta with Enter submits once                                                                                                           | Ledger `745b8ce7`                                               | InputGroup `TextareaSubmitsWithModEnter`                                                                                                                      |
+| The pointer-cursor preference skips a disabled link Button                                                                                            | Ledger `8bd55628`                                               | Button `PointerPreferenceSkipsBlocked`                                                                                                                        |
+| A closing Dialog is inert, so Enter or Space on a control in it does nothing                                                                          | Carbon `f94d1a9e`                                               | Dialog `ClosingPanelIgnoresKeys`                                                                                                                              |
+| A held Enter presses a Button once and submits a field's form once                                                                                    | Ledger `dd486fe0`                                               | Dialog `HeldEnterOpensOnce`, Input `HeldEnterSubmitsOnce`                                                                                                     |
+| An Escape that ends IME composition neither closes the Dialog nor reaches the caller's `onEscapeKeyDown`                                              | Carbon `5100d69c` (`dismissUnlessComposing`)                    | Dialog `ComposingEscapeKeepsDialogOpen`                                                                                                                       |
+| The lab's Light/Dark and 100%/200% pairs are one toggle each, "Dark" and "200% text"                                                                  | Carbon `5100d69c` (`ToolbarToggle`, gallery)                    | `lab/check-layout.mjs` (`lab toggles`)                                                                                                                        |
+| The pointer-cursor preference skips every disabled, aria-disabled or busy target                                                                      | Carbon `8c8b0633`                                               | Scope `PointerCursorSkipsBusyTargets`, Button `PointerPreferenceSkipsBlocked`                                                                                 |
+| A mode switch tweens no Button or field                                                                                                               | Ledger `7edb9da1`                                               | Scope `ModeSwitchRecolorsAtOnce`                                                                                                                              |
+| A tap on a Button or field acts at once (`touch-action: manipulation`)                                                                                | Ledger `4161e883`                                               | Button and Input `TapActsAtOnce`                                                                                                                              |
+| The scope and its portal keep text at its set size on rotation (`-webkit-text-size-adjust: 100%`)                                                     | Ledger `bcdc71f5`                                               | Scope `TextKeepsItsSizeOnRotation`                                                                                                                            |
+| Mono fields turn off spellcheck, autocapitalize and autocorrect                                                                                       | Ledger `4f2bba0f`                                               | Not applicable: Lime has no mono field (see Input, "Dropped source props")                                                                                    |
+| An in-group button takes a press across the field's full height                                                                                       | Ledger `e0754f7d`                                               | InputGroup `InGroupButtonHitArea`                                                                                                                             |
+
+- **Pending against the spec.** `spec/LIME.md` (Deliberate adaptations) keeps
+  the native-disabled pending policy and says focusable pending is not
+  implemented. This port overrides that line on Main's decision for every
+  system. Lime's upstream source keeps a pending Button focusable, so the change
+  moves Lime toward its source. The spec text is unchanged. Amending it needs a
+  separate decision.
+- **Pending hover.** A pending Button is no longer natively disabled, so the
+  `hover:enabled:` fills of the secondary, ghost, outline and link variants
+  also need `not-aria-disabled`. A pending Button keeps its resting fill on
+  hover. `PendingIgnoresHover` proves it.
+- **Hold duration.** The spec names no state duration. The hold uses
+  `--dur-instant` (80ms, `--nx-motion-duration-faster`), the duration Lime's
+  Button and field change state over. `pending-label` is a new utility.
+- **Inert, not pointer-events.** Carbon's `inert` replaces Ledger's
+  `pointer-events: none !important`, as Carbon's commit does. Inert blocks
+  pointer and key input, so one rule covers the click and the key rows.
+- **Text cursor.** A press anywhere on an InputGroup focuses its control, so
+  the group shows the text cursor and an in-group button keeps the arrow, as in
+  Ledger `64c56a7d`.
+- **Hit area geometry.** Lime's in-group button is a 32px capsule centered in a
+  taller field, so a fixed inset can't reach the field's edges. Its `::after`
+  computes its block inset from the field's inner height. The group sets two
+  new variables for that from the control's size: `--nx-field-height` and
+  `--nx-field-line`.
+- **Real IME open.** `ComposingEscapeKeepsDialogOpen` uses synthetic events. An
+  Escape from a real input method is untested.
+- **Lab proof.** The lab has no stories, so the layout check proves the toggles
+  and fails on the old pairs.
+- **Not ported.** Ledger's presentation rows stay with Ledger: the link Button
+  capsule (`a0aa8d4c`), the arc mask (`8a0e1043`) and the hovered in-group
+  button (`7b7c8465`).

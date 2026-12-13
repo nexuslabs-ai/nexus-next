@@ -12,7 +12,7 @@ const partClasses = {
   loadingContent:
     'nx:relative nx:z-[1] nx:grid nx:[min-width:0] nx:place-items-center',
   loadingLabel:
-    'nx:col-start-1 nx:row-start-1 nx:inline-flex nx:max-w-full nx:[min-width:0] nx:items-center nx:justify-center nx:[gap:8px] nx:group-data-[loading]/button:opacity-0',
+    'nx:col-start-1 nx:row-start-1 nx:inline-flex nx:max-w-full nx:[min-width:0] nx:items-center nx:justify-center nx:[gap:8px] nx:group-data-[loading]/button:pending-label',
   loadingIndicator: 'nx:spinner nx:absolute',
 };
 
@@ -23,13 +23,13 @@ const buttonVariants = cva('nx:button-base nx:group/button', {
     variant: {
       default: `${glowClasses} nx:[--nx-glow-from:var(--nx-color-primary-glow-from)] nx:[--nx-glow-to:var(--nx-color-primary-glow-to)] nx:[--nx-glow-edge:var(--nx-color-primary-glow-edge)] nx:[--nx-glow-bloom:var(--nx-color-primary-glow-bloom)] nx:[--nx-glow-cast:var(--nx-color-primary-glow-cast)] nx:[--nx-glow-from-lit:var(--nx-color-primary-glow-from-lit)] nx:[--nx-glow-to-lit:var(--nx-color-primary-glow-to-lit)] nx:[--nx-glow-edge-lit:var(--nx-color-primary-glow-edge-lit)] nx:[--nx-glow-bloom-lit:var(--nx-color-primary-glow-bloom-lit)] nx:[--nx-glow-press-from:var(--nx-color-primary-glow-from-press)] nx:[--nx-glow-press-to:var(--nx-color-primary-glow-to-press)] nx:[--nx-glow-light:var(--nx-glow-light-primary)] nx:[background-color:var(--nx-color-primary-background)] nx:[color:var(--nx-color-primary-foreground)]`,
       secondary:
-        'nx:[background:var(--nx-color-secondary-background)] nx:[color:var(--nx-color-foreground)] nx:hover:enabled:[background:var(--nx-color-secondary-background-hover)]',
+        'nx:[background:var(--nx-color-secondary-background)] nx:[color:var(--nx-color-foreground)] nx:hover:enabled:not-aria-disabled:[background:var(--nx-color-secondary-background-hover)]',
       ghost:
-        'nx:[background:transparent] nx:[color:var(--nx-color-foreground)] nx:hover:enabled:[background:var(--nx-color-secondary-background)]',
+        'nx:[background:transparent] nx:[color:var(--nx-color-foreground)] nx:hover:enabled:not-aria-disabled:[background:var(--nx-color-secondary-background)]',
       outline:
-        'nx:[border:1px_solid_var(--nx-color-border-default)] nx:[background:transparent] nx:[color:var(--nx-color-foreground)] nx:hover:enabled:[background:var(--nx-color-container)]',
+        'nx:[border:1px_solid_var(--nx-color-border-default)] nx:[background:transparent] nx:[color:var(--nx-color-foreground)] nx:hover:enabled:not-aria-disabled:[background:var(--nx-color-container)]',
       destructive: `${glowClasses} nx:[--nx-glow-from:var(--nx-color-error-glow-from)] nx:[--nx-glow-to:var(--nx-color-error-glow-to)] nx:[--nx-glow-edge:var(--nx-color-error-glow-edge)] nx:[--nx-glow-bloom:var(--nx-color-error-glow-bloom)] nx:[--nx-glow-cast:var(--nx-color-error-glow-cast)] nx:[--nx-glow-from-lit:var(--nx-color-error-glow-from-lit)] nx:[--nx-glow-to-lit:var(--nx-color-error-glow-to-lit)] nx:[--nx-glow-edge-lit:var(--nx-color-error-glow-edge-lit)] nx:[--nx-glow-bloom-lit:var(--nx-color-error-glow-bloom-lit)] nx:[--nx-glow-press-from:var(--nx-color-error-glow-from-press)] nx:[--nx-glow-press-to:var(--nx-color-error-glow-to-press)] nx:[--nx-glow-light:var(--nx-glow-light-error)] nx:[background-color:var(--nx-color-error-background)] nx:[color:var(--nx-color-error-foreground)]`,
-      link: 'nx:[background:transparent] nx:[color:var(--nx-color-foreground)] nx:[border-radius:var(--nx-radius-sm)] nx:[padding-inline:0]! nx:[height:auto]! nx:[min-height:max(24px,1lh)]! nx:underline-offset-4 nx:hover:enabled:underline',
+      link: 'nx:[background:transparent] nx:[color:var(--nx-color-foreground)] nx:[border-radius:var(--nx-radius-sm)] nx:[padding-inline:0]! nx:[height:auto]! nx:[min-height:max(24px,1lh)]! nx:underline-offset-4 nx:hover:enabled:not-aria-disabled:underline',
     },
     size: {
       sm: 'nx:[min-height:max(var(--nx-control-height-sm),calc(1lh+8px))] nx:[font-size:calc(var(--nx-typography-size-sm)*var(--nx-ui-scale))] nx:[line-height:calc(20px*var(--nx-ui-scale))] nx:[padding-inline:12px]',
@@ -72,7 +72,9 @@ interface ButtonProps extends React.ComponentProps<'button'> {
   asChild?: boolean;
 
   /**
-   * Disables the button and shows a pending mark in place of its content.
+   * Marks the button busy and blocks activation, and shows a pending mark in
+   * place of its content. It is not natively disabled, so a focused button
+   * keeps focus and its place in the tab order.
    */
   loading?: boolean;
 
@@ -110,7 +112,10 @@ function ButtonIcon({
   );
 }
 
-/** While loading, the label stays in place at opacity 0, so it still names the button. */
+/**
+ * While loading, the label stays in place and still names the button. After
+ * the state duration it turns to opacity 0 as the pending mark shows over it.
+ */
 function ButtonContent({
   loading,
   startIcon,
@@ -174,10 +179,9 @@ function Button({
   'aria-disabled': ariaDisabled,
   ...props
 }: ButtonProps) {
-  const isDisabled = disabled || loading;
   const iconOnly = isIconButtonSize(size);
   const blocked =
-    isDisabled || ariaDisabled === true || ariaDisabled === 'true';
+    disabled || loading || ariaDisabled === true || ariaDisabled === 'true';
 
   // Capture guards also protect slotted anchors and child handlers without CSS.
   function handleClickCapture(event: React.MouseEvent<HTMLButtonElement>) {
@@ -194,6 +198,9 @@ function Button({
       event.stopPropagation();
       return;
     }
+    // A held Enter presses once. Its repeats would press whatever takes focus
+    // next, such as the Close of the dialog this button opened.
+    if (event.key === 'Enter' && event.repeat) event.preventDefault();
     onKeyDownCapture?.(event);
   }
 
@@ -206,7 +213,7 @@ function Button({
     'data-end-icon': hasIconSlot(endIcon) || undefined,
     className: cn(buttonVariants({ variant, size }), className),
     'aria-busy': loading || ariaBusy || undefined,
-    'aria-disabled': isDisabled || ariaDisabled || undefined,
+    'aria-disabled': disabled || loading || ariaDisabled || undefined,
   };
 
   if (asChild && React.isValidElement(children)) {
@@ -240,7 +247,7 @@ function Button({
       onClickCapture={handleClickCapture}
       onKeyDownCapture={handleKeyDownCapture}
       type={type}
-      disabled={isDisabled}
+      disabled={disabled}
       tabIndex={tabIndex}
     >
       <ButtonContent loading={loading} startIcon={startIcon} endIcon={endIcon}>

@@ -1,9 +1,10 @@
 import * as React from 'react';
 
 import type { Meta, StoryObj } from '@storybook/react-vite';
-import { expect, fn, userEvent, within } from 'storybook/test';
+import { expect, fn, userEvent, waitFor, within } from 'storybook/test';
 
 import { SystemScope } from '../../scope/scope.tsx';
+import { Dialog, DialogBody, DialogContent } from '../dialog/dialog.tsx';
 
 import {
   InputGroup,
@@ -349,7 +350,8 @@ export const Disabled: Story = {
   },
 };
 
-// A disabled or pending button leaves its group enabled.
+// A disabled or pending button leaves its group enabled. A pending button is
+// busy, not natively disabled, so it keeps focus.
 export const DisabledButtonOnly: Story = {
   render: () => (
     <div className="nx:flex nx:w-80 nx:flex-col nx:gap-4">
@@ -374,10 +376,21 @@ export const DisabledButtonOnly: Story = {
     const enabled = canvas.getByRole('group', { name: 'Enabled' });
     const enabledStyle = getComputedStyle(enabled);
     const enabledText = getComputedStyle(within(enabled).getByRole('textbox'));
+    await expect(
+      within(canvas.getByRole('group', { name: 'Disabled button' })).getByRole(
+        'button'
+      )
+    ).toBeDisabled();
+    // A pending button is busy, not natively disabled, so it keeps focus.
+    const pending = within(
+      canvas.getByRole('group', { name: 'Pending button' })
+    ).getByRole('button');
+    await expect(pending).not.toBeDisabled();
+    await expect(pending).toHaveAttribute('aria-disabled', 'true');
+    await expect(pending).toHaveAttribute('aria-busy', 'true');
     for (const name of ['Disabled button', 'Pending button']) {
       const group = canvas.getByRole('group', { name });
       const style = getComputedStyle(group);
-      await expect(within(group).getByRole('button')).toBeDisabled();
       await expect(style.backgroundColor).toBe(enabledStyle.backgroundColor);
       await expect(style.borderTopColor).toBe(enabledStyle.borderTopColor);
       await expect(style.cursor).toBe(enabledStyle.cursor);
@@ -701,4 +714,321 @@ export const KeyboardActionOrder: Story = {
     await userEvent.tab({ shift: true });
     await expect(input).toHaveFocus();
   },
+};
+
+// ============================================
+// PRESSES AND KEYS
+// ============================================
+
+/** Stories that drive Vitest's real pointer and keys. */
+const realInput = { tags: ['!dev', '!autodocs'] };
+
+/** Parks the real pointer on the scope's corner and returns it. */
+async function parkedPointer(canvasElement: HTMLElement) {
+  const { userEvent: pointer } = await import('vitest/browser');
+  const scope = canvasElement.querySelector('[data-nx-scope]') as Element;
+  await pointer.hover(scope, { position: { x: 1, y: 1 } });
+  return pointer;
+}
+
+function groupOf(element: Element) {
+  const group = element.closest<HTMLElement>('[data-slot="input-group"]');
+  if (!group) throw new Error('Missing input group');
+  return group;
+}
+
+/** The control has focus, and its group shows the field's focus ring. */
+async function expectFocusedField(control: Element, label: string) {
+  await expect(control, label).toHaveFocus();
+  await expect(getComputedStyle(groupOf(control)).outlineStyle, label).toBe(
+    'solid'
+  );
+}
+
+// A press on an addon's text or on the inset focuses the control, so the
+// whole field takes a click. The field shows the text cursor, and an in-group
+// button keeps the arrow.
+export const AddonFocusesControl: Story = {
+  ...realInput,
+  render: () => (
+    <InputGroup className="nx:w-80">
+      <InputGroupAddon>
+        <InputGroupText>https://</InputGroupText>
+      </InputGroupAddon>
+      <InputGroupInput aria-label="Site URL" defaultValue="nxds.dev" />
+      <InputGroupAddon align="inline-end">
+        <InputGroupButton>Copy</InputGroupButton>
+      </InputGroupAddon>
+    </InputGroup>
+  ),
+  play: async ({ canvasElement }) => {
+    const pointer = await parkedPointer(canvasElement);
+    const canvas = within(canvasElement);
+    const control = canvas.getByRole('textbox', { name: 'Site URL' });
+    const group = groupOf(control);
+    const copy = canvas.getByRole('button', { name: 'Copy' });
+    await expect(getComputedStyle(group).cursor).toBe('text');
+    await expect(getComputedStyle(copy).cursor).toBe('default');
+
+    await pointer.click(canvas.getByText('https://'));
+    await expectFocusedField(control, 'addon text');
+
+    control.blur();
+    await expect(control).not.toHaveFocus();
+    const box = group.getBoundingClientRect();
+    await pointer.click(group, { position: { x: 4, y: box.height / 2 } });
+    await expectFocusedField(control, 'start inset');
+  },
+};
+
+// An interactive element an addon holds keeps its own press and focus.
+export const AddonControlKeepsItsPress: Story = {
+  ...realInput,
+  render: () => (
+    <InputGroup className="nx:w-80">
+      <InputGroupInput aria-label="Amount" defaultValue="42.50" />
+      <InputGroupAddon align="inline-end">
+        <select aria-label="Currency" defaultValue="USD">
+          <option>USD</option>
+          <option>EUR</option>
+        </select>
+      </InputGroupAddon>
+    </InputGroup>
+  ),
+  play: async ({ canvasElement }) => {
+    const pointer = await parkedPointer(canvasElement);
+    const canvas = within(canvasElement);
+    const currency = canvas.getByRole('combobox', { name: 'Currency' });
+    await pointer.click(currency);
+    await expect(currency).toHaveFocus();
+    await expect(
+      canvas.getByRole('textbox', { name: 'Amount' })
+    ).not.toHaveFocus();
+    await pointer.keyboard('{Escape}');
+  },
+};
+
+// A press on an addon focuses the control inside a scrolling Dialog body too.
+// The body's tabindex is an ancestor match outside the group, so it doesn't
+// count as the press's own target.
+export const AddonFocusesControlInDialog: Story = {
+  ...realInput,
+  render: () => (
+    <Dialog defaultOpen>
+      <DialogContent title="Connection" className="nx:[max-height:320px]">
+        <DialogBody>
+          {Array.from({ length: 6 }, (_, row) => (
+            <p key={row} className="nx:[margin:0]">
+              {`Table ${row + 1}: orders_daily, replicated every 15 minutes.`}
+            </p>
+          ))}
+          <InputGroup>
+            <InputGroupAddon>
+              <InputGroupText>https://</InputGroupText>
+            </InputGroupAddon>
+            <InputGroupInput aria-label="Host" defaultValue="db.example.com" />
+          </InputGroup>
+        </DialogBody>
+      </DialogContent>
+    </Dialog>
+  ),
+  play: async () => {
+    const { userEvent: pointer } = await import('vitest/browser');
+    const dialog = await within(document.body).findByRole('dialog', {
+      name: 'Connection',
+    });
+    const body = dialog.querySelector('[data-slot="dialog-body"]');
+    await expect(dialog).toHaveAttribute('tabindex', '-1');
+    await waitFor(() => expect(body).toHaveAttribute('tabindex', '0'));
+    const control = within(dialog).getByRole('textbox', { name: 'Host' });
+
+    await pointer.click(within(dialog).getByText('https://'));
+    await expectFocusedField(control, 'addon text in a dialog');
+  },
+};
+
+const pressCopy = fn();
+
+// A press on an in-group button runs it and leaves focus in the field.
+export const PressKeepsFieldFocus: Story = {
+  ...realInput,
+  beforeEach: () => {
+    pressCopy.mockClear();
+  },
+  render: () => (
+    <InputGroup className="nx:w-80">
+      <InputGroupInput aria-label="Site URL" defaultValue="nxds.dev" />
+      <InputGroupAddon align="inline-end">
+        <InputGroupButton onClick={pressCopy}>Copy</InputGroupButton>
+      </InputGroupAddon>
+    </InputGroup>
+  ),
+  play: async ({ canvasElement }) => {
+    const pointer = await parkedPointer(canvasElement);
+    const canvas = within(canvasElement);
+    const control = canvas.getByRole('textbox', { name: 'Site URL' });
+    await pointer.click(control);
+    await expectFocusedField(control, 'before Copy');
+
+    await pointer.click(canvas.getByRole('button', { name: 'Copy' }));
+    await expect(pressCopy).toHaveBeenCalledTimes(1);
+    await expectFocusedField(control, 'after Copy');
+  },
+};
+
+const submitNote = fn();
+
+function handleNoteSubmit(event: React.FormEvent<HTMLFormElement>) {
+  event.preventDefault();
+  submitNote(event.currentTarget.getAttribute('aria-label'));
+}
+
+/** A form named `name` around a note textarea. Children are its addons. */
+function NoteForm({
+  name,
+  children,
+}: {
+  name: string;
+  children?: React.ReactNode;
+}) {
+  return (
+    <form aria-label={name} onSubmit={handleNoteSubmit}>
+      <InputGroup className="nx:w-80">
+        <InputGroupTextarea aria-label={`${name} note`} />
+        {children}
+      </InputGroup>
+    </form>
+  );
+}
+
+// Ctrl or Meta with Enter submits a textarea's form as Enter does in a
+// one-line field: it clicks the form's submit button. A pending or disabled
+// button blocks it, and a form without one still submits. Plain Enter adds a
+// line. A held key repeats its keydown, and only the first one submits.
+export const TextareaSubmitsWithModEnter: Story = {
+  ...realInput,
+  beforeEach: () => {
+    submitNote.mockClear();
+  },
+  render: () => (
+    <div className="nx:flex nx:w-80 nx:flex-col nx:gap-4">
+      <NoteForm name="Release">
+        <InputGroupAddon align="block-end">
+          <InputGroupButton type="submit">Save note</InputGroupButton>
+        </InputGroupAddon>
+      </NoteForm>
+      <NoteForm name="Saving">
+        <InputGroupAddon align="block-end">
+          <InputGroupButton type="submit" loading>
+            Save note
+          </InputGroupButton>
+        </InputGroupAddon>
+      </NoteForm>
+      <NoteForm name="Locked">
+        <InputGroupAddon align="block-end">
+          <InputGroupButton type="submit" disabled>
+            Save note
+          </InputGroupButton>
+        </InputGroupAddon>
+      </NoteForm>
+      <NoteForm name="Draft" />
+    </div>
+  ),
+  play: async ({ canvasElement }) => {
+    const { userEvent: keys } = await import('vitest/browser');
+    const canvas = within(canvasElement);
+    const noteIn = (name: string) =>
+      canvas.getByRole('textbox', { name: `${name} note` });
+    const note = noteIn('Release');
+    note.focus();
+    await keys.keyboard('Fixes{Enter}Docs');
+    await expect(note).toHaveValue('Fixes\nDocs');
+    await expect(submitNote).not.toHaveBeenCalled();
+
+    await keys.keyboard('{Control>}{Enter}{/Control}');
+    await expect(submitNote).toHaveBeenCalledTimes(1);
+    await keys.keyboard('{Meta>}{Enter}{/Meta}');
+    await expect(submitNote).toHaveBeenCalledTimes(2);
+    await expect(note).toHaveValue('Fixes\nDocs');
+
+    let repeats = 0;
+    function countRepeat(event: KeyboardEvent) {
+      if (event.repeat) repeats += 1;
+    }
+    note.addEventListener('keydown', countRepeat);
+    await keys.keyboard('{Control>}{Enter>3/}{/Control}');
+    note.removeEventListener('keydown', countRepeat);
+    await expect(repeats, 'repeated keydowns').toBe(2);
+    await expect(submitNote).toHaveBeenCalledTimes(3);
+    await expect(note).toHaveValue('Fixes\nDocs');
+
+    for (const name of ['Saving', 'Locked', 'Draft']) {
+      noteIn(name).focus();
+      await keys.keyboard('{Control>}{Enter}{/Control}');
+    }
+    await expect(submitNote.mock.calls).toEqual([
+      ['Release'],
+      ['Release'],
+      ['Release'],
+      ['Draft'],
+    ]);
+  },
+};
+
+// An in-group button takes a press anywhere across the field's height, at
+// every size. The 32px button sits inside a taller field, and its hit area
+// reaches the field's edges, but not past them.
+export const InGroupButtonHitArea: Story = {
+  render: () => (
+    <div className="nx:flex nx:w-80 nx:flex-col nx:gap-4">
+      {(['sm', 'default', 'lg'] as const).map((size) => (
+        <InputGroup key={size} aria-label={`Site URL, ${size}`}>
+          <InputGroupInput
+            size={size}
+            aria-label="URL"
+            defaultValue="nxds.dev"
+          />
+          <InputGroupAddon align="inline-end">
+            <InputGroupButton>Copy</InputGroupButton>
+            <InputGroupButton size="icon-xs" aria-label="Clear">
+              <XIcon aria-hidden />
+            </InputGroupButton>
+          </InputGroupAddon>
+        </InputGroup>
+      ))}
+    </div>
+  ),
+  play: async ({ canvasElement }) => {
+    const buttons = within(canvasElement).getAllByRole('button');
+    await expect(buttons).toHaveLength(6);
+    for (const button of buttons) {
+      const group = groupOf(button);
+      const name = `${group.getAttribute('aria-label')}, ${button.textContent || button.getAttribute('aria-label')}`;
+      const field = group.getBoundingClientRect();
+      const cell = button.getBoundingClientRect();
+      // The addon shares the control's row, so the field is one row tall.
+      await expect(cell.top, `${name} row`).toBeGreaterThan(field.top);
+      await expect(cell.bottom, `${name} row`).toBeLessThan(field.bottom);
+      const x = cell.left + cell.width / 2;
+      const hit = (y: number) => document.elementFromPoint(x, y);
+      await expect(hit(field.top + 1), `${name} top`).toBe(button);
+      await expect(hit(field.bottom - 1), `${name} bottom`).toBe(button);
+      await expect(hit(field.top - 1), `${name} above`).not.toBe(button);
+      await expect(hit(field.bottom + 1), `${name} below`).not.toBe(button);
+    }
+  },
+};
+
+// At twice the text size the field and its buttons grow, and the hit area
+// still spans the field's height.
+export const InGroupButtonHitAreaLargerText: Story = {
+  ...InGroupButtonHitArea,
+  parameters: { systemScope: false },
+  decorators: [
+    (Story) => (
+      <SystemScope mode="light" preferences={{ uiFontSize: 28 }}>
+        <Story />
+      </SystemScope>
+    ),
+  ],
 };

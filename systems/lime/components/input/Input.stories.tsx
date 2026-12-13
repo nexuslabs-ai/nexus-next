@@ -223,6 +223,45 @@ export const TypeInteraction: Story = {
   },
 };
 
+const payeeSubmitted = fn();
+
+function submitPayee(event: React.FormEvent<HTMLFormElement>) {
+  event.preventDefault();
+  payeeSubmitted();
+}
+
+// A held Enter in a field submits its form once. The key's repeats submit
+// nothing. Real keys only: Storybook's synthetic keys never repeat.
+export const HeldEnterSubmitsOnce: Story = {
+  tags: ['!dev', '!autodocs'],
+  beforeEach: () => {
+    payeeSubmitted.mockClear();
+  },
+  render: () => (
+    <form onSubmit={submitPayee}>
+      <Input aria-label="Payee" defaultValue="Northwind Utilities" />
+    </form>
+  ),
+  play: async ({ canvasElement }) => {
+    const { userEvent: keys } = await import('vitest/browser');
+    within(canvasElement).getByRole('textbox', { name: 'Payee' }).focus();
+    await keys.keyboard('{Enter>4}');
+    await keys.keyboard('{/Enter}');
+    await expect(payeeSubmitted).toHaveBeenCalledTimes(1);
+    await keys.keyboard('{Enter}');
+    await expect(payeeSubmitted).toHaveBeenCalledTimes(2);
+  },
+};
+
+// A tap on a field acts at once, with no wait for a double-tap zoom.
+export const TapActsAtOnce: Story = {
+  args: { 'aria-label': 'Payee', defaultValue: 'Northwind Utilities' },
+  play: async ({ canvasElement }) => {
+    const field = within(canvasElement).getByRole('textbox');
+    await expect(getComputedStyle(field).touchAction).toBe('manipulation');
+  },
+};
+
 export const FocusBlurInteraction: Story = {
   args: { placeholder: 'Focus me...' },
   play: async ({ canvasElement, args }) => {

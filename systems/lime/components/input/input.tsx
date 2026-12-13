@@ -25,7 +25,19 @@ type InputProps = Omit<React.ComponentProps<'input'>, 'size'> & {
   size?: 'sm' | 'default' | 'lg';
 };
 
-function Input({ className, type, size = 'default', ...props }: InputProps) {
+function Input({
+  className,
+  type,
+  size = 'default',
+  onKeyDown,
+  ...props
+}: InputProps) {
+  // A held Enter submits the form once. Its repeats would submit it again.
+  function submitOnce(event: React.KeyboardEvent<HTMLInputElement>) {
+    if (event.key === 'Enter' && event.repeat) event.preventDefault();
+    onKeyDown?.(event);
+  }
+
   return (
     <input
       type={type}
@@ -33,6 +45,7 @@ function Input({ className, type, size = 'default', ...props }: InputProps) {
       data-size={size}
       className={cn(inputVariants({ size }), className)}
       {...props}
+      onKeyDown={submitOnce}
     />
   );
 }

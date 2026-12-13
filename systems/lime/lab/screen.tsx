@@ -287,17 +287,14 @@ export function Screen() {
               <a href="./">Gallery</a>
             </Button>
             <div role="group" aria-label="Screen options" className={rowClass}>
-              {(['light', 'dark'] as const).map((value) => (
-                <Button
-                  key={value}
-                  size="sm"
-                  variant={value === mode ? 'secondary' : 'ghost'}
-                  aria-pressed={value === mode}
-                  onClick={() => setMode(value)}
-                >
-                  {value === 'light' ? 'Light' : 'Dark'}
-                </Button>
-              ))}
+              <Button
+                size="sm"
+                variant={mode === 'dark' ? 'secondary' : 'ghost'}
+                aria-pressed={mode === 'dark'}
+                onClick={() => setMode(mode === 'dark' ? 'light' : 'dark')}
+              >
+                Dark
+              </Button>
               <Button
                 size="sm"
                 variant={largeText ? 'secondary' : 'ghost'}
