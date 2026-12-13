@@ -5,8 +5,10 @@ import { Button } from '../components/button/button.tsx';
 import {
   Card,
   CardContent,
+  CardFooter,
   CardHeader,
   CardMeta,
+  CardRow,
   CardTitle,
 } from '../components/card/card.tsx';
 import {
@@ -49,13 +51,8 @@ const fieldErrorClasses =
   'nx:m-0 nx:[font:var(--nx-typography-font-caption)] nx:[letter-spacing:var(--nx-typography-letterspacing-caption)] nx:[color:var(--nx-color-error-subtle-foreground)]';
 const alertClasses =
   'nx:m-0 nx:flex nx:items-start nx:[gap:8px] nx:[color:var(--nx-color-error-subtle-foreground)]';
-const emptyClasses =
-  'nx:flex nx:flex-col nx:items-start nx:[gap:12px] nx:[padding:var(--nx-card-padding)]';
 const emptyTextClasses =
   'nx:m-0 nx:[overflow-wrap:anywhere] nx:[color:var(--nx-color-muted-foreground)]';
-const listClasses = 'nx:m-0 nx:list-none nx:p-0';
-const rowClasses =
-  'nx:flex nx:flex-wrap nx:items-center nx:[gap:12px] nx:[padding:12px_var(--nx-card-padding)] nx:[border-block-end:var(--nx-borderwidth-default)_solid_var(--nx-color-border-default)] nx:last:[border-block-end-width:0]';
 // Each part draws a rule on its start edge, and the parts wrap. The line starts
 // one rule and its padding early and the strip clips that, so a line never
 // starts with a rule.
@@ -68,7 +65,7 @@ const idClasses = `${partClasses} nx:[font:var(--nx-typography-font-code)]`;
 const labelClasses = `${partClasses} nx:[flex:1_1_16ch] nx:[overflow-wrap:anywhere]`;
 const elapsedClasses = `${partClasses} nx:tabular-nums nx:[color:var(--nx-color-muted-foreground)]`;
 const washClasses =
-  'nx:inline-flex nx:items-center nx:[gap:4px] nx:[padding:0_8px] nx:[border-radius:var(--nx-radius-control)] nx:[font:var(--nx-typography-font-label)]';
+  'nx:inline-flex nx:items-center nx:[gap:var(--nx-control-gap)] nx:[padding:0_8px] nx:[border-radius:var(--nx-radius-control)] nx:[font:var(--nx-typography-font-label)]';
 const stateClasses: Record<RunState, string> = {
   passed: `${washClasses} nx:[background:var(--nx-color-success-subtle)] nx:[color:var(--nx-color-success-subtle-foreground)]`,
   running: `${washClasses} nx:[background:var(--nx-color-warning-subtle)] nx:[color:var(--nx-color-warning-subtle-foreground)]`,
@@ -176,7 +173,7 @@ function RunRow({
   onOpen: () => void;
 }) {
   return (
-    <li className={rowClasses}>
+    <CardRow role="listitem">
       {/* data-slot marks the strip for the lab's layout check. */}
       <div data-slot="run-strip" className={stripClasses}>
         <div className={stripLineClasses}>
@@ -198,7 +195,7 @@ function RunRow({
       >
         Open
       </Button>
-    </li>
+    </CardRow>
   );
 }
 
@@ -220,23 +217,28 @@ function RunResults({
 }) {
   if (total === 0) {
     return (
-      <div data-slot="run-empty" className={emptyClasses}>
+      <CardContent>
         <p className={emptyTextClasses}>No runs yet.</p>
-      </div>
+      </CardContent>
     );
   }
   if (visible.length === 0) {
     return (
-      <div data-slot="run-empty" className={emptyClasses}>
+      <CardContent>
         <p className={emptyTextClasses}>{`No runs match "${query}".`}</p>
-        <Button variant="secondary" size="sm" onClick={onClearFilter}>
+        <Button
+          variant="secondary"
+          size="sm"
+          className="nx:self-start"
+          onClick={onClearFilter}
+        >
           Clear filter
         </Button>
-      </div>
+      </CardContent>
     );
   }
   return (
-    <ul aria-label="Runs" className={listClasses}>
+    <CardContent padding="none" role="list" aria-label="Runs">
       {visible.map((run) => (
         <RunRow
           key={run.id}
@@ -245,7 +247,7 @@ function RunResults({
           onOpen={() => onOpen(run)}
         />
       ))}
-    </ul>
+    </CardContent>
   );
 }
 
@@ -393,39 +395,50 @@ function EditRunDialog({
             )}
           </form>
         </DialogBody>
-        {confirming ? (
-          <DialogFooter
-            role="group"
-            aria-labelledby={questionId}
-            meta={<span id={questionId}>Discard your changes?</span>}
-          >
-            <Button
-              ref={keepEditingRef}
-              variant="secondary"
-              onClick={keepEditing}
-            >
-              Keep editing
-            </Button>
-            <Button variant="destructive" onClick={() => setOpen(false)}>
-              Discard
-            </Button>
-          </DialogFooter>
-        ) : (
-          <DialogFooter
-            meta={<span role="status">{pending ? 'Saving label…' : ''}</span>}
-          >
-            <Button
-              variant="secondary"
-              disabled={pending}
-              onClick={requestClose}
-            >
-              Cancel
-            </Button>
-            <Button type="submit" form={formId} loading={pending}>
-              Save
-            </Button>
-          </DialogFooter>
-        )}
+        <DialogFooter
+          role={confirming ? 'group' : undefined}
+          aria-labelledby={confirming ? questionId : undefined}
+          meta={
+            <>
+              <span role="status">{pending ? 'Saving label…' : ''}</span>
+              {confirming && <span id={questionId}>Discard your changes?</span>}
+            </>
+          }
+        >
+          {confirming ? (
+            <>
+              <Button
+                key="keep-editing"
+                ref={keepEditingRef}
+                variant="secondary"
+                onClick={keepEditing}
+              >
+                Keep editing
+              </Button>
+              <Button
+                key="discard"
+                variant="destructive"
+                onClick={() => setOpen(false)}
+              >
+                Discard
+              </Button>
+            </>
+          ) : (
+            <>
+              <Button
+                key="cancel"
+                variant="secondary"
+                disabled={pending}
+                onClick={requestClose}
+              >
+                Cancel
+              </Button>
+              <Button key="save" type="submit" form={formId} loading={pending}>
+                Save
+              </Button>
+            </>
+          )}
+        </DialogFooter>
       </DialogContent>
     </Dialog>
   );
@@ -459,7 +472,7 @@ export function RunsScreen({
     run: Run;
     session: number;
   } | null>(null);
-  const [savedMessage, setSavedMessage] = useState('');
+  const [savedMessage, setSavedMessage] = useState('No labels changed yet.');
   const navId = `${id}-nav`;
   const filterId = `${id}-filter`;
   const openId = (runId: string) => `${id}-open-${runId}`;
@@ -536,7 +549,6 @@ export function RunsScreen({
               <CardTitle asChild>
                 <h2>Runs</h2>
               </CardTitle>
-              <CardMeta role="status">{savedMessage}</CardMeta>
             </CardHeader>
             <CardContent>
               <div className={fieldClasses}>
@@ -552,16 +564,17 @@ export function RunsScreen({
                 />
               </div>
             </CardContent>
-            <CardContent padding="none">
-              <RunResults
-                total={rows.length}
-                visible={visible}
-                query={query.trim()}
-                openId={openId}
-                onOpen={openRun}
-                onClearFilter={clearFilter}
-              />
-            </CardContent>
+            <RunResults
+              total={rows.length}
+              visible={visible}
+              query={query.trim()}
+              openId={openId}
+              onOpen={openRun}
+              onClearFilter={clearFilter}
+            />
+            <CardFooter>
+              <CardMeta role="status">{savedMessage}</CardMeta>
+            </CardFooter>
           </Card>
         </main>
       </div>
@@ -629,7 +642,7 @@ export function Screen() {
   return (
     <SystemScope
       mode={mode}
-      preferences={{ uiFontSize: fontSize }}
+      preferences={{ uiFontSize: fontSize, codeFontSize: fontSize }}
       className="nx:min-h-svh"
     >
       <div className={toolbarClasses}>

@@ -75,7 +75,8 @@ Compared 256 colors (32 tokens × 2 modes × 4 brands); 25 differ by 0.02 or mor
 | Dialog scroll area                          | A child fills the panel and scrolls when the header and footer leave no room            | The recipe caps the height and does not say what scrolls then.              |
 | Run strip wrapping                          | Parts wrap. Each has a 1px start-edge rule, clipped where a line starts                 | The recipe names the strip's parts and rules, not how it wraps.             |
 | Navigation rail                             | `192px` wide at 768px and up, with four links                                           | The recipe asks for a rail and gives no width or content.                   |
-| Saved status                                | A `role="status"` line in the run list's Card header                                    | The recipe shows the saved result in the row and gives no announcement.     |
+| Saved status                                | A `role="status"` line in the run list's Card footer                                    | The recipe shows the saved result in the row and gives no announcement.     |
+| Status wash                                 | `0 8px` padding and the 4px control radius                                              | The recipe asks for a status wash and gives no padding or corner.           |
 
 ### Brands dropped for contrast
 
@@ -1026,28 +1027,33 @@ ports Sodium's named exports, Radix primitives and props. `close-icon.tsx` and
 ## Proving flow
 
 - **A test fixture, not a product screen.** The recipe calls the flow an
-  implementation exercise. The screen proves that the five components work
-  together in one task, at every width, text size and mode. Its runs, links and
-  save are fixed. The links go nowhere. The lab's save always succeeds after
-  600ms. The stories settle each save themselves, so they can hold it pending
-  or make it fail.
+  implementation exercise. The screen proves that Button, Input, Card and Dialog
+  work together in one task, at every width, text size and mode. Its runs, links
+  and save are fixed. The links go nowhere. The lab's save always succeeds after
+  600ms. The stories settle each save themselves, so they can hold it pending or
+  make it fail.
 - **Where it lives.** `RunsScreen` in `lab/screen.tsx` holds the flow, and
   `lab/Screen.stories.tsx` walks it. `Screen()` puts it in one scope with Dark,
-  Light and 200% text toggles in a "Screen options" group. `?mode=` and
-  `?text=` set the starting options. It starts in dark.
+  Light and 200% text toggles in a "Screen options" group. `?mode=` and `?text=`
+  set the starting options. It starts in dark. The 200% option doubles the code
+  text size as well as the UI size, so identifiers grow with the rest of the
+  text.
 - **Fixture.** `lab/runs.ts` holds six runs. Each has a mono identifier such as
   `run-8f3a2c`, a state, a label and an elapsed time. Each state appears twice.
   One label runs to 90 characters, so it wraps. Every mode, width and story
   uses the same data.
-- **Run strip.** Each row is the recipe's run-summary strip: the identifier,
-  the state, the label and the elapsed time, then an Open Button. A 1px rule in
-  the line color separates the parts. At narrow widths the parts wrap. Each
-  part draws its rule on its start edge, and the strip clips the rule at the
-  start of a line, so no line starts with a rule. Only the rule is clipped. The
-  label takes the free space, so the elapsed time ends the line.
-- **State labels.** Passed sits on the success wash, Running on the warning
-  wash and Failed on the danger wash. Each shows an icon and its name. The
-  washes are plain elements with the status tokens. No component is restyled.
+- **Run strip.** Each row is a `CardRow` with the list item role, inside a flush
+  `CardContent` with the list role, so Card draws the dividers. The row holds
+  the recipe's run-summary strip: the identifier, the state, the label and the
+  elapsed time, then an Open Button. A 1px rule in the line color separates the
+  parts. At narrow widths the parts wrap. Each part draws its rule on its start
+  edge, and the strip clips the rule at the start of a line, so no line starts
+  with a rule. Only the rule is clipped. The label takes the free space, so the
+  elapsed time ends the line.
+- **State labels.** Passed sits on the success wash, Running on the warning wash
+  and Failed on the danger wash. Each shows an icon and its name, 8px apart, the
+  recipe's icon gap. The washes are plain elements with the status tokens. No
+  component is restyled.
 - **Open.** The Open Button's accessible name is "Open" and the identifier, so
   each row's action has its own name.
 - **Filter.** One labelled field matches the identifier or the label, in any
@@ -1066,10 +1072,16 @@ ports Sodium's named exports, Radix primitives and props. `close-icon.tsx` and
   line shows with or without reduced motion, so the pending state has one
   appearance. The field turns read-only, so the label saved is the label shown.
   Cancel is disabled. Escape, a pointer outside the panel and Close do nothing.
+  A second submit while pending sends nothing.
+- **One status line.** The footer keeps the same `role="status"` element
+  through the discard prompt. A save started from the prompt, by Enter in the
+  field, changes text that is already mounted, so it is announced.
 - **Focus after success.** The Dialog closes and the row shows the new label.
   Focus returns to the row's Open Button. A `role="status"` line in the Card
-  header reads `Saved "<label>" for <id>.`. If the new label no longer matches
-  the filter, the row leaves the list and focus goes to the filter.
+  footer reads `Saved "<label>" for <id>.`. It starts as "No labels changed
+  yet." It sits below the rows, so a long message moves no row. If the new label
+  no longer matches the filter, the row leaves the list and focus goes to the
+  filter.
 - **Focus after an error.** The Dialog stays open and keeps the typed label. A
   `role="alert"` line with an icon reads "The label wasn't saved. Try again."
   Focus moves to the field, so the user can retry or correct it. Save works

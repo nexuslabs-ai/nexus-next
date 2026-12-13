@@ -2,7 +2,7 @@ import type { Meta, StoryObj } from '@storybook/react-vite';
 import { expect, fn, userEvent, waitFor, within } from 'storybook/test';
 
 import { fixtureRuns } from './runs.ts';
-import { RunsScreen } from './screen.tsx';
+import { RunsScreen, Screen } from './screen.tsx';
 
 /** A save the story settles itself, so it can look at the pending state first. */
 function deferred() {
@@ -135,6 +135,15 @@ export const EditWithPointer: Story = {
     await expect(
       canvas.queryByRole('button', { name: 'Navigation' })
     ).toBeNull();
+    // Each row is a Card row, and its state label keeps the 8px icon gap.
+    await expect(runRows(canvasElement)[0]).toHaveAttribute(
+      'data-slot',
+      'card-row'
+    );
+    await expect(
+      getComputedStyle(canvas.getAllByText('Passed')[0] as HTMLElement)
+        .columnGap
+    ).toBe('8px');
 
     await userEvent.type(
       canvas.getByRole('textbox', { name: 'Filter runs' }),
@@ -202,6 +211,9 @@ export const EditWithKeyboard: Story = {
       'Saving label…'
     );
     await expect(field).toHaveFocus();
+    // A second Enter while the save is pending sends nothing.
+    await userEvent.keyboard('{Enter}');
+    await expect(onSaveLabel).toHaveBeenCalledTimes(1);
 
     save.resolve();
     await waitFor(() => expect(dialog).not.toBeInTheDocument());
@@ -389,6 +401,14 @@ export const DiscardNeedsDecision: Story = {
     await expect(field).toHaveValue('Cache warm-up v2');
     await expect(field).toHaveFocus();
 
+    // A pointer outside the panel does nothing, and asks nothing.
+    await userEvent.click(
+      document.querySelector('[data-slot="dialog-overlay"]') as HTMLElement
+    );
+    await expect(dialog).toHaveAttribute('data-state', 'open');
+    await expect(prompt()).toBeNull();
+    await expect(field).toHaveValue('Cache warm-up v2');
+
     // Close asks too.
     await userEvent.click(
       within(dialog).getByRole('button', { name: 'Close' })
@@ -417,6 +437,41 @@ export const DiscardNeedsDecision: Story = {
     const reopened = await findDialog();
     await userEvent.keyboard('{Escape}');
     await waitFor(() => expect(reopened).not.toBeInTheDocument());
+  },
+};
+
+/** Enter in the field while the discard prompt shows saves, and the same status line announces it. */
+export const SaveFromDiscardPrompt: Story = {
+  play: async ({ canvasElement }) => {
+    await expect(runRows(canvasElement)).toHaveLength(6);
+    const { dialog, field } = await editLabel(
+      canvasElement,
+      'run-5a6c83',
+      'Dependency audit nightly'
+    );
+    const status = within(dialog).getByRole('status');
+    await expect(status.textContent).toBe('');
+
+    await userEvent.keyboard('{Escape}');
+    await expect(
+      within(dialog).getByRole('group', { name: 'Discard your changes?' })
+    ).toBeVisible();
+    await expect(within(dialog).getByRole('status')).toBe(status);
+
+    await userEvent.click(field);
+    await userEvent.keyboard('{Enter}');
+    await expect(onSaveLabel).toHaveBeenCalledWith(
+      'run-5a6c83',
+      'Dependency audit nightly'
+    );
+    await expect(
+      within(dialog).queryByRole('group', { name: 'Discard your changes?' })
+    ).toBeNull();
+    await expect(within(dialog).getByRole('status')).toBe(status);
+    await expect(status).toHaveTextContent('Saving label…');
+
+    save.resolve();
+    await waitFor(() => expect(dialog).not.toBeInTheDocument());
   },
 };
 
@@ -475,5 +530,58 @@ export const LightMode: Story = {
       'Saved "Backfill after the outage" for run-9e04fd.'
     );
     await waitFor(() => expect(open).toHaveFocus());
+  },
+};
+
+const longLabel =
+  'Backfill the analytics events table for every region after the storage outage, second pass';
+
+/** On a phone a long saved message wraps, and the rows above it stay put. */
+export const SavedMessageKeepsRows: Story = {
+  parameters: phoneViewport,
+  globals: { viewport: { value: 'phone', isRotated: false } },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await expect(document.documentElement.clientWidth).toBe(390);
+    await expect(runRows(canvasElement)).toHaveLength(6);
+    // Measured from the top of the page, because focus may scroll it.
+    const firstRowTop = () =>
+      (runRows(canvasElement)[0] as HTMLElement).getBoundingClientRect().top +
+      window.scrollY;
+    const topBefore = firstRowTop();
+
+    const { open, dialog } = await editLabel(
+      canvasElement,
+      'run-9e04fd',
+      longLabel
+    );
+    await userEvent.click(within(dialog).getByRole('button', { name: 'Save' }));
+    save.resolve();
+    await waitFor(() => expect(dialog).not.toBeInTheDocument());
+    await expect(canvas.getByRole('status')).toHaveTextContent(
+      `Saved "${longLabel}" for run-9e04fd.`
+    );
+    await expect(firstRowTop()).toBe(topBefore);
+    await waitFor(() => expect(open).toHaveFocus());
+  },
+};
+
+/** The lab page's 200% text option doubles the UI text and the identifiers. */
+export const ScreenTextSize: Story = {
+  parameters: { systemScope: false },
+  render: () => <Screen />,
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await expect(runRows(canvasElement)).toHaveLength(6);
+    const identifier = canvas.getByText('run-8f3a2c');
+    const label = canvas.getByText('Nightly export');
+    await expect(getComputedStyle(identifier).fontSize).toBe('14px');
+    await expect(getComputedStyle(label).fontSize).toBe('14px');
+
+    const option = canvas.getByRole('button', { name: '200% text' });
+    await userEvent.click(option);
+    await expect(option).toHaveAttribute('aria-pressed', 'true');
+    await expect(getComputedStyle(identifier).fontSize).toBe('28px');
+    await expect(getComputedStyle(label).fontSize).toBe('28px');
   },
 };
