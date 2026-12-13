@@ -3,6 +3,7 @@ import * as React from 'react';
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import { expect, fn, userEvent, waitFor, within } from 'storybook/test';
 
+import { animationNamed } from '../../.storybook/animations.ts';
 import {
   holdPress,
   pointerAway,
@@ -60,16 +61,6 @@ function labelBox(button: HTMLElement) {
     button.querySelector('[data-slot="button-label"]') as HTMLElement
   ).getBoundingClientRect();
   return { x: box.x, y: box.y, width: box.width, height: box.height };
-}
-
-/** The element's CSS animation that runs `name`. */
-function animationNamed(element: Element, name: string) {
-  return element
-    .getAnimations()
-    .find(
-      (animation) =>
-        animation instanceof CSSAnimation && animation.animationName === name
-    );
 }
 
 /** The spread of the first shadow, such as `1px` in `rgb(0, 0, 0) 0px 0px 0px 1px inset`. */
@@ -678,6 +669,56 @@ export const PendingArcWaitsOneStateDuration: Story = {
   },
 };
 
+const submitForm = fn();
+
+// Enter in a field submits through the form's default Button. A pending
+// default Button blocks it, so a save in flight is never sent twice. The
+// forms' onSubmit handlers have no guard of their own.
+export const PendingBlocksImplicitSubmission: Story = {
+  beforeEach: () => {
+    submitForm.mockClear();
+  },
+  render: () => (
+    <div className="nx:flex nx:flex-col nx:gap-4">
+      <form
+        onSubmit={(event) => {
+          event.preventDefault();
+          submitForm('ready');
+        }}
+      >
+        <label htmlFor="ready-label">Ready label</label>
+        <input id="ready-label" defaultValue="Nightly export" />
+        <Button type="submit">Save</Button>
+      </form>
+      <form
+        onSubmit={(event) => {
+          event.preventDefault();
+          submitForm('pending');
+        }}
+      >
+        <label htmlFor="pending-label">Pending label</label>
+        <input id="pending-label" defaultValue="Nightly export" />
+        <Button type="submit" loading>
+          Save
+        </Button>
+      </form>
+    </div>
+  ),
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const { userEvent: realInput } = await import('vitest/browser');
+
+    canvas.getByRole('textbox', { name: 'Ready label' }).focus();
+    await realInput.keyboard('{Enter}');
+    await expect(submitForm).toHaveBeenCalledTimes(1);
+    await expect(submitForm).toHaveBeenCalledWith('ready');
+
+    canvas.getByRole('textbox', { name: 'Pending label' }).focus();
+    await realInput.keyboard('{Enter}');
+    await expect(submitForm).toHaveBeenCalledTimes(1);
+  },
+};
+
 export const PendingKeepsWidth: Story = {
   render: function PendingKeepsWidthExample() {
     const [pending, setPending] = React.useState(false);
@@ -1240,10 +1281,28 @@ export const ReducedMotionStopsPendingArc: Story = {
     const label = button.querySelector(
       '[data-slot="button-loading-label"]'
     ) as Element;
-    await expect(getComputedStyle(arc).animationPlayState).toBe('paused');
-    // No wait: the arc shows and the label hides at once.
-    await expect(getComputedStyle(arc).animationDelay).toBe('0s');
-    await expect(getComputedStyle(label).animationDelay).toBe('0s');
+    const wait = parseFloat(
+      getComputedStyle(button).getPropertyValue('--nx-motion-duration-state')
+    );
+    // The turn stands still, so the arc is static. The wait runs.
+    const arcStyle = getComputedStyle(arc);
+    await expect(arcStyle.animationName).toBe('nx-fade-in, nx-arc');
+    await expect(arcStyle.animationPlayState).toBe('running, paused');
+    // The wait is not motion. It still runs for the state duration, so a fast
+    // save never flashes the arc here either.
+    const arcHold = animationNamed(arc, 'nx-fade-in');
+    const labelHold = animationNamed(label, 'nx-fade-out');
+    await expect(arcHold, 'the arc waits').toBeDefined();
+    await expect(labelHold, 'the label waits').toBeDefined();
+    for (const hold of [arcHold, labelHold] as Animation[]) {
+      await expect(hold.playState).toBe('running');
+      await expect(hold.effect?.getTiming().delay).toBe(wait);
+      hold.pause();
+      hold.currentTime = 0;
+    }
+    await expect(getComputedStyle(arc).opacity).toBe('0');
+    await expect(getComputedStyle(label).opacity).toBe('1');
+    for (const hold of [arcHold, labelHold] as Animation[]) hold.finish();
     await expect(getComputedStyle(arc).opacity).toBe('1');
     await expect(getComputedStyle(label).opacity).toBe('0');
   },

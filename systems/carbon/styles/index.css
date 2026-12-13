@@ -10,6 +10,7 @@
 
 @import './tokens.css';
 @import './fonts.css';
+@import './motion.css';
 @import './button.css';
 @import './field.css';
 @import './dialog.css';

@@ -26,8 +26,13 @@
   transition-duration: var(--nx-motion-duration-state);
   transition-timing-function: var(--nx-motion-ease-standard);
   -webkit-tap-highlight-color: transparent;
+  /* A hovered button in the box takes the hover itself, so the field stays at
+     rest behind it. `:where()` adds no specificity, so every later state
+     still wins. */
   @variant hover {
-    --nx-field-fill: var(--nx-color-background-hover);
+    &:not(:where(:has(button:hover))) {
+      --nx-field-fill: var(--nx-color-background-hover);
+    }
   }
   /* A group draws the outline only for its text control, so a button inside
      it keeps its own outline alone. */

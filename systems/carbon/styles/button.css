@@ -96,7 +96,8 @@
 
 /* A ring with its top quarter clear, centred in the nearest positioned box. It
    shows one state duration after it appears, as `show-after-state` does, so a
-   pending state that ends sooner never flashes it. */
+   pending state that ends sooner never flashes it. The reduced motion
+   preference stops the turn but not the wait, which is not motion. */
 @utility pending-arc {
   position: absolute;
   inset: 0;
@@ -110,7 +111,7 @@
   animation:
     nx-fade-in 0s var(--nx-motion-duration-state) backwards,
     nx-arc var(--nx-motion-duration-pending) linear infinite;
-  animation-play-state: var(--nx-preference-animation-play-state);
+  animation-play-state: running, var(--nx-preference-animation-play-state);
 }
 @keyframes nx-arc {
   to {
@@ -120,7 +121,7 @@
 
 /* Hidden for one state duration after it appears, then shown at once. The
    fade takes no time, so only its delay shows. `nx-fade-in` and `nx-fade-out`
-   live in dialog.css. */
+   live in motion.css. */
 @utility show-after-state {
   animation: nx-fade-in 0s var(--nx-motion-duration-state) backwards;
 }

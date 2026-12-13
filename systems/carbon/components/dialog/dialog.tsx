@@ -263,19 +263,34 @@ type DialogBodyProps = React.ComponentProps<'div'>;
 /**
  * Makes the body a Tab stop only while its content overflows, so a keyboard
  * user can scroll it and nobody tabs through an empty stop. It watches the
- * body and its children, so content that grows at the height cap counts too.
- * Returns the cleanup.
+ * body, each child and the children that arrive later, so content that grows
+ * at the height cap counts too. A focused body keeps its stop until focus
+ * leaves, so focus never drops to the page. Returns the cleanup.
  */
 function tabStopWhileOverflowing(body: HTMLElement) {
   const update = () => {
     if (body.scrollHeight > body.clientHeight) body.tabIndex = 0;
-    else body.removeAttribute('tabindex');
+    else if (document.activeElement !== body) body.removeAttribute('tabindex');
   };
+  const resize = new ResizeObserver(update);
+  resize.observe(body);
+  for (const child of body.children) resize.observe(child);
+  const arrivals = new MutationObserver((records) => {
+    for (const record of records) {
+      for (const node of record.addedNodes) {
+        if (node instanceof Element) resize.observe(node);
+      }
+    }
+    update();
+  });
+  arrivals.observe(body, { childList: true });
+  body.addEventListener('blur', update);
   update();
-  const observer = new ResizeObserver(update);
-  observer.observe(body);
-  for (const child of body.children) observer.observe(child);
-  return () => observer.disconnect();
+  return () => {
+    resize.disconnect();
+    arrivals.disconnect();
+    body.removeEventListener('blur', update);
+  };
 }
 
 /** Hands `element` to a caller's ref and returns how to take it back. */
@@ -293,23 +308,26 @@ function attachRef<T>(ref: React.Ref<T> | undefined, element: T) {
 /**
  * Holds the dialog's main content. Scrolls when the content overflows.
  */
-function DialogBody({ className, ref, ...props }: DialogBodyProps) {
+function DialogBody({ className, ref, tabIndex, ...props }: DialogBodyProps) {
   const bodyRef = React.useCallback(
     (body: HTMLDivElement) => {
-      const stopTracking = tabStopWhileOverflowing(body);
+      // A caller's own tabIndex wins over the overflow check.
+      const stopTracking =
+        tabIndex === undefined ? tabStopWhileOverflowing(body) : undefined;
       const detach = attachRef(ref, body);
       return () => {
-        stopTracking();
+        stopTracking?.();
         detach();
       };
     },
-    [ref]
+    [ref, tabIndex]
   );
   return (
     <div
       data-slot="dialog-body"
       className={cn(partClasses.body, className)}
       ref={bodyRef}
+      tabIndex={tabIndex}
       {...props}
     />
   );

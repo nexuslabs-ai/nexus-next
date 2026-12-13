@@ -705,8 +705,17 @@ export const EscapeDoesNotSubmit: Story = {
 
 const runLogBody = React.createRef<HTMLDivElement>();
 
+/** A body that cannot grow, so new lines overflow it without resizing it. */
+const fixedBodyClasses = 'nx:[height:96px]';
+
 /** A run log whose footer adds or removes lines. */
-function RunLogDialog() {
+function RunLogDialog({
+  bodyClassName,
+  bodyTabIndex,
+}: {
+  bodyClassName?: string;
+  bodyTabIndex?: number;
+}) {
   const [lines, setLines] = React.useState(1);
   return (
     <Dialog>
@@ -714,7 +723,11 @@ function RunLogDialog() {
         <Button variant="secondary">Open run log</Button>
       </DialogTrigger>
       <DialogContent title="Run log" className="nx:[max-height:320px]">
-        <DialogBody ref={runLogBody}>
+        <DialogBody
+          ref={runLogBody}
+          className={bodyClassName}
+          tabIndex={bodyTabIndex}
+        >
           {Array.from({ length: lines }, (_, i) => (
             <p key={i} className="nx:[margin:0]">
               {`Step ${i + 1}: copied a batch of events to the bucket.`}
@@ -775,6 +788,99 @@ export const BodyTabStopOnlyWhileOverflowing: Story = {
     await userEvent.keyboard('{Escape}');
     await waitFor(() => expect(dialog).not.toBeInTheDocument());
     await expect(runLogBody.current).toBeNull();
+  },
+};
+
+/** Waits two frames, so a ResizeObserver has run. */
+const nextFrames = () =>
+  new Promise((resolve) =>
+    requestAnimationFrame(() => requestAnimationFrame(resolve))
+  );
+
+/** Opens the run log and returns its parts. */
+async function openRunLog(canvasElement: HTMLElement) {
+  await userEvent.click(
+    within(canvasElement).getByRole('button', { name: 'Open run log' })
+  );
+  const dialog = await within(document.body).findByRole('dialog', {
+    name: 'Run log',
+  });
+  return {
+    dialog,
+    body: part(dialog, 'dialog-body'),
+    close: within(dialog).getByRole('button', { name: 'Close' }),
+    less: within(dialog).getByRole('button', { name: 'Show less' }),
+    more: within(dialog).getByRole('button', { name: 'Show more' }),
+  };
+}
+
+/**
+ * Lines added to a body that cannot grow overflow it without resizing it. The
+ * body still becomes a Tab stop.
+ */
+export const BodyTabStopWhenContentArrives: Story = {
+  render: () => <RunLogDialog bodyClassName={fixedBodyClasses} />,
+  play: async ({ canvasElement }) => {
+    const { dialog, body, more } = await openRunLog(canvasElement);
+    await expect(body).not.toHaveAttribute('tabindex');
+    const height = body.getBoundingClientRect().height;
+
+    more.click();
+    await waitFor(() =>
+      expect(body.scrollHeight).toBeGreaterThan(body.clientHeight)
+    );
+    await expect(body.getBoundingClientRect().height).toBe(height);
+    await waitFor(() => expect(body).toHaveAttribute('tabindex', '0'));
+
+    await userEvent.keyboard('{Escape}');
+    await waitFor(() => expect(dialog).not.toBeInTheDocument());
+  },
+};
+
+/**
+ * A focused body keeps its Tab stop when its content stops overflowing, so
+ * focus never drops to the page. The stop goes once focus leaves.
+ */
+export const FocusedBodyKeepsTabStop: Story = {
+  render: () => <RunLogDialog />,
+  play: async ({ canvasElement }) => {
+    const { dialog, body, close, less, more } = await openRunLog(canvasElement);
+    await userEvent.click(more);
+    await waitFor(() => expect(body).toHaveAttribute('tabindex', '0'));
+    close.focus();
+    await userEvent.tab();
+    await expect(body).toHaveFocus();
+
+    // A click that moves no focus shortens the log.
+    less.click();
+    await waitFor(() =>
+      expect(body.scrollHeight).toBeLessThanOrEqual(body.clientHeight)
+    );
+    await nextFrames();
+    await expect(body).toHaveFocus();
+    await expect(body).toHaveAttribute('tabindex', '0');
+
+    less.focus();
+    await waitFor(() => expect(body).not.toHaveAttribute('tabindex'));
+
+    await userEvent.keyboard('{Escape}');
+    await waitFor(() => expect(dialog).not.toBeInTheDocument());
+  },
+};
+
+/** A caller's own tabIndex on the body wins over the overflow check. */
+export const CallerTabIndexWins: Story = {
+  render: () => <RunLogDialog bodyTabIndex={-1} />,
+  play: async ({ canvasElement }) => {
+    const { dialog, body, more } = await openRunLog(canvasElement);
+    await expect(body).toHaveAttribute('tabindex', '-1');
+    await userEvent.click(more);
+    await expect(body.scrollHeight).toBeGreaterThan(body.clientHeight);
+    await nextFrames();
+    await expect(body).toHaveAttribute('tabindex', '-1');
+
+    await userEvent.keyboard('{Escape}');
+    await waitFor(() => expect(dialog).not.toBeInTheDocument());
   },
 };
 

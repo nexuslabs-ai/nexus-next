@@ -766,13 +766,17 @@ export const PressingAddonFocusesControl: Story = {
     const canvas = within(canvasElement);
     const input = canvas.getByRole('textbox', { name: 'Host' });
     const group = groupOf(input) as HTMLElement;
-    for (const part of [
-      canvas.getByTestId('prefix'),
-      canvas.getByTestId('icon'),
-      group,
-    ]) {
+    const { userEvent: realInput } = await import('vitest/browser');
+    // Real presses: the prefix, the icon, and the group's padding at its
+    // corner, clear of the input.
+    const presses = [
+      { part: canvas.getByTestId('prefix'), position: undefined },
+      { part: canvas.getByTestId('icon'), position: undefined },
+      { part: group, position: { x: 2, y: 2 } },
+    ];
+    for (const { part, position } of presses) {
       input.blur();
-      await userEvent.click(part);
+      await realInput.click(part, { position });
       await expect(input, part.tagName).toHaveFocus();
     }
     await expect(getComputedStyle(group).cursor).toBe('text');
@@ -864,6 +868,130 @@ export const TextareaSubmitsWithModifierEnter: Story = {
     pressControlEnter(textarea, { isComposing: true });
     pressControlEnter(textarea, { repeat: true });
     await expect(submitNote).toHaveBeenCalledTimes(2);
+  },
+};
+
+/** A token field with a Copy action. */
+function CopyField({ name }: { name: string }) {
+  return (
+    <div className="nx:w-80">
+      <InputGroup>
+        <InputGroupInput aria-label={name} defaultValue="tok_8f2a91" />
+        <InputGroupAddon align="inline-end">
+          <InputGroupButton>Copy</InputGroupButton>
+        </InputGroupAddon>
+      </InputGroup>
+    </div>
+  );
+}
+
+// Hovering an in-group Button leaves its field at rest, so the Button's hover
+// fill shows against the field's resting fill, in both modes. Hovering the
+// field anywhere else still fills it.
+export const InGroupButtonHover: Story = {
+  parameters: { systemScope: false },
+  render: () => (
+    <div className="nx:flex nx:flex-col">
+      <SystemScope
+        mode="light"
+        preferences={{ reduceMotion: true }}
+        className="nx:p-6"
+      >
+        <CopyField name="Token, light" />
+      </SystemScope>
+      <SystemScope
+        mode="dark"
+        preferences={{ reduceMotion: true }}
+        className="nx:p-6"
+      >
+        <CopyField name="Token, dark" />
+      </SystemScope>
+    </div>
+  ),
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    for (const mode of ['light', 'dark']) {
+      const input = canvas.getByRole('textbox', { name: `Token, ${mode}` });
+      const group = groupOf(input);
+      const button = within(group as HTMLElement).getByRole('button', {
+        name: 'Copy',
+      });
+      await pointerAway();
+      const fieldRest = shellLook(group).fill;
+
+      await pointerOver(button);
+      await expect(group.matches(':hover'), mode).toBe(true);
+      await expect(shellLook(group).fill, mode).toBe(fieldRest);
+      const buttonHover = getComputedStyle(button).backgroundColor;
+      await expect(buttonHover, mode).toBe(
+        scopeColor(button, '--nx-color-background-hover')
+      );
+      await expect(buttonHover, mode).not.toBe(fieldRest);
+
+      await pointerOver(input);
+      await expect(shellLook(group).fill, mode).toBe(
+        scopeColor(group, '--nx-color-background-hover')
+      );
+    }
+    await pointerAway();
+  },
+};
+
+const postReply = fn();
+
+/** Records which Button submitted the form. */
+function recordSubmitter(event: React.FormEvent<HTMLFormElement>) {
+  event.preventDefault();
+  const { submitter } = event.nativeEvent as SubmitEvent;
+  postReply(submitter?.textContent ?? 'no submitter');
+}
+
+/** A reply form whose Post turns pending once it submits. */
+function ReplyForm() {
+  const [pending, setPending] = React.useState(false);
+  function post(event: React.FormEvent<HTMLFormElement>) {
+    recordSubmitter(event);
+    setPending(true);
+  }
+  return (
+    <form onSubmit={post}>
+      <InputGroup>
+        <InputGroupTextarea aria-label="Reply" name="reply" />
+        <InputGroupAddon align="block-end">
+          <InputGroupButton type="submit" loading={pending}>
+            Post
+          </InputGroupButton>
+        </InputGroupAddon>
+      </InputGroup>
+    </form>
+  );
+}
+
+// Ctrl or Meta plus Enter presses the form's submit Button, as Enter in a
+// field does. The form learns which Button submitted, and a pending Button
+// blocks a second submit.
+export const ModifierEnterPressesSubmitButton: Story = {
+  beforeEach: () => {
+    postReply.mockClear();
+  },
+  render: () => <ReplyForm />,
+  play: async ({ canvasElement }) => {
+    const textarea = within(canvasElement).getByRole('textbox', {
+      name: 'Reply',
+    });
+    await userEvent.click(textarea);
+    await userEvent.keyboard('Rerun at noon');
+    await userEvent.keyboard('{Control>}{Enter}{/Control}');
+    await expect(postReply).toHaveBeenCalledTimes(1);
+    await expect(postReply).toHaveBeenCalledWith('Post');
+
+    await expect(
+      within(canvasElement).getByRole('button', { name: 'Post' })
+    ).toHaveAttribute('aria-busy', 'true');
+    await userEvent.keyboard('{Control>}{Enter}{/Control}');
+    await userEvent.keyboard('{Meta>}{Enter}{/Meta}');
+    await expect(postReply).toHaveBeenCalledTimes(1);
+    await expect(textarea).toHaveValue('Rerun at noon');
   },
 };
 
@@ -1006,13 +1134,19 @@ export const DisabledButtonOnly: Story = {
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
     const enabled = canvas.getByRole('group', { name: 'Enabled' });
+    const disabled = within(
+      canvas.getByRole('group', { name: 'Disabled button' })
+    ).getByRole('button');
+    const pending = within(
+      canvas.getByRole('group', { name: 'Pending button' })
+    ).getByRole('button');
+    // The disabled button is natively disabled. The pending one stays
+    // focusable, so it reads aria-disabled only.
+    await expect(disabled).toBeDisabled();
+    await expect(pending).not.toBeDisabled();
+    await expect(pending).toHaveAttribute('aria-disabled', 'true');
     for (const name of ['Disabled button', 'Pending button']) {
       const group = canvas.getByRole('group', { name });
-      // A pending button stays focusable, so both read aria-disabled.
-      await expect(within(group).getByRole('button')).toHaveAttribute(
-        'aria-disabled',
-        'true'
-      );
       await expect(shellLook(group)).toEqual(shellLook(enabled));
       await expect(getComputedStyle(group).cursor).not.toBe('not-allowed');
     }

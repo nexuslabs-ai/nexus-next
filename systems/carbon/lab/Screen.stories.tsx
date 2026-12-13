@@ -1,6 +1,8 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import { expect, fn, userEvent, waitFor, within } from 'storybook/test';
 
+import { animationNamed } from '../.storybook/animations.ts';
+
 import { fixtureRuns } from './runs.ts';
 import { RunsScreen, Screen } from './screen.tsx';
 
@@ -359,16 +361,6 @@ export const ServerErrorKeepsInput: Story = {
     await waitFor(() => expect(open).toHaveFocus());
   },
 };
-
-/** The element's CSS animation that runs `name`. */
-function animationNamed(element: Element, name: string) {
-  return element
-    .getAnimations()
-    .find(
-      (animation) =>
-        animation instanceof CSSAnimation && animation.animationName === name
-    );
-}
 
 /**
  * "Saving label…" and the Save arc show on one beat, one state duration after

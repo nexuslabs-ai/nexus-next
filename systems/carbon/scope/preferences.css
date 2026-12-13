@@ -16,15 +16,6 @@
       --nx-preference-motion-duration,
       revert-layer
     ) !important;
-    /* Reduced motion also drops every wait, so nothing appears late. */
-    animation-delay: var(
-      --nx-preference-motion-duration,
-      revert-layer
-    ) !important;
-    transition-delay: var(
-      --nx-preference-motion-duration,
-      revert-layer
-    ) !important;
     scroll-behavior: var(--nx-preference-scroll, revert-layer) !important;
   }
   /* A pending or aria-disabled control keeps its own cursor. */

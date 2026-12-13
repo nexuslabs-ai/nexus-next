@@ -1,0 +1,12 @@
+/* Fades shared by the Button's waits and the Dialog's scrim. Each runs from or
+   to the element's own opacity. */
+@keyframes nx-fade-in {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes nx-fade-out {
+  to {
+    opacity: 0;
+  }
+}

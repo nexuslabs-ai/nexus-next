@@ -205,6 +205,19 @@ function InputGroupInput({ className, ...props }: InputGroupInputProps) {
   );
 }
 
+/**
+ * The form's default button: its first submit button, inside it or tied to it
+ * through the `form` attribute.
+ */
+function defaultButtonOf(form: HTMLFormElement) {
+  return [...form.elements].find(
+    (element): element is HTMLButtonElement | HTMLInputElement =>
+      (element instanceof HTMLButtonElement ||
+        element instanceof HTMLInputElement) &&
+      element.type === 'submit'
+  );
+}
+
 type InputGroupTextareaProps = React.ComponentProps<'textarea'>;
 /**
  * A multiline control for the group. It follows the group's variant. Enter adds
@@ -227,7 +240,14 @@ function InputGroupTextarea({
     // request to submit.
     if (event.nativeEvent.isComposing || event.repeat) return;
     event.preventDefault();
-    event.currentTarget.form?.requestSubmit();
+    const form = event.currentTarget.form;
+    if (!form) return;
+    // Pressing the default button, as Enter in a field does, names it as the
+    // submitter and keeps its guards: a pending or disabled button submits
+    // nothing.
+    const submitter = defaultButtonOf(form);
+    if (submitter) submitter.click();
+    else form.requestSubmit();
   }
 
   return (
