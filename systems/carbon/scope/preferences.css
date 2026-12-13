@@ -18,16 +18,16 @@
     ) !important;
     scroll-behavior: var(--nx-preference-scroll, revert-layer) !important;
   }
-  /* A pending, busy or aria-disabled control keeps its own cursor. */
+  /* A disabled, aria-disabled or busy target keeps its own cursor. */
   :where([data-nx-scope])
     :where(
-      button:not(:disabled, [aria-disabled='true'], [aria-busy='true']),
-      [role='button']:not([aria-disabled='true']),
+      button,
+      [role='button'],
       [role='tab'],
       [role='radio'],
-      a[href]:not([aria-disabled='true']),
+      a[href],
       summary
-    ) {
+    ):where(:not(:disabled, [aria-disabled='true'], [aria-busy='true'])) {
     cursor: var(--nx-preference-cursor, revert-layer);
   }
 }

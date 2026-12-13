@@ -530,8 +530,8 @@ the recipe leaves.
   pairs".
 - **Cursors.** `button-base` sets `not-allowed` when disabled and `progress`
   when pending. At rest the cursor is the browser's, unless the scope's pointer
-  cursor preference is on. That preference skips a pending or `aria-disabled`
-  Button or link, so they keep their own cursor (see "Design polish").
+  cursor preference is on. That preference skips any disabled, `aria-disabled`
+  or busy target, so it keeps its own cursor (see "Design polish").
 - **Button motion.** Colors, edges and `box-shadow` change over
   `--nx-motion-duration-state` with `--nx-motion-ease-standard`. The underline
   width changes at once. Nothing scales, glows or carries a gradient.
@@ -1470,3 +1470,11 @@ rulings sit in the plan workspace, outside the repository.
   child reported its empty box. The check now measures that child's own
   children. A child that overhangs on purpose still fails until the check
   names it, as it names the Dialog close.
+
+### Round 4 fixes
+
+- **Busy targets.** The pointer cursor preference skipped only busy Buttons. A
+  busy link or `role="button"` target still took the pointer cursor. Every
+  target the preference lists now skips `:disabled`, `aria-disabled="true"` and
+  `aria-busy="true"`. `PointerCursorSkipsBusyTargets` covers it. Reason: Main
+  session decision for every system.

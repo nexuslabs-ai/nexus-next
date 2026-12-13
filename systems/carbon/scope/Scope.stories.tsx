@@ -376,6 +376,36 @@ export const PointerCursorSkipsBlocked: Story = {
   },
 };
 
+// A busy link or role="button" target keeps the busy cursor too.
+export const PointerCursorSkipsBusyTargets: Story = {
+  render: () => (
+    <SystemScope
+      mode="dark"
+      preferences={{ pointerCursors: true }}
+      className="nx:[padding:24px]"
+    >
+      <Button asChild aria-busy="true">
+        <a href="#logs">Logs</a>
+      </Button>
+      <Button asChild aria-busy="true">
+        <span role="button" tabIndex={0}>
+          Retry
+        </span>
+      </Button>
+    </SystemScope>
+  ),
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const cursor = (element: HTMLElement) => getComputedStyle(element).cursor;
+    await expect(cursor(canvas.getByRole('link', { name: 'Logs' }))).toBe(
+      'progress'
+    );
+    await expect(cursor(canvas.getByRole('button', { name: 'Retry' }))).toBe(
+      'progress'
+    );
+  },
+};
+
 /** A scope whose mode the user switches. */
 function ModeSwitch() {
   const [mode, setMode] = useState<'light' | 'dark'>('dark');
