@@ -42,7 +42,10 @@
   }
 }
 
-/* Pending holds the label for the state duration before the ring replaces it,
+/* A three-quarter ring in the label color. The ring is whole, and a conic
+   mask cuts its gap, so forced colors, which repaint every border side, cannot
+   close it.
+   Pending holds the label for the state duration before the ring replaces it,
    so a fast answer never flashes the ring. The ring and `pending-label` each
    take a 0ms step after that delay, filled both ways. The reduced-motion
    preference pauses the turn but not the step, because the hold is a flash
@@ -53,8 +56,12 @@
   height: 16px;
   box-sizing: border-box;
   border: 2px solid currentColor;
-  border-inline-end-color: transparent;
   border-radius: 50%;
+  mask-image: conic-gradient(
+    currentColor 0 45deg,
+    transparent 0 135deg,
+    currentColor 0
+  );
   animation:
     nx-spin var(--nx-motion-duration-spin) linear infinite,
     nx-fade-in 0ms var(--nx-motion-duration-faster) both;

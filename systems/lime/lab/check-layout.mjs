@@ -1,6 +1,7 @@
 // Opens the built lab's gallery and screen at 320px, phone and desktop widths,
 // at 100% and 200% text, and fails on horizontal page scroll or text that
-// overflows its control. It also checks that each lab option is one toggle.
+// overflows its control. It also checks that each lab option is one toggle,
+// and that a pending mark still reads as pending under forced colors.
 // The lab's layout script builds the lab, then runs this check.
 import { createReadStream, existsSync, statSync } from 'node:fs';
 import { createServer } from 'node:http';
@@ -289,10 +290,125 @@ async function checkToggles(browser) {
   return failures;
 }
 
+/**
+ * Settles each pending mark in the page: its hold ends and its motion stops at
+ * the start, so a screenshot shows the mark as it first appears.
+ */
+async function settlePendingMarks(page) {
+  await page.evaluate(() => {
+    for (const mark of document.querySelectorAll(
+      '[data-slot="button-loading-indicator"]'
+    )) {
+      const button = mark.closest('button');
+      const label = button.querySelector('[data-slot="button-loading-label"]');
+      for (const motion of [
+        ...mark.getAnimations(),
+        ...label.getAnimations(),
+      ]) {
+        if (motion.animationName === 'nx-spin') {
+          motion.pause();
+          motion.currentTime = 0;
+        } else {
+          motion.finish();
+        }
+      }
+    }
+  });
+}
+
+/** The RGB of each CSS-pixel point in a device-scale screenshot of `box`. */
+async function pixelsIn(page, box, points) {
+  const png = await page.screenshot({ clip: box, scale: 'device' });
+  return page.evaluate(
+    async ({ data, points, width }) => {
+      const image = new Image();
+      image.src = `data:image/png;base64,${data}`;
+      await image.decode();
+      const canvas = document.createElement('canvas');
+      canvas.width = image.width;
+      canvas.height = image.height;
+      const context = canvas.getContext('2d');
+      context.drawImage(image, 0, 0);
+      const scale = image.width / width;
+      return points.map(([x, y]) => [
+        ...context
+          .getImageData(Math.floor(x * scale), Math.floor(y * scale), 1, 1)
+          .data.slice(0, 3),
+      ]);
+    },
+    { data: png.toString('base64'), points, width: box.width }
+  );
+}
+
+/** How far apart two RGB colors are, summed over the channels. */
+const colorDistance = (a, b) =>
+  a.reduce((sum, channel, index) => sum + Math.abs(channel - b[index]), 0);
+
+/**
+ * Under forced colors, every pending ring keeps its gap, so it still reads as
+ * turning. Forced colors repaint every border side, so a gap drawn as a
+ * transparent border closes into a full ring. The screenshot shows the gap
+ * (the ring's inline end) in the color of the ring's inside, and the ring's
+ * start in a different one.
+ */
+async function checkPendingUnderForcedColors(browser) {
+  const page = await browser.newPage({
+    viewport: { width: 1280, height: 800 },
+    deviceScaleFactor: 2,
+  });
+  const failures = [];
+  try {
+    await page.emulateMedia({ forcedColors: 'active' });
+    await page.goto(`${origin}/`);
+    const forced = await page.evaluate(
+      () => window.matchMedia('(forced-colors: active)').matches
+    );
+    if (!forced) failures.push('forced colors did not apply');
+    await settlePendingMarks(page);
+    const rings = page.locator('[data-slot="button-loading-indicator"]');
+    const count = await rings.count();
+    if (count === 0) failures.push('no pending ring in the gallery');
+    for (let index = 0; index < count; index += 1) {
+      const ring = rings.nth(index);
+      await ring.scrollIntoViewIfNeeded();
+      const box = await ring.boundingBox();
+      const name = await ring.evaluate((element) =>
+        element.closest('button').textContent.trim()
+      );
+      const [start, gap, inside] = await pixelsIn(page, box, [
+        [1, box.height / 2],
+        [box.width - 1, box.height / 2],
+        [box.width / 2, box.height / 2],
+      ]);
+      if (colorDistance(start, inside) < 60) {
+        failures.push(`${name}: the ring does not show against its button`);
+      }
+      if (colorDistance(gap, inside) > 30) {
+        failures.push(
+          `${name}: the ring's gap is painted, so it reads as still`
+        );
+      }
+    }
+  } finally {
+    await page.close();
+  }
+  return failures;
+}
+
 let failed = false;
 let browser;
 try {
   browser = await chromium.launch({ headless: true });
+  const pendingFailures = await checkPendingUnderForcedColors(browser);
+  if (pendingFailures.length === 0) {
+    console.log('PASS pending mark under forced colors');
+  } else {
+    failed = true;
+    console.log('FAIL pending mark under forced colors');
+    for (const failure of [...new Set(pendingFailures)]) {
+      console.log(`  ${failure}`);
+    }
+  }
   const toggleFailures = await checkToggles(browser);
   if (toggleFailures.length === 0) {
     console.log('PASS lab toggles');
