@@ -44,16 +44,35 @@ Then state each of these:
 | Accent | Whether the system needs a second color. If yes, name it and give its rules. |
 | Dark mode | How the dark brand color relates to the light one. |
 | Contrast | The text tiers and floors the system must meet, and the edges and focus outlines it must keep visible. |
+| Focus | The focus outline color on each fill it sits on, and the edge pairs that keep it visible. |
 
 ## Typography
 
 List the font families, weights and sizes. Give the text roles and which
-component part uses each. Name the license file that covers each font.
+component part uses each. Name the license file that covers each font. State the
+subset's Unicode ranges, and the `-webkit-font-smoothing` and
+`-moz-osx-font-smoothing` values with their default.
 
 ## Fixed values
 
 List every non-color value: radius, spacing, borders, shadows, motion, and
 effects. State each exactly. Put the full list in Appendix A.
+
+For motion, state each value in this table.
+
+| Value | What to state |
+| --- | --- |
+| State duration | The duration of color and border changes. |
+| State-change properties | The properties a state change transitions. Never `all`. |
+| Movement properties | The properties movement animates. |
+| Easing roles | A curve for entering, leaving, moving on screen, and color and border changes. |
+| Dialog enter and exit | Both durations, and how the exit relates to the entrance. |
+| Dialog entrance | Opacity alone, or opacity with a translation or a scale, with its size. |
+| Scrim | Whether the scrim shares the Dialog's timing. |
+| Overlays | The start scale, origin and timing of Select, Menu and Popover. |
+| Press feedback | The pressed scale and curve, the variants and inputs it covers, or that the system has none. |
+| Keyboard motion | What happens on keyboard-initiated actions, and how the system detects them. |
+| Hover-only effects | Which effects need a hover-capable pointer, and the query or variant that gates them. |
 
 ## Components
 
@@ -65,14 +84,18 @@ One subsection per component, in this order. Use the same sub-headings in each.
 - **Parts.** Every part of the anatomy, in reading order, with its look.
 - **States.** Rest, hover, pressed, focus, disabled, loading, invalid and any
   other state the component has. State what changes in each, in light and dark.
+  State which changes transition and which appear at once, including focus.
 - **Behavior notes.** Anything the system adds to the shared behavior, such as
-  an entry animation.
+  an entry animation. For an overlay anchored to a trigger, such as Select, Menu
+  or Popover, state where its motion starts.
 
 ## Scope and preferences
 
 State how light and dark are chosen. State which preferences apply (text size,
-reduced motion) and what each changes. State where dialogs and other portals
-render.
+reduced motion, font smoothing), what each changes and its default.
+
+State what happens to transitions while the theme switches. State where dialogs
+and other portals render.
 
 ## Deliberate adaptations
 

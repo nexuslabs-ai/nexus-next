@@ -59,8 +59,10 @@ supersedes the inherited instruction that every appearance rule lives in one fil
 ## Browser and preference decisions
 
 - Dialog height uses `calc(100svh - 64px)`; record the difference from Sodium's dvh.
-- No authored OS, pointer, forced-colors or support queries. The existing explicit
-  `prefers-color-scheme` exception remains. Tailwind's built-in output is allowed.
+- No authored OS, forced-colors or support queries, and no pointer queries except
+  `@media (hover: hover) and (pointer: fine)` around hover-only effects. The
+  existing explicit `prefers-color-scheme` exception remains. Tailwind's built-in
+  output is allowed.
 - Use ordinary `hover:` and `outline-hidden` for focused fields; verify actual
   forced-colors focus visibility during the appropriate implementation phase.
 - Reduced motion is an explicit app preference, not OS detection.

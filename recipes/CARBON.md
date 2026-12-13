@@ -57,7 +57,7 @@ as course categories, series colors or decoration.
 | action-hover | #912C23 | #FFAB9E |
 | action-pressed | #7B251E | #F78373 |
 | link | #9B3026 | #FFAA9B |
-| focus | #9B3026 | #FFC0B5 |
+| focus | #18202A | #EDF1F5 |
 | danger | #A62535 | #FFACB4 |
 | on-danger | #FFFFFF | #351019 |
 | danger-hover | #8D1D2B | #FFC1C7 |
@@ -89,7 +89,11 @@ text-size preference. Content must grow rather than clip.
 | Card padding / row gap | 16 / 12px |
 | Dialog widths | 384 / 560 / 720px |
 | Dialog header, body, footer padding | 20px each |
-| State / Dialog duration | 120 / 160ms |
+| State duration | 120ms |
+| Dialog enter / exit | 160ms / 120ms; opacity with a 4px rise, centered |
+| Easing by role | enter cubic-bezier(0.2, 0, 0, 1); exit cubic-bezier(0.4, 0, 1, 1); move cubic-bezier(0.65, 0, 0.35, 1); color and border `ease`, cubic-bezier(0.25, 0.1, 0.25, 1) |
+| Press scale | Opted out: no Button scales. Carbon is a dense, high-frequency tool for developer operations, so press feedback is the pressed fill alone. |
+| Hover-only effects | `@media (hover: hover) and (pointer: fine)` |
 
 Use the spacing scale and preference rules below. A label wrapping to two lines
 increases height. Small controls do not justify small editable text. Provide
@@ -189,7 +193,15 @@ specification gap, not permission to borrow Sodium or Lime values.
 | link | transparent + link, underline | underline 2px | underline 3px |
 
 Keep edge space reserved so state changes do not move text. Link uses body-sized
-text with a 3px underline offset. No variant gains a gradient, glow or press scale.
+text with a 3px underline offset. No variant gains a gradient or glow.
+
+Every variant except link scales to 0.96 while a pointer presses it
+(`:active:not(:focus-visible)`). The scale runs for 150ms on the recipe's enter
+curve and releases over 150ms on the same curve.
+
+Keyboard activation shows the pressed fill at once, with no scale. Reduced
+motion removes the scale. A recipe for dense, high-frequency screens may opt out
+in its geometry table, and then no Button in that system scales.
 
 Inputs support bordered, borderless, ghost and mono. Bordered uses field fill and
 control-edge; borderless uses the same fill without an edge; ghost uses transparent
@@ -204,8 +216,14 @@ click state unless explicitly interactive.
 Disabled and pending override hover/pressed: well fill, muted text, line edge,
 no opacity on the whole component. Use disabled semantics, not color alone.
 Focus remains visible when applicable and is never replaced by a hover treatment.
-Use a 2px focus outline with 2px offset; retain an unconditional outline path
-that can survive forced colors. Verify it in a rendered browser.
+
+Use a 2px focus outline with a 2px offset. The outline takes the text role of
+the fill it sits on, never a brand color. That role is `text` on page, surface,
+well and field, and the inverse, nav or header text role on those fills.
+
+Focus edges and outlines appear at once, with no transition. Keep an
+unconditional outline path that survives forced colors. Verify the forced-colors
+outline in a rendered browser.
 
 ## Size, layout and preference rules
 
@@ -216,6 +234,14 @@ Keep icon glyphs at 16/20/20px and icon-label gaps at 8px. Icon-only controls ar
 square at the corresponding minimum height; allow growth for text preferences.
 All field text is at least 16px in every size, deliberately authored to avoid
 depending on a pointer-specific font rule.
+
+Fonts render with `-webkit-font-smoothing: antialiased` and
+`-moz-osx-font-smoothing: grayscale`. The system keeps its scope's
+font-smoothing preference and defaults it to on.
+
+Subset font files to U+0000–017F (Basic Latin to Latin Extended-A), U+2000–206F
+(General Punctuation) and U+20A0–20CF (Currency Symbols). Add any symbol the
+system's own text uses, such as key-hint glyphs.
 
 Use 4/8/12/16/24/32/48/64px spacing. Component arrangement responds to its container;
 page-shell navigation responds to the viewport. At 320px, no page-level horizontal
@@ -228,21 +254,60 @@ Cap height at `calc(100svh - 64px)`. Below a 480px dialog container width, stack
 footer actions at full width. Preserve reading and keyboard order.
 Use browser-default scrollbars. Light and dark values are explicit, not mechanical
 inversion. Honor explicit text-size and reduced-motion preferences. No authored
-OS, browser, pointer, support, forced-colors or reduced-motion queries.
+OS, browser, support, forced-colors or reduced-motion queries.
 
-Use the recipe's duration for colors and borders and its dialog duration for
-opacity/translation (at most 4px). Ease: cubic-bezier(0.2, 0, 0, 1).
+The one authored pointer query is `@media (hover: hover) and (pointer: fine)`.
+It wraps hover-only effects (effects beyond the hover state fill, such as a
+lift, a shadow layer or revealed actions). Hover-column fills use the plain
+`hover:` variant.
+
+Tailwind v4's `hover:` variant supplies only the `(hover: hover)` half, so it
+doesn't gate a hover-only effect alone. Each recipe's geometry table says how
+its system writes the full query, as an authored media query or a custom
+variant.
+
+Easing follows four roles: ease-out for things entering, ease-in for things
+leaving, ease-in-out for elements moving on screen, and `ease` for color and
+border changes. Each recipe's geometry table gives its own curve for each role.
+The table also states the state duration and the Dialog's enter and exit
+durations.
+
+A Dialog enters on the enter curve and exits on the exit curve. The exit lasts
+70–80% of the enter duration and reverses the entrance.
+
+The entrance is opacity alone, opacity with a translation of at most 4px, or
+opacity with a scale from 0.97. The Dialog never starts from scale(0) and stays
+centered. Its scrim fades on the same durations and curves.
+
+When a system adds Select, Menu or Popover, each one scales from 0.97 with
+opacity, with `transform-origin` at its trigger. It uses the Dialog's enter and
+exit durations and curves. Modals stay centered.
+
+Transitions name their properties and never use `transition: all`. State changes
+transition only color, background-color and border-color, never `outline-color`.
+Movement animates only transform, translate, scale and opacity.
+
+Keyboard-initiated actions never animate. Focus moves, row navigation,
+shortcuts, Escape and Dialogs opened from the keyboard change at once. A Dialog
+opened from the keyboard is one whose opening event was a keyboard event or a
+click with `detail` 0.
+
+That check reads the interaction, like `:focus-visible`, not the user's device
+or browser, so it isn't environment branching.
+
 Reduced motion sets transitions/entry motion to zero and shows a static pending
-glyph with a text status. Never animate numbers or rearrange content on hover.
+glyph with a text status. Nothing transitions while the theme switches. Never
+animate numbers or rearrange content on hover.
 
 ## Guidance and evidence limits
 
 Reviewed bundled guide:
 [Light-dismiss a dialog](../.agents/skills/modern-web-guidance/guides/ui-behaviors/light-dismiss-a-dialog.md).
 It highlights accessible naming, modal focus and dismissal. Its native
-`closedby` and feature-detection fallback do not govern these proposals:
-pilot policy retains established Dialog behavior and prohibits environment
-branches. Verification here is prose review only; future implementation must
+`closedby` and feature-detection fallback do not govern these proposals: pilot
+policy retains established Dialog behavior and prohibits environment branches
+other than `@media (hover: hover) and (pointer: fine)` around hover-only
+effects. Verification here is prose review only; future implementation must
 check keyboard and dismissal behavior, not merely cite the guide.
 
 Reference screenshots show visible states only. They do not establish keyboard
@@ -256,12 +321,18 @@ Marketing imagery is not silently converted into everyday input or table styling
   leading/trailing icons, pending, read-only, invalid and 200% text.
 - Exercise the named sample flow with mouse and keyboard; include failed submission,
   recovery, empty data, busy state and successful completion.
+- Check motion with the reduced-motion preference on and off. Cover the press
+  scale or the recipe's opt-out, and Dialog enter and exit with its scrim.
+  Keyboard-initiated actions and theme switches must not animate.
+- Check hover-only effects with emulated `hover: none` and `pointer: coarse`.
+  They must not appear.
 - Check 320, 390, 768 and 1440px widths, nested scopes and portalled dialogs.
   Inspect focus visibility under forced colors and focused fields on a real phone.
 - Measure every actual foreground/background pair, including hover, pressed,
-  placeholder, tinted error and overlay controls. Target WCAG AA text and
-  non-text contrast and the repository's applicable APCA gate. Record failures;
-  these proposed palettes have not passed either gate.
+  placeholder, tinted error and overlay controls, and the focus outline on each
+  fill it sits on. Target WCAG AA text and non-text contrast and the
+  repository's applicable APCA gate. Record failures; these proposed palettes
+  have not passed either gate.
 - Record any altered values and unmapped requirements in the system's GAPS.md.
   Retain source provenance separately from implementation and acceptance evidence.
 - Run the current repository's applicable lint, typecheck, build and story-based
