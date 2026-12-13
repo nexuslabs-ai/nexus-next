@@ -57,6 +57,17 @@ function EditButton() {
 const slot = (root: ParentNode, name: string) =>
   root.querySelector<HTMLElement>(`[data-slot="${name}"]`) as HTMLElement;
 
+/** A slot's four corner radii, in the order top-left, top-right, bottom-right, bottom-left. */
+function corners(element: Element) {
+  const style = getComputedStyle(element);
+  return [
+    style.borderTopLeftRadius,
+    style.borderTopRightRadius,
+    style.borderBottomRightRadius,
+    style.borderBottomLeftRadius,
+  ];
+}
+
 const headerOf = (card: HTMLElement) => slot(card, 'card-header');
 
 export const Default: Story = {
@@ -187,6 +198,13 @@ export const ContentOnly: Story = {
     await expect(
       canvasElement.querySelector('[data-slot="card-footer"]')
     ).toBeNull();
+    // The only slot is first and last, so it takes all four inner corners.
+    await expect(corners(slot(canvasElement, 'card-content'))).toEqual([
+      '5px',
+      '5px',
+      '5px',
+      '5px',
+    ]);
   },
 };
 
@@ -205,6 +223,13 @@ export const HeaderOnly: Story = {
     await expect(
       canvasElement.querySelector('[data-slot="card-content"]')
     ).toBeNull();
+    // The header is first and last, so it takes all four inner corners.
+    await expect(corners(slot(canvasElement, 'card-header'))).toEqual([
+      '5px',
+      '5px',
+      '5px',
+      '5px',
+    ]);
   },
 };
 

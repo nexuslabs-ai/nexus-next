@@ -144,6 +144,7 @@ const GAP_VALUES: readonly Name[] = [
   '--nx-layout-header-height',
   '--nx-motion-duration-pending',
   '--nx-z-index-modal',
+  '--nx-overlay-top',
 ];
 
 /** The `font` shorthand for recipe px sizes, in rem times a preference scale. */

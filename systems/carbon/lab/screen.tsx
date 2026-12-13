@@ -55,14 +55,16 @@ const emptyTextClasses =
   'nx:m-0 nx:[overflow-wrap:anywhere] nx:[color:var(--nx-color-muted-foreground)]';
 // Each part draws a rule on its start edge, and the parts wrap. The line starts
 // one rule and its padding early and the strip clips that, so a line never
-// starts with a rule.
-const stripClasses = 'nx:[flex:1_1_24ch] nx:[min-width:0] nx:overflow-hidden';
+// starts with a rule. It clips only across, so marks above or below a line
+// still show.
+const stripClasses = 'nx:[flex:1_1_24ch] nx:[min-width:0] nx:[overflow-x:clip]';
 const stripLineClasses =
   'nx:flex nx:flex-wrap nx:items-center nx:[gap:4px_12px] nx:[margin-inline-start:calc(-1*(12px+var(--nx-borderwidth-default)))]';
+// A part with no break point, such as a long identifier, breaks anywhere.
 const partClasses =
-  'nx:[min-width:0] nx:[padding-inline-start:12px] nx:[border-inline-start:var(--nx-borderwidth-default)_solid_var(--nx-color-border-default)]';
+  'nx:[min-width:0] nx:[overflow-wrap:anywhere] nx:[padding-inline-start:12px] nx:[border-inline-start:var(--nx-borderwidth-default)_solid_var(--nx-color-border-default)]';
 const idClasses = `${partClasses} nx:[font:var(--nx-typography-font-code)]`;
-const labelClasses = `${partClasses} nx:[flex:1_1_16ch] nx:[overflow-wrap:anywhere]`;
+const labelClasses = `${partClasses} nx:[flex:1_1_16ch]`;
 const elapsedClasses = `${partClasses} nx:tabular-nums nx:[color:var(--nx-color-muted-foreground)]`;
 const washClasses =
   'nx:inline-flex nx:items-center nx:[gap:var(--nx-control-gap)] nx:[padding:0_8px] nx:[border-radius:var(--nx-radius-control)] nx:[font:var(--nx-typography-font-label)]';
@@ -645,6 +647,10 @@ export function Screen() {
   const [mode, setMode] = useState(initialMode);
   const [fontSize, setFontSize] = useState(initialFontSize);
 
+  function toggleMode() {
+    setMode((current) => (current === 'dark' ? 'light' : 'dark'));
+  }
+
   function toggleTextSize() {
     setFontSize((size) =>
       size === LARGE_FONT_SIZE ? DEFAULT_FONT_SIZE : LARGE_FONT_SIZE
@@ -666,17 +672,8 @@ export function Screen() {
           aria-label="Screen options"
           className={toolbarGroupClasses}
         >
-          <ToolbarToggle
-            pressed={mode === 'dark'}
-            onPress={() => setMode('dark')}
-          >
+          <ToolbarToggle pressed={mode === 'dark'} onPress={toggleMode}>
             Dark
-          </ToolbarToggle>
-          <ToolbarToggle
-            pressed={mode === 'light'}
-            onPress={() => setMode('light')}
-          >
-            Light
           </ToolbarToggle>
           <ToolbarToggle
             pressed={fontSize === LARGE_FONT_SIZE}

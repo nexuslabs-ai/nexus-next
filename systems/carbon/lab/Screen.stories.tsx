@@ -3,7 +3,8 @@ import { expect, fn, userEvent, waitFor, within } from 'storybook/test';
 
 import { animationNamed } from '../.storybook/animations.ts';
 
-import { fixtureRuns } from './runs.ts';
+import { Gallery } from './gallery.tsx';
+import { fixtureRuns, type Run } from './runs.ts';
 import { RunsScreen, Screen } from './screen.tsx';
 
 /** A save the story settles itself, so it can look at the pending state first. */
@@ -759,7 +760,7 @@ export const CoralMarksOnlySave: Story = {
       canvas.getByRole('group', { name: 'Screen options' })
     );
     const dark = options.getByRole('button', { name: 'Dark' });
-    const light = options.getByRole('button', { name: 'Light' });
+    const largeText = options.getByRole('button', { name: '200% text' });
     const current = within(
       canvas.getByRole('navigation', { name: 'Project' })
     ).getByRole('link', { name: 'Runs' });
@@ -779,10 +780,12 @@ export const CoralMarksOnlySave: Story = {
       await expect(contrast(edgeOf(current), page)).toBeGreaterThanOrEqual(3);
       await expect(alphaOf(edgeOf(other))).toBe(0);
     }
-    await expectEdgeCues(dark, light);
-    await userEvent.click(light);
+    await expectEdgeCues(dark, largeText);
+    await userEvent.click(dark);
+    await userEvent.click(largeText);
     await expect(scopeOf(canvasElement)).not.toHaveClass('dark');
-    await expectEdgeCues(light, dark);
+    await expectEdgeCues(largeText, dark);
+    await userEvent.click(largeText);
 
     await userEvent.click(
       canvas.getByRole('button', { name: 'Open run-8f3a2c' })
@@ -791,5 +794,94 @@ export const CoralMarksOnlySave: Story = {
     await expect(coral()).toEqual(['Save']);
     await userEvent.keyboard('{Escape}');
     await waitFor(() => expect(dialog).not.toBeInTheDocument());
+  },
+};
+
+/**
+ * Each screen option is one toggle whose pressed state says what is on. "Dark"
+ * turns dark mode off and on again, and "200% text" doubles the text and
+ * restores it. Neither stays pressed after a second press.
+ */
+export const ScreenOptionsToggle: Story = {
+  parameters: { systemScope: false },
+  render: () => <Screen />,
+  play: async ({ canvasElement }) => {
+    const options = within(
+      within(canvasElement).getByRole('group', { name: 'Screen options' })
+    );
+    await expect(options.getAllByRole('button')).toHaveLength(2);
+    const dark = options.getByRole('button', { name: 'Dark' });
+    const largeText = options.getByRole('button', { name: '200% text' });
+    const label = within(canvasElement).getByText('Nightly export');
+
+    for (const pressed of [true, false, true]) {
+      await expect(dark).toHaveAttribute('aria-pressed', String(pressed));
+      await expect(scopeOf(canvasElement).classList.contains('dark')).toBe(
+        pressed
+      );
+      await userEvent.click(dark);
+    }
+    for (const pressed of [false, true, false]) {
+      await expect(largeText).toHaveAttribute('aria-pressed', String(pressed));
+      await expect(getComputedStyle(label).fontSize).toBe(
+        pressed ? '28px' : '14px'
+      );
+      await userEvent.click(largeText);
+    }
+  },
+};
+
+/** The gallery's one text option doubles the text, and a second press restores it. */
+export const GalleryTextSizeToggle: Story = {
+  parameters: { systemScope: false },
+  render: () => <Gallery mode="dark" />,
+  play: async ({ canvasElement }) => {
+    const header = within(
+      within(canvasElement).getByRole('heading', { level: 1 })
+        .parentElement as HTMLElement
+    );
+    await expect(
+      header.getAllByRole('button', { name: /% text$/ })
+    ).toHaveLength(1);
+    const largeText = header.getByRole('button', { name: '200% text' });
+    const title = within(canvasElement).getByRole('heading', { level: 1 });
+    for (const pressed of [false, true, false]) {
+      await expect(largeText).toHaveAttribute('aria-pressed', String(pressed));
+      await expect(getComputedStyle(title).fontSize).toBe(
+        pressed ? '56px' : '28px'
+      );
+      await userEvent.click(largeText);
+    }
+  },
+};
+
+const longId = 'run_9f8e7d6c5b4a4c3d8e2f1a0b9c8d7e6f';
+const longIdRun: Run = {
+  id: longId,
+  label: 'Nightly export',
+  state: 'passed',
+  elapsed: '2m 14s',
+};
+
+/**
+ * At 320px a long identifier with no break point wraps inside its strip. The
+ * strip clips only across, to hide each line's leading rule, so marks above
+ * or below a line still show.
+ */
+export const LongRunIdWraps: Story = {
+  parameters: narrowViewport,
+  globals: { viewport: { value: 'narrow', isRotated: false } },
+  args: { runs: [longIdRun] },
+  play: async ({ canvasElement }) => {
+    await expect(document.documentElement.clientWidth).toBe(320);
+    const id = within(canvasElement).getByText(longId);
+    const strip = id.closest('[data-slot="run-strip"]') as HTMLElement;
+    await expect(id.scrollWidth).toBeLessThanOrEqual(id.clientWidth + 1);
+    await expect(id.getBoundingClientRect().right).toBeLessThanOrEqual(
+      strip.getBoundingClientRect().right + 0.5
+    );
+    const style = getComputedStyle(strip);
+    await expect(style.overflowX).toBe('clip');
+    await expect(style.overflowY).toBe('visible');
   },
 };

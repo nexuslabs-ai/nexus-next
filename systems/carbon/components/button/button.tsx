@@ -195,6 +195,9 @@ function Button({
       event.stopPropagation();
       return;
     }
+    // A held Enter presses once. Its repeats would press whatever takes focus
+    // next, such as the close button of the dialog this button opened.
+    if (event.key === 'Enter' && event.repeat) event.preventDefault();
     onKeyDownCapture?.(event);
   }
 

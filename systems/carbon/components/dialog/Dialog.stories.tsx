@@ -4,6 +4,7 @@ import * as React from 'react';
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import { expect, fn, userEvent, waitFor, within } from 'storybook/test';
 
+import { pressKeys } from '../../.storybook/keyboard.ts';
 import { clickAtCentre } from '../../.storybook/pointer.ts';
 import { chWidth, lineWidths } from '../../.storybook/text-metrics.ts';
 import { SystemScope } from '../../scope/scope.tsx';
@@ -73,6 +74,19 @@ const phoneViewport = {
   },
 };
 
+/** A 320px phone, the recipe's narrowest width. */
+const narrowViewport = {
+  viewport: {
+    options: {
+      narrow: {
+        name: 'Narrow',
+        styles: { width: '320px', height: '640px' },
+        type: 'mobile',
+      },
+    },
+  },
+};
+
 /** `value` resolved as a color inside `parent`, which supplies its tokens. */
 function resolvedColor(parent: Element, value: string) {
   const probe = document.createElement('span');
@@ -87,8 +101,9 @@ function resolvedColor(parent: Element, value: string) {
 const part = (root: ParentNode, slot: string) =>
   root.querySelector<HTMLElement>(`[data-slot="${slot}"]`) as HTMLElement;
 
-/** Resolves once every animation running on the element has finished. */
+/** Resolves once the element has started its entry and every animation on it has finished. */
 async function settled(element: Element) {
+  await waitFor(() => expect(element).not.toHaveAttribute('data-entering'));
   await Promise.all(
     element.getAnimations().map((animation) => animation.finished)
   );
@@ -952,12 +967,6 @@ function holdExit(dialog: HTMLElement) {
   };
 }
 
-/** Presses keys with real keyboard input, which the browser routes as a person's. */
-async function pressKeys(keys: string) {
-  const { userEvent: realInput } = await import('vitest/browser');
-  await realInput.keyboard(keys);
-}
-
 /**
  * A closing panel takes no keys. Focus stays in it while it fades out, so
  * Enter in the field would submit the form, and Enter or Space on Save would
@@ -1000,6 +1009,238 @@ export const ClosingPanelIgnoresKeys: Story = {
       await waitFor(() => expect(dialog).not.toBeInTheDocument());
       await waitFor(() => expect(trigger).toHaveFocus());
     }
+  },
+};
+
+/** The element's opacity, as the browser computes it now. */
+const opacityOf = (element: Element) =>
+  Number(getComputedStyle(element).opacity);
+
+/**
+ * A dialog closed while it fades in fades out from where it is. Its panel and
+ * scrim never jump back to full opacity first.
+ */
+export const ClosingMidEntryStartsWhereItIs: Story = {
+  render: () => (
+    <Dialog>
+      <DialogTrigger asChild>
+        <Button variant="secondary">Open run summary</Button>
+      </DialogTrigger>
+      <DialogContent
+        title="Run summary"
+        description="Run 4812 copied every event to the bucket."
+      />
+    </Dialog>
+  ),
+  play: async ({ canvasElement }) => {
+    await userEvent.click(
+      within(canvasElement).getByRole('button', { name: 'Open run summary' })
+    );
+    const dialog = await within(document.body).findByRole('dialog', {
+      name: 'Run summary',
+    });
+    const scrim = dialog.previousElementSibling as HTMLElement;
+    await expect(scrim).toHaveAttribute('data-slot', 'dialog-overlay');
+    const layers = [dialog, scrim];
+
+    // Hold both layers a tenth of the way into their entry.
+    await waitFor(() => {
+      for (const layer of layers) {
+        expect(layer.getAnimations().length).toBeGreaterThan(0);
+      }
+    });
+    for (const layer of layers) {
+      for (const animation of layer.getAnimations()) {
+        animation.pause();
+        animation.currentTime = 16;
+      }
+    }
+    const entering = new Map(layers.map((layer) => [layer, opacityOf(layer)]));
+    for (const opacity of entering.values()) {
+      await expect(opacity).toBeGreaterThan(0.05);
+      await expect(opacity).toBeLessThan(0.95);
+    }
+
+    const releases = layers.map(holdExit);
+    try {
+      await userEvent.keyboard('{Escape}');
+      await expect(dialog).toHaveAttribute('data-state', 'closed');
+      for (const [layer, opacity] of entering) {
+        await expect(
+          Math.abs(opacityOf(layer) - opacity),
+          `${layer.dataset.slot} starts its exit where it was`
+        ).toBeLessThan(0.02);
+      }
+    } finally {
+      for (const release of releases) release();
+    }
+    await waitFor(() => expect(dialog).not.toBeInTheDocument());
+  },
+};
+
+const openChanges = fn();
+
+/**
+ * Holding Enter on the trigger opens the dialog once. The key's repeats then
+ * reach the close button, and press nothing.
+ */
+export const HeldEnterOpensOnce: Story = {
+  beforeEach: () => {
+    openChanges.mockClear();
+  },
+  render: () => (
+    <Dialog onOpenChange={openChanges}>
+      <DialogTrigger asChild>
+        <Button variant="secondary">Open run settings</Button>
+      </DialogTrigger>
+      <DialogContent
+        title="Run settings"
+        description="Change how run 4812 copies events."
+      />
+    </Dialog>
+  ),
+  play: async ({ canvasElement }) => {
+    const trigger = within(canvasElement).getByRole('button', {
+      name: 'Open run settings',
+    });
+    trigger.focus();
+    await pressKeys('{Enter>6}');
+    const dialog = await within(document.body).findByRole('dialog', {
+      name: 'Run settings',
+    });
+    await expect(
+      within(dialog).getByRole('button', { name: 'Close' })
+    ).toHaveFocus();
+    await expect(openChanges).toHaveBeenCalledTimes(1);
+    await expect(openChanges).toHaveBeenCalledWith(true);
+    await expect(dialog).toHaveAttribute('data-state', 'open');
+
+    await userEvent.keyboard('{Escape}');
+    await waitFor(() => expect(dialog).not.toBeInTheDocument());
+  },
+};
+
+/** A keydown for Escape, as an input method sends it while composing text. */
+function composingEscape(flag: 'isComposing' | 'keyCode') {
+  const event = new KeyboardEvent('keydown', {
+    key: 'Escape',
+    bubbles: true,
+    cancelable: true,
+    isComposing: flag === 'isComposing',
+  });
+  if (flag === 'keyCode')
+    Object.defineProperty(event, 'keyCode', { value: 229 });
+  return event;
+}
+
+const escapeHandler = fn();
+
+/**
+ * An Escape that ends text composition belongs to the input method. It keeps
+ * the dialog open and never reaches the caller's Escape handler. A plain
+ * Escape still closes it.
+ */
+export const ComposingEscapeKeepsDialogOpen: Story = {
+  beforeEach: () => {
+    escapeHandler.mockClear();
+  },
+  render: () => (
+    <Dialog>
+      <DialogTrigger asChild>
+        <Button variant="secondary">Name the run</Button>
+      </DialogTrigger>
+      <DialogContent title="Name the run" onEscapeKeyDown={escapeHandler}>
+        <DialogBody>
+          <Input aria-label="Run name" defaultValue="夜間エクスポート" />
+        </DialogBody>
+      </DialogContent>
+    </Dialog>
+  ),
+  play: async ({ canvasElement }) => {
+    await userEvent.click(
+      within(canvasElement).getByRole('button', { name: 'Name the run' })
+    );
+    const dialog = await within(document.body).findByRole('dialog', {
+      name: 'Name the run',
+    });
+    const field = within(dialog).getByRole('textbox', { name: 'Run name' });
+    field.focus();
+    for (const flag of ['isComposing', 'keyCode'] as const) {
+      field.dispatchEvent(composingEscape(flag));
+      await new Promise((resolve) => requestAnimationFrame(resolve));
+      await expect(dialog, flag).toHaveAttribute('data-state', 'open');
+    }
+    await expect(escapeHandler).not.toHaveBeenCalled();
+
+    await userEvent.keyboard('{Escape}');
+    await expect(escapeHandler).toHaveBeenCalledTimes(1);
+    await waitFor(() => expect(dialog).not.toBeInTheDocument());
+  },
+};
+
+/** An import form whose Import adds an error line under the field each time. */
+function GrowingImportDialog() {
+  const [errors, setErrors] = React.useState(0);
+  return (
+    <Dialog>
+      <DialogTrigger asChild>
+        <Button variant="secondary">Import runs</Button>
+      </DialogTrigger>
+      <DialogContent
+        title="Import runs"
+        description="Paste the IDs of the runs to import."
+      >
+        <DialogBody>
+          <Input aria-label="Run IDs" defaultValue="run-8f3a2c" />
+          {Array.from({ length: errors }, (_, index) => (
+            <p key={index} className="nx:[margin:0]">
+              {`Run ${index + 1} wasn’t found. Check its ID and try again.`}
+            </p>
+          ))}
+        </DialogBody>
+        <DialogFooter>
+          <Button onClick={() => setErrors((count) => count + 1)}>
+            Import
+          </Button>
+        </DialogFooter>
+      </DialogContent>
+    </Dialog>
+  );
+}
+
+/**
+ * Content that appears under a field grows the panel downward. The panel's
+ * top edge and the field stay where they were, so nothing jumps while the
+ * user reads or types.
+ */
+export const GrowingBodyKeepsFieldStill: Story = {
+  render: () => <GrowingImportDialog />,
+  play: async ({ canvasElement }) => {
+    await userEvent.click(
+      within(canvasElement).getByRole('button', { name: 'Import runs' })
+    );
+    const dialog = await within(document.body).findByRole('dialog', {
+      name: 'Import runs',
+    });
+    await settled(dialog);
+    const field = within(dialog).getByRole('textbox', { name: 'Run IDs' });
+    const panelTop = dialog.getBoundingClientRect().top;
+    const fieldTop = field.getBoundingClientRect().top;
+    const panelHeight = dialog.getBoundingClientRect().height;
+
+    const importButton = within(dialog).getByRole('button', { name: 'Import' });
+    for (let error = 1; error <= 3; error++) {
+      await userEvent.click(importButton);
+      await expect(
+        dialog.getBoundingClientRect().height,
+        `taller after error ${error}`
+      ).toBeGreaterThan(panelHeight);
+      await expect(dialog.getBoundingClientRect().top).toBeCloseTo(panelTop, 1);
+      await expect(field.getBoundingClientRect().top).toBeCloseTo(fieldTop, 1);
+    }
+
+    await userEvent.keyboard('{Escape}');
+    await waitFor(() => expect(dialog).not.toBeInTheDocument());
   },
 };
 
@@ -1703,7 +1944,8 @@ export const HeaderAndFooterFixedWhenTheyFit: Story = {
     const footerBottom = footer.getBoundingClientRect().bottom;
     body.scrollTop = body.scrollHeight;
     await expect(body.scrollTop).toBeGreaterThan(0);
-    await expect(scroll.scrollTop).toBe(0);
+    scroll.scrollTop = scroll.scrollHeight;
+    await expect(scroll.scrollTop, 'the scroll area cannot scroll').toBe(0);
     await expect(header.getBoundingClientRect().top).toBe(headerTop);
     await expect(footer.getBoundingClientRect().bottom).toBe(footerBottom);
 
@@ -1721,7 +1963,8 @@ const narrowTitle =
  * reachable, by scrolling and by Tab, with its focus ring in view.
  */
 export const NarrowLargeTextReachesFooter: Story = {
-  parameters: { systemScope: false },
+  parameters: { ...narrowViewport, systemScope: false },
+  globals: { viewport: { value: 'narrow', isRotated: false } },
   render: () => (
     <SystemScope mode="dark" preferences={{ uiFontSize: 28 }}>
       <Dialog>
@@ -1743,67 +1986,72 @@ export const NarrowLargeTextReachesFooter: Story = {
     </SystemScope>
   ),
   play: async ({ canvasElement }) => {
-    const { page: browserPage } = await import('vitest/browser');
-    const restore = { width: window.innerWidth, height: window.innerHeight };
-    await browserPage.viewport(320, 640);
-    try {
-      await expect(document.documentElement.clientWidth).toBe(320);
-      await userEvent.click(
-        within(canvasElement).getByRole('button', {
-          name: 'Open narrow label',
-        })
-      );
-      const dialog = await within(document.body).findByRole('dialog', {
-        name: narrowTitle,
-      });
-      await settled(dialog);
+    await expect(document.documentElement.clientWidth).toBe(320);
+    await expect(document.documentElement.clientHeight).toBe(640);
+    await userEvent.click(
+      within(canvasElement).getByRole('button', {
+        name: 'Open narrow label',
+      })
+    );
+    const dialog = await within(document.body).findByRole('dialog', {
+      name: narrowTitle,
+    });
+    await settled(dialog);
 
-      // The panel fits the viewport.
-      await expectInside(
-        dialog.getBoundingClientRect(),
-        { left: 0, top: 0, right: 320, bottom: 640 },
-        'panel'
-      );
+    // The panel fits the viewport.
+    await expectInside(
+      dialog.getBoundingClientRect(),
+      { left: 0, top: 0, right: 320, bottom: 640 },
+      'panel'
+    );
 
-      // The header and footer overflow the panel, so its scroll area scrolls.
-      const scroll = part(dialog, 'dialog-scroll');
-      await expect(scroll.scrollHeight).toBeGreaterThan(scroll.clientHeight);
-
-      // Each footer action scrolls into view inside the panel.
-      const actions = [
-        within(dialog).getByRole('button', { name: 'Cancel' }),
-        within(dialog).getByRole('button', { name: 'Save label' }),
-      ];
-      for (const action of actions) {
-        scroll.scrollTop = 0;
-        action.scrollIntoView({ block: 'nearest' });
-        await expectInside(
-          action.getBoundingClientRect(),
-          visibleBox(scroll),
-          `${action.textContent} in view`
-        );
-      }
-
-      // Tab reaches each one from the close, its whole ring in view.
-      scroll.scrollTop = 0;
-      const close = within(dialog).getByRole('button', { name: 'Close' });
-      close.focus();
-      for (const action of actions) {
-        await userEvent.tab();
-        await expect(action).toHaveFocus();
-        await expect(getComputedStyle(action).outlineStyle).toBe('solid');
-        await expectInside(
-          grown(action.getBoundingClientRect(), ringReach(action)),
-          visibleBox(scroll),
-          `${action.textContent} ring`
-        );
-      }
-
-      await userEvent.keyboard('{Escape}');
-      await waitFor(() => expect(dialog).not.toBeInTheDocument());
-    } finally {
-      await browserPage.viewport(restore.width, restore.height);
+    // The header and footer overflow the panel, so its scroll area scrolls.
+    // It rounds with the panel, so a scrollbar keeps the panel's corners.
+    const scroll = part(dialog, 'dialog-scroll');
+    await expect(scroll.scrollHeight).toBeGreaterThan(scroll.clientHeight);
+    const innerRadius = `${parseFloat(token(dialog, '--nx-radius-overlay')) - 1}px`;
+    for (const corner of [
+      'borderTopLeftRadius',
+      'borderTopRightRadius',
+      'borderBottomRightRadius',
+      'borderBottomLeftRadius',
+    ] as const) {
+      await expect(getComputedStyle(scroll)[corner], corner).toBe(innerRadius);
     }
+
+    // Each footer action scrolls into view inside the panel, its whole ring
+    // in view after the least scroll that shows it.
+    const actions = [
+      within(dialog).getByRole('button', { name: 'Cancel' }),
+      within(dialog).getByRole('button', { name: 'Save label' }),
+    ];
+    for (const action of actions) {
+      scroll.scrollTop = 0;
+      action.scrollIntoView({ block: 'nearest' });
+      await expectInside(
+        grown(action.getBoundingClientRect(), ringReach(action)),
+        visibleBox(scroll),
+        `${action.textContent} ring in view`
+      );
+    }
+
+    // Tab reaches each one from the close, its whole ring in view.
+    scroll.scrollTop = 0;
+    const close = within(dialog).getByRole('button', { name: 'Close' });
+    close.focus();
+    for (const action of actions) {
+      await userEvent.tab();
+      await expect(action).toHaveFocus();
+      await expect(getComputedStyle(action).outlineStyle).toBe('solid');
+      await expectInside(
+        grown(action.getBoundingClientRect(), ringReach(action)),
+        visibleBox(scroll),
+        `${action.textContent} ring`
+      );
+    }
+
+    await userEvent.keyboard('{Escape}');
+    await waitFor(() => expect(dialog).not.toBeInTheDocument());
   },
 };
 
@@ -1986,44 +2234,48 @@ type PanelFrame = {
 };
 
 /**
- * Runs `action` and resolves with the dialog panel's style at one end of the
- * named animation: its first frame for an entry, its last for an exit. The
- * listener lives on the story's own portal element and is removed once the
- * animation starts or the action fails.
+ * Runs `action` and resolves with the dialog panel's style at one end of its
+ * motion: the first frame of an entry, the last of an exit. The listener lives
+ * on the story's own portal element and is removed once the motion starts or
+ * the action fails.
  */
 async function panelFrame(
   portal: Element,
-  name: 'nx-dialog-in' | 'nx-dialog-out',
+  edge: 'entry' | 'exit',
   action: () => Promise<unknown>
 ) {
   let stopListening = () => {};
   const captured = new Promise<PanelFrame>((resolve) => {
-    function record(event: AnimationEvent) {
+    function record(event: TransitionEvent) {
       const panel = event.target as HTMLElement;
-      if (event.animationName !== name) return;
       if (panel.getAttribute('role') !== 'dialog') return;
-      const animations = panel.getAnimations();
-      for (const animation of animations) {
-        animation.pause();
-        const end = animation.effect?.getComputedTiming().endTime ?? 0;
-        animation.currentTime = name === 'nx-dialog-in' ? 0 : Number(end);
+      if (event.propertyName !== 'opacity') return;
+      const closing = panel.getAttribute('data-state') === 'closed';
+      if (closing !== (edge === 'exit')) return;
+      const transitions = panel
+        .getAnimations()
+        .filter((animation) => animation instanceof CSSTransition);
+      for (const transition of transitions) {
+        transition.pause();
+        const end = transition.effect?.getComputedTiming().endTime ?? 0;
+        transition.currentTime = edge === 'entry' ? 0 : Number(end);
       }
       const style = getComputedStyle(panel);
       resolve({
-        duration: style.animationDuration,
-        easing: style.animationTimingFunction,
+        duration: style.transitionDuration,
+        easing: style.transitionTimingFunction,
         opacity: style.opacity,
         transform: new DOMMatrixReadOnly(style.transform),
         scale: style.scale,
       });
-      for (const animation of animations) {
-        if (name === 'nx-dialog-in') animation.play();
-        else animation.finish();
+      for (const transition of transitions) {
+        if (edge === 'entry') transition.play();
+        else transition.finish();
       }
     }
-    portal.addEventListener('animationstart', record as EventListener);
+    portal.addEventListener('transitionrun', record as EventListener);
     stopListening = () =>
-      portal.removeEventListener('animationstart', record as EventListener);
+      portal.removeEventListener('transitionrun', record as EventListener);
   });
   try {
     await action();
@@ -2052,7 +2304,7 @@ export const EntersWithShortTranslate: Story = {
   play: async ({ canvasElement }) => {
     const portal = document.querySelector('[data-nx-portal]') as Element;
     await expect(portal).not.toBeNull();
-    const opening = await panelFrame(portal, 'nx-dialog-in', () =>
+    const opening = await panelFrame(portal, 'entry', () =>
       userEvent.click(
         within(canvasElement).getByRole('button', {
           name: 'Open moving dialog',
@@ -2074,13 +2326,15 @@ export const EntersWithShortTranslate: Story = {
       '[data-slot="dialog-overlay"]'
     ) as Element;
     const scrim = getComputedStyle(overlay);
-    await expect(scrim.animationName).toBe('nx-fade-in');
-    await expect(scrim.animationDuration).toBe('0.16s');
-    await expect(scrim.animationTimingFunction).toBe(
+    await expect(scrim.transitionProperty).toBe('opacity');
+    await expect(scrim.transitionDuration).toBe('0.16s');
+    await expect(scrim.transitionTimingFunction).toBe(
       'cubic-bezier(0.2, 0, 0, 1)'
     );
 
-    const closing = await panelFrame(portal, 'nx-dialog-out', () =>
+    // Closed once fully open, the exit runs its whole 160ms.
+    await settled(dialog);
+    const closing = await panelFrame(portal, 'exit', () =>
       userEvent.keyboard('{Escape}')
     );
     await expect(closing.duration).toBe('0.16s');
@@ -2257,8 +2511,8 @@ export const NestedDialogDimsParent: Story = {
   },
 };
 
-/** The exit animations a panel and a scrim run. */
-const exits = new Set(['nx-dialog-out', 'nx-fade-out']);
+/** The animation a closing panel and a closing scrim run while they fade. */
+const exits = new Set(['nx-hold']);
 
 /**
  * Pauses each layer in `portal` as its exit starts, so closing layers stay

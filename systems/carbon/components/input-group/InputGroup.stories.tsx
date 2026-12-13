@@ -995,6 +995,121 @@ export const ModifierEnterPressesSubmitButton: Story = {
   },
 };
 
+/** A reply form whose Post is natively disabled. */
+function DisabledReplyForm() {
+  return (
+    <form onSubmit={recordSubmitter}>
+      <InputGroup>
+        <InputGroupTextarea aria-label="Reply" name="reply" />
+        <InputGroupAddon align="block-end">
+          <InputGroupButton type="submit" disabled>
+            Post
+          </InputGroupButton>
+        </InputGroupAddon>
+      </InputGroup>
+    </form>
+  );
+}
+
+// Ctrl or Meta plus Enter presses the form's submit Button. A natively
+// disabled one ignores the press, so the form does not submit.
+export const ModifierEnterSkipsDisabledSubmit: Story = {
+  beforeEach: () => {
+    postReply.mockClear();
+  },
+  render: () => <DisabledReplyForm />,
+  play: async ({ canvasElement }) => {
+    const textarea = within(canvasElement).getByRole('textbox', {
+      name: 'Reply',
+    });
+    await userEvent.click(textarea);
+    await userEvent.keyboard('Rerun at noon');
+    await userEvent.keyboard('{Control>}{Enter}{/Control}');
+    await userEvent.keyboard('{Meta>}{Enter}{/Meta}');
+    await expect(
+      within(canvasElement).getByRole('button', { name: 'Post' })
+    ).toBeDisabled();
+    await expect(postReply).not.toHaveBeenCalled();
+    await expect(textarea).toHaveValue('Rerun at noon');
+  },
+};
+
+/** The fill a field box reads for its state, as the browser computes it. */
+const fillSlot = (element: Element) =>
+  getComputedStyle(element).getPropertyValue('--nx-field-fill').trim();
+
+// The inner input reads the group's fill. The browser's autofill paints the
+// input, and the field covers it with that fill, so an autofilled value never
+// shows a patch of another state. Hovering the prefix hovers only the group.
+export const InnerInputFollowsGroupFill: Story = {
+  parameters: { systemScope: false },
+  decorators: [settledScope],
+  render: () => (
+    <div className="nx:w-80">
+      <InputGroup>
+        <InputGroupAddon>
+          <InputGroupText>https://</InputGroupText>
+        </InputGroupAddon>
+        <InputGroupInput aria-label="Host" defaultValue="warehouse.example" />
+      </InputGroup>
+    </div>
+  ),
+  play: async ({ canvasElement }) => {
+    const input = within(canvasElement).getByRole('textbox', { name: 'Host' });
+    const group = groupOf(input);
+    await pointerAway();
+    await expect(fillSlot(input)).toBe(fillSlot(group));
+
+    await pointerOver(within(canvasElement).getByText('https://'));
+    await expect(input.matches(':hover')).toBe(false);
+    await expect(shellLook(group).fill).toBe(
+      scopeColor(group, '--nx-color-background-hover')
+    );
+    await expect(fillSlot(input), 'over the prefix').toBe(fillSlot(group));
+    await pointerAway();
+  },
+};
+
+// A natively disabled in-group button shows no hover of its own, so the field
+// keeps its hover while the pointer is over it. An enabled button still takes
+// the hover itself.
+export const DisabledButtonKeepsFieldHover: Story = {
+  parameters: { systemScope: false },
+  decorators: [settledScope],
+  render: () => (
+    <div className="nx:flex nx:w-80 nx:flex-col nx:gap-3">
+      {[false, true].map((disabled) => (
+        <InputGroup key={String(disabled)}>
+          <InputGroupInput
+            aria-label={disabled ? 'Locked token' : 'Token'}
+            defaultValue="tok_8f2a91"
+          />
+          <InputGroupAddon align="inline-end">
+            <InputGroupButton disabled={disabled}>Copy</InputGroupButton>
+          </InputGroupAddon>
+        </InputGroup>
+      ))}
+    </div>
+  ),
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const locked = groupOf(
+      canvas.getByRole('textbox', { name: 'Locked token' })
+    );
+    const open = groupOf(canvas.getByRole('textbox', { name: 'Token' }));
+    await pointerAway();
+    const rest = shellLook(open).fill;
+    const hover = scopeColor(open, '--nx-color-background-hover');
+
+    await pointerOver(within(locked as HTMLElement).getByRole('button'));
+    await expect(shellLook(locked).fill).toBe(hover);
+
+    await pointerOver(within(open as HTMLElement).getByRole('button'));
+    await expect(shellLook(open).fill).toBe(rest);
+    await pointerAway();
+  },
+};
+
 // The inner input paints no shell of its own: the group draws the one box.
 export const InnerInputPaintsNothing: Story = {
   parameters: { systemScope: false },

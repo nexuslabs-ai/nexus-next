@@ -372,6 +372,70 @@ export const PointerCursorSkipsBlocked: Story = {
   },
 };
 
+/** A scope whose mode the user switches. */
+function ModeSwitch() {
+  const [mode, setMode] = useState<'light' | 'dark'>('dark');
+  const switchMode = () =>
+    setMode((current) => (current === 'dark' ? 'light' : 'dark'));
+  return (
+    <SystemScope mode={mode} className="nx:[padding:24px]">
+      <Button variant="secondary" onClick={switchMode}>
+        Switch mode
+      </Button>
+      <Input aria-label="Run label" defaultValue="Nightly export" />
+    </SystemScope>
+  );
+}
+
+/** The CSS transitions running on each element. */
+const transitionsOn = (elements: Element[]) =>
+  elements.flatMap((element) =>
+    element
+      .getAnimations()
+      .filter((animation) => animation instanceof CSSTransition)
+  );
+
+// A mode switch recolors everything at once. Controls with state transitions
+// skip them for the switch, so no fill tweens while the page around it has
+// already changed. The transitions come back for the next state change.
+export const ModeSwitchRecolorsAtOnce: Story = {
+  render: () => <ModeSwitch />,
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const button = canvas.getByRole('button', { name: 'Switch mode' });
+    const field = canvas.getByRole('textbox', { name: 'Run label' });
+    const scope = canvasElement.querySelector('[data-nx-scope]') as Element;
+    button.focus();
+    for (const mode of ['light', 'dark']) {
+      await userEvent.keyboard('{Enter}');
+      await expect(scope.classList.contains('dark')).toBe(mode === 'dark');
+      await expect(transitionsOn([button, field]), mode).toEqual([]);
+      await waitFor(() =>
+        expect(getComputedStyle(button).transitionDuration).toMatch(/^0\.12s/)
+      );
+    }
+  },
+};
+
+// iOS enlarges text when a phone turns to landscape. The scope and its portal
+// element keep text at the size the user set.
+export const TextKeepsItsSizeOnRotation: Story = {
+  render: () => (
+    <SystemScope mode="dark" className="nx:[padding:24px]">
+      <ScopeSamples />
+    </SystemScope>
+  ),
+  play: async ({ canvasElement }) => {
+    const text = canvasElement.querySelector('[data-probe="text"]') as Element;
+    const portalText = await within(document.body).findByText('Portal text');
+    for (const element of [text, portalText]) {
+      await expect(
+        getComputedStyle(element).getPropertyValue('-webkit-text-size-adjust')
+      ).toBe('100%');
+    }
+  },
+};
+
 export const PortalContainerCopiesScope: Story = {
   args: { mode: 'dark', preferences: { reduceMotion: true, uiFontSize: 28 } },
   play: async () => {
@@ -654,8 +718,8 @@ export const DialogPreferences: Story = {
     await expect(
       getComputedStyle(within(dialog).getByRole('heading')).fontSize
     ).toBe('32px');
-    await expect(getComputedStyle(dialog).animationDuration).toBe('0s');
-    await expect(getComputedStyle(overlay).animationDuration).toBe('0s');
+    await expect(getComputedStyle(dialog).transitionDuration).toBe('0s');
+    await expect(getComputedStyle(overlay).transitionDuration).toBe('0s');
     await expect(getComputedStyle(dialog, '::after').transitionDuration).toBe(
       '0s'
     );
@@ -692,7 +756,7 @@ export const NestedDialogPreferenceIsolation: Story = {
     await expect(
       getComputedStyle(within(dialog).getByRole('textbox')).fontSize
     ).toBe('16px');
-    await expect(getComputedStyle(dialog).animationDuration).not.toBe('0s');
+    await expect(getComputedStyle(dialog).transitionDuration).toBe('0.16s');
     await expect(getComputedStyle(dialog, '::after').transitionDuration).toBe(
       '0.16s'
     );

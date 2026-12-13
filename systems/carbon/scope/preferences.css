@@ -13,7 +13,7 @@
       revert-layer
     ) !important;
     transition-duration: var(
-      --nx-preference-motion-duration,
+      --nx-preference-transition-duration,
       revert-layer
     ) !important;
     scroll-behavior: var(--nx-preference-scroll, revert-layer) !important;

@@ -3,6 +3,7 @@ import * as React from 'react';
 import type { Decorator, Meta, StoryObj } from '@storybook/react-vite';
 import { expect, fn, userEvent, waitFor, within } from 'storybook/test';
 
+import { pressKeys } from '../../.storybook/keyboard.ts';
 import { pointerAway, pointerOver } from '../../.storybook/pointer.ts';
 import { SystemScope } from '../../scope/scope.tsx';
 
@@ -779,6 +780,44 @@ export const AllVariants: Story = {
       </div>
     </div>
   ),
+};
+
+const labelSubmitted = fn();
+
+function submitLabel(event: React.FormEvent<HTMLFormElement>) {
+  event.preventDefault();
+  labelSubmitted();
+}
+
+/**
+ * A held Enter in a field submits its form once. The key's repeats submit
+ * nothing.
+ */
+export const HeldEnterSubmitsOnce: Story = {
+  beforeEach: () => {
+    labelSubmitted.mockClear();
+  },
+  render: () => (
+    <form onSubmit={submitLabel}>
+      <Input aria-label="Run label" defaultValue="Nightly export" />
+    </form>
+  ),
+  play: async ({ canvasElement }) => {
+    within(canvasElement).getByRole('textbox', { name: 'Run label' }).focus();
+    await pressKeys('{Enter>4}');
+    await expect(labelSubmitted).toHaveBeenCalledTimes(1);
+    await pressKeys('{Enter}');
+    await expect(labelSubmitted).toHaveBeenCalledTimes(2);
+  },
+};
+
+/** A tap on a field acts at once, with no wait for a double-tap zoom. */
+export const FieldTapActsAtOnce: Story = {
+  args: { 'aria-label': 'Run label', defaultValue: 'Nightly export' },
+  play: async ({ canvasElement }) => {
+    const field = within(canvasElement).getByRole('textbox');
+    await expect(getComputedStyle(field).touchAction).toBe('manipulation');
+  },
 };
 
 export const NativeFormAndRef: Story = {

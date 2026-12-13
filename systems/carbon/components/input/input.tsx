@@ -39,8 +39,15 @@ function Input({
   type,
   variant = 'bordered',
   size = 'default',
+  onKeyDown,
   ...props
 }: InputProps) {
+  // A held Enter submits the form once. Its repeats would submit it again.
+  function submitOnce(event: React.KeyboardEvent<HTMLInputElement>) {
+    onKeyDown?.(event);
+    if (event.key === 'Enter' && event.repeat) event.preventDefault();
+  }
+
   return (
     <input
       type={type}
@@ -48,6 +55,7 @@ function Input({
       data-variant={variant}
       data-size={size}
       className={cn(inputVariants({ variant, size }), className)}
+      onKeyDown={submitOnce}
       {...props}
     />
   );

@@ -26,11 +26,13 @@
   transition-duration: var(--nx-motion-duration-state);
   transition-timing-function: var(--nx-motion-ease-standard);
   -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;
   /* A hovered button in the box takes the hover itself, so the field stays at
-     rest behind it. `:where()` adds no specificity, so every later state
-     still wins. */
+     rest behind it. A disabled or pending button shows no hover, so the field
+     keeps its own. `:where()` adds no specificity, so every later state still
+     wins. */
   @variant hover {
-    &:not(:where(:has(button:hover))) {
+    &:not(:where(:has(button:not(:disabled, [aria-disabled='true']):hover))) {
       --nx-field-fill: var(--nx-color-background-hover);
     }
   }

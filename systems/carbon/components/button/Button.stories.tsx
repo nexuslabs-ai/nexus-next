@@ -4,6 +4,7 @@ import type { Meta, StoryObj } from '@storybook/react-vite';
 import { expect, fn, userEvent, waitFor, within } from 'storybook/test';
 
 import { animationNamed } from '../../.storybook/animations.ts';
+import { pressKeys } from '../../.storybook/keyboard.ts';
 import {
   holdPress,
   pointerAway,
@@ -793,6 +794,34 @@ export const KeyboardInteraction: Story = {
     // Shift+Tab should blur
     await userEvent.tab({ shift: true });
     await expect(button).not.toHaveFocus();
+  },
+};
+
+/**
+ * A held Enter presses the button once. The key's repeats press nothing, so
+ * holding Enter on a trigger never reaches what the trigger opens.
+ */
+export const HeldEnterPressesOnce: Story = {
+  args: { children: 'Retry run' },
+  play: async ({ canvasElement, args }) => {
+    const button = within(canvasElement).getByRole('button');
+    button.focus();
+    await pressKeys('{Enter>4}');
+    await expect(args.onClick).toHaveBeenCalledTimes(1);
+    await pressKeys('{Enter}');
+    await expect(args.onClick).toHaveBeenCalledTimes(2);
+  },
+};
+
+/**
+ * A tap acts at once. The button never waits to see whether a second tap
+ * zooms the page.
+ */
+export const TapActsAtOnce: Story = {
+  args: { children: 'Retry run' },
+  play: async ({ canvasElement }) => {
+    const button = within(canvasElement).getByRole('button');
+    await expect(getComputedStyle(button).touchAction).toBe('manipulation');
   },
 };
 

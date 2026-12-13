@@ -114,7 +114,8 @@ const MARKER = /^nx:(?:group|peer)(?:\/.*)?$/;
  *
  * Vertical rule: a part with text also fails when its content is taller than its
  * box, unless it scrolls on purpose. A part with no text fails when a child
- * element extends past its box. Fields get the viewport and parent-box checks.
+ * element extends past its box. A `display: contents` child has no box, so its
+ * own children count instead. Fields get the viewport and parent-box checks.
  *
  * Squeezed-field rule: every rendered input and textarea must be at least
  * MIN_FIELD_WIDTH (96px) wide, so a field never shrinks to an unusable sliver.
@@ -183,7 +184,13 @@ function findOverflows(minFieldWidth) {
       // so it is ignored here. The close cell holds the button that hangs out
       // on purpose.
       if (slot === 'dialog-close' || scrolls) continue;
-      for (const child of el.children) {
+      // A `display: contents` child draws no box of its own, so its children
+      // are measured in its place.
+      const boxed = (child) =>
+        getComputedStyle(child).display === 'contents'
+          ? [...child.children].flatMap(boxed)
+          : [child];
+      for (const child of [...el.children].flatMap(boxed)) {
         const rect = child.getBoundingClientRect();
         if (
           rect.right > box.right + 1 ||
@@ -384,7 +391,10 @@ async function openDialog(page, trigger, { byKeyboard = false } = {}) {
   }
   const dialog = page.getByRole('dialog');
   await dialog.waitFor();
-  await dialog.and(page.locator('[data-state=open]')).waitFor();
+  // The panel starts its entry one frame after it opens.
+  await dialog
+    .and(page.locator('[data-state=open]:not([data-entering])'))
+    .waitFor();
   await dialog.evaluate((el) =>
     Promise.all(el.getAnimations().map((a) => a.finished))
   );

@@ -67,6 +67,7 @@
   --nx-overlay-padding: 20px;
   --nx-overlay-gutter: 16px;
   --nx-overlay-max-height: calc(100svh - 64px);
+  --nx-overlay-top: max(32px, 16svh);
   --nx-shadow-overlay: 0 20px 56px rgb(0 0 0 / 0.28);
   --nx-borderwidth-default: 1px;
   --nx-borderwidth-focus: 2px;

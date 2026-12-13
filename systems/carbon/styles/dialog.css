@@ -1,17 +1,24 @@
-/* A modal dialog opened above this one makes Radix hide every other element in
+/* The panel fades and moves with transitions, so a dialog closed while it
+   enters turns around from where it is. `data-entering` holds the closed look
+   for the first frame, so the entry has a start. Radix keeps a closing element
+   mounted only while a CSS animation runs, so the closed state runs `nx-hold`
+   for the same time. The panel moves with `transform`, so it keeps the
+   `translate` that places it.
+   A modal dialog opened above this one makes Radix hide every other element in
    the portal with aria-hidden, this panel included. A hidden panel dims under a
    scrim-colored layer, border included, in place of a second page scrim, while
    it is open or while a dialog after it is closing with it. A closing panel
-   hidden by a dialog that is opening (a handoff) does not dim. The panel moves
-   with `transform`, so it keeps any `translate` that centres it. */
+   hidden by a dialog that is opening (a handoff) does not dim. */
 @utility dialog-presence {
-  &[data-state='open'] {
-    animation: nx-dialog-in var(--nx-motion-duration-overlay)
-      var(--nx-motion-ease-standard);
+  transition-property: opacity, transform;
+  transition-duration: var(--nx-motion-duration-overlay);
+  transition-timing-function: var(--nx-motion-ease-standard);
+  &:is([data-state='closed'], [data-entering]) {
+    opacity: 0;
+    transform: translateY(var(--nx-motion-distance-overlay));
   }
   &[data-state='closed'] {
-    animation: nx-dialog-out var(--nx-motion-duration-overlay)
-      var(--nx-motion-ease-standard) forwards;
+    animation: nx-hold var(--nx-motion-duration-overlay);
   }
   &::after {
     content: '';
@@ -29,19 +36,20 @@
     opacity: 1;
   }
 }
-/* A scrim that follows a dialog hidden by a modal above it draws nothing: that
-   dialog dims its own panel, and the page keeps the first scrim. The hidden
-   dialog must be open, or the scrim closing with it, so a scrim opening as a
-   closing dialog fades out (a handoff) keeps its fill. */
+/* The scrim fades as the panel does. A scrim that follows a dialog hidden by a
+   modal above it draws nothing: that dialog dims its own panel, and the page
+   keeps the first scrim. The hidden dialog must be open, or the scrim closing
+   with it, so a scrim opening as a closing dialog fades out (a handoff) keeps
+   its fill. */
 @utility scrim-presence {
   background: var(--nx-color-overlay);
-  &[data-state='open'] {
-    animation: nx-fade-in var(--nx-motion-duration-overlay)
-      var(--nx-motion-ease-standard);
+  transition: opacity var(--nx-motion-duration-overlay)
+    var(--nx-motion-ease-standard);
+  &:is([data-state='closed'], [data-entering]) {
+    opacity: 0;
   }
   &[data-state='closed'] {
-    animation: nx-fade-out var(--nx-motion-duration-overlay)
-      var(--nx-motion-ease-standard) forwards;
+    animation: nx-hold var(--nx-motion-duration-overlay);
   }
   [role='dialog'][data-state='open'][aria-hidden='true'] ~ &,
   [role='dialog'][aria-hidden='true'] ~ &[data-state='closed'] {
@@ -54,18 +62,5 @@
   &:focus-visible {
     outline: var(--nx-borderwidth-focus) solid var(--nx-color-focus-default);
     outline-offset: calc(var(--nx-borderwidth-focus) * -1);
-  }
-}
-/* Each animation runs from or to the element's own values. */
-@keyframes nx-dialog-in {
-  from {
-    opacity: 0;
-    transform: translateY(var(--nx-motion-distance-overlay));
-  }
-}
-@keyframes nx-dialog-out {
-  to {
-    opacity: 0;
-    transform: translateY(var(--nx-motion-distance-overlay));
   }
 }

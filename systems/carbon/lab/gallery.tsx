@@ -440,6 +440,10 @@ function ModePanel({
 export function Gallery({ mode }: { mode: 'light' | 'dark' }) {
   const [textSize, setTextSize] = useState<TextSize>(initialTextSize);
 
+  function toggleTextSize() {
+    setTextSize((size) => (size === '200' ? '100' : '200'));
+  }
+
   return (
     <main>
       <SystemScope
@@ -452,19 +456,14 @@ export function Gallery({ mode }: { mode: 'light' | 'dark' }) {
           <Button asChild variant="ghost" size="sm">
             <a href="?view=screen">Screen</a>
           </Button>
-          <div role="group" aria-label="Text size" className={rowClass}>
-            {(Object.keys(textSizes) as TextSize[]).map((value) => (
-              <Button
-                key={value}
-                size="sm"
-                variant={value === textSize ? 'outline' : 'ghost'}
-                aria-pressed={value === textSize}
-                onClick={() => setTextSize(value)}
-              >
-                {`${value}% text`}
-              </Button>
-            ))}
-          </div>
+          <Button
+            size="sm"
+            variant={textSize === '200' ? 'outline' : 'ghost'}
+            aria-pressed={textSize === '200'}
+            onClick={toggleTextSize}
+          >
+            200% text
+          </Button>
         </header>
       </SystemScope>
       <div className="nx:grid nx:grid-cols-1 nx:xl:grid-cols-2">
