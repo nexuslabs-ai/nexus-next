@@ -364,8 +364,8 @@ export const ServerErrorKeepsInput: Story = {
 };
 
 /**
- * "Saving label…" and the Save arc show on one beat, one state duration after
- * the save starts, so a fast save flashes neither. The live region still
+ * "Saving label…" and the Save arc show together, one state duration after the
+ * save starts, so a fast save flashes neither. The live region still
  * announces the text at once.
  */
 export const PendingStatusWaitsForArc: Story = {

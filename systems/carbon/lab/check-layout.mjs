@@ -119,7 +119,7 @@ const MARKER = /^nx:(?:group|peer)(?:\/.*)?$/;
  *
  * Squeezed-field rule: every rendered input and textarea must be at least
  * MIN_FIELD_WIDTH (96px) wide, so a field never shrinks to an unusable sliver.
- * A dialog must also fit the viewport height; a long body scrolls inside it.
+ * A dialog must also fit the viewport height. A long body scrolls inside it.
  *
  * Returns the failures and the number of `[data-slot]` elements it measured.
  */

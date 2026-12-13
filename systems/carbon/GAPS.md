@@ -1,13 +1,67 @@
 # Gaps
 
 This file lists every gap the agent filled while building this system from
-`spec/CARBON.md`. Each entry names what the spec was missing, what was chosen,
-and why. Entries are grouped by topic. Later tasks add their component gaps
-under their own headings.
+`spec/CARBON.md`. Each entry says what the recipe left out, what the agent
+chose and why. The summary comes first. Topic sections follow, and each task
+adds its own.
 
 ## Summary
 
 ### Colors that differ from the recipe
+
+25 of the 256 generated colors sit 0.02 or more in OKLab from their reference.
+21 are text colors the contrast fixer moves to reach their floors: the same
+five for every brand, plus blue's light link. The other 4 are coral's dark
+action colors, which the rules set on purpose. "Color moves" lists all 25, and
+"Colors the fixer moves" names the pair behind each move.
+
+### Parts and values the agent invented
+
+| Item                                        | Choice                                                                                  | Why                                                                         |
+| ------------------------------------------- | --------------------------------------------------------------------------------------- | --------------------------------------------------------------------------- |
+| Brand list                                  | coral `#a7352a`, navy `#1e3a8a`, blue `#2563eb`, violet `#7c3aed`                       | The recipe gives one action color and no list.                              |
+| `link-foreground`, `control-border`         | New color names                                                                         | The recipe's link and control-edge roles have no existing nxds name.        |
+| `primary-ramp-300`, `primary-ramp-200`      | Two ladder-step tokens that the dark brand tints mix                                    | A mix of the two keeps hue and chroma, with no engine change.               |
+| `error-subtle-hover`, `error-subtle-active` | Fills for the `error` Button: mix 90 and 80 of `error-subtle` toward `error-background` | The floor needs a visible hover and pressed fill. The recipe has one fill.  |
+| `link` Button fills                         | Hover `background-hover`, pressed `background-active`                                   | The floor needs a visible hover and pressed fill. The recipe has none.      |
+| `--nx-typography-font-field-mono`           | The field role in mono, on the ui scale                                                 | The mono Input changes only the text family. The recipe gives no mono size. |
+| `--nx-typography-font-code`                 | Identifiers at 14/20px in mono, on the code scale                                       | The recipe names a mono family for identifiers but no size.                 |
+| `--nx-underline-width`                      | `1px` at rest                                                                           | The recipe gives the link underline's hover and pressed widths only.        |
+| `--nx-layout-header-height`                 | `56px`: Card padding, a title line, padding                                             | The recipe gives no Card header height.                                     |
+| `--nx-z-index-modal`                        | `50`                                                                                    | The recipe gives no stacking order for the Dialog.                          |
+| Hit area                                    | A centred `::after`, at least 44px square, outside the layout                           | The recipe asks for 44px hit areas and gives no way to draw them.           |
+| `--nx-motion-duration-pending`              | `800ms`, one turn of the pending arc                                                    | The recipe gives no arc speed.                                              |
+| Pending arc                                 | A 16px ring with a 2px stroke and its top quarter clear, one linear turn per 800ms      | The recipe gives a 16px arc and no stroke, gap or speed.                    |
+| Button block padding                        | `4px` above and below the label                                                         | The recipe gives heights and side padding only. A wrapped label needs room. |
+| Field text room                             | `min-height` of one line plus 8px, or the size's height if taller                       | The recipe says fields grow with text and gives no rule.                    |
+| Dialog motion                               | Rise 4px while fading in, sink 4px while fading out                                     | The recipe gives the duration and a 4px limit but no direction.             |
+| Dialog spacing                              | Title to description 4px, header to body 40px (20 + 20), body gap 12px, footer gap 8px  | The recipe gives the 20px padding only.                                     |
+| Dialog close cell                           | A cell one title line tall holds the close, so it centres on the first line             | The recipe puts the close on the title row and gives no alignment.          |
+| Dialog scroll area                          | A child fills the panel and scrolls when the header and footer leave no room            | The recipe caps the height and does not say what scrolls then.              |
+| Run strip wrapping                          | Parts wrap. Each has a 1px start-edge rule, clipped where a line starts                 | The recipe names the strip's parts and rules, not how it wraps.             |
+| Navigation rail                             | `192px` wide at 768px and up, with four links                                           | The recipe asks for a rail and gives no width or content.                   |
+| Saved status                                | A `role="status"` line in the run list's Card footer                                    | The recipe shows the saved result in the row and gives no announcement.     |
+| Status wash                                 | `0 8px` padding and the 4px control radius                                              | The recipe asks for a status wash and gives no padding or corner.           |
+| Title wrapping                              | Card and Dialog titles balance and hyphenate. The page title breaks at a soft hyphen    | The recipe gives no wrap style. Round 1, `emil-typography`.                 |
+| Description measure                         | Card and Dialog descriptions stop at `65ch`                                             | The recipe gives no line length. Round 1, `emil-typography`.                |
+| Faked faces                                 | `font-synthesis: none` on the scope                                                     | The recipe bundles upright faces only. Round 1, `emil-typography`.          |
+| Pending wait                                | The arc replaces the label after 120ms, with or without reduced motion                  | The recipe gives no wait. Round 2, behavior parity.                         |
+| Header description line                     | A line of its own under the Card title, at the 65ch measure                             | The recipe gives it no place. Round 2, `emil-kitchen-sink`.                 |
+| Screen width                                | The proving screen is at most `1120px` wide, centred                                    | The recipe gives no page width. Round 2, `emil-design-system-review`.       |
+| `--nx-overlay-top`                          | The Dialog panel's top edge: `16svh`, and never less than the height cap's 32px margin  | The recipe gives no vertical place. Carbon's choice, accepted by Main.      |
+| Exit hold                                   | `nx-hold`, a 160ms animation that changes nothing, while a Dialog closes                | Radix keeps a closing element only while an animation runs. Round 3.        |
+
+### Brands dropped for contrast
+
+None. Every listed brand reaches its APCA floors and WCAG 4.5:1 on every text
+pair, in both modes. See "WCAG AA".
+
+### Recipe items not met or open
+
+Three items stay open: the visual comparison against the reference lock, the
+real-phone check, and Escape during real IME composition.
+
+## Color moves
 
 `generate.mjs` writes this table. It lists every generated color 0.02 or more
 in OKLab from its reference. For coral the reference is the recipe value. For
@@ -50,55 +104,6 @@ Compared 256 colors (32 tokens × 2 modes × 4 brands); 25 differ by 0.02 or mor
 
 <!-- generated:color-moves:end -->
 
-### Parts and values the agent invented
-
-| Item                                        | Choice                                                                                  | Why                                                                         |
-| ------------------------------------------- | --------------------------------------------------------------------------------------- | --------------------------------------------------------------------------- |
-| Brand list                                  | coral `#a7352a`, navy `#1e3a8a`, blue `#2563eb`, violet `#7c3aed`                       | The recipe gives one action color and no list.                              |
-| `link-foreground`, `control-border`         | New color names                                                                         | The recipe's link and control-edge roles have no existing nxds name.        |
-| `primary-ramp-300`, `primary-ramp-200`      | Two ladder-step tokens that the dark brand tints mix                                    | A mix of the two keeps hue and chroma, with no engine change.               |
-| `error-subtle-hover`, `error-subtle-active` | Fills for the `error` Button: mix 90 and 80 of `error-subtle` toward `error-background` | The floor needs a visible hover and pressed fill. The recipe has one fill.  |
-| `link` Button fills                         | Hover `background-hover`, pressed `background-active`                                   | The floor needs a visible hover and pressed fill. The recipe has none.      |
-| `--nx-typography-font-field-mono`           | The field role in mono, on the ui scale                                                 | The mono Input changes only the text family. The recipe gives no mono size. |
-| `--nx-typography-font-code`                 | Identifiers at 14/20px in mono, on the code scale                                       | The recipe names a mono family for identifiers but no size.                 |
-| `--nx-underline-width`                      | `1px` at rest                                                                           | The recipe gives the link underline's hover and pressed widths only.        |
-| `--nx-layout-header-height`                 | `56px`: Card padding, a title line, padding                                             | The recipe gives no Card header height.                                     |
-| `--nx-motion-duration-pending`              | `800ms`, one turn of the pending arc                                                    | The recipe gives no arc speed.                                              |
-| `--nx-z-index-modal`                        | `50`                                                                                    | The recipe gives no stacking order for the Dialog.                          |
-| Hit area                                    | A centred `::after`, at least 44px square, outside the layout                           | The recipe asks for 44px hit areas and gives no way to draw them.           |
-| Pending arc                                 | A 16px ring with a 2px stroke and its top quarter clear, one linear turn per 800ms      | The recipe gives a 16px arc and no stroke, gap or speed.                    |
-| Button block padding                        | `4px` above and below the label                                                         | The recipe gives heights and side padding only. A wrapped label needs room. |
-| Field text room                             | `min-height` of one line plus 8px, or the size's height if taller                       | The recipe says fields grow with text and gives no rule.                    |
-| Dialog motion                               | Rise 4px while fading in, sink 4px while fading out                                     | The recipe gives the duration and a 4px limit but no direction.             |
-| Dialog spacing                              | Title to description 4px, header to body 40px (20 + 20), body gap 12px, footer gap 8px  | The recipe gives the 20px padding only.                                     |
-| Dialog close cell                           | A cell one title line tall holds the close, so it centres on the first line             | The recipe puts the close on the title row and gives no alignment.          |
-| Dialog scroll area                          | A child fills the panel and scrolls when the header and footer leave no room            | The recipe caps the height and does not say what scrolls then.              |
-| Run strip wrapping                          | Parts wrap. Each has a 1px start-edge rule, clipped where a line starts                 | The recipe names the strip's parts and rules, not how it wraps.             |
-| Navigation rail                             | `192px` wide at 768px and up, with four links                                           | The recipe asks for a rail and gives no width or content.                   |
-| Saved status                                | A `role="status"` line in the run list's Card footer                                    | The recipe shows the saved result in the row and gives no announcement.     |
-| Status wash                                 | `0 8px` padding and the 4px control radius                                              | The recipe asks for a status wash and gives no padding or corner.           |
-| Title wrapping                              | Card and Dialog titles balance and hyphenate. The page title breaks at a soft hyphen    | The recipe gives no wrap style. Round 1, `emil-typography`.                 |
-| Description measure                         | Card and Dialog descriptions stop at `65ch`                                             | The recipe gives no line length. Round 1, `emil-typography`.                |
-| Faked faces                                 | `font-synthesis: none` on the scope                                                     | The recipe bundles upright faces only. Round 1, `emil-typography`.          |
-| Pending wait                                | The arc replaces the label after 120ms, with or without reduced motion                  | The recipe gives no wait. Round 2, behavior parity.                         |
-| Header description line                     | A line of its own under the Card title, at the 65ch measure                             | The recipe gives it no place. Round 2, `emil-kitchen-sink`.                 |
-| Screen width                                | The proving screen is at most `1120px` wide, centred                                    | The recipe gives no page width. Round 2, `emil-design-system-review`.       |
-| `--nx-overlay-top`                          | `16svh`, at least the height cap's 32px margin: the Dialog panel's top edge             | The recipe gives no vertical place. Carbon's choice, accepted by Main.      |
-| Exit hold                                   | `nx-hold`, a 160ms animation that changes nothing, while a Dialog closes                | Radix keeps a closing element only while an animation runs. Round 3.        |
-
-### Brands dropped for contrast
-
-None. Every listed brand reaches its APCA floors and WCAG 4.5:1 on every text
-pair, in both modes. See "WCAG AA".
-
-### Recipe items not met or open
-
-| Item                                         | Status |
-| -------------------------------------------- | ------ |
-| Visual comparison against the reference lock | Open   |
-| Real-phone check                             | Open   |
-| Escape during real IME composition           | Open   |
-
 ## Acceptance
 
 Carbon follows the floor draft plus the recipe's blocking additions: the proving
@@ -126,7 +131,7 @@ stays too, so the widths are 320, 390, 768, 1280 and 1440px.
 ## Dark brand tints
 
 The recipe's dark action colors are tints of its light action. Mixing the brand
-with white loses chroma: for coral the dark action lands ΔE 0.06 from the
+with white loses chroma. For coral, the dark action lands ΔE 0.06 from the
 recipe. Mixing ladder steps 300 and 200 keeps hue and chroma, and hits a set
 lightness within about ΔE 0.003 for every listed brand. So `primary-ramp-300`
 and `primary-ramp-200` carry the two steps, and the dark action tokens mix
@@ -217,7 +222,7 @@ the brand does not tint them.
 - **Dark pressed action.** The recipe's dark pressed action is `#f78373`, at
   lightness 0.736. The rule mixes the ladder at 91, which gives 0.774 and
   `#ff9384`, ΔE 0.0403 from the recipe. The dark action moves up to 0.800 and
-  hover to 0.840, and pressed has to stay darker than rest with a dark label at
+  hover to 0.840. Pressed has to stay darker than rest, with a dark label at
   Lc 60 or more on all three, for every brand. `dark primary-background-active`
   is in the test's `DEVIATIONS` list.
 - **Scrim.** The recipe's Dialog scrim is `rgba(0,0,0,0.64)` in both themes.
@@ -386,7 +391,8 @@ Pairs live in `color/pairs.ts`. Light and dark use the same 45 pairs.
 
 For coral the fixer moves two text colors in light mode and four in dark mode.
 No fill, field edge, focus outline or state moves, so every Button and field
-state keeps the color its rule gives it. The table gives the pair that moves each color.
+state keeps the color its rule gives it. The table gives the pair that moves
+each color.
 
 | Token                     | Mode  | Pair that moves it                                                                            |
 | ------------------------- | ----- | --------------------------------------------------------------------------------------------- |
@@ -831,8 +837,9 @@ ports Sodium's named exports, Radix primitives and props. `close-icon.tsx` and
   control stays reachable. The body then keeps only its 40px of padding and
   scrolls inside it. Like the body, it keeps a 20px scroll padding, so a
   control scrolled into view shows its whole ring. It takes the panel's inner
-  radius, so a scrollbar keeps the panel's corners. `NarrowLargeTextReachesFooter`
-  and `HeaderAndFooterFixedWhenTheyFit` cover both cases.
+  radius, so a scrollbar keeps the panel's corners.
+  `NarrowLargeTextReachesFooter` and `HeaderAndFooterFixedWhenTheyFit` cover
+  both cases.
 - **Why a child scrolls, not the panel.** The panel draws the nested-dialog dim
   as an `::after` layer over its 1px border. A scrolling panel clips that layer
   at its padding box. A screenshot showed the dimmed panel's border staying
@@ -840,15 +847,15 @@ ports Sodium's named exports, Radix primitives and props. `close-icon.tsx` and
   clips, and its one child scrolls. `NestedDialogDimsParent` checks that the
   panel's overflow is `visible` and the dim starts 1px outside it.
 - **Placement.** The panel is centred across with `left: 50%` and a −50%
-  `translate`. Its top edge sits at `--nx-overlay-top`: `16svh`, and never
-  less than the height cap's margin, half of the 64px the cap leaves. A panel
-  too tall to keep that margin below it moves up until it does. Both the floor
-  and the move derive from `--nx-overlay-max-height`, so the margin is written
-  once. The cap always allows the move, so a capped panel sits 32px from each
-  edge. `HeightCap` checks both edges. The panel used to be centred down too, and content that grew,
-  such as an error under a field, moved the field up by half its height (see
-  "Design polish"). The motion animates `transform`, a separate property, so
-  it never undoes the placement.
+  `translate`. Its top edge sits at `--nx-overlay-top`, which is `16svh` and
+  never less than the height cap's margin, half of the 64px the cap leaves. A
+  panel too tall to keep that margin below it moves up until it does. Both the
+  floor and the move derive from `--nx-overlay-max-height`, so the margin is
+  written once. The cap always allows the move, so a capped panel sits 32px
+  from each edge. `HeightCap` checks both edges. The panel used to be centred
+  down too. Content that grew, such as an error under a field, then moved the
+  field up by half its height (see "Design polish"). The motion animates
+  `transform`, a separate property, so it never undoes the placement.
 - **Panel.** The panel takes the `container` fill, a 1px `border-default`
   edge, the 8px `--nx-radius-overlay` and `--nx-shadow-overlay`. Nothing blurs.
   The recipe calls it a raised panel and names no fill. `container` is the
@@ -857,8 +864,9 @@ ports Sodium's named exports, Radix primitives and props. `close-icon.tsx` and
   (`--nx-overlay-padding`) on every side. The recipe rules only the footer, so
   the header has no line. A description and the body's first line are 40px
   apart, 20px from each part. Neither half can go. Without the body's top
-  padding, a field at the top of the body would lose the top of its focus ring,
-  and the 20px scroll padding would bring a field to an edge with no room left.
+  padding, a field at the top of the body would lose the top of its focus ring.
+  The 20px scroll padding would then bring a field to an edge with no room
+  left.
   Without the header's bottom padding, a dialog with no body would set its
   description against the footer rule.
 - **Title type.** The recipe gives no Dialog title size. The title uses the
@@ -1150,7 +1158,7 @@ ports Sodium's named exports, Radix primitives and props. `close-icon.tsx` and
 - **Pending text status.** While the save runs, Save shows its pending arc and
   `aria-busy`. The footer shows "Saving label…" in a `role="status"` line. The
   line shows with or without reduced motion, so the pending state has one
-  appearance. It shows on the arc's beat, 120ms in (see "Design polish"). The
+  appearance. It shows with the arc, 120ms in (see "Design polish"). The
   field turns read-only, so the label saved is the label shown. Cancel is
   disabled. Escape, a pointer outside the panel and Close do nothing.
   A second submit while pending sends nothing.
@@ -1159,7 +1167,7 @@ ports Sodium's named exports, Radix primitives and props. `close-icon.tsx` and
   field, changes text that is already mounted, so it is announced.
 - **Focus after success.** The Dialog closes and the row shows the new label.
   Focus returns to the row's Open Button. A `role="status"` line in the Card
-  footer reads `Saved “<label>” for <id>.`. It starts as "No labels changed
+  footer reads `Saved “<label>” for <id>.`. It starts as "No labels saved
   yet." It sits below the rows, so a long message moves no row. If the new label
   no longer matches the filter, the row leaves the list and focus goes to the
   filter.
@@ -1275,12 +1283,12 @@ rulings sit in the plan workspace, outside the repository.
   input-device or engine branching, and no edits to shared files. Seven follow
   a value the recipe states. One follows the recipe and round 1. One keeps the
   parity timing over a skill's numbers. One repeats a call Task 8 settled. One
-  fails the skill's own gate: motion on data-dense UI stays static, and the
-  saved status line already reports the change. One is not needed: `check`
-  proves every color pair, and `values.test.ts` holds every type, radius,
-  spacing and duration value to the recipe, so token sections in the gallery
-  would add no evidence. A Dialog closed during its entry jumps to full opacity
-  before it fades. That is a real defect, carried to round 3.
+  fails the skill's own gate. People read the run list and act on it, so it
+  stays still, and the saved status line already reports the change. One is not
+  needed. `check` proves every color pair, and `values.test.ts` holds every
+  type, radius, spacing and duration value to the recipe. Token sections in the
+  gallery would add no evidence. A Dialog closed during its entry jumps to full
+  opacity before it fades. That is a real defect, carried to round 3.
 
 ### Round 2 fixes
 
@@ -1347,7 +1355,7 @@ rulings sit in the plan workspace, outside the repository.
   not motion, and a flashing arc is worse for someone who asked for less
   motion. That preference stops the arc's turn, not its wait. Reason: behavior
   parity.
-- **Status on the arc's beat.** "Saving label…" shows with the arc, 120ms into
+- **Status with the arc.** "Saving label…" shows with the arc, 120ms into
   the save, through `show-after-state`. A fast save flashes neither. The live
   region still announces the text at once. Skill: `emil-choreograph`.
 - **Header description.** A `CardDescription` in `CardHeader` takes a line of
@@ -1448,7 +1456,7 @@ rulings sit in the plan workspace, outside the repository.
   `--nx-preference-transition-duration`, which the reduced motion preference
   also sets. `ModeSwitchRecolorsAtOnce` covers it. Skill: `emil-performance`.
 - **Taps.** Buttons and fields set `touch-action: manipulation`, so a tap acts
-  without waiting to see whether a second tap zooms. Pinch zoom still works.
+  at once and never waits for a double-tap zoom. Pinch zoom still works.
   `TapActsAtOnce` and `FieldTapActsAtOnce` cover it. Skill:
   `emil-mobile-native`.
 - **Landscape text.** iOS enlarges text when a phone turns to landscape. The
@@ -1471,6 +1479,17 @@ rulings sit in the plan workspace, outside the repository.
   children. A child that overhangs on purpose still fails until the check
   names it, as it names the Dialog close.
 
+- **Round 4, cleaning up after the agent.** Skills: `emil-unslop-design` and
+  `emil-unslop-writing`. 47 findings: 32 fixed, 15 rejected. One is the Main
+  session's busy-cursor decision for every system, with a commit of its own.
+  Eight rejections follow a choice the recipe states: dark first, Inter, coral,
+  the Dialog's edge and shadow, mono identifiers, section headings, status
+  washes, and the saved status line, which Task 13 also settled. Two follow the
+  binding entry style and the repo's docs voice. One keeps the generated color
+  block exactly as the generator writes it. Four are not defects here. Two
+  sweeps found nothing, a table cell's semicolon joins no clauses, and specimen
+  labels name what a grid shows.
+
 ### Round 4 fixes
 
 - **Busy targets.** The pointer cursor preference skipped only busy Buttons. A
@@ -1478,3 +1497,38 @@ rulings sit in the plan workspace, outside the repository.
   target the preference lists now skips `:disabled`, `aria-disabled="true"` and
   `aria-busy="true"`. `PointerCursorSkipsBusyTargets` covers it. Reason: Main
   session decision for every system.
+- **Summary.** The summary ran to 93 lines. It now fits one screen. The
+  generated color table moved to "Color moves", right after the summary,
+  unchanged and between its markers. The summary keeps its count and says
+  which colors move and why. The open items are one sentence. Skill:
+  `emil-unslop-writing`.
+- **Story copy.** The Card, Dialog, Button, Input and InputGroup stories used
+  template copy: placeholder titles, Lorem ipsum, a profile form, terms of
+  service, a sign-in card, revenue figures, a newsletter signup and title-case
+  labels. They now show runs, pipelines and a warehouse connection, in
+  sentence case. `LoginCard` is now `FormInCard`. Each query moved with its
+  text and keeps its intent. Skills: `emil-unslop-writing` and
+  `emil-unslop-design`.
+- **Field names in Input stories.** Several Input stories named a field only by
+  its placeholder. Each now has an `aria-label`. Reason: the recipe says a
+  placeholder is never the only label.
+- **Icons.** The gallery's "Next step" and its icon-only Copy buttons drew a
+  plus. They now draw an arrow and a copy glyph. A rocket in the Button
+  stories became a play glyph where a run starts and a check where a change
+  saves. The lab's and the stories' glyphs all draw a 1.5 stroke. Skill:
+  `emil-unslop-design`.
+- **Lab copy.** The saved status starts as "No labels saved yet.", the verb
+  its messages use. The edit Dialog's description no longer repeats where the
+  label shows, which the hint below the field says. The gallery's Card and
+  Dialog descriptions say what the warehouse connection does, not how the
+  specimen behaves. Skill: `emil-unslop-writing`.
+- **Comments.** Comments that restated the next line are gone, and so are
+  seven boilerplate Props blocks in `dialog.tsx`. Two banners that held an
+  a11y note over unrelated stories now name their stories. Comments say
+  "recipe", as this file does. Two comments said something untrue. The
+  Storybook contrast note now names all three palette checks, and the screen's
+  close request says it does nothing while a save runs. Skill:
+  `emil-unslop-writing`.
+- **Prose in this file.** Colons that joined two clauses and sentences over 30
+  words are split. Two passages that echoed a skill's wording now say the same
+  thing in Carbon's terms. Skill: `emil-unslop-writing`.

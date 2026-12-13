@@ -41,7 +41,13 @@ const figureClasses =
   'nx:m-0 nx:[font:var(--nx-typography-font-title)] nx:[color:var(--nx-color-foreground)]';
 
 const PencilIcon = (props: React.ComponentProps<'svg'>) => (
-  <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" {...props}>
+  <svg
+    viewBox="0 0 16 16"
+    fill="none"
+    stroke="currentColor"
+    strokeWidth="1.5"
+    {...props}
+  >
     <path d="M2.5 13.5l.6-3L10.5 3l2.5 2.5-7.4 7.4z" />
   </svg>
 );
@@ -75,15 +81,17 @@ export const Default: Story = {
   render: () => (
     <Card className="nx:w-[350px]">
       <CardHeader>
-        <CardTitle>Card Title</CardTitle>
+        <CardTitle>Nightly export</CardTitle>
       </CardHeader>
       <CardContent>
-        <CardDescription>Card description goes here.</CardDescription>
-        <p className="nx:m-0">Card content goes here.</p>
+        <CardDescription>
+          Loads run events into analytics.events.
+        </CardDescription>
+        <p className="nx:m-0">The last run finished in 2m 14s.</p>
       </CardContent>
       <CardFooter>
-        <Button variant="secondary">Cancel</Button>
-        <Button>Submit</Button>
+        <Button variant="secondary">View runs</Button>
+        <Button>Run now</Button>
       </CardFooter>
     </Card>
   ),
@@ -94,10 +102,10 @@ export const Default: Story = {
       'frame'
     );
     await expect(
-      canvas.getByRole('heading', { level: 3, name: 'Card Title' })
+      canvas.getByRole('heading', { level: 3, name: 'Nightly export' })
     ).toBeInTheDocument();
     await expect(
-      canvas.getByText('Card description goes here.')
+      canvas.getByText('Loads run events into analytics.events.')
     ).toHaveAttribute('data-slot', 'card-description');
     await expect(canvas.getAllByRole('button')).toHaveLength(2);
   },
@@ -109,16 +117,15 @@ export const TitleAsHeading: Story = {
       <Card className="nx:w-[350px]">
         <CardHeader>
           <CardTitle asChild>
-            <h2 id="card-section-heading">Campaign overview</h2>
+            <h2 id="card-section-heading">Pipeline overview</h2>
           </CardTitle>
         </CardHeader>
         <CardContent>
           <CardDescription>
-            Use a section-level heading when the card sits directly below a page
-            heading.
+            Every pipeline in this project, with its last run.
           </CardDescription>
           <p className="nx:m-0">
-            Campaign metrics belong to this section of the page outline.
+            Twelve pipelines ran today. Two failed and retried.
           </p>
         </CardContent>
       </Card>
@@ -128,7 +135,7 @@ export const TitleAsHeading: Story = {
     const canvas = within(canvasElement);
     const heading = canvas.getByRole('heading', {
       level: 2,
-      name: 'Campaign overview',
+      name: 'Pipeline overview',
     });
     await expect(heading).toHaveAttribute('data-slot', 'card-title');
     await expect(canvas.queryByRole('heading', { level: 3 })).toBeNull();
@@ -140,13 +147,13 @@ export const WithAction: Story = {
   render: () => (
     <Card className="nx:w-[350px]">
       <CardHeader>
-        <CardTitle>Card with Action</CardTitle>
+        <CardTitle>Warehouse connection</CardTitle>
         <CardAction>
           <EditButton />
         </CardAction>
       </CardHeader>
       <CardContent>
-        <p className="nx:m-0">Content with an action button in the header.</p>
+        <p className="nx:m-0">Syncs every hour from eu-west-1.</p>
       </CardContent>
     </Card>
   ),
@@ -164,14 +171,14 @@ export const WithFooter: Story = {
   render: () => (
     <Card className="nx:w-[350px]">
       <CardHeader>
-        <CardTitle>Card with Footer</CardTitle>
+        <CardTitle>Retry policy</CardTitle>
       </CardHeader>
       <CardContent>
-        <p className="nx:m-0">The footer is useful for action buttons.</p>
+        <p className="nx:m-0">Failed runs retry twice, five minutes apart.</p>
       </CardContent>
       <CardFooter>
         <Button variant="secondary">Cancel</Button>
-        <Button>Save Changes</Button>
+        <Button>Save changes</Button>
       </CardFooter>
     </Card>
   ),
@@ -186,7 +193,7 @@ export const ContentOnly: Story = {
   render: () => (
     <Card className="nx:w-[350px]">
       <CardContent>
-        <p className="nx:m-0">A card with only content, no header or footer.</p>
+        <p className="nx:m-0">No alerts in the last 24 hours.</p>
       </CardContent>
     </Card>
   ),
@@ -212,13 +219,13 @@ export const HeaderOnly: Story = {
   render: () => (
     <Card className="nx:w-[350px]">
       <CardHeader>
-        <CardTitle>Header Only Card</CardTitle>
+        <CardTitle>Alerts</CardTitle>
       </CardHeader>
     </Card>
   ),
   play: async ({ canvasElement }) => {
     await expect(
-      within(canvasElement).getByRole('heading', { name: 'Header Only Card' })
+      within(canvasElement).getByRole('heading', { name: 'Alerts' })
     ).toBeInTheDocument();
     await expect(
       canvasElement.querySelector('[data-slot="card-content"]')
@@ -237,23 +244,21 @@ export const LongContent: Story = {
   render: () => (
     <Card className="nx:w-[400px]">
       <CardHeader>
-        <CardTitle>Article Title</CardTitle>
-        <CardMeta>Jan 23, 2026</CardMeta>
+        <CardTitle>Incident summary</CardTitle>
+        <CardMeta>Dec 12, 2026</CardMeta>
       </CardHeader>
       <CardContent>
         <p className="nx:m-0">
-          Lorem ipsum dolor sit amet, consectetur adipiscing elit. Sed do
-          eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut enim ad
-          minim veniam, quis nostrud exercitation ullamco laboris.
+          The storage outage in eu-west-1 stopped the nightly export for 41
+          minutes. Runs queued behind it and started once the bucket came back.
         </p>
         <p className="nx:m-0">
-          Duis aute irure dolor in reprehenderit in voluptate velit esse cillum
-          dolore eu fugiat nulla pariatur. Excepteur sint occaecat cupidatat non
-          proident.
+          A backfill reloaded the missing events. No run lost data, and the
+          retry limit stays at two.
         </p>
       </CardContent>
       <CardFooter>
-        <Button variant="ghost">Read more</Button>
+        <Button variant="ghost">Open incident</Button>
       </CardFooter>
     </Card>
   ),
@@ -262,7 +267,7 @@ export const LongContent: Story = {
       slot(canvasElement, 'card-content').querySelectorAll('p')
     ).toHaveLength(2);
     await expect(
-      within(canvasElement).getByRole('button', { name: 'Read more' })
+      within(canvasElement).getByRole('button', { name: 'Open incident' })
     ).toBeInTheDocument();
   },
 };
@@ -276,12 +281,12 @@ export const MediaCard: Story = {
         className="nx:aspect-video nx:[background:var(--nx-color-muted)]"
       />
       <CardHeader>
-        <CardTitle>Campaign Snapshot</CardTitle>
+        <CardTitle>Event throughput</CardTitle>
         <CardMeta>12 minutes ago</CardMeta>
       </CardHeader>
       <CardContent>
         <p className="nx:m-0">
-          Performance improved across three regions after the latest rollout.
+          Events per minute into analytics.events over the last hour.
         </p>
       </CardContent>
     </Card>
@@ -293,16 +298,16 @@ export const MediaCard: Story = {
       'true'
     );
     await expect(
-      canvas.getByRole('heading', { name: 'Campaign Snapshot' })
+      canvas.getByRole('heading', { name: 'Event throughput' })
     ).toBeInTheDocument();
   },
 };
 
-export const LoginCard: Story = {
+export const FormInCard: Story = {
   tags: ['docs'],
-  render: function LoginCardStory() {
-    const emailId = React.useId();
-    const passwordId = React.useId();
+  render: function FormInCardStory() {
+    const urlId = React.useId();
+    const secretId = React.useId();
 
     return (
       <form
@@ -311,35 +316,35 @@ export const LoginCard: Story = {
       >
         <Card>
           <CardHeader>
-            <CardTitle>Sign in</CardTitle>
+            <CardTitle>Add a webhook</CardTitle>
           </CardHeader>
           <CardContent className="nx:grid">
             <CardDescription>
-              Enter your email and password to continue.
+              Each finished run posts its result to this address.
             </CardDescription>
             <div className="nx:grid nx:gap-2">
-              <label htmlFor={emailId}>Email</label>
+              <label htmlFor={urlId}>Webhook URL</label>
               <Input
-                id={emailId}
-                type="email"
-                autoComplete="email"
-                placeholder="you@example.com"
+                id={urlId}
+                type="url"
+                autoComplete="off"
+                placeholder="https://hooks.example/runs"
                 required
               />
             </div>
             <div className="nx:grid nx:gap-2">
-              <label htmlFor={passwordId}>Password</label>
+              <label htmlFor={secretId}>Signing secret</label>
               <Input
-                id={passwordId}
+                id={secretId}
                 type="password"
-                autoComplete="current-password"
+                autoComplete="off"
                 required
               />
             </div>
           </CardContent>
           <CardFooter>
             <Button type="submit" className="nx:w-full">
-              Sign in
+              Add webhook
             </Button>
           </CardFooter>
         </Card>
@@ -348,13 +353,13 @@ export const LoginCard: Story = {
   },
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
-    await expect(canvas.getByLabelText('Email')).toHaveAttribute(
+    await expect(canvas.getByLabelText('Webhook URL')).toHaveAttribute(
       'type',
-      'email'
+      'url'
     );
-    await expect(canvas.getByLabelText('Password')).toBeRequired();
+    await expect(canvas.getByLabelText('Signing secret')).toBeRequired();
     await expect(
-      canvas.getByRole('button', { name: 'Sign in' })
+      canvas.getByRole('button', { name: 'Add webhook' })
     ).toHaveAttribute('type', 'submit');
   },
 };
@@ -363,27 +368,27 @@ export const FooterWithMeta: Story = {
   render: () => (
     <Card className="nx:w-[350px]">
       <CardHeader>
-        <CardTitle>Plan Usage</CardTitle>
+        <CardTitle>Run minutes</CardTitle>
       </CardHeader>
       <CardContent>
         <CardDescription>
-          Seats and billing are managed together.
+          Minutes every pipeline used this month.
         </CardDescription>
         <div className="nx:flex nx:items-baseline nx:gap-2">
-          <span className={figureClasses}>$49</span>
-          <span className={captionClasses}>per seat</span>
+          <span className={figureClasses}>1,240</span>
+          <span className={captionClasses}>of 2,000</span>
         </div>
       </CardContent>
       <CardFooter>
-        <CardMeta>Renews Jan 23</CardMeta>
-        <Button variant="secondary">Compare</Button>
-        <Button>Upgrade</Button>
+        <CardMeta>Resets Jan 1</CardMeta>
+        <Button variant="secondary">View usage</Button>
+        <Button>Raise limit</Button>
       </CardFooter>
     </Card>
   ),
   play: async ({ canvasElement }) => {
     const footer = slot(canvasElement, 'card-footer');
-    const meta = within(footer).getByText('Renews Jan 23');
+    const meta = within(footer).getByText('Resets Jan 1');
     const buttons = within(footer).getAllByRole('button');
     await expect(meta.getBoundingClientRect().right).toBeLessThanOrEqual(
       (buttons[0] as HTMLElement).getBoundingClientRect().left
@@ -398,24 +403,24 @@ export const StatsCard: Story = {
   render: () => (
     <Card className="nx:w-[200px]">
       <CardContent>
-        <CardDescription>Total Revenue</CardDescription>
-        <p className={figureClasses}>$45,231</p>
-        <p className={captionClasses}>+20.1% from last month</p>
+        <CardDescription>Runs today</CardDescription>
+        <p className={figureClasses}>128</p>
+        <p className={captionClasses}>6 failed, 2 running</p>
       </CardContent>
     </Card>
   ),
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
-    await expect(canvas.getByText('Total Revenue')).toHaveAttribute(
+    await expect(canvas.getByText('Runs today')).toHaveAttribute(
       'data-slot',
       'card-description'
     );
-    await expect(canvas.getByText('$45,231')).toBeVisible();
+    await expect(canvas.getByText('128')).toBeVisible();
   },
 };
 
 const longTitle =
-  'Quarterly revenue operations review with customer expansion notes';
+  'Warehouse connection for the analytics events pipeline in eu-west-1';
 
 /** A long title wraps and the header grows. Nothing is cut off. */
 export const LongTitleWraps: Story = {
@@ -428,7 +433,7 @@ export const LongTitleWraps: Story = {
         </CardAction>
       </CardHeader>
       <CardContent>
-        <p className="nx:m-0">Long names wrap and actions remain available.</p>
+        <p className="nx:m-0">Syncs every hour.</p>
       </CardContent>
     </Card>
   ),
@@ -457,9 +462,9 @@ export const LongTitleWraps: Story = {
   },
 };
 
-const unevenTitle = 'Quarterly revenue review for the operations team';
+const unevenTitle = 'Schema migration checks for the analytics pipeline';
 
-/** A title that wraps splits into even lines, so no short last line strands. */
+/** A title that wraps splits into even lines, so its last line is never one short word. */
 export const TitleLinesBalance: Story = {
   render: () => (
     <Card className="nx:w-[400px]">
@@ -479,14 +484,14 @@ export const TitleLinesBalance: Story = {
 };
 
 const longDescription =
-  'Revenue, expansion and churn for every region, refreshed each night from the warehouse. Open a row to see the accounts behind it and the notes the team left on them.';
+  'Runs, failures and durations for every pipeline, refreshed each night from the warehouse. Open a row to see the runs behind it and the notes the team left on them.';
 
 /** A description in a wide Card keeps a reading measure of 65 characters. */
 export const DescriptionKeepsMeasure: Story = {
   render: () => (
     <Card className="nx:w-[900px]">
       <CardHeader>
-        <CardTitle>Revenue review</CardTitle>
+        <CardTitle>Pipeline health</CardTitle>
       </CardHeader>
       <CardContent>
         <CardDescription>{longDescription}</CardDescription>
@@ -512,17 +517,17 @@ export const WithDataAttributes: Story = {
   render: () => (
     <Card className="nx:w-[350px]">
       <CardHeader>
-        <CardTitle>Data Attributes Test</CardTitle>
+        <CardTitle>Warehouse connection</CardTitle>
         <CardAction>
           <EditButton />
         </CardAction>
       </CardHeader>
       <CardContent>
-        <CardDescription>Testing data-slot attributes.</CardDescription>
-        <p className="nx:m-0">Content area.</p>
+        <CardDescription>Syncs every hour from eu-west-1.</CardDescription>
+        <p className="nx:m-0">The last sync finished at 09:42.</p>
       </CardContent>
       <CardFooter>
-        <Button>Action</Button>
+        <Button>Sync now</Button>
       </CardFooter>
     </Card>
   ),
@@ -549,7 +554,7 @@ export const WithDataAttributes: Story = {
       'default'
     );
     await expect(
-      canvas.getByRole('heading', { level: 3, name: 'Data Attributes Test' })
+      canvas.getByRole('heading', { level: 3, name: 'Warehouse connection' })
     ).toHaveAttribute('data-slot', 'card-title');
   },
 };
@@ -568,7 +573,7 @@ function VariantPair() {
             <CardTitle>{variant}</CardTitle>
           </CardHeader>
           <CardContent>
-            <CardDescription>Body text.</CardDescription>
+            <CardDescription>Syncs every hour.</CardDescription>
           </CardContent>
           <CardFooter>
             <Button size="sm">Done</Button>
@@ -749,7 +754,7 @@ export const ActionsWrapAt480: Story = {
           </CardAction>
         </CardHeader>
         <CardContent>
-          <p className="nx:m-0">Actions stack under the title when tight.</p>
+          <p className="nx:m-0">Runs deploy to eu-west-1 and us-east-1.</p>
         </CardContent>
       </Card>
     </div>
@@ -852,10 +857,10 @@ export const SlotsFollowCardRadius: Story = {
   render: () => (
     <Card className="nx:w-[350px]">
       <CardHeader>
-        <CardTitle>Rounded</CardTitle>
+        <CardTitle>Retry policy</CardTitle>
       </CardHeader>
       <CardContent>
-        <p className="nx:m-0">Body</p>
+        <p className="nx:m-0">Failed runs retry twice.</p>
       </CardContent>
       <CardFooter>
         <Button size="sm">Done</Button>
@@ -887,7 +892,7 @@ export const CardGeometry: Story = {
         </CardAction>
       </CardHeader>
       <CardContent>
-        <p className="nx:m-0">Body</p>
+        <p className="nx:m-0">The last run finished at 09:42.</p>
       </CardContent>
       <CardFooter>
         <Button variant="secondary">Cancel</Button>
@@ -939,11 +944,11 @@ export const CardGeometry: Story = {
 const allVariantsParts = (
   <>
     <CardHeader>
-      <CardTitle>Card Title</CardTitle>
+      <CardTitle>Nightly export</CardTitle>
     </CardHeader>
     <CardContent>
-      <CardDescription>Card description text.</CardDescription>
-      <p className="nx:m-0">Card content goes here.</p>
+      <CardDescription>Loads run events into analytics.events.</CardDescription>
+      <p className="nx:m-0">The last run finished in 2m 14s.</p>
     </CardContent>
   </>
 );
@@ -959,40 +964,40 @@ export const AllVariants: Story = {
           </Card>
           <Card variant={variant} className="nx:w-[350px]">
             <CardHeader>
-              <CardTitle>Card with Footer</CardTitle>
+              <CardTitle>Retry policy</CardTitle>
             </CardHeader>
             <CardContent>
-              <p className="nx:m-0">Main content area.</p>
+              <p className="nx:m-0">Failed runs retry twice.</p>
             </CardContent>
             <CardFooter>
               <Button variant="secondary">Cancel</Button>
-              <Button>Confirm</Button>
+              <Button>Save changes</Button>
             </CardFooter>
           </Card>
           <Card variant={variant} className="nx:w-[350px]">
             <CardHeader>
-              <CardTitle>Card with Action</CardTitle>
+              <CardTitle>Warehouse connection</CardTitle>
               <CardAction>
                 <EditButton />
               </CardAction>
             </CardHeader>
             <CardContent>
-              <p className="nx:m-0">Content with header action.</p>
+              <p className="nx:m-0">Syncs every hour from eu-west-1.</p>
             </CardContent>
           </Card>
           <div className="nx:flex nx:gap-4">
             <Card variant={variant} className="nx:w-[180px]">
               <CardContent>
-                <CardDescription>Revenue</CardDescription>
-                <p className={figureClasses}>$12,345</p>
-                <p className={captionClasses}>+12% growth</p>
+                <CardDescription>Runs today</CardDescription>
+                <p className={figureClasses}>128</p>
+                <p className={captionClasses}>6 failed</p>
               </CardContent>
             </Card>
             <Card variant={variant} className="nx:w-[180px]">
               <CardContent>
-                <CardDescription>Users</CardDescription>
-                <p className={figureClasses}>1,234</p>
-                <p className={captionClasses}>+5% growth</p>
+                <CardDescription>Median duration</CardDescription>
+                <p className={figureClasses}>2m 14s</p>
+                <p className={captionClasses}>Last 7 days</p>
               </CardContent>
             </Card>
           </div>
@@ -1061,13 +1066,13 @@ export const SecondBody: Story = {
   render: () => (
     <Card className="nx:w-[350px]">
       <CardHeader>
-        <CardTitle>Two sections</CardTitle>
+        <CardTitle>Run settings</CardTitle>
       </CardHeader>
       <CardContent>
-        <p className="nx:m-0">First body.</p>
+        <p className="nx:m-0">Runs start at 02:00 UTC.</p>
       </CardContent>
       <CardContent>
-        <p className="nx:m-0">Second body.</p>
+        <p className="nx:m-0">Failed runs retry twice.</p>
       </CardContent>
     </Card>
   ),

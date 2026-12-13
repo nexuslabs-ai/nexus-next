@@ -60,7 +60,6 @@ const emptyTextClasses =
 const stripClasses = 'nx:[flex:1_1_24ch] nx:[min-width:0] nx:[overflow-x:clip]';
 const stripLineClasses =
   'nx:flex nx:flex-wrap nx:items-center nx:[gap:4px_12px] nx:[margin-inline-start:calc(-1*(12px+var(--nx-borderwidth-default)))]';
-// A part with no break point, such as a long identifier, breaks anywhere.
 const partClasses =
   'nx:[min-width:0] nx:[overflow-wrap:anywhere] nx:[padding-inline-start:12px] nx:[border-inline-start:var(--nx-borderwidth-default)_solid_var(--nx-color-border-default)]';
 const idClasses = `${partClasses} nx:[font:var(--nx-typography-font-code)]`;
@@ -78,7 +77,7 @@ const iconClasses =
 const toolbarClasses =
   'nx:flex nx:flex-wrap nx:items-center nx:justify-between nx:[gap:8px] nx:[padding:8px_16px] nx:[border-block-end:var(--nx-borderwidth-default)_solid_var(--nx-color-border-default)]';
 const toolbarGroupClasses = 'nx:flex nx:flex-wrap nx:items-center nx:[gap:8px]';
-// "Saving label…" shows on the Save arc's beat, one state duration in.
+// "Saving label…" shows with the Save arc, one state duration in.
 const pendingStatusClasses = 'nx:show-after-state';
 
 const stateLabels: Record<RunState, string> = {
@@ -305,7 +304,7 @@ function EditRunDialog({
     keepEditingRef.current?.focus();
   }
 
-  /** Waits for a pending save, and asks before it drops a changed label. */
+  /** Does nothing while a save runs, and asks before it drops a changed label. */
   function requestClose() {
     if (pending) return;
     if (changed) {
@@ -367,7 +366,7 @@ function EditRunDialog({
         <DialogHeader>
           <DialogTitle>Edit run label</DialogTitle>
           <DialogDescription>
-            {`Change how ${run.id} appears in the run list.`}
+            {`Change the label for ${run.id}.`}
           </DialogDescription>
         </DialogHeader>
         <DialogBody>
@@ -484,7 +483,7 @@ export function RunsScreen({
     run: Run;
     session: number;
   } | null>(null);
-  const [savedMessage, setSavedMessage] = useState('No labels changed yet.');
+  const [savedMessage, setSavedMessage] = useState('No labels saved yet.');
   const navId = `${id}-nav`;
   const filterId = `${id}-filter`;
   const openId = (runId: string) => `${id}-open-${runId}`;

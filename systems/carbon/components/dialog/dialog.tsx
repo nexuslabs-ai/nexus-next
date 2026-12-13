@@ -100,11 +100,6 @@ function DialogPortal({
  */
 const DialogClose = DialogPrimitive.Close;
 
-/**
- * DialogOverlayProps
- *
- * Props for the DialogOverlay component.
- */
 type DialogOverlayProps = React.ComponentProps<typeof DialogPrimitive.Overlay>;
 
 /**
@@ -141,11 +136,6 @@ function DialogOverlay({ className, ref, ...props }: DialogOverlayProps) {
   );
 }
 
-/**
- * DialogContentProps
- *
- * Props for the DialogContent component.
- */
 interface DialogContentProps extends Omit<
   React.ComponentProps<typeof DialogPrimitive.Content>,
   'title'
@@ -269,11 +259,6 @@ function DialogContent({
   );
 }
 
-/**
- * DialogHeaderProps
- *
- * Props for the DialogHeader component.
- */
 type DialogHeaderProps = React.ComponentProps<'div'> & {
   /** Supporting value before the header close action. */
   meta?: React.ReactNode;
@@ -322,11 +307,6 @@ function DialogHeader({
   );
 }
 
-/**
- * DialogBodyProps
- *
- * Props for the DialogBody component.
- */
 type DialogBodyProps = React.ComponentProps<'div'>;
 
 /**
@@ -405,11 +385,6 @@ function DialogBody({ className, ref, tabIndex, ...props }: DialogBodyProps) {
   );
 }
 
-/**
- * DialogFooterProps
- *
- * Props for the DialogFooter component.
- */
 type DialogFooterProps = React.ComponentProps<'div'> & {
   /** Supporting value before the footer actions. */
   meta?: React.ReactNode;
@@ -439,11 +414,6 @@ function DialogFooter({
   );
 }
 
-/**
- * DialogTitleProps
- *
- * Props for the DialogTitle component.
- */
 type DialogTitleProps = React.ComponentProps<typeof DialogPrimitive.Title>;
 
 /**
@@ -459,11 +429,6 @@ function DialogTitle({ className, ...props }: DialogTitleProps) {
   );
 }
 
-/**
- * DialogDescriptionProps
- *
- * Props for the DialogDescription component.
- */
 type DialogDescriptionProps = React.ComponentProps<
   typeof DialogPrimitive.Description
 >;

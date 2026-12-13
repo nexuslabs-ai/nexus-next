@@ -105,14 +105,14 @@ export const WithLabel: Story = {
     return (
       <div className="nx:grid nx:gap-2">
         <label htmlFor={inputId} className={labelClasses}>
-          Full name
+          Run label
         </label>
-        <Input id={inputId} placeholder="Ada Lovelace" />
+        <Input id={inputId} placeholder="Nightly export" />
       </div>
     );
   },
   play: async ({ canvasElement }) => {
-    const input = within(canvasElement).getByLabelText('Full name');
+    const input = within(canvasElement).getByLabelText('Run label');
     await expect(input).toHaveAttribute('data-slot', 'input');
   },
 };
@@ -178,7 +178,7 @@ export const Mono: Story = {
   },
 };
 
-// The spec's mono Input changes only the editable text family: the label and
+// The recipe's mono Input changes only the editable text family: the label and
 // the error message keep the sans family.
 export const MonoChangesOnlyTheValue: Story = {
   render: () => (
@@ -212,7 +212,7 @@ export const MonoChangesOnlyTheValue: Story = {
   },
 };
 
-// The spec's borderless and ghost fields keep the 1px reserved edge but paint
+// The recipe's borderless and ghost fields keep the 1px reserved edge but paint
 // it transparent. Ghost's rest fill is transparent too.
 export const BorderlessAndGhostHaveNoEdge: Story = {
   parameters: { systemScope: false },
@@ -277,7 +277,7 @@ export const FocusIsAnOuterOutline: Story = {
   },
 };
 
-// The spec keeps invalid and focused separate: the danger edge and the focus
+// The recipe keeps invalid and focused separate: the danger edge and the focus
 // outline show together, on the field fill.
 export const InvalidAndFocusedTogether: Story = {
   parameters: { systemScope: false },
@@ -308,7 +308,11 @@ export const InvalidAndFocusedTogether: Story = {
 
 export const Disabled: Story = {
   tags: ['docs'],
-  args: { placeholder: 'Disabled input', disabled: true },
+  args: {
+    'aria-label': 'Run label',
+    placeholder: 'Nightly export',
+    disabled: true,
+  },
   play: async ({ canvasElement, args }) => {
     const input = within(canvasElement).getByRole('textbox');
     await userEvent.type(input, 'Blocked');
@@ -419,7 +423,7 @@ export const ReadOnlyVsDisabled: Story = {
   },
 };
 
-// The spec's read-only state: the muted fill, no hover fill, and still
+// The recipe's read-only state: the muted fill, no hover fill, and still
 // focusable. Storybook's `userEvent` dispatches synthetic events, which never
 // set `:hover`. Vitest's moves the real pointer, so this story runs only in the
 // test runner.
@@ -602,7 +606,7 @@ export const SizeLarge: Story = {
   },
 };
 
-// The spec's sizes: height and text inset. Sans and mono value text share the
+// The recipe's sizes: height and text inset. Sans and mono value text share the
 // field role's 16px size.
 export const SizeGeometry: Story = {
   render: () => (
@@ -697,17 +701,17 @@ export const UnconditionalTextFill: Story = {
 };
 
 export const TypeInteraction: Story = {
-  args: { placeholder: 'Type here…' },
+  args: { 'aria-label': 'Run label', placeholder: 'Nightly export' },
   play: async ({ canvasElement, args }) => {
     const input = within(canvasElement).getByRole('textbox');
-    await userEvent.type(input, 'Hello World');
-    await expect(input).toHaveValue('Hello World');
+    await userEvent.type(input, 'Weekly export');
+    await expect(input).toHaveValue('Weekly export');
     await expect(args.onChange).toHaveBeenCalled();
   },
 };
 
 export const FocusBlurInteraction: Story = {
-  args: { placeholder: 'Focus me…' },
+  args: { 'aria-label': 'Run label', placeholder: 'Nightly export' },
   play: async ({ canvasElement, args }) => {
     const input = within(canvasElement).getByRole('textbox');
 
@@ -732,7 +736,12 @@ export const StaticValue: Story = {
 };
 
 export const WithDataAttributes: Story = {
-  args: { size: 'lg', variant: 'ghost', placeholder: 'Test input' },
+  args: {
+    size: 'lg',
+    variant: 'ghost',
+    'aria-label': 'Run label',
+    placeholder: 'Nightly export',
+  },
   play: async ({ canvasElement }) => {
     const input = within(canvasElement).getByRole('textbox');
     await expect(input).toHaveAttribute('data-slot', 'input');
@@ -747,20 +756,28 @@ export const AllVariants: Story = {
     <div className="nx:flex nx:flex-col nx:gap-8">
       <div className="nx:flex nx:flex-col nx:gap-3">
         <h3>Variants</h3>
-        <Input variant="bordered" placeholder="Bordered" />
-        <Input variant="borderless" placeholder="Borderless" />
-        <Input variant="ghost" placeholder="Ghost" />
+        <Input
+          variant="bordered"
+          aria-label="Bordered"
+          placeholder="Bordered"
+        />
+        <Input
+          variant="borderless"
+          aria-label="Borderless"
+          placeholder="Borderless"
+        />
+        <Input variant="ghost" aria-label="Ghost" placeholder="Ghost" />
         <Input variant="mono" defaultValue="a1b2c3d" aria-label="Mono" />
       </div>
       <div className="nx:flex nx:flex-col nx:gap-3">
         <h3>Sizes</h3>
-        <Input size="sm" placeholder="Small input" />
-        <Input size="default" placeholder="Default input" />
-        <Input size="lg" placeholder="Large input" />
+        <Input size="sm" aria-label="Small" placeholder="Small" />
+        <Input size="default" aria-label="Default" placeholder="Default" />
+        <Input size="lg" aria-label="Large" placeholder="Large" />
       </div>
       <div className="nx:flex nx:flex-col nx:gap-3">
         <h3>States</h3>
-        <Input placeholder="Placeholder text" />
+        <Input aria-label="Empty" placeholder="Nightly export" />
         <Input defaultValue="Filled value" aria-label="Filled input" />
         <Input
           defaultValue="invalid@"
@@ -768,14 +785,18 @@ export const AllVariants: Story = {
           aria-label="Invalid input"
         />
         <Input defaultValue="acct_1024" readOnly aria-label="Read-only input" />
-        <Input placeholder="Disabled" disabled />
+        <Input aria-label="Disabled" placeholder="Disabled" disabled />
       </div>
       <div className="nx:flex nx:flex-col nx:gap-3">
         <h3>Types</h3>
-        <Input type="text" placeholder="Text input" />
-        <Input type="email" placeholder="email@example.com" />
-        <Input type="password" placeholder="••••••••" />
-        <Input type="number" placeholder="0" />
+        <Input type="text" aria-label="Text" placeholder="Nightly export" />
+        <Input
+          type="email"
+          aria-label="Email"
+          placeholder="email@example.com"
+        />
+        <Input type="password" aria-label="Password" placeholder="••••••••" />
+        <Input type="number" aria-label="Retry limit" placeholder="0" />
         <Input type="file" aria-label="File upload" />
       </div>
     </div>

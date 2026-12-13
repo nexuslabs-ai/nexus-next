@@ -1,4 +1,4 @@
-/* Preferences stay inside scopes; nested scopes reset inherited flags. */
+/* Preferences stay inside scopes. A nested scope resets the flags it inherits. */
 @layer nx-preferences {
   /* Pseudo-elements are invalid inside :where(), so they follow it. */
   :where([data-nx-scope], [data-nx-scope] *),

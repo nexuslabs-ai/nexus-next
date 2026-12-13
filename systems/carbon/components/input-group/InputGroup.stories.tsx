@@ -150,7 +150,7 @@ export const WithButton: Story = {
     <InputGroup>
       <InputGroupInput aria-label="Email" placeholder="you@example.com" />
       <InputGroupAddon align="inline-end">
-        <InputGroupButton>Subscribe</InputGroupButton>
+        <InputGroupButton>Invite</InputGroupButton>
       </InputGroupAddon>
     </InputGroup>
   ),
@@ -242,14 +242,17 @@ export const Alignments: Story = {
       </InputGroup>
       <InputGroup>
         <InputGroupAddon align="block-start">
-          <InputGroupText>Bio</InputGroupText>
+          <InputGroupText>Note</InputGroupText>
         </InputGroupAddon>
-        <InputGroupInput aria-label="Bio" placeholder="A few words about you" />
+        <InputGroupInput
+          aria-label="Note"
+          placeholder="Why this run was retried"
+        />
       </InputGroup>
       <InputGroup>
         <InputGroupInput
-          aria-label="Status"
-          placeholder="What are you working on?"
+          aria-label="Incident summary"
+          placeholder="What failed, and what fixed it"
         />
         <InputGroupAddon align="block-end">
           <InputGroupText>0 / 200</InputGroupText>
@@ -259,15 +262,15 @@ export const Alignments: Story = {
   ),
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
-    const bio = canvas.getByRole('textbox', { name: 'Bio' });
-    const status = canvas.getByRole('textbox', { name: 'Status' });
-    const bioLabel = canvas.getByText('Bio');
+    const note = canvas.getByRole('textbox', { name: 'Note' });
+    const summary = canvas.getByRole('textbox', { name: 'Incident summary' });
+    const noteLabel = canvas.getByText('Note');
     const count = canvas.getByText('0 / 200');
-    await expect(bioLabel.getBoundingClientRect().bottom).toBeLessThanOrEqual(
-      bio.getBoundingClientRect().top
+    await expect(noteLabel.getBoundingClientRect().bottom).toBeLessThanOrEqual(
+      note.getBoundingClientRect().top
     );
     await expect(count.getBoundingClientRect().top).toBeGreaterThanOrEqual(
-      status.getBoundingClientRect().bottom
+      summary.getBoundingClientRect().bottom
     );
   },
 };
@@ -691,13 +694,13 @@ export const ClickInteraction: Story = {
     <InputGroup onClick={args.onClick}>
       <InputGroupInput aria-label="Email" placeholder="you@example.com" />
       <InputGroupAddon align="inline-end">
-        <InputGroupButton>Subscribe</InputGroupButton>
+        <InputGroupButton>Invite</InputGroupButton>
       </InputGroupAddon>
     </InputGroup>
   ),
   play: async ({ canvasElement, args }) => {
     await userEvent.click(
-      within(canvasElement).getByRole('button', { name: 'Subscribe' })
+      within(canvasElement).getByRole('button', { name: 'Invite' })
     );
     await expect(args.onClick).toHaveBeenCalledTimes(1);
   },
@@ -1240,7 +1243,7 @@ export const Disabled: Story = {
   parameters: {
     docs: {
       description: {
-        story: 'Disable the control and the group dims along with it.',
+        story: 'Disable the control, and the group takes the disabled look.',
       },
     },
   },
@@ -1253,7 +1256,7 @@ export const Disabled: Story = {
           disabled
         />
         <InputGroupAddon align="inline-end">
-          <InputGroupButton disabled>Subscribe</InputGroupButton>
+          <InputGroupButton disabled>Invite</InputGroupButton>
         </InputGroupAddon>
       </InputGroup>
       <InputGroup>
@@ -1267,9 +1270,7 @@ export const Disabled: Story = {
     const textarea = canvas.getByRole('textbox', { name: 'Message' });
     await expect(input).toBeDisabled();
     await expect(textarea).toBeDisabled();
-    await expect(
-      canvas.getByRole('button', { name: 'Subscribe' })
-    ).toBeDisabled();
+    await expect(canvas.getByRole('button', { name: 'Invite' })).toBeDisabled();
     await expect(getComputedStyle(groupOf(input)).cursor).toBe('not-allowed');
     await expect(shellLook(groupOf(textarea))).toEqual(
       shellLook(groupOf(input))
@@ -1291,7 +1292,7 @@ export const DisabledButtonOnly: Story = {
           <InputGroupInput aria-label="Email" defaultValue="jane@example.com" />
           <InputGroupAddon align="inline-end">
             <InputGroupButton disabled={disabled} loading={loading}>
-              Subscribe
+              Invite
             </InputGroupButton>
           </InputGroupAddon>
         </InputGroup>

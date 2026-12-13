@@ -88,8 +88,39 @@ function Section({
 
 function PlusIcon() {
   return (
-    <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="2">
+    <svg
+      viewBox="0 0 16 16"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="1.5"
+    >
       <path d="M8 3v10M3 8h10" />
+    </svg>
+  );
+}
+
+function ArrowIcon() {
+  return (
+    <svg
+      viewBox="0 0 16 16"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="1.5"
+    >
+      <path d="M2.5 8h11M9 3.5L13.5 8 9 12.5" />
+    </svg>
+  );
+}
+
+function CopyIcon() {
+  return (
+    <svg
+      viewBox="0 0 16 16"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="1.5"
+    >
+      <path d="M5.5 5.5h7v7h-7zM10.5 5.5v-2h-7v7h2" />
     </svg>
   );
 }
@@ -126,7 +157,7 @@ function ButtonsSection() {
             <Button variant={variant} startIcon={<PlusIcon />}>
               Add item
             </Button>
-            <Button variant={variant} endIcon={<PlusIcon />}>
+            <Button variant={variant} endIcon={<ArrowIcon />}>
               Next step
             </Button>
           </div>
@@ -206,7 +237,7 @@ function InputsSection({ scopeId }: { scopeId: string }) {
             />
             <InputGroupAddon align="inline-end">
               <InputGroupButton size="icon" aria-label={`Copy ${variant}`}>
-                <PlusIcon />
+                <CopyIcon />
               </InputGroupButton>
             </InputGroupAddon>
           </InputGroup>
@@ -259,7 +290,7 @@ function CardsSection() {
             <CardHeader>
               <CardTitle>Warehouse connection</CardTitle>
               <CardDescription>
-                Quiet content and a single shared action.
+                Syncs every hour from eu-west-1.
               </CardDescription>
               <CardAction>
                 <Button variant="ghost" size="sm">
@@ -305,8 +336,7 @@ function CardsSection() {
 
 const longBody = Array.from(
   { length: 24 },
-  (_, i) =>
-    `Line ${i + 1}: every connection that uses this warehouse is updated.`
+  (_, i) => `Change ${24 - i}: data-platform updated the sync settings.`
 );
 
 function DialogsSection({ scopeId }: { scopeId: string }) {
@@ -348,7 +378,7 @@ function DialogsSection({ scopeId }: { scopeId: string }) {
             <DialogHeader>
               <DialogTitle>Discard changes</DialogTitle>
               <DialogDescription>
-                Choose a button to leave this dialog.
+                Discarding drops your edits to this connection.
               </DialogDescription>
             </DialogHeader>
             <DialogFooter>
@@ -372,7 +402,7 @@ function DialogsSection({ scopeId }: { scopeId: string }) {
                 events pipeline
               </DialogTitle>
               <DialogDescription>
-                The title wraps and the dialog stays inside the viewport.
+                Changes apply to every connection that uses this warehouse.
               </DialogDescription>
             </DialogHeader>
             <DialogFooter>
@@ -390,7 +420,7 @@ function DialogsSection({ scopeId }: { scopeId: string }) {
             <DialogHeader>
               <DialogTitle>Change log</DialogTitle>
               <DialogDescription>
-                The body scrolls inside the dialog.
+                Every change to this warehouse, newest first.
               </DialogDescription>
             </DialogHeader>
             <DialogBody>

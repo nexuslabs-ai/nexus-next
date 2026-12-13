@@ -47,11 +47,11 @@ const StarIcon = (props: React.ComponentProps<'svg'>) => (
     {...props}
   />
 );
-const RocketIcon = (props: React.ComponentProps<'svg'>) => (
-  <Icon
-    path="M8 1.5c2.5 1.5 3.5 4 3.5 6.5l-1.5 2.5h-4L4.5 8C4.5 5.5 5.5 3 8 1.5zM6 10.5l-1.5 3M10 10.5l1.5 3"
-    {...props}
-  />
+const PlayIcon = (props: React.ComponentProps<'svg'>) => (
+  <Icon path="M5 3.5v9l7.5-4.5z" {...props} />
+);
+const CheckIcon = (props: React.ComponentProps<'svg'>) => (
+  <Icon path="M3 8.5l3 3 7-7" {...props} />
 );
 const ArrowRightIcon = (props: React.ComponentProps<'svg'>) => (
   <Icon path="M2.5 8h11M9 3.5L13.5 8 9 12.5" {...props} />
@@ -87,7 +87,7 @@ Button triggers an action. Use it for short, visible labels.
     },
   },
   args: {
-    onClick: fn(), // Spy function for testing
+    onClick: fn(),
   },
   argTypes: {
     variant: {
@@ -178,7 +178,7 @@ export const Dashed: Story = {
 export const LinkVariant: Story = {
   args: {
     variant: 'link',
-    children: 'Learn more',
+    children: 'View run log',
   },
 };
 
@@ -443,7 +443,6 @@ export const Disabled: Story = {
     const canvas = within(canvasElement);
     const button = canvas.getByRole('button');
 
-    // Verify disabled state
     await expect(button).toBeDisabled();
     await expect(button).toHaveAttribute('disabled');
 
@@ -487,13 +486,13 @@ export const DisabledLooksTheSameForEveryVariant: Story = {
 export const Loading: Story = {
   args: {
     loading: true,
-    startIcon: <RocketIcon />,
+    startIcon: <PlayIcon />,
     endIcon: <ArrowRightIcon />,
-    children: 'Submitting',
+    children: 'Starting run',
   },
   play: async ({ canvasElement, args }) => {
     const canvas = within(canvasElement);
-    const button = canvas.getByRole('button', { name: 'Submitting' });
+    const button = canvas.getByRole('button', { name: 'Starting run' });
     const loadingLabel = button.querySelector(
       '[data-slot="button-loading-label"]'
     );
@@ -513,11 +512,10 @@ export const Loading: Story = {
       button.querySelector('[data-slot="button-loading-indicator"]')
     ).toBeInTheDocument();
     await expect(loadingLabel).toBeInTheDocument();
-    await expect(loadingLabel).toHaveTextContent('Submitting');
-    await expect(button).toHaveAccessibleName('Submitting');
+    await expect(loadingLabel).toHaveTextContent('Starting run');
+    await expect(button).toHaveAccessibleName('Starting run');
 
     await userEvent.click(button);
-    // Click should not trigger onClick
     await expect(args.onClick).not.toHaveBeenCalled();
   },
 };
@@ -727,7 +725,7 @@ export const PendingKeepsWidth: Story = {
       <Button
         loading={pending}
         onClick={() => setPending(true)}
-        startIcon={<RocketIcon />}
+        startIcon={<CheckIcon />}
       >
         Save changes
       </Button>
@@ -753,17 +751,15 @@ export const PendingKeepsWidth: Story = {
 
 export const ClickInteraction: Story = {
   args: {
-    children: 'Click me',
+    children: 'Retry run',
   },
   play: async ({ canvasElement, args }) => {
     const canvas = within(canvasElement);
     const button = canvas.getByRole('button');
 
-    // Button should be clickable
     await userEvent.click(button);
     await expect(args.onClick).toHaveBeenCalledTimes(1);
 
-    // Multiple clicks should increment
     await userEvent.click(button);
     await expect(args.onClick).toHaveBeenCalledTimes(2);
   },
@@ -771,7 +767,7 @@ export const ClickInteraction: Story = {
 
 export const KeyboardInteraction: Story = {
   args: {
-    children: 'Press Enter',
+    children: 'Retry run',
   },
   play: async ({ canvasElement, args }) => {
     const canvas = within(canvasElement);
@@ -779,19 +775,15 @@ export const KeyboardInteraction: Story = {
 
     await expect(button).not.toHaveFocus();
 
-    // Tab to focus
     await userEvent.tab();
     await expect(button).toHaveFocus();
 
-    // Enter triggers click
     await userEvent.keyboard('{Enter}');
     await expect(args.onClick).toHaveBeenCalledTimes(1);
 
-    // Space triggers click
     await userEvent.keyboard(' ');
     await expect(args.onClick).toHaveBeenCalledTimes(2);
 
-    // Shift+Tab should blur
     await userEvent.tab({ shift: true });
     await expect(button).not.toHaveFocus();
   },
@@ -814,8 +806,7 @@ export const HeldEnterPressesOnce: Story = {
 };
 
 /**
- * A tap acts at once. The button never waits to see whether a second tap
- * zooms the page.
+ * A tap acts at once. The button never waits for a double-tap zoom.
  */
 export const TapActsAtOnce: Story = {
   args: { children: 'Retry run' },
@@ -826,7 +817,7 @@ export const TapActsAtOnce: Story = {
 };
 
 export const FocusOutline: Story = {
-  args: { children: 'Focus me' },
+  args: { children: 'Retry run' },
   play: async ({ canvasElement }) => {
     const button = within(canvasElement).getByRole('button');
 
@@ -845,13 +836,13 @@ export const StatesDoNotMoveText: Story = {
   render: () => (
     <div className="nx:flex nx:items-center nx:gap-6">
       <Button variant="error">Remove access</Button>
-      <Button variant="link">Learn more</Button>
+      <Button variant="link">View run log</Button>
     </div>
   ),
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
 
-    for (const name of ['Remove access', 'Learn more']) {
+    for (const name of ['Remove access', 'View run log']) {
       const button = canvas.getByRole('button', { name });
       await pointerAway();
       const rest = labelBox(button);
@@ -952,7 +943,7 @@ export const ErrorInsetEdges: Story = {
 };
 
 export const LinkUnderlines: Story = {
-  args: { variant: 'link', children: 'Learn more' },
+  args: { variant: 'link', children: 'View run log' },
   play: async ({ canvasElement }) => {
     const button = within(canvasElement).getByRole('button');
     const thickness = () => getComputedStyle(button).textDecorationThickness;
@@ -1030,7 +1021,7 @@ export const RefForwarding: Story = {
 export const AsLink: Story = {
   render: (args) => (
     <Button {...args} asChild>
-      <a href="https://example.com">Visit Website</a>
+      <a href="https://example.com">View run log</a>
     </Button>
   ),
   play: async ({ canvasElement }) => {
@@ -1080,18 +1071,18 @@ export const StartIconSlot: Story = {
     },
   },
   args: {
-    startIcon: <RocketIcon data-testid="start-icon" />,
-    children: 'Launch',
+    startIcon: <PlayIcon data-testid="start-icon" />,
+    children: 'Start run',
   },
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
-    const button = canvas.getByRole('button', { name: 'Launch' });
+    const button = canvas.getByRole('button', { name: 'Start run' });
     const startIcon = button.querySelector('[data-slot="button-start-icon"]');
 
     await expect(startIcon).toBeInTheDocument();
     await expect(startIcon).toHaveAttribute('aria-hidden', 'true');
     await expect(canvas.getByTestId('start-icon')).toBeInTheDocument();
-    await expect(button).toHaveAccessibleName('Launch');
+    await expect(button).toHaveAccessibleName('Start run');
   },
 };
 
@@ -1169,7 +1160,7 @@ export const AllVariants: Story = {
       <div>
         <h3 className={sectionTitleClasses}>Icon slots</h3>
         <div className="nx:flex nx:flex-wrap nx:items-center nx:gap-2">
-          <Button startIcon={<RocketIcon />}>Start icon</Button>
+          <Button startIcon={<PlayIcon />}>Start icon</Button>
           <Button endIcon={<ArrowRightIcon />}>End icon</Button>
         </div>
       </div>
@@ -1198,8 +1189,7 @@ export const AllVariants: Story = {
 };
 
 // ============================================
-// A11y is tested automatically on ALL stories
-// via addon-a11y with test: 'error'
+// EDGE CASES
 // ============================================
 
 export const FormSubmission: Story = {
@@ -1236,7 +1226,7 @@ export const PendingTransition: Story = {
     }
     return (
       <>
-        <Button loading={pending} onClick={save} startIcon={<RocketIcon />}>
+        <Button loading={pending} onClick={save} startIcon={<CheckIcon />}>
           Save changes
         </Button>
         <output aria-label="Request count">{count}</output>

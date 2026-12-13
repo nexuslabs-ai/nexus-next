@@ -192,18 +192,18 @@ export const Default: Story = {
   render: () => (
     <Dialog>
       <DialogTrigger asChild>
-        <Button variant="secondary">Open Dialog</Button>
+        <Button variant="secondary">Edit retry policy</Button>
       </DialogTrigger>
       <DialogContent>
         <DialogHeader>
-          <DialogTitle>Dialog Title</DialogTitle>
+          <DialogTitle>Retry policy</DialogTitle>
           <DialogDescription>
-            This is a basic dialog with a title and description.
+            Applies to every failed run of the nightly export.
           </DialogDescription>
         </DialogHeader>
         <DialogBody>
           <p className="nx:[margin:0]">
-            Dialog content goes here. You can add any content you need.
+            A failed run retries twice, five minutes apart.
           </p>
         </DialogBody>
         <DialogFooter>
@@ -222,25 +222,24 @@ export const WithDescription: Story = {
   parameters: {
     docs: {
       description: {
-        story: 'Add a DialogDescription and a short form to edit a profile.',
+        story: 'Add a DialogDescription and a short form.',
       },
     },
   },
   render: function WithDescriptionStory() {
     const nameId = React.useId();
-    const usernameId = React.useId();
+    const ownerId = React.useId();
 
     return (
       <Dialog>
         <DialogTrigger asChild>
-          <Button>Edit Profile</Button>
+          <Button>Edit pipeline</Button>
         </DialogTrigger>
         <DialogContent>
           <DialogHeader>
-            <DialogTitle>Edit Profile</DialogTitle>
+            <DialogTitle>Edit pipeline</DialogTitle>
             <DialogDescription>
-              Make changes to your profile here. Click save when you&apos;re
-              done.
+              Change the pipeline&apos;s name and owner, then save.
             </DialogDescription>
           </DialogHeader>
           <DialogBody>
@@ -250,17 +249,17 @@ export const WithDescription: Story = {
               </label>
               <Input
                 id={nameId}
-                defaultValue="John Doe"
+                defaultValue="Nightly export"
                 className="nx:col-span-3"
               />
             </div>
             <div className="nx:grid nx:grid-cols-4 nx:items-center nx:gap-3">
-              <label htmlFor={usernameId} className="nx:text-end">
-                Username
+              <label htmlFor={ownerId} className="nx:text-end">
+                Owner
               </label>
               <Input
-                id={usernameId}
-                defaultValue="@johndoe"
+                id={ownerId}
+                defaultValue="@data-platform"
                 className="nx:col-span-3"
               />
             </div>
@@ -277,7 +276,7 @@ export const WithDescription: Story = {
 export const NoCloseButton: Story = {
   play: async ({ canvasElement }) => {
     const trigger = within(canvasElement).getByRole('button', {
-      name: 'Open Dialog',
+      name: 'Discard draft',
     });
     await userEvent.click(trigger);
     const dialog = await within(document.body).findByRole('dialog');
@@ -293,14 +292,13 @@ export const NoCloseButton: Story = {
   render: () => (
     <Dialog>
       <DialogTrigger asChild>
-        <Button variant="secondary">Open Dialog</Button>
+        <Button variant="secondary">Discard draft</Button>
       </DialogTrigger>
       <DialogContent showCloseButton={false}>
         <DialogHeader>
-          <DialogTitle>No Close Button</DialogTitle>
+          <DialogTitle>Discard draft?</DialogTitle>
           <DialogDescription>
-            This dialog has no close button in the header. Use the buttons below
-            to close.
+            Discarding drops your edits to this pipeline.
           </DialogDescription>
         </DialogHeader>
         <DialogFooter>
@@ -308,7 +306,7 @@ export const NoCloseButton: Story = {
             <Button variant="secondary">Cancel</Button>
           </DialogClose>
           <DialogClose asChild>
-            <Button>Confirm</Button>
+            <Button>Discard</Button>
           </DialogClose>
         </DialogFooter>
       </DialogContent>
@@ -329,40 +327,37 @@ export const ScrollableContent: Story = {
   render: () => (
     <Dialog>
       <DialogTrigger asChild>
-        <Button variant="secondary">Terms & Conditions</Button>
+        <Button variant="secondary">Open audit log</Button>
       </DialogTrigger>
       <DialogContent className="nx:[max-height:300px]">
         <DialogHeader>
-          <DialogTitle>Terms of Service</DialogTitle>
+          <DialogTitle>Audit log</DialogTitle>
           <DialogDescription>
-            Please read the following terms carefully.
+            Every change to this pipeline, newest first.
           </DialogDescription>
         </DialogHeader>
         <DialogBody>
           {Array.from({ length: 10 }).map((_, i) => (
             <p key={i} className="nx:[margin:0]">
-              Lorem ipsum dolor sit amet, consectetur adipiscing elit. Sed do
-              eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut
-              enim ad minim veniam, quis nostrud exercitation ullamco laboris
-              nisi ut aliquip ex ea commodo consequat.
+              {`Change ${10 - i}: data-platform moved the nightly export to 02:00 UTC and kept the retry limit at two.`}
             </p>
           ))}
         </DialogBody>
         <DialogFooter>
           <DialogClose asChild>
-            <Button variant="secondary">Decline</Button>
+            <Button variant="secondary">Done</Button>
           </DialogClose>
-          <Button>Accept</Button>
+          <Button>Export log</Button>
         </DialogFooter>
       </DialogContent>
     </Dialog>
   ),
   play: async ({ canvasElement }) => {
     await userEvent.click(
-      within(canvasElement).getByRole('button', { name: 'Terms & Conditions' })
+      within(canvasElement).getByRole('button', { name: 'Open audit log' })
     );
     const dialog = await within(document.body).findByRole('dialog', {
-      name: 'Terms of Service',
+      name: 'Audit log',
     });
     const header = part(dialog, 'dialog-header');
     const body = part(dialog, 'dialog-body');
@@ -394,26 +389,25 @@ export const ViewportBoundContent: Story = {
   render: () => (
     <Dialog>
       <DialogTrigger asChild>
-        <Button variant="secondary">Open viewport-bound dialog</Button>
+        <Button variant="secondary">Open run history</Button>
       </DialogTrigger>
       <DialogContent>
         <DialogHeader>
-          <DialogTitle>Viewport bounded dialog</DialogTitle>
+          <DialogTitle>Run history</DialogTitle>
           <DialogDescription>
-            Long modal content stays within the stable visible viewport.
+            The last 16 runs of the nightly export.
           </DialogDescription>
         </DialogHeader>
         <DialogBody>
           {Array.from({ length: 16 }).map((_, i) => (
             <p key={i} className="nx:[margin:0]">
-              A representative row of dialog content that makes the modal tall
-              enough to exercise its viewport max-height contract.
+              {`Run ${16 - i} loaded 48,000 events into analytics.events from the eu-west-1 warehouse and finished in 2m 14s.`}
             </p>
           ))}
         </DialogBody>
         <DialogFooter>
           <DialogClose asChild>
-            <Button variant="secondary">Close viewport-bound dialog</Button>
+            <Button variant="secondary">Close history</Button>
           </DialogClose>
         </DialogFooter>
       </DialogContent>
@@ -423,7 +417,7 @@ export const ViewportBoundContent: Story = {
     docs: {
       description: {
         story:
-          'Manual check: on a narrow viewport, long DialogBody content scrolls while the close button stays pinned.',
+          'On a narrow viewport, a long DialogBody scrolls while the close button stays in the header.',
       },
     },
   },
@@ -431,11 +425,11 @@ export const ViewportBoundContent: Story = {
     const canvas = within(canvasElement);
 
     await userEvent.click(
-      canvas.getByRole('button', { name: 'Open viewport-bound dialog' })
+      canvas.getByRole('button', { name: 'Open run history' })
     );
 
     const dialog = await within(document.body).findByRole('dialog', {
-      name: 'Viewport bounded dialog',
+      name: 'Run history',
     });
 
     // 16px clear on each side below the width cap.
@@ -449,7 +443,7 @@ export const ViewportBoundContent: Story = {
 
     await userEvent.click(
       within(dialog).getByRole('button', {
-        name: 'Close viewport-bound dialog',
+        name: 'Close history',
       })
     );
     await waitFor(() => {
@@ -545,13 +539,13 @@ export const OpenCloseInteraction: Story = {
   render: () => (
     <Dialog>
       <DialogTrigger asChild>
-        <Button variant="secondary">Open Dialog</Button>
+        <Button variant="secondary">Pause pipeline</Button>
       </DialogTrigger>
       <DialogContent>
         <DialogHeader>
-          <DialogTitle>Interaction Test</DialogTitle>
+          <DialogTitle>Pause the nightly export</DialogTitle>
           <DialogDescription>
-            Testing open and close behavior.
+            New runs wait until you resume the pipeline.
           </DialogDescription>
         </DialogHeader>
         <DialogFooter>
@@ -565,7 +559,7 @@ export const OpenCloseInteraction: Story = {
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
 
-    const trigger = canvas.getByRole('button', { name: 'Open Dialog' });
+    const trigger = canvas.getByRole('button', { name: 'Pause pipeline' });
     await expect(trigger).toBeInTheDocument();
 
     await userEvent.click(trigger);
@@ -575,7 +569,7 @@ export const OpenCloseInteraction: Story = {
     await expect(dialog).toBeInTheDocument();
     await expect(dialog).toHaveAttribute('data-slot', 'dialog-content');
 
-    const title = within(dialog).getByText('Interaction Test');
+    const title = within(dialog).getByText('Pause the nightly export');
     await expect(title).toBeInTheDocument();
 
     const dismissButton = within(dialog).getByRole('button', {
@@ -601,12 +595,14 @@ export const KeyboardInteraction: Story = {
   render: () => (
     <Dialog>
       <DialogTrigger asChild>
-        <Button variant="secondary">Open Dialog</Button>
+        <Button variant="secondary">Resume pipeline</Button>
       </DialogTrigger>
       <DialogContent>
         <DialogHeader>
-          <DialogTitle>Keyboard Test</DialogTitle>
-          <DialogDescription>Testing keyboard interactions.</DialogDescription>
+          <DialogTitle>Resume the nightly export</DialogTitle>
+          <DialogDescription>
+            Queued runs start as soon as you resume.
+          </DialogDescription>
         </DialogHeader>
         <DialogFooter>
           <DialogClose asChild>
@@ -619,7 +615,7 @@ export const KeyboardInteraction: Story = {
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
 
-    const trigger = canvas.getByRole('button', { name: 'Open Dialog' });
+    const trigger = canvas.getByRole('button', { name: 'Resume pipeline' });
     await userEvent.click(trigger);
 
     const dialog = await within(document.body).findByRole('dialog');
@@ -1247,15 +1243,19 @@ export const WithDataAttributes: Story = {
   render: () => (
     <Dialog>
       <DialogTrigger asChild>
-        <Button variant="secondary">Open Dialog</Button>
+        <Button variant="secondary">Open pipeline details</Button>
       </DialogTrigger>
       <DialogContent>
         <DialogHeader>
-          <DialogTitle>Data Attributes</DialogTitle>
-          <DialogDescription>Testing data-slot attributes.</DialogDescription>
+          <DialogTitle>Pipeline details</DialogTitle>
+          <DialogDescription>
+            Owner, schedule and destination.
+          </DialogDescription>
         </DialogHeader>
         <DialogBody>
-          <p className="nx:[margin:0]">Content here</p>
+          <p className="nx:[margin:0]">
+            Runs nightly at 02:00 UTC into analytics.events.
+          </p>
         </DialogBody>
         <DialogFooter>
           <DialogClose asChild>
@@ -1268,7 +1268,9 @@ export const WithDataAttributes: Story = {
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
 
-    const trigger = canvas.getByRole('button', { name: 'Open Dialog' });
+    const trigger = canvas.getByRole('button', {
+      name: 'Open pipeline details',
+    });
     await userEvent.click(trigger);
 
     await within(document.body).findByRole('dialog');
@@ -1311,13 +1313,13 @@ export const CloseButtonFocus: Story = {
   render: () => (
     <Dialog>
       <DialogTrigger asChild>
-        <Button variant="secondary">Open focus dialog</Button>
+        <Button variant="secondary">Open pipeline owner</Button>
       </DialogTrigger>
       <DialogContent>
         <DialogHeader>
-          <DialogTitle>Close button focus</DialogTitle>
+          <DialogTitle>Pipeline owner</DialogTitle>
           <DialogDescription>
-            The close button keeps the canonical focus outline.
+            The data-platform team owns this pipeline.
           </DialogDescription>
         </DialogHeader>
       </DialogContent>
@@ -1327,7 +1329,7 @@ export const CloseButtonFocus: Story = {
     const canvas = within(canvasElement);
 
     await userEvent.click(
-      canvas.getByRole('button', { name: 'Open focus dialog' })
+      canvas.getByRole('button', { name: 'Open pipeline owner' })
     );
 
     const dialog = await within(document.body).findByRole('dialog');
@@ -1592,7 +1594,7 @@ export const LongTitleWraps: Story = {
 
 const unevenTitle = 'Move the nightly export to the analytics bucket';
 
-/** A title that wraps splits into even lines, so no short last line strands. */
+/** A title that wraps splits into even lines, so its last line is never one short word. */
 export const TitleLinesBalance: Story = {
   render: () => (
     <Dialog>
@@ -2374,24 +2376,24 @@ export const NestedOverlayStacking: Story = {
   render: () => (
     <Dialog>
       <DialogTrigger asChild>
-        <Button variant="secondary">Open stacking dialog</Button>
+        <Button variant="secondary">Open pipeline settings</Button>
       </DialogTrigger>
       <DialogContent>
         <DialogHeader>
-          <DialogTitle>Nested overlay stacking</DialogTitle>
+          <DialogTitle>Pipeline settings</DialogTitle>
           <DialogDescription>
-            The second dialog must appear above this dialog.
+            Schedule, retries and the signing key.
           </DialogDescription>
         </DialogHeader>
         <DialogBody>
           <Dialog>
             <DialogTrigger asChild>
-              <Button variant="secondary">Open second dialog</Button>
+              <Button variant="secondary">Rotate key</Button>
             </DialogTrigger>
             <DialogContent
               size="sm"
-              title="Second dialog"
-              description="This layer sits above the first."
+              title="Rotate signing key"
+              description="Runs signed with the old key still verify for a day."
             />
           </Dialog>
         </DialogBody>
@@ -2401,20 +2403,22 @@ export const NestedOverlayStacking: Story = {
   play: async ({ canvasElement }) => {
     const body = within(document.body);
     const outerTrigger = within(canvasElement).getByRole('button', {
-      name: 'Open stacking dialog',
+      name: 'Open pipeline settings',
     });
 
     await userEvent.click(outerTrigger);
     const outer = await body.findByRole('dialog', {
-      name: 'Nested overlay stacking',
+      name: 'Pipeline settings',
     });
     await expect(outer).toHaveAttribute('data-slot', 'dialog-content');
 
     const innerTrigger = within(outer).getByRole('button', {
-      name: 'Open second dialog',
+      name: 'Rotate key',
     });
     await userEvent.click(innerTrigger);
-    const inner = await body.findByRole('dialog', { name: 'Second dialog' });
+    const inner = await body.findByRole('dialog', {
+      name: 'Rotate signing key',
+    });
     const overlays = document.querySelectorAll('[data-slot="dialog-overlay"]');
     await expect(overlays).toHaveLength(2);
     const innerOverlay = overlays[1] as Element;
@@ -2710,37 +2714,37 @@ export const AllVariants: Story = {
   render: () => (
     <div className="nx:flex nx:flex-col nx:gap-8">
       <div>
-        <h3 className="nx:[margin:0_0_16px]">Dialog Trigger Variants</h3>
+        <h3 className="nx:[margin:0_0_16px]">Triggers</h3>
         <div className="nx:flex nx:gap-4">
           <Dialog>
             <DialogTrigger asChild>
-              <Button>Default Trigger</Button>
+              <Button>Run now</Button>
             </DialogTrigger>
             <DialogContent>
               <DialogHeader>
-                <DialogTitle>Default Button Trigger</DialogTitle>
+                <DialogTitle>Run the nightly export now</DialogTitle>
               </DialogHeader>
             </DialogContent>
           </Dialog>
 
           <Dialog>
             <DialogTrigger asChild>
-              <Button variant="secondary">Secondary Trigger</Button>
+              <Button variant="secondary">Edit schedule</Button>
             </DialogTrigger>
             <DialogContent>
               <DialogHeader>
-                <DialogTitle>Secondary Button Trigger</DialogTitle>
+                <DialogTitle>Edit schedule</DialogTitle>
               </DialogHeader>
             </DialogContent>
           </Dialog>
 
           <Dialog>
             <DialogTrigger asChild>
-              <Button variant="ghost">Ghost Trigger</Button>
+              <Button variant="ghost">View owner</Button>
             </DialogTrigger>
             <DialogContent>
               <DialogHeader>
-                <DialogTitle>Ghost Button Trigger</DialogTitle>
+                <DialogTitle>Pipeline owner</DialogTitle>
               </DialogHeader>
             </DialogContent>
           </Dialog>
@@ -2748,44 +2752,45 @@ export const AllVariants: Story = {
       </div>
 
       <div>
-        <h3 className="nx:[margin:0_0_16px]">Dialog with Footer Actions</h3>
+        <h3 className="nx:[margin:0_0_16px]">Footer actions</h3>
         <Dialog>
           <DialogTrigger asChild>
-            <Button variant="secondary">Open with Actions</Button>
+            <Button variant="secondary">Delete pipeline</Button>
           </DialogTrigger>
           <DialogContent>
             <DialogHeader>
-              <DialogTitle>Confirm Action</DialogTitle>
+              <DialogTitle>Delete the nightly export?</DialogTitle>
               <DialogDescription>
-                Are you sure you want to proceed with this action?
+                Its runs stop, and its run history is deleted.
               </DialogDescription>
             </DialogHeader>
             <DialogFooter>
               <DialogClose asChild>
                 <Button variant="secondary">Cancel</Button>
               </DialogClose>
-              <Button>Confirm</Button>
+              <Button variant="destructive">Delete</Button>
             </DialogFooter>
           </DialogContent>
         </Dialog>
       </div>
 
       <div>
-        <h3 className="nx:[margin:0_0_16px]">Dialog without Close Button</h3>
+        <h3 className="nx:[margin:0_0_16px]">No close button</h3>
         <Dialog>
           <DialogTrigger asChild>
-            <Button variant="secondary">Open without X</Button>
+            <Button variant="secondary">Export runs</Button>
           </DialogTrigger>
           <DialogContent showCloseButton={false}>
             <DialogHeader>
-              <DialogTitle>No Close Button</DialogTitle>
+              <DialogTitle>Export started</DialogTitle>
               <DialogDescription>
-                Close this dialog using the button below.
+                The export runs in the background. Its file appears in the run
+                list.
               </DialogDescription>
             </DialogHeader>
             <DialogFooter>
               <DialogClose asChild>
-                <Button>Got it</Button>
+                <Button>Done</Button>
               </DialogClose>
             </DialogFooter>
           </DialogContent>
@@ -2796,8 +2801,7 @@ export const AllVariants: Story = {
 };
 
 // ============================================
-// A11Y is tested automatically on ALL stories
-// via addon-a11y with test: 'error'
+// BEHAVIOR
 // ============================================
 
 // The dialog renders into the scope's portal on document.body, outside the canvas.
@@ -2805,26 +2809,28 @@ const page = within(document.body);
 
 async function openDialog(canvasElement: HTMLElement) {
   await userEvent.click(
-    within(canvasElement).getByRole('button', { name: 'Edit profile' })
+    within(canvasElement).getByRole('button', { name: 'Rename pipeline' })
   );
-  return page.findByRole('dialog', { name: 'Edit profile' });
+  return page.findByRole('dialog', { name: 'Rename pipeline' });
 }
 
 async function expectClosed() {
   await waitFor(() => expect(page.queryByRole('dialog')).toBeNull());
 }
 
-function EditProfileDialog(props: React.ComponentProps<typeof DialogContent>) {
+function RenamePipelineDialog(
+  props: React.ComponentProps<typeof DialogContent>
+) {
   return (
     <Dialog>
       <DialogTrigger asChild>
-        <Button variant="secondary">Edit profile</Button>
+        <Button variant="secondary">Rename pipeline</Button>
       </DialogTrigger>
       <DialogContent {...props}>
         <DialogHeader>
-          <DialogTitle>Edit profile</DialogTitle>
+          <DialogTitle>Rename pipeline</DialogTitle>
           <DialogDescription>
-            Make changes to your profile, then save.
+            The new name shows on every run.
           </DialogDescription>
         </DialogHeader>
       </DialogContent>
@@ -2833,7 +2839,7 @@ function EditProfileDialog(props: React.ComponentProps<typeof DialogContent>) {
 }
 
 export const OverlayClick: Story = {
-  render: () => <EditProfileDialog />,
+  render: () => <RenamePipelineDialog />,
   play: async ({ canvasElement }) => {
     await openDialog(canvasElement);
     const overlay = document.querySelector<HTMLElement>(
@@ -2960,22 +2966,22 @@ export const HeaderlessClose: Story = {
   render: () => (
     <Dialog>
       <DialogTrigger asChild>
-        <Button>Open named dialog</Button>
+        <Button>Open run notes</Button>
       </DialogTrigger>
-      <DialogContent aria-label="Named dialog" aria-describedby={undefined}>
+      <DialogContent aria-label="Run notes" aria-describedby={undefined}>
         <DialogBody>
-          <DialogTitle>Named dialog</DialogTitle>Dismiss using the generated
-          header action.
+          <DialogTitle>Run notes</DialogTitle>The nightly export finished
+          without warnings.
         </DialogBody>
       </DialogContent>
     </Dialog>
   ),
   play: async ({ canvasElement }) => {
     await userEvent.click(
-      within(canvasElement).getByRole('button', { name: 'Open named dialog' })
+      within(canvasElement).getByRole('button', { name: 'Open run notes' })
     );
     const dialog = await within(document.body).findByRole('dialog', {
-      name: 'Named dialog',
+      name: 'Run notes',
     });
     const close = within(dialog).getByRole('button', { name: 'Close' });
     await expect(part(dialog, 'dialog-header')).toContainElement(close);

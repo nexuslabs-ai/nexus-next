@@ -22,9 +22,9 @@ const withSystemScope: Decorator = (Story, context) => {
 const preview: Preview = {
   tags: ['autodocs'],
   parameters: {
-    // A11y violations fail tests. Contrast is checked by the color engine
-    // (APCA tiers and WCAG edge ratios), not axe's WCAG 2 text ratios.
-    // Rules live in `options` as an id-keyed object: Storybook deep-merges
+    // A11y violations fail tests. The generated palette is checked for
+    // contrast instead of axe: APCA tiers, WCAG 4.5:1 text and 3:1 edges.
+    // Rules live in `options` as an id-keyed object. Storybook deep-merges
     // parameter objects but replaces arrays, so a story's own rules would
     // otherwise drop these global disables.
     a11y: {
