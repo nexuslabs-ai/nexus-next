@@ -1,0 +1,138 @@
+/* The edge is always 1px wide, so no state moves the label. The label font and
+   the cleared underline sit at zero specificity, so the link's classes win. */
+@utility button-base {
+  :where(&) {
+    font: var(--nx-typography-font-label);
+    text-decoration-line: none;
+  }
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--nx-control-gap);
+  box-sizing: border-box;
+  max-width: 100%;
+  margin: 0;
+  padding-block: 4px;
+  border-width: var(--nx-borderwidth-default);
+  border-radius: var(--nx-radius-control);
+  text-align: center;
+  overflow-wrap: anywhere;
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;
+  &:focus-visible {
+    outline: var(--nx-borderwidth-focus) solid var(--nx-color-focus-default);
+    outline-offset: var(--nx-focus-offset);
+  }
+  &:is(:disabled, [aria-disabled='true']) {
+    cursor: not-allowed;
+  }
+  &[aria-busy='true'] {
+    cursor: progress;
+  }
+}
+
+/* Rest paints the --nx-button-* slots. Their defaults draw a ghost Button at
+   zero specificity, so a variant class overrides them in any order. Each later
+   rule overrides the one before it at the same specificity: hover, then
+   pressed, then disabled and pending. */
+@utility button-state {
+  :where(&) {
+    --nx-button-fill: transparent;
+    --nx-button-fill-hover: var(--nx-color-background-hover);
+    --nx-button-fill-press: var(--nx-color-background-active);
+    --nx-button-text: var(--nx-color-foreground);
+    --nx-button-edge: transparent;
+    --nx-button-edge-style: solid;
+    --nx-button-inset-hover: 0px;
+    --nx-button-inset-press: 0px;
+    --nx-button-underline: var(--nx-underline-width);
+    --nx-button-underline-hover: var(--nx-underline-width-hover);
+    --nx-button-underline-press: var(--nx-underline-width-press);
+  }
+  background-color: var(--nx-button-fill);
+  color: var(--nx-button-text);
+  border-style: var(--nx-button-edge-style);
+  border-color: var(--nx-button-edge);
+  box-shadow: inset 0 0 0 0 var(--nx-button-edge);
+  text-decoration-thickness: var(--nx-button-underline);
+  text-underline-offset: var(--nx-underline-offset);
+  transition-property: background-color, color, border-color, box-shadow;
+  transition-duration: var(--nx-motion-duration-state);
+  transition-timing-function: var(--nx-motion-ease-standard);
+  @variant hover {
+    background-color: var(--nx-button-fill-hover);
+    box-shadow: inset 0 0 0 var(--nx-button-inset-hover) var(--nx-button-edge);
+    text-decoration-thickness: var(--nx-button-underline-hover);
+  }
+  &:active {
+    background-color: var(--nx-button-fill-press);
+    box-shadow: inset 0 0 0 var(--nx-button-inset-press) var(--nx-button-edge);
+    text-decoration-thickness: var(--nx-button-underline-press);
+  }
+  &:is(:disabled, [aria-disabled='true'], [aria-busy='true']) {
+    background-color: var(--nx-color-muted);
+    color: var(--nx-color-muted-foreground);
+    border-style: solid;
+    border-color: var(--nx-color-border-default);
+    box-shadow: none;
+    text-decoration-thickness: var(--nx-button-underline);
+  }
+}
+
+/* Centred on the control, at least 44px square. It takes no layout space. */
+@utility hit-area {
+  &::after {
+    content: '';
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: max(100%, var(--nx-hit-area-min));
+    height: max(100%, var(--nx-hit-area-min));
+    translate: -50% -50%;
+  }
+}
+
+/* A ring with its top quarter clear, centred in the nearest positioned box. The
+   ring is whole and a conic mask cuts the quarter, because forced colors
+   repaint every border side and would close a gap drawn in a transparent
+   side. It shows one state duration after it appears, as `show-after-state`
+   does, so a pending state that ends sooner never flashes it. The reduced
+   motion preference stops the turn but not the wait, which is not motion. */
+@utility pending-arc {
+  position: absolute;
+  inset: 0;
+  box-sizing: border-box;
+  width: var(--nx-pending-size);
+  height: var(--nx-pending-size);
+  margin: auto;
+  border: 2px solid currentColor;
+  border-radius: 50%;
+  mask-image: conic-gradient(
+    transparent 0 45deg,
+    currentColor 0 315deg,
+    transparent 0
+  );
+  animation:
+    nx-fade-in 0s var(--nx-motion-duration-state) backwards,
+    nx-arc var(--nx-motion-duration-pending) linear infinite;
+  animation-play-state: running, var(--nx-preference-animation-play-state);
+}
+@keyframes nx-arc {
+  to {
+    rotate: 1turn;
+  }
+}
+
+/* Hidden for one state duration after it appears, then shown at once. The
+   fade takes no time, so only its delay shows. `nx-fade-in` and `nx-fade-out`
+   live in motion.css. */
+@utility show-after-state {
+  animation: nx-fade-in 0s var(--nx-motion-duration-state) backwards;
+}
+/* Shown for one state duration after it applies, then hidden at once. */
+@utility hide-after-state {
+  animation: nx-fade-out 0s var(--nx-motion-duration-state) both;
+}
