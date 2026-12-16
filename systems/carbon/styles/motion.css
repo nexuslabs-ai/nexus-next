@@ -1,0 +1,19 @@
+/* Fades for the Button's waits. Each runs from or to the element's own
+   opacity. */
+@keyframes nx-fade-in {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes nx-fade-out {
+  to {
+    opacity: 0;
+  }
+}
+/* Changes nothing anyone sees. A closing Dialog runs it so Radix keeps the
+   element mounted while its transitions finish. */
+@keyframes nx-hold {
+  to {
+    --nx-hold: 1;
+  }
+}

@@ -1,0 +1,36 @@
+[
+  {
+    "file": "IBMPlexMono-Regular.woff2",
+    "package": "@fontsource/ibm-plex-mono",
+    "version": "5.3.2",
+    "source": "files/ibm-plex-mono-latin-400-normal.woff2",
+    "sha256": "7ced53420784c93cecccb7c27237594f0e41e5a7990581565f0aef8eda9e9d2f",
+    "license": "OFL-1.1",
+    "notice": "IBMPlexMono-OFL.txt"
+  },
+  {
+    "file": "IBMPlexMono-OFL.txt",
+    "package": "@fontsource/ibm-plex-mono",
+    "version": "5.3.2",
+    "source": "LICENSE",
+    "sha256": "23b0a9d0c6d3f140a0b77e483c5cfa6bba574325ef5cb189ed9f2fec4884533f",
+    "license": "OFL-1.1"
+  },
+  {
+    "file": "Inter-Variable.woff2",
+    "package": "@fontsource-variable/inter",
+    "version": "5.3.0",
+    "source": "files/inter-latin-wght-normal.woff2",
+    "sha256": "3100e775e8616cd2611beecfa23a4263d7037586789b43f035236a2e6fbd4c62",
+    "license": "OFL-1.1",
+    "notice": "Inter-OFL.txt"
+  },
+  {
+    "file": "Inter-OFL.txt",
+    "package": "@fontsource-variable/inter",
+    "version": "5.3.0",
+    "source": "LICENSE",
+    "sha256": "3b0a5fca3d17942cde889069889dedbbbd075e9b599968c82a95f4d944e9b345",
+    "license": "OFL-1.1"
+  }
+]
