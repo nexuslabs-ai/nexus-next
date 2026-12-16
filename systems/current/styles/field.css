@@ -1,0 +1,86 @@
+/* Rest paints the variant's --nx-field-fill and --nx-field-edge, and each state
+   swaps them. A text control inside the box inherits the state's values. Each
+   state reads the box, or a text control the box holds. The state rules share
+   one specificity, so the last that matches wins: hover, focus, invalid,
+   read-only, disabled. Invalid keeps the focus outline, which only focus sets. */
+@utility field {
+  --nx-field-text: var(--nx-color-foreground);
+  --nx-field-text-subtle: var(--nx-color-muted-foreground);
+  box-sizing: border-box;
+  width: 100%;
+  min-width: 0;
+  min-height: max(var(--nx-field-height), calc(1lh + 2 * var(--nx-spacing-2)));
+  margin: 0;
+  padding: 0 var(--nx-field-inset);
+  border: var(--nx-borderwidth-default) solid var(--nx-field-edge);
+  border-radius: var(--nx-radius-control);
+  background-color: var(--nx-field-fill);
+  color: var(--nx-field-text);
+  transition-property: background-color, border-color, color;
+  transition-duration: var(--nx-motion-duration-fast);
+  transition-timing-function: var(--nx-motion-ease-default);
+  -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;
+  /* A hovered action in the field takes the hover itself, so the field stays
+     at rest behind it. */
+  @variant hover {
+    &:not(
+      :focus-visible,
+      :has(button:hover),
+      :disabled,
+      [readonly],
+      [aria-invalid='true'],
+      :has(
+        :is(input, textarea):is(
+          :focus-visible,
+          :disabled,
+          [readonly],
+          [aria-invalid='true']
+        )
+      )
+    ) {
+      --nx-field-fill: var(--nx-color-background-hover);
+    }
+  }
+  &:is(:focus-visible, :has(:is(input, textarea):focus-visible)) {
+    --nx-field-fill: var(--nx-color-control-background);
+    --nx-field-edge: var(--nx-color-focus-default);
+    @apply nx:focus-outline;
+  }
+  &:is([aria-invalid='true'], :has(:is(input, textarea)[aria-invalid='true'])) {
+    --nx-field-fill: var(--nx-color-error-subtle);
+    --nx-field-edge: var(--nx-color-error-border);
+  }
+  &:is([readonly], :has(:is(input, textarea)[readonly])) {
+    --nx-field-fill: var(--nx-color-muted);
+  }
+  &:is(:disabled, :has(:is(input, textarea):disabled)) {
+    --nx-field-fill: var(--nx-color-disabled);
+    --nx-field-edge: var(--nx-color-border-default);
+    --nx-field-text: var(--nx-color-disabled-foreground);
+    --nx-field-text-subtle: var(--nx-color-disabled-foreground);
+    cursor: not-allowed;
+  }
+  /* Paints over the browser's autofill fill. */
+  &:autofill,
+  & :autofill {
+    box-shadow: inset 0 0 0 1000px var(--nx-field-fill);
+  }
+}
+
+/* The text control: the field itself, or the bare input inside a field box.
+   :where() keeps its outline rule under every field state, so a field that is
+   its own text control keeps the focus outline. */
+@utility field-input {
+  &::placeholder {
+    color: var(--nx-field-text-subtle);
+    opacity: 1;
+  }
+  &:autofill {
+    -webkit-text-fill-color: var(--nx-field-text);
+    caret-color: var(--nx-field-text);
+  }
+  &:where(:focus-visible) {
+    @apply nx:outline-hidden;
+  }
+}

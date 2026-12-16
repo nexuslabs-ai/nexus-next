@@ -1,0 +1,153 @@
+/* The system's focus outline: 2px in the focus color at the focus offset. It
+   has no condition of its own, so each user sets when it shows: on
+   :focus-visible, or while a field holds a focused text control. */
+@utility focus-outline {
+  outline: var(--nx-borderwidth-focus) solid var(--nx-color-focus-default);
+  outline-offset: var(--nx-focus-offset);
+}
+
+@utility button-base {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--nx-control-gap);
+  box-sizing: border-box;
+  max-width: 100%;
+  min-width: 0;
+  flex-shrink: 0;
+  margin: 0;
+  padding-block: calc(var(--nx-spacing-2) - var(--nx-borderwidth-default));
+  border-width: var(--nx-borderwidth-default);
+  border-radius: var(--nx-radius-control);
+  font: var(--nx-typography-font-label);
+  text-align: center;
+  text-underline-offset: var(--nx-underline-offset);
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;
+  &:focus-visible {
+    @apply nx:focus-outline;
+  }
+}
+
+/* Rest paints the --nx-button-* slots and each state swaps them. A slot read
+   with a fallback is optional: left unset, the state keeps the rest value, a
+   solid edge, no inset or the browser's underline thickness. The underline
+   slots are thicknesses only: the variant turns the line on or off. */
+@utility button-state {
+  background-color: var(--nx-button-fill);
+  color: var(--nx-button-text);
+  border-style: var(--nx-button-edge-style, solid);
+  border-color: var(--nx-button-edge);
+  text-decoration-thickness: var(--nx-button-underline, auto);
+  transition-property:
+    background-color, color, border-color, box-shadow, text-decoration-thickness;
+  transition-duration: var(--nx-motion-duration-fast);
+  transition-timing-function: var(--nx-motion-ease-default);
+  &:not(:disabled, [aria-disabled='true'], [aria-busy='true']) {
+    @variant hover {
+      background-color: var(--nx-button-fill-hover);
+      color: var(--nx-button-text-hover, var(--nx-button-text));
+      box-shadow: inset 0 0 0 var(--nx-button-inset-hover, 0px)
+        var(--nx-button-edge);
+      text-decoration-thickness: var(
+        --nx-button-underline-hover,
+        var(--nx-button-underline, auto)
+      );
+    }
+    &:active {
+      background-color: var(--nx-button-fill-press);
+      color: var(--nx-button-text-press, var(--nx-button-text));
+      box-shadow: inset 0 0 0 var(--nx-button-inset-press, 0px)
+        var(--nx-button-edge);
+      text-decoration-thickness: var(
+        --nx-button-underline-press,
+        var(--nx-button-underline, auto)
+      );
+    }
+  }
+  &:is(:disabled, [aria-disabled='true'], [aria-busy='true']) {
+    background-color: var(--nx-color-disabled);
+    color: var(--nx-color-disabled-foreground);
+    border-color: var(--nx-color-border-default);
+    cursor: not-allowed;
+    &[aria-busy='true'] {
+      cursor: progress;
+    }
+  }
+}
+
+/* A three-quarter ring in the text color, one turn per spin duration. The
+   ring is whole, and a conic mask cuts its quarter gap. Forced colors repaint
+   every border side, so a gap drawn as a transparent side would close the
+   ring. The reduced-motion preference pauses its turn, so it shows a static
+   arc.
+   Pending holds the label for the state duration before the arc replaces it,
+   so a fast answer never flashes the arc. The arc and `pending-label` each
+   take a 0ms step after that delay, filled both ways. The preference zeroes
+   durations, not delays, and the step keeps its own running play state, so
+   the static arc still appears. */
+@utility pending-arc {
+  display: block;
+  flex: none;
+  box-sizing: border-box;
+  width: var(--nx-pending-size);
+  height: var(--nx-pending-size);
+  border: var(--nx-pending-stroke) solid currentColor;
+  border-radius: 50%;
+  mask-image: conic-gradient(
+    currentColor 0 45deg,
+    transparent 0 135deg,
+    currentColor 0
+  );
+  animation:
+    nx-arc-spin var(--nx-motion-duration-spin) linear infinite,
+    nx-fade-in 0ms var(--nx-motion-duration-fast) both;
+  animation-play-state: var(--nx-preference-animation-play-state), running;
+}
+@utility pending-label {
+  animation: nx-fade-out 0ms var(--nx-motion-duration-fast) both;
+}
+/* Hidden for the state duration after it appears, then shown at once, on the
+   pending arc's beat. Used for a pending status beside a pending Button. */
+@utility show-after-state {
+  animation: nx-fade-in 0ms var(--nx-motion-duration-fast) both;
+}
+@keyframes nx-arc-spin {
+  to {
+    rotate: 1turn;
+  }
+}
+/* The pending waits' 0ms steps. */
+@keyframes nx-fade-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+@keyframes nx-fade-out {
+  from {
+    opacity: 1;
+  }
+  to {
+    opacity: 0;
+  }
+}
+
+/* Grows a positioned control's hit target to the minimum target size around
+   its center. The control's own box does not change. */
+@utility hit-area {
+  &::after {
+    content: '';
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: max(100%, var(--nx-target-size-min));
+    height: max(100%, var(--nx-target-size-min));
+    translate: -50% -50%;
+  }
+}

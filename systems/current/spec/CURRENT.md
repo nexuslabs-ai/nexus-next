@@ -238,7 +238,7 @@ glyph with a text status. Never animate numbers or rearrange content on hover.
 ## Guidance and evidence limits
 
 Reviewed bundled guide:
-[Light-dismiss a dialog](../.agents/skills/modern-web-guidance/guides/ui-behaviors/light-dismiss-a-dialog.md).
+[Light-dismiss a dialog](../../../.agents/skills/modern-web-guidance/guides/ui-behaviors/light-dismiss-a-dialog.md).
 It highlights accessible naming, modal focus and dismissal. Its native
 `closedby` and feature-detection fallback do not govern these proposals:
 pilot policy retains established Dialog behavior and prohibits environment
